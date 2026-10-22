@@ -1,0 +1,71 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Generador de íconos MiniLoop</title>
+</head>
+<body>
+  <h2>Generador de íconos MiniLoop</h2>
+  <button id="generar">Generar íconos PNG</button>
+  <p id="estado"></p>
+
+  <script>
+    document.getElementById("generar").addEventListener("click", async () => {
+      const estado = document.getElementById("estado");
+
+      try {
+        const response = await fetch("/favicon.svg");
+        if (!response.ok) throw new Error("No se pudo cargar el SVG");
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+
+        try {
+          const imagen = new Image();
+          imagen.src = url;
+          await imagen.decode();
+
+          for (const size of [192, 512]) {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, size, size);
+
+            const margen = size * 0.15;
+            const escala = Math.min(
+              (size - margen * 2) / imagen.width,
+              (size - margen * 2) / imagen.height
+            );
+
+            const ancho = imagen.width * escala;
+            const alto = imagen.height * escala;
+
+            ctx.drawImage(
+              imagen,
+              (size - ancho) / 2,
+              (size - alto) / 2,
+              ancho,
+              alto
+            );
+
+            const enlace = document.createElement("a");
+            enlace.download = `pwa-${size}x${size}.png`;
+            enlace.href = canvas.toDataURL("image/png");
+            enlace.click();
+          }
+
+          estado.textContent = "Íconos generados correctamente.";
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        estado.textContent = `Error: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,8 +1,9 @@
 from datetime import date
 from decimal import Decimal
-from schemas.expensa import ExpensaResponse
 
 from pydantic import BaseModel, Field
+
+from schemas.expensa import ExpensaResponse
 
 
 class LiquidacionCreate(BaseModel):

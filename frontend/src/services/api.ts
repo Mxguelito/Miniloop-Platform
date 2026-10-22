@@ -1,4 +1,5 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 function obtenerMensajeError(
   data: unknown,
@@ -48,14 +49,14 @@ export async function crearUsuario(  data: UsuarioCreate): Promise<Usuario> {
   const response = await fetch(`${API_URL}/usuarios`,
      {
     method: "POST",
-    headers: 
+    headers:
      {
       "Content-Type": "application/json",
      },
     body: JSON.stringify(data),
     });
 
-  if (!response.ok) 
+  if (!response.ok)
     {
     const error = await response.json();
 
@@ -1618,7 +1619,7 @@ export interface Expensa {
   unidad_id: number;
   unidad_identificador: string;
 
- 
+
 
   mes: number | null;
   anio: number | null;

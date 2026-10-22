@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+#---Pydantic sirve para validaciones en la base de datos---
 from pydantic import BaseModel, Field
 
 

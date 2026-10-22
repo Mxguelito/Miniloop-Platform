@@ -4,7 +4,6 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 
-
 class EntregaResponse(BaseModel):
     id: int
     pedido_id: int
