@@ -6,7 +6,11 @@
 
 El proyecto se desarrolla como parte de la formación en la carrera de **Analista en Sistemas**, aplicando conocimientos de desarrollo web, bases de datos, programación orientada a objetos y arquitectura de software.
 
-Esta versión también se presenta para el **Trabajo Parcial 2 de Diseño de Sistemas**, con el objetivo de demostrar el funcionamiento de la aplicación y la implementación de patrones de diseño.
+Esta versión se presenta para el **Trabajo Parcial 2 de Diseño de Sistemas**, con el objetivo de demostrar el funcionamiento de la aplicación y la implementación de patrones de diseño.
+
+**Repositorio oficial:** [MiniLoop Platform](https://github.com/Mxguelito/Miniloop-Platform)
+
+---
 
 ## 1. Objetivo
 
@@ -20,6 +24,7 @@ Construir una solución que facilite las compras, los pedidos y la interacción 
 - **Pedidos:** creación, seguimiento y administración de pedidos.
 - **Delivery:** gestión de entregas y confirmación mediante código.
 - **Consorcios:** creación de consorcios y generación de invitaciones para nuevos integrantes.
+- **Administración:** panel de Super Admin con información y estadísticas generales.
 
 El acceso a determinadas funcionalidades depende del rol y los permisos del usuario.
 
@@ -30,6 +35,8 @@ El acceso a determinadas funcionalidades depende del rol y los permisos del usua
 | React | Python | PostgreSQL |
 | TypeScript | FastAPI | SQLAlchemy |
 | Vite | Pydantic | Alembic |
+
+También se utilizan **JWT** para la autenticación y **pytest** para las pruebas automatizadas.
 
 ## 4. Estructura del proyecto
 
@@ -60,40 +67,64 @@ TRAINING/
 │       ├── pages/
 │       ├── services/
 │       └── styles/
-├── miniloop_tp2.sql
-└── README.md
+├── README.md
+└── miniloop_tp2.sql
 ```
 
-## 5. Requisitos para ejecutar el sistema
+**Nota:** el archivo `miniloop_tp2.sql` se proporciona con la entrega académica y no necesariamente está incluido en el repositorio público.
 
-Tener instalados:
+## 5. Requisitos
+
+Para ejecutar el proyecto localmente se necesita:
 
 - Python y pip.
 - Node.js y npm.
 - PostgreSQL.
-- pgAdmin 4 (recomendado).
+- pgAdmin 4 (opcional, para administrar la base de datos).
 
-Las instrucciones siguientes están orientadas a Windows y PowerShell.
+Las siguientes instrucciones están orientadas a **Windows y PowerShell**.
 
 ## 6. Instalación y configuración
 
-### Paso 1. Preparar la base de datos
+### Paso 1. Obtener el proyecto
 
-La entrega incluye el archivo `miniloop_tp2.sql`, que contiene las tablas y los datos utilizados para las pruebas.
+Clonar el repositorio:
 
-1. Abrir **pgAdmin 4**.
+```powershell
+git clone https://github.com/Mxguelito/Miniloop-Platform.git
+```
+
+Ingresar a la carpeta:
+
+```powershell
+cd Miniloop-Platform
+```
+
+### Paso 2. Preparar la base de datos
+
+La entrega académica incluye `miniloop_tp2.sql`, que contiene la estructura y los datos utilizados para la demostración.
+
+1. Abrir pgAdmin 4.
 2. Crear una base de datos vacía llamada `fullstack_training`.
-3. Seleccionar esa base de datos.
-4. Abrir **Query Tool**.
-5. Cargar el archivo `miniloop_tp2.sql`.
-6. Ejecutar el script completo.
-7. Verificar que se hayan creado las tablas y cargado los registros.
+3. Abrir una terminal con acceso a `psql`.
+4. Ejecutar el siguiente comando, reemplazando la ruta por la ubicación real del archivo:
 
-**Importante:** realizar la importación en una base nueva y vacía para evitar conflictos con tablas existentes.
+```powershell
+psql -U postgres -d fullstack_training -f "RUTA_DEL_ARCHIVO\miniloop_tp2.sql"
+```
 
-### Paso 2. Configurar el backend
+5. Ingresar la contraseña de PostgreSQL cuando se solicite.
+6. Verificar que las tablas y los registros se hayan importado correctamente.
 
-Abrir una terminal en la carpeta `backend`.
+**Importante:** restaurar el archivo en una base de datos nueva y vacía para evitar conflictos con tablas existentes.
+
+### Paso 3. Configurar el backend
+
+Abrir una terminal dentro de `backend`:
+
+```powershell
+cd backend
+```
 
 Crear el entorno virtual:
 
@@ -113,18 +144,18 @@ Instalar las dependencias:
 pip install -r requirements.txt
 ```
 
-Crear el archivo `.env` dentro de `backend`, tomando como referencia `.env.example`.
+Crear un archivo `.env` dentro de `backend`, utilizando `.env.example` como referencia.
 
-Configurar las variables `DATABASE_URL` y `SECRET_KEY` con los valores correspondientes al entorno local.
-
-Ejemplo orientativo:
+Ejemplo de configuración:
 
 ```env
 DATABASE_URL=postgresql+psycopg://postgres:TU_CONTRASENA@localhost:5432/fullstack_training
-SECRET_KEY=clave_local_para_demostracion
+SECRET_KEY=reemplazar_por_una_clave_aleatoria_segura
 ```
 
 El controlador indicado en `DATABASE_URL` debe coincidir con el instalado en el entorno Python.
+
+**Seguridad:** el archivo `.env` contiene información privada y está excluido de Git mediante `.gitignore`. No debe subirse a GitHub.
 
 Iniciar el servidor:
 
@@ -136,9 +167,13 @@ python -m uvicorn main:app --reload
 
 **Documentación interactiva de la API:** http://127.0.0.1:8000/docs
 
-### Paso 3. Iniciar el frontend
+### Paso 4. Configurar el frontend
 
-Abrir una segunda terminal en la carpeta `frontend`.
+Abrir una segunda terminal desde la raíz del proyecto e ingresar a `frontend`:
+
+```powershell
+cd frontend
+```
 
 Instalar las dependencias:
 
@@ -156,119 +191,144 @@ Abrir en el navegador:
 
 **http://localhost:5173**
 
-Mantener abiertas ambas terminales mientras se utiliza la aplicación.
+Mantener abiertas ambas terminales mientras se utiliza MiniLoop.
 
 ## 7. Usuarios de demostración
 
-La base de datos incluida contiene usuarios de prueba para facilitar la evaluación.
+La base de datos proporcionada para la evaluación contiene las siguientes cuentas:
 
----(rol)SUPER_ADMIN  (correo)victor@gmail.com  (password)123
----(rol)USUARIO  (correo)test@gmail.com  (password)123
+| Rol | Correo electrónico | Contraseña |
+|---|---|---|
+| SUPER_ADMIN | victor@gmail.com | 123 |
+| USUARIO | test@gmail.com | 123 |
 
 **SUPER_ADMIN:** permite evaluar las funcionalidades administrativas globales.
 
 **USUARIO:** permite comprobar las funcionalidades disponibles para un cliente común.
 
-Estas credenciales son exclusivamente para el entorno académico de demostración. No deben utilizarse en producción.
+Estas credenciales corresponden exclusivamente al entorno académico de demostración. No deben reutilizarse en producción ni en servicios personales.
 
-**Nota:** las contraseñas se almacenan mediante hashes en la base de datos, no como texto plano.
+Las contraseñas de los usuarios se almacenan mediante hashes en la base de datos.
 
 ## 8. Arquitectura del sistema
 
-MiniLoop utiliza una arquitectura por capas, con separación de responsabilidades, siguiendo los principios de **Modelo–Vista–Controlador (MVC)**.
+MiniLoop utiliza una arquitectura por capas, siguiendo los principios de **Modelo–Vista–Controlador (MVC)** y separación de responsabilidades.
 
 | Componente | Responsabilidad |
 |---|---|
 | Modelos | Representan las entidades y sus relaciones |
 | Vista | Interfaz de usuario desarrollada con React |
-| Controladores | Reciben las solicitudes HTTP |
+| Controladores | Reciben y procesan las solicitudes HTTP |
 | Servicios | Implementan las reglas de negocio |
-| Repositorios | Realizan operaciones sobre la base de datos |
+| Repositorios | Gestionan el acceso a los datos |
 | Schemas | Validan los datos de entrada y salida |
 
-Ejemplo del flujo de una operación:
+**Flujo general de una operación:**
 
-**Usuario → React → Controller → Service → Repository → PostgreSQL**
+```text
+Usuario
+   ↓
+React (Vista)
+   ↓
+FastAPI (Controller)
+   ↓
+Service
+   ↓
+Repository
+   ↓
+PostgreSQL
+```
 
-Esta organización permite mantener el código ordenado y separar la interfaz, la lógica de negocio y el acceso a los datos.
+Esta organización facilita el mantenimiento, las pruebas y la evolución del sistema.
 
 ## 9. Patrones de diseño implementados
 
-### Singleton
+### 9.1. Singleton
 
 **Ubicación:** `backend/core/config.py`
 
-Se utiliza para centralizar la configuración de la aplicación y mantener una única instancia de configuración por proceso.
+Se utiliza para centralizar la configuración de la aplicación mediante una única instancia por proceso.
 
-Esto permite acceder de manera consistente a los parámetros utilizados por el sistema, como la configuración de la base de datos y la seguridad JWT.
+Permite acceder de forma consistente a parámetros como:
 
-### Strategy
+- URL de conexión a PostgreSQL.
+- Clave utilizada para firmar tokens JWT.
+- Algoritmo de autenticación.
+- Tiempo de expiración de los tokens.
+
+La implementación utiliza un mecanismo de bloqueo para controlar la creación de la instancia.
+
+### 9.2. Strategy
 
 **Ubicación:** `backend/strategies/`
 
-Se utiliza para definir diferentes formas de calcular el total de un pedido según el tipo de entrega.
+Este patrón permite definir diferentes algoritmos para calcular el importe total de un pedido según su modalidad de entrega.
 
-Las estrategias implementadas son:
+**Estrategias implementadas:**
 
-- **RetiroStrategy:** calcula el total de los productos sin costo adicional de entrega.
-- **DeliveryStrategy:** agrega el costo de delivery al total de los productos.
+| Estrategia | Comportamiento |
+|---|---|
+| RetiroStrategy | Calcula el total sin recargo de entrega |
+| DeliveryStrategy | Agrega el costo de delivery al total de productos |
 
-Ambas implementan una interfaz común definida mediante una clase abstracta.
+Ambas estrategias implementan una interfaz común definida mediante una clase abstracta.
 
-El servicio de pedidos utiliza la estrategia correspondiente según la modalidad seleccionada.
+El servicio `PedidoService`, ubicado en `backend/services/pedido_service.py`, selecciona la estrategia correspondiente.
 
-Este patrón permite cambiar el algoritmo de cálculo sin duplicar la lógica de los pedidos.
+Esto permite modificar o incorporar nuevas modalidades de entrega sin duplicar la lógica principal de pedidos.
 
-### Relaciones entre clases
+### 9.3. Relaciones entre clases
 
-Los modelos del sistema utilizan SQLAlchemy para representar entidades y relaciones mediante claves foráneas y propiedades ORM.
+Los modelos utilizan SQLAlchemy para representar entidades y relaciones mediante claves foráneas y propiedades ORM.
 
-Entre las relaciones implementadas se encuentran:
+Entre las relaciones del sistema se encuentran:
 
 - Un usuario puede realizar varios pedidos.
 - Un comercio puede recibir varios pedidos.
 - Un pedido contiene uno o más ítems.
 - Cada ítem hace referencia a un producto.
 
-La relación entre **Pedido** y **PedidoItem** utiliza eliminación en cascada de ítems huérfanos, representando una relación de composición en el dominio.
+La relación entre `Pedido` y `PedidoItem` representa la composición de un pedido mediante sus elementos.
 
 ## 10. Pruebas automatizadas
 
-El proyecto incluye pruebas automatizadas con **pytest**.
+El proyecto incluye pruebas automatizadas utilizando **pytest**.
 
-Para ejecutarlas, abrir una terminal en `backend`, con el entorno virtual activado:
+Desde la carpeta `backend`, con el entorno virtual activado, ejecutar:
 
 ```powershell
 python -m pytest tests/ -v
 ```
 
-Entre las verificaciones realizadas se encuentran:
+Las pruebas realizadas incluyen:
 
 - Validación de productos.
 - Rechazo de precios inválidos.
 - Rechazo de stock negativo.
-- Validación de tokens JWT.
+- Generación y validación de tokens JWT.
 - Rechazo de tokens inválidos.
 
-Durante el desarrollo se ejecutaron **7 pruebas, todas aprobadas**.
+**Último resultado registrado:** 7 pruebas aprobadas.
 
-También se comprobaron los cálculos de las estrategias de retiro y delivery.
+También se verificaron manualmente los cálculos de las estrategias de retiro y delivery.
 
-## 11. Guía rápida para el profesor
+## 11. Guía rápida de evaluación
 
 Una vez iniciados el backend y el frontend:
 
 1. Abrir http://localhost:5173.
-2. Iniciar sesión con la cuenta de administrador.
-3. Explorar las funcionalidades administrativas disponibles.
+2. Iniciar sesión con la cuenta `SUPER_ADMIN`.
+3. Explorar las funcionalidades administrativas y el panel de estadísticas.
 4. Cerrar sesión.
-5. Iniciar sesión con la cuenta de usuario común.
+5. Iniciar sesión con la cuenta `USUARIO`.
 6. Consultar comercios y productos.
 7. Realizar un pedido y consultar su estado.
-8. Revisar el código de los patrones Singleton y Strategy.
-9. Ejecutar las pruebas automatizadas desde la terminal.
+8. Revisar los patrones Singleton y Strategy en el código fuente.
+9. Ejecutar las pruebas automatizadas.
 
-La documentación de los endpoints también está disponible en http://127.0.0.1:8000/docs.
+La documentación de los endpoints está disponible en:
+
+http://127.0.0.1:8000/docs
 
 ## 12. Estado del proyecto
 
@@ -278,10 +338,18 @@ MiniLoop continúa evolucionando mediante la incorporación de funcionalidades, 
 
 La versión presentada para el Trabajo Parcial 2 permite demostrar las funcionalidades desarrolladas, la conexión con PostgreSQL y la aplicación de patrones de diseño.
 
+El objetivo a largo plazo es convertir MiniLoop en una plataforma que facilite la actividad comercial y los servicios comunitarios.
+
 ## 13. Autor
 
 **Víctor Montejo**
 
 Estudiante avanzado de Analista en Sistemas.
 
-GitHub: [@Mxguelito](https://github.com/Mxguelito)
+**Perfil de GitHub:** [@Mxguelito](https://github.com/Mxguelito)
+
+**Repositorio del proyecto:** [MiniLoop Platform](https://github.com/Mxguelito/Miniloop-Platform)
+
+---
+
+**MiniLoop — Tu barrio, más cerca.**
