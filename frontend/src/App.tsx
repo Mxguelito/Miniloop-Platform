@@ -37,6 +37,8 @@ import MisExpensasPage from "./pages/consorcios/MisExpensasPage";
 import DeliveryPage from "./pages/delivery/DeliveryPage";
 import ActivarDeliveryPage from "./pages/delivery/ActivarDeliveryPage";
 import DeliveryAdminPage from "./pages/admin/DeliveryAdminPage";
+import SuperAdminRoute from "./components/SuperAdminRoute";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 
 
 function App() {
@@ -336,6 +338,19 @@ function App() {
     <ProtectedRoute>
       <DeliveryAdminPage />
     </ProtectedRoute>
+  }
+/>
+
+{/* =========================
+    SUPER ADMIN
+========================= */}
+
+<Route
+  path="/admin"
+  element={
+    <SuperAdminRoute>
+      <AdminDashboardPage />
+    </SuperAdminRoute>
   }
 />
       </Routes>

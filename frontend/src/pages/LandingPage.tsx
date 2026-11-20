@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 
 import Card from "../components/ui/Card";
 import PageContainer from "../components/ui/PageContainer";
-import miniloopHero3d from "../assets/landing/miniloop-hero-3d-v2.png";
+import miniloopHero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
 
 import MiniLoopRun from "../components/minigame/MiniLoopRun";
 
@@ -109,12 +109,15 @@ function LandingPage() {
           </div>
 
 
-      {/* VISUAL 3D */}
+   {/* VISUAL 3D */}
 <div className="landing-hero__visual">
   <img
     src={miniloopHero3d}
     alt="Ecosistema MiniLoop"
     className="landing-hero__image"
+    loading="eager"
+    fetchPriority="high"
+    decoding="async"
   />
 </div>
 

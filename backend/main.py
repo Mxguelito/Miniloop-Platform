@@ -18,6 +18,7 @@ from controllers.repartidor_controller import router as repartidor_router
 from controllers.zona_controller import router as zona_router
 from controllers.entrega_controller import router as entrega_router
 from controllers.calificacion_repartidor_controller import (    router as calificacion_repartidor_router,)
+from controllers.analytics_controller import (router as analytics_router,)
 
 
 app = FastAPI( title="MiniLoop API",    version="0.1.0")
@@ -55,6 +56,7 @@ app.include_router(repartidor_router)
 app.include_router(zona_router)
 app.include_router(entrega_router)
 app.include_router(calificacion_repartidor_router)
+app.include_router(analytics_router)
 
 
 @app.get("/")

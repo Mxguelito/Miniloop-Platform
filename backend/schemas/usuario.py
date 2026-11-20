@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel, EmailStr
 
 
@@ -17,6 +18,7 @@ class UsuarioResponse(BaseModel):
     nombre: str
     email: EmailStr
     estado: str
+    rol_global: str | None = None
 
     model_config = {
         "from_attributes": True

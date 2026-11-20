@@ -608,3 +608,242 @@
 .dashboard-account-button__icon {
   transform: translateX(5px);
 }
+
+
+/* =========================
+   MINILOOP CONTROL CENTER
+========================= */
+
+.admin-dashboard {
+  padding-bottom: var(--space-2xl);
+}
+
+.admin-dashboard .dashboard-grid {
+  margin-top: var(--space-xl);
+}
+
+.admin-dashboard .admin-stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-height: 170px;
+  gap: var(--space-md);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-dashboard .admin-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+.admin-stat-card__label {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.admin-stat-card__value {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .admin-dashboard .admin-stat-card {
+    min-height: 140px;
+  }
+}
+
+/* =========================
+   CONTROL CENTER - LAYOUT
+========================= */
+
+.admin-dashboard {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+}
+
+.admin-dashboard .dashboard-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.admin-dashboard .admin-stat-card {
+  min-width: 0;
+  min-height: 160px;
+}
+
+.admin-dashboard .admin-stat-card__value {
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+@media (max-width: 1050px) {
+  .admin-dashboard .dashboard-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-dashboard .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================
+   ADMIN - ANALYTICS
+========================= */
+
+.admin-analytics-section {
+  margin-top: 3rem;
+}
+
+.admin-analytics-section__header {
+  margin-bottom: 1.5rem;
+}
+
+.admin-analytics-section__header h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.admin-analytics-section__header p {
+  margin-top: 0.5rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.admin-chart-card {
+  padding: 2rem;
+}
+
+.admin-chart-card h3 {
+  margin: 0 0 2rem;
+  color: var(--color-text);
+  font-size: 1.25rem;
+}
+
+.admin-chart {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.admin-chart__item {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-chart__info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.admin-chart__track {
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+}
+
+.admin-chart__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+.admin-chart-card .admin-chart__footer {
+  margin: 2rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 650px) {
+  .admin-chart-card {
+    padding: 1.25rem;
+  }
+
+  .admin-analytics-section__header h2 {
+    font-size: 1.5rem;
+  }
+}
+
+
+/* =========================
+   ADMIN - EVOLUCIÓN TEMPORAL
+========================= */
+
+.admin-timeline {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+
+  min-height: 260px;
+  overflow-x: auto;
+  padding: 1rem 0;
+}
+
+.admin-timeline__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+
+  flex: 1 0 85px;
+  min-width: 85px;
+}
+
+.admin-timeline__value {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.admin-timeline__track {
+  display: flex;
+  align-items: flex-end;
+
+  width: 100%;
+  height: 180px;
+
+  overflow: hidden;
+  border-radius: 10px;
+
+  background: var(--color-primary-soft);
+}
+
+.admin-timeline__bar {
+  width: 100%;
+
+  border-radius: 10px 10px 0 0;
+  background: var(--color-primary);
+
+  transition: height 0.3s ease;
+}
+
+.admin-timeline__date {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+

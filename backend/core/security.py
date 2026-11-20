@@ -1,22 +1,23 @@
-import os
+
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import jwt
-from dotenv import load_dotenv
 from fastapi import HTTPException, status
 
-ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(ENV_PATH)
+from core.config import obtener_configuracion
 
-SECRET_KEY = os.environ["SECRET_KEY"]
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+# Configuración compartida de MiniLoop
+config = obtener_configuracion()
 
 
 def crear_access_token(usuario_id: int) -> str:
+    """
+    Genera un token JWT para un usuario.
+    """
+
     expiracion = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=config.access_token_expire_minutes
     )
 
     payload = {
@@ -26,17 +27,21 @@ def crear_access_token(usuario_id: int) -> str:
 
     return jwt.encode(
         payload,
-        SECRET_KEY,
-        algorithm=ALGORITHM
+        config.secret_key,
+        algorithm=config.algorithm
     )
 
 
 def obtener_usuario_id_desde_token(token: str) -> int:
+    """
+    Valida un token JWT y devuelve el ID del usuario.
+    """
+
     try:
         payload = jwt.decode(
             token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
+            config.secret_key,
+            algorithms=[config.algorithm]
         )
 
         usuario_id = payload.get("sub")
@@ -55,7 +60,7 @@ def obtener_usuario_id_desde_token(token: str) -> int:
             detail="Token expirado"
         )
 
-    except jwt.InvalidTokenError:
+    except (jwt.InvalidTokenError, ValueError, TypeError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido"

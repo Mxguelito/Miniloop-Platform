@@ -8,7 +8,10 @@ from schemas.usuario import (
     UsuarioUpdate,
 )
 from services.usuario_service import UsuarioService
-from dependencies.auth_dependency import get_current_user
+from dependencies.auth_dependency import (
+    get_current_user,
+    get_current_super_admin,
+)
 from models.usuario import Usuario
 
 router = APIRouter(
@@ -35,7 +38,8 @@ def crear_usuario(
     response_model=list[UsuarioResponse]
 )
 def listar_usuarios(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    admin: Usuario = Depends(get_current_super_admin)
 ):
     service = UsuarioService(db)
     return service.listar()
