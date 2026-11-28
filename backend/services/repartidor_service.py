@@ -14,12 +14,12 @@ from repositories.ganancia_repartidor_repository import (  GananciaRepartidorRep
 
 class RepartidorService:
 
-    TRANSPORTES_PERMITIDOS = {
-        "A_PIE",
-        "BICI",
-        "MOTO",
-        "AUTO"
-    }
+    TRANSPORTES_PERMITIDOS = frozenset({
+    "A_PIE",
+    "BICI",
+    "MOTO",
+    "AUTO"
+})
 
     def __init__(self, db: Session):
         self.db = db

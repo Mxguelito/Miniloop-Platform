@@ -1,3 +1,5 @@
+import logging
+
 from datetime import datetime, timezone
 
 from decimal import Decimal
@@ -140,24 +142,16 @@ class PedidoService:
 
 
 
-            if tipo_entrega == "DELIVERY":
-
-                if data.destino is None or not data.destino.strip():
-
-                    raise HTTPException(
-
-                        status_code=status.HTTP_400_BAD_REQUEST,
-
-                        detail=(
-
-                            "La dirección de entrega es obligatoria "
-
-                            "para Delivery"
-
-                        )
-
-                    )
-
+            if tipo_entrega == "DELIVERY" and (
+            data.destino is None or not data.destino.strip()
+):
+             raise HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=(
+            "La dirección de entrega es obligatoria "
+            "para Delivery"
+        )
+    )
 
 
             # =========================
@@ -549,22 +543,14 @@ class PedidoService:
 
             raise
 
-
-
-        except Exception:
-
+        except Exception:   # noqa: BLE001
             self.db.rollback()
-
-
+            logging.exception("Error inesperado al crear el pedido")
 
             raise HTTPException(
-
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-
-                detail="No se pudo crear el pedido"
-
-            )
-
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="No se pudo crear el pedido"
+ )
 
 
     # =========================
@@ -1312,20 +1298,17 @@ class PedidoService:
             raise
 
 
-
-        except Exception:
-
+        except Exception:  # noqa: BLE001
             self.db.rollback()
 
+        logging.exception(
+                             "Error inesperado al cambiar el estado del pedido"
+        )
 
-
-            raise HTTPException(
-
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-
-                detail="No se pudo cambiar el estado del pedido"
-
-            )
+        raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="No se pudo cambiar el estado del pedido"
+        ) from None
 
 
 
@@ -1625,19 +1608,17 @@ class PedidoService:
 
 
 
-        except Exception:
+        except Exception:# noqa: BLE001
+          self.db.rollback()
 
-            self.db.rollback()
+          logging.exception(
+        "Error inesperado al cancelar el pedido"
+      )
 
-
-
-            raise HTTPException(
-
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-
-                detail="No pudimos cancelar el pedido"
-
-            )
+        raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="No pudimos cancelar el pedido"
+    )
 
 
 

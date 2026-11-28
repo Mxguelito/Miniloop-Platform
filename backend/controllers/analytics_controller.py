@@ -11,6 +11,9 @@ from models.comercio import Comercio
 from models.consorcio import Consorcio
 from models.pedido import Pedido
 
+from models.pedido_item import PedidoItem
+from models.producto import Producto
+
 
 router = APIRouter(
     prefix="/admin/analytics",
@@ -381,7 +384,7 @@ def obtener_frecuencias_pedidos(
     rango = maximo - minimo
 
     # Regla de Sturges
-    k = max(1, ceil(1 + 3.322 * log2(n) / log2(10)))
+    k = max(1, ceil(1 + log2(n)))
 
     # Si todos los importes son iguales,
     # utilizamos un único intervalo.
@@ -447,6 +450,272 @@ def obtener_frecuencias_pedidos(
         "numero_intervalos": k,
         "amplitud": round(amplitud, 2),
         "intervalos": intervalos
+    }
+
+
+
+# =========================
+# ANALISIS COMERCIAL
+# DISTRIBUCION DE PRODUCTOS
+# =========================
+
+
+@router.get("/productos-ventas")
+def obtener_estadisticas_productos(
+    db: Session = Depends(get_db)
+):
+    # Analizamos solamente pedidos entregados.
+    # No incluimos pedidos cancelados o pendientes.
+
+    resultados = db.execute(
+        select(
+            Producto.id.label("producto_id"),
+            Producto.nombre.label("nombre"),
+            Producto.comercio_id.label("comercio_id"),
+            Comercio.nombre.label("comercio"),
+            Producto.stock.label("stock_actual"),
+            func.sum(PedidoItem.cantidad).label(
+                "unidades"
+            ),
+            func.sum(PedidoItem.subtotal).label(
+                "importe"
+            ),
+            func.count(
+                func.distinct(Pedido.id)
+            ).label("cantidad_pedidos")
+        )
+        .select_from(PedidoItem)
+        .join(
+            Pedido,
+            Pedido.id == PedidoItem.pedido_id
+        )
+        .join(
+            Producto,
+            Producto.id == PedidoItem.producto_id
+        )
+        .join(
+            Comercio,
+            Comercio.id == Producto.comercio_id
+        )
+        .where(
+            Pedido.estado == "ENTREGADO"
+        )
+        .group_by(
+            Producto.id,
+            Producto.nombre,
+            Producto.comercio_id,
+            Comercio.nombre,
+            Producto.stock
+        )
+        .order_by(
+            func.sum(PedidoItem.cantidad).desc(),
+            Producto.id
+        )
+    ).all()
+
+    # =========================
+    # TOTALES GENERALES
+    # =========================
+
+    total_unidades = sum(
+        int(item.unidades)
+        for item in resultados
+    )
+
+    total_importe = sum(
+        item.importe
+        for item in resultados
+    )
+
+    total_productos = len(resultados)
+
+    total_pedidos_entregados = db.scalar(
+        select(func.count(Pedido.id))
+        .where(Pedido.estado == "ENTREGADO")
+    ) or 0
+
+    productos = [
+        {
+            "producto_id": item.producto_id,
+            "nombre": item.nombre,
+            "comercio_id": item.comercio_id,
+            "comercio": item.comercio,
+            "stock_actual": item.stock_actual,
+            "unidades": int(item.unidades),
+            "importe": float(item.importe),
+            "cantidad_pedidos": item.cantidad_pedidos
+        }
+        for item in resultados
+    ]
+
+    # =========================
+    # PARETO POR UNIDADES
+    # =========================
+
+    pareto_unidades = []
+
+    unidades_acumuladas = 0
+
+    for producto in productos:
+
+        unidades = producto["unidades"]
+
+        unidades_acumuladas += unidades
+
+        porcentaje = (
+            unidades / total_unidades * 100
+            if total_unidades > 0
+            else 0
+        )
+
+        porcentaje_acumulado = (
+            unidades_acumuladas / total_unidades * 100
+            if total_unidades > 0
+            else 0
+        )
+
+        pareto_unidades.append({
+            **producto,
+            "frecuencia_absoluta": unidades,
+            "frecuencia_relativa": round(
+                porcentaje, 2
+            ),
+            "frecuencia_acumulada": unidades_acumuladas,
+            "porcentaje_acumulado": round(
+                porcentaje_acumulado, 2
+            )
+        })
+
+    # =========================
+    # PARETO POR IMPORTE
+    # =========================
+
+    productos_por_importe = sorted(
+        resultados,
+        key=lambda item: (
+            -item.importe,
+            item.producto_id
+        )
+    )
+
+    pareto_importes = []
+
+    importe_acumulado = 0
+
+    for item in productos_por_importe:
+
+        importe_acumulado += item.importe
+
+        porcentaje = (
+            item.importe / total_importe * 100
+            if total_importe > 0
+            else 0
+        )
+
+        porcentaje_acumulado = (
+            importe_acumulado / total_importe * 100
+            if total_importe > 0
+            else 0
+        )
+
+        pareto_importes.append({
+            "producto_id": item.producto_id,
+            "nombre": item.nombre,
+            "comercio": item.comercio,
+            "unidades": int(item.unidades),
+            "importe": float(item.importe),
+            "importe_acumulado": float(
+                importe_acumulado
+            ),
+            "frecuencia_relativa": round(
+                float(porcentaje), 2
+            ),
+            "porcentaje_acumulado": round(
+                float(porcentaje_acumulado), 2
+            )
+        })
+
+    # =========================
+    # MODA DE PRODUCTOS
+    # =========================
+
+    maximo_unidades = max(
+        (
+            producto["unidades"]
+            for producto in productos
+        ),
+        default=0
+    )
+
+    productos_modales = [
+        producto
+        for producto in productos
+        if producto["unidades"] == maximo_unidades
+        and maximo_unidades > 0
+    ]
+
+    # =========================
+    # CONCENTRACION DEL 80%
+    # =========================
+
+    productos_prioritarios = []
+
+    acumulado_prioritario = 0
+
+    for producto in pareto_unidades:
+
+        if total_unidades <= 0:
+            break
+
+        productos_prioritarios.append(producto)
+
+        acumulado_prioritario += producto["unidades"]
+
+        if acumulado_prioritario * 100 >= total_unidades * 80:
+            break
+
+    concentracion_prioritaria = (
+        acumulado_prioritario / total_unidades * 100
+        if total_unidades > 0
+        else 0
+    )
+
+    # =========================
+    # RESULTADO FINAL
+    # =========================
+
+    return {
+        "pedidos_entregados": total_pedidos_entregados,
+        "total_productos": total_productos,
+        "total_unidades": total_unidades,
+        "total_importe": float(total_importe),
+
+        "promedio_unidades_por_producto": (
+            round(total_unidades / total_productos, 2)
+            if total_productos > 0
+            else None
+        ),
+
+        "productos_modales": productos_modales,
+
+        "cantidad_productos_prioritarios": len(
+            productos_prioritarios
+        ),
+
+        "porcentaje_productos_prioritarios": round(
+            len(productos_prioritarios)
+            / total_productos * 100, 2
+        ) if total_productos > 0 else 0,
+
+        "concentracion_prioritaria": round(
+            concentracion_prioritaria, 2
+        ),
+
+        "productos_prioritarios": productos_prioritarios,
+
+        "pareto_unidades": pareto_unidades,
+
+        "pareto_importes": pareto_importes
     }
 
 

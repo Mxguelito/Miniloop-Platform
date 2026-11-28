@@ -6,12 +6,12 @@ import miniloopHero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
 
 import MiniLoopRun from "../components/minigame/MiniLoopRun";
 
-import consorcio3d from "../assets/landing/landing-consorcio-3d.png";
-import comercio3d from "../assets/landing/landing-comercio-3d.png";
-import delivery3d from "../assets/landing/landing-delivery-3d.png";
+import consorcio3d from "../assets/landing/landing-consorcio-3d.webp";
+import comercio3d from "../assets/landing/landing-comercio-3d.webp";
+import delivery3d from "../assets/landing/landing-delivery-3d.webp";
 
-import miniloopEcosystem3d from "../assets/landing/miniloop-ecosystem-3d.png";
-import miniloopInfinity3d from "../assets/landing/miniloop-infinity-3d.png";
+import miniloopEcosystem3d from "../assets/landing/miniloop-ecosystem-3d.webp";
+import miniloopInfinity3d from "../assets/landing/miniloop-infinity-3d.webp";
 
 
 

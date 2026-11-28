@@ -3602,6 +3602,97 @@ export async function obtenerPedidosFrecuencias():
 }
 
 
+// =========================
+// ANALITICA DE PRODUCTOS
+// =========================
+
+export type ProductoVenta = {
+  producto_id: number;
+  nombre: string;
+  comercio_id: number;
+  comercio: string;
+  stock_actual: number;
+  unidades: number;
+  importe: number;
+  cantidad_pedidos: number;
+};
+
+export type ParetoUnidades = ProductoVenta & {
+  frecuencia_absoluta: number;
+  frecuencia_relativa: number;
+  frecuencia_acumulada: number;
+  porcentaje_acumulado: number;
+};
+
+export type ParetoImportes = {
+  producto_id: number;
+  nombre: string;
+  comercio: string;
+  unidades: number;
+  importe: number;
+  importe_acumulado: number;
+  frecuencia_relativa: number;
+  porcentaje_acumulado: number;
+};
+
+export type ProductosVentas = {
+  pedidos_entregados: number;
+  total_productos: number;
+  total_unidades: number;
+  total_importe: number;
+
+  promedio_unidades_por_producto: number | null;
+
+  productos_modales: ProductoVenta[];
+
+  cantidad_productos_prioritarios: number;
+  porcentaje_productos_prioritarios: number;
+  concentracion_prioritaria: number;
+
+  productos_prioritarios: ParetoUnidades[];
+
+  pareto_unidades: ParetoUnidades[];
+  pareto_importes: ParetoImportes[];
+};
+
+
+// =========================
+// ANALYTICS - VENTAS POR PRODUCTO
+// =========================
+
+export async function obtenerProductosVentas():
+  Promise<ProductosVentas> {
+
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Tenés que iniciar sesión");
+  }
+
+  const response = await fetch(
+    `${API_URL}/admin/analytics/productos-ventas`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+
+    throw new Error(
+      obtenerMensajeError(
+        data,
+        "No pudimos cargar las ventas por producto"
+      )
+    );
+  }
+
+  return response.json();
+}
+
 
 
 
