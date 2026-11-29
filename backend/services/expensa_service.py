@@ -151,7 +151,7 @@ class ExpensaService:
                     "consultar expensas"
                 )
             )
-            
+
 
         # =========================
         # 2. LISTAR EXPENSAS
@@ -296,7 +296,8 @@ class ExpensaService:
 
 
 
-        # =========================
+
+    # =========================
     # OBTENER COMPROBANTE DE PAGO
     # =========================
 
@@ -307,10 +308,25 @@ class ExpensaService:
         usuario: Usuario
     ) -> dict:
 
-        # 1. BUSCAR EXPENSA
+        # 1. VERIFICAR PERTENENCIA
+        es_miembro = (
+            self.consorcio_repository.es_miembro(
+                consorcio_id,
+                usuario.id
+            )
+        )
+
+        if not es_miembro:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No pertenecés a este consorcio"
+            )
+
+        # 2. BUSCAR EXPENSA
         expensa = (
-            self.expensa_repository
-            .buscar_por_id(expensa_id)
+            self.expensa_repository.buscar_por_id(
+                expensa_id
+            )
         )
 
         if not expensa:
@@ -319,19 +335,11 @@ class ExpensaService:
                 detail="Expensa no encontrada"
             )
 
-        # 2. VERIFICAR QUE ESTÉ PAGADA
-        if expensa.estado != "PAGADA":
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    "La expensa todavía no fue pagada"
-                )
-            )
-
-        # 3. VERIFICAR QUE PERTENEZCA AL CONSORCIO
+        # 3. VERIFICAR CONSORCIO
         unidades = (
-            self.unidad_repository
-            .listar_por_consorcio(consorcio_id)
+            self.unidad_repository.listar_por_consorcio(
+                consorcio_id
+            )
         )
 
         unidad = next(
@@ -346,16 +354,45 @@ class ExpensaService:
         if not unidad:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=(
-                    "La expensa no pertenece "
-                    "al consorcio"
+                detail="La expensa no pertenece al consorcio"
+            )
+
+        # 4. VERIFICAR PERMISOS
+        es_administrador = (
+            self.consorcio_repository.es_administrador(
+                consorcio_id,
+                usuario.id
+            )
+        )
+
+        if not es_administrador:
+
+            unidad_usuario_id = (
+                self.consorcio_repository
+                .obtener_unidad_usuario(
+                    consorcio_id,
+                    usuario.id
                 )
             )
 
-        # 4. BUSCAR CONSORCIO
+            if unidad_usuario_id != expensa.unidad_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="No tenés acceso a este comprobante"
+                )
+
+        # 5. VERIFICAR PAGO
+        if expensa.estado != "PAGADA":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="La expensa todavía no fue pagada"
+            )
+
+        # 6. BUSCAR CONSORCIO
         consorcio = (
-            self.consorcio_repository
-            .buscar_por_id(consorcio_id)
+            self.consorcio_repository.buscar_por_id(
+                consorcio_id
+            )
         )
 
         if not consorcio:
@@ -364,7 +401,7 @@ class ExpensaService:
                 detail="Consorcio no encontrado"
             )
 
-        # 5. ARMAR COMPROBANTE
+        # 7. ARMAR COMPROBANTE
         return {
             "comprobante_id": f"MINILOOP-EXP-{expensa.id}",
             "expensa_id": expensa.id,
@@ -379,11 +416,11 @@ class ExpensaService:
             "anio": expensa.anio,
 
             "monto": expensa.monto,
-
             "fecha_pago": expensa.fecha_pago.isoformat(),
 
             "estado": expensa.estado
         }
+
 
 
 
