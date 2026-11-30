@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -6,7 +7,7 @@ import {
 } from "../../services/api";
 
 import type {
-  Ingreso,
+  IngresosListado,
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
@@ -19,7 +20,7 @@ function IngresosPage() {
   const { id } = useParams();
 
   const [ingresos, setIngresos] =
-    useState<Ingreso[]>([]);
+    useState<IngresosListado | null>(null);
 
   const [cargando, setCargando] =
     useState(true);
@@ -36,6 +37,7 @@ function IngresosPage() {
       try {
         setCargando(true);
         setError("");
+        setIngresos(null);
 
         const consorcioId = Number(id);
 
@@ -50,9 +52,11 @@ function IngresosPage() {
         setIngresos(data);
 
       } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudieron cargar los ingresos"
+        );
       } finally {
         setCargando(false);
       }
@@ -63,14 +67,21 @@ function IngresosPage() {
   }, [id]);
 
   // =========================
-  // TOTAL
+  // VISTA Y TOTAL
   // =========================
 
-  const totalIngresos = ingresos.reduce(
-    (total, ingreso) =>
-      total + Number(ingreso.monto),
-    0
-  );
+  const esVistaDetallada =
+    ingresos?.vista === "DETALLADA";
+
+  const totalIngresos =
+    Number(ingresos?.total ?? 0);
+
+  const sinIngresos =
+    !ingresos ||
+    (
+      ingresos.movimientos.length === 0 &&
+      ingresos.resumen.length === 0
+    );
 
   // =========================
   // CARGANDO
@@ -104,7 +115,9 @@ function IngresosPage() {
         <PageHeader
           title="Ingresos"
           description={
-            "Consultá los ingresos registrados del consorcio."
+            esVistaDetallada
+              ? "Consultá los ingresos registrados del consorcio."
+              : "Conocé los ingresos colectivos de tu consorcio."
           }
         />
 
@@ -114,15 +127,17 @@ function IngresosPage() {
           </div>
         )}
 
-        {!error && ingresos.length === 0 ? (
+        {!error && sinIngresos ? (
           <EmptyState
             title="Todavía no hay ingresos"
             description={
               "No se registraron ingresos en este consorcio."
             }
           />
-        ) : !error && (
+        ) : !error && ingresos && (
           <>
+            {/* TOTAL DE INGRESOS */}
+
             <Card className="consortium-expenses-summary">
               <span>
                 Total registrado
@@ -135,32 +150,63 @@ function IngresosPage() {
 
             <div className="consortium-expenses-list">
 
-              {ingresos.map((ingreso) => (
-                <Card
-                  key={ingreso.id}
-                  className="consortium-expense-card"
-                >
-                  <div>
-                    <h3>
-                      {ingreso.concepto}
-                    </h3>
+              {/* VISTA DEL ADMINISTRADOR */}
 
-                    <p>
-                      {new Date(
-                        `${ingreso.fecha}T00:00:00`
-                      ).toLocaleDateString("es-AR")}
-                    </p>
-                  </div>
+              {esVistaDetallada &&
+                ingresos.movimientos.map((ingreso) => (
+                  <Card
+                    key={ingreso.id}
+                    className="consortium-expense-card"
+                  >
+                    <div>
+                      <h3>
+                        {ingreso.concepto}
+                      </h3>
 
-                  <strong>
-                    $
-                    {Number(
-                      ingreso.monto
-                    ).toLocaleString("es-AR")}
-                  </strong>
+                      <p>
+                        {new Date(
+                          `${ingreso.fecha}T00:00:00`
+                        ).toLocaleDateString("es-AR")}
+                      </p>
+                    </div>
 
-                </Card>
-              ))}
+                    <strong>
+                      $
+                      {Number(
+                        ingreso.monto
+                      ).toLocaleString("es-AR")}
+                    </strong>
+                  </Card>
+                ))
+              }
+
+              {/* VISTA DEL VECINO */}
+
+              {!esVistaDetallada &&
+                ingresos.resumen.map((ingreso) => (
+                  <Card
+                    key={ingreso.tipo}
+                    className="consortium-expense-card"
+                  >
+                    <div>
+                      <h3>
+                        {ingreso.concepto}
+                      </h3>
+
+                      <p>
+                        Ingresos acumulados
+                      </p>
+                    </div>
+
+                    <strong>
+                      $
+                      {Number(
+                        ingreso.monto
+                      ).toLocaleString("es-AR")}
+                    </strong>
+                  </Card>
+                ))
+              }
 
             </div>
           </>

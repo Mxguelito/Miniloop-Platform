@@ -25,14 +25,14 @@ class ResumenEconomicoService:
         usuario: Usuario
     ) -> ResumenEconomicoResponse:
 
-        es_administrador = (
-            self.consorcio_repository.es_administrador(
+        es_miembro = (
+            self.consorcio_repository.es_miembro(
                 consorcio_id,
                 usuario.id
             )
         )
 
-        if not es_administrador:
+        if not es_miembro:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(

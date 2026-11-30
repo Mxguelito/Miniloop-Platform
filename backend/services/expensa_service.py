@@ -273,12 +273,13 @@ class ExpensaService:
             )
 
             self.ingreso_repository.crear(
-                consorcio_id=consorcio_id,
-                concepto=concepto,
-                monto=expensa.monto,
-                fecha=date.today(),
-                commit=False
-            )
+           consorcio_id=consorcio_id,
+           concepto=concepto,
+           monto=expensa.monto,
+           fecha=date.today(),
+           commit=False,
+           tipo="EXPENSA"
+      )
 
             # =========================
             # 6. CONFIRMAR TODO

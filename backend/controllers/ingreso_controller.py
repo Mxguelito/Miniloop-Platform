@@ -1,10 +1,17 @@
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from database import get_db
 from dependencies.auth_dependency import get_current_user
 from models.usuario import Usuario
-from schemas.ingreso import IngresoCreate, IngresoResponse
+
+from schemas.ingreso import (
+    IngresoCreate,
+    IngresoResponse,
+    IngresosListadoResponse,
+)
+
 from services.ingreso_service import IngresoService
 
 
@@ -44,7 +51,7 @@ def registrar_ingreso(
 
 @router.get(
     "/{consorcio_id}/ingresos",
-    response_model=list[IngresoResponse]
+    response_model=IngresosListadoResponse
 )
 def listar_ingresos(
     consorcio_id: int,

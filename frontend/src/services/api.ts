@@ -1266,13 +1266,28 @@ export async function listarGastos(
 // INGRESOS CONSORCIO
 // =========================
 
+
 export interface Ingreso {
   id: number;
   consorcio_id: number;
   concepto: string;
-  monto: number;
+  monto: number | string;
   fecha: string;
 }
+
+export interface IngresoAgrupado {
+  tipo: "EXPENSA" | "MANUAL";
+  concepto: string;
+  monto: number | string;
+}
+
+export interface IngresosListado {
+  vista: "DETALLADA" | "AGRUPADA";
+  total: number | string;
+  movimientos: Ingreso[];
+  resumen: IngresoAgrupado[];
+}
+
 
 export interface IngresoCreate {
   concepto: string;
@@ -1329,9 +1344,10 @@ export async function crearIngreso(
 // LISTAR INGRESOS
 // =========================
 
+
 export async function listarIngresos(
   consorcioId: number
-): Promise<Ingreso[]> {
+): Promise<IngresosListado> {
 
   const token = localStorage.getItem(
     "access_token"
@@ -1356,13 +1372,13 @@ export async function listarIngresos(
     const error = await response.json();
 
     throw new Error(
-      error.detail ||
-      "No pudimos obtener los ingresos"
+      error.detail || "No se pudieron obtener los ingresos"
     );
   }
 
   return response.json();
 }
+
 
 // =========================
 // RESUMEN ECONÓMICO

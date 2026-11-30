@@ -1,3 +1,4 @@
+
 from datetime import date
 from decimal import Decimal
 
@@ -36,4 +37,10 @@ class Ingreso(Base):
     fecha: Mapped[date] = mapped_column(
         Date,
         nullable=False,
+    )
+
+    tipo: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="MANUAL",
     )

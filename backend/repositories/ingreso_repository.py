@@ -1,3 +1,4 @@
+
 from datetime import date
 from decimal import Decimal
 
@@ -12,7 +13,7 @@ class IngresoRepository:
     def __init__(self, db: Session):
         self.db = db
 
-        # =========================
+    # =========================
     # REGISTRAR INGRESO
     # =========================
 
@@ -22,14 +23,16 @@ class IngresoRepository:
         concepto: str,
         monto: Decimal,
         fecha: date,
-        commit: bool = True
+        commit: bool = True,
+        tipo: str = "MANUAL"
     ) -> Ingreso:
 
         ingreso = Ingreso(
             consorcio_id=consorcio_id,
             concepto=concepto,
             monto=monto,
-            fecha=fecha
+            fecha=fecha,
+            tipo=tipo
         )
 
         self.db.add(ingreso)
@@ -61,24 +64,25 @@ class IngresoRepository:
         )
 
     # =========================
-# TOTAL DE INGRESOS
-# =========================
+    # TOTAL DE INGRESOS
+    # =========================
 
     def obtener_total(
-           self,
-           consorcio_id: int
-           ):
-      total = (
-        self.db.query(
-            func.coalesce(
-                func.sum(Ingreso.monto),
-                0
-            )
-        )
-        .filter(
-            Ingreso.consorcio_id == consorcio_id
-        )
-        .scalar()
-    )
+        self,
+        consorcio_id: int
+    ) -> Decimal:
 
-      return total
+        total = (
+            self.db.query(
+                func.coalesce(
+                    func.sum(Ingreso.monto),
+                    0
+                )
+            )
+            .filter(
+                Ingreso.consorcio_id == consorcio_id
+            )
+            .scalar()
+        )
+
+        return total

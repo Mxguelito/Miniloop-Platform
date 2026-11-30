@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -95,6 +96,9 @@ function ConsorcioDetallePage() {
     );
   }
 
+  const esAdministrador =
+    consorcio.rol === "ADMINISTRADOR";
+
   // =========================
   // VISTA
   // =========================
@@ -191,8 +195,8 @@ function ConsorcioDetallePage() {
             </h2>
 
             <p>
-              Gestioná las personas y accesos
-              de tu consorcio.
+              Conectate con tu comunidad y consultá
+              la información de tu consorcio.
             </p>
 
             <div className="consortium-detail-actions">
@@ -218,7 +222,7 @@ function ConsorcioDetallePage() {
                 Mis expensas
               </Link>
 
-              {consorcio.rol === "ADMINISTRADOR" && (
+              {esAdministrador && (
                 <Link
                   className="ui-button ui-button--secondary"
                   to={`/consorcios/${consorcio.id}/invitaciones`}
@@ -232,10 +236,53 @@ function ConsorcioDetallePage() {
           </div>
 
           {/* =========================
+              TRANSPARENCIA ECONÓMICA
+          ========================= */}
+
+          <div className="consortium-detail-section">
+
+            <h2>
+              Transparencia económica
+            </h2>
+
+            <p>
+              Conocé cuánto dinero ingresa, en qué se
+              utiliza y cuál es el saldo disponible
+              de tu consorcio.
+            </p>
+
+            <div className="consortium-detail-actions">
+
+              <Link
+                className="ui-button ui-button--secondary"
+                to={`/consorcios/${consorcio.id}/resumen-economico`}
+              >
+                Resumen económico
+              </Link>
+
+              <Link
+                className="ui-button ui-button--secondary"
+                to={`/consorcios/${consorcio.id}/ingresos`}
+              >
+                Ingresos
+              </Link>
+
+              <Link
+                className="ui-button ui-button--secondary"
+                to={`/consorcios/${consorcio.id}/gastos`}
+              >
+                Gastos
+              </Link>
+
+            </div>
+
+          </div>
+
+          {/* =========================
               ADMINISTRACIÓN
           ========================= */}
 
-          {consorcio.rol === "ADMINISTRADOR" && (
+          {esAdministrador && (
 
             <div className="consortium-detail-section">
 
@@ -250,16 +297,12 @@ function ConsorcioDetallePage() {
 
               <div className="consortium-detail-actions">
 
-                {/* PASO 1 */}
-
                 <Link
                   className="ui-button ui-button--secondary"
                   to={`/consorcios/${consorcio.id}/unidades`}
                 >
                   1. Unidades
                 </Link>
-
-                {/* PASO 2 */}
 
                 <Link
                   className="ui-button ui-button--secondary"
@@ -268,16 +311,12 @@ function ConsorcioDetallePage() {
                   2. Expensas
                 </Link>
 
-                {/* PASO 3 */}
-
                 <Link
                   className="ui-button ui-button--secondary"
                   to={`/consorcios/${consorcio.id}/liquidaciones/nueva`}
                 >
                   3. Generar liquidación
                 </Link>
-
-                {/* PASO 4 */}
 
                 <Link
                   className="ui-button ui-button--secondary"
@@ -286,49 +325,18 @@ function ConsorcioDetallePage() {
                   4. Ver liquidaciones
                 </Link>
 
-                {/* PASO 5 */}
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/ingresos`}
-                >
-                  5. Ver ingresos
-                </Link>
-
-                {/* PASO 6 */}
-
                 <Link
                   className="ui-button ui-button--secondary"
                   to={`/consorcios/${consorcio.id}/ingresos/nuevo`}
                 >
-                  6. Registrar ingreso
+                  5. Registrar ingreso
                 </Link>
-
-                {/* PASO 7 */}
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/gastos`}
-                >
-                  7. Ver gastos
-                </Link>
-
-                {/* PASO 8 */}
 
                 <Link
                   className="ui-button ui-button--secondary"
                   to={`/consorcios/${consorcio.id}/gastos/nuevo`}
                 >
-                  8. Registrar gasto
-                </Link>
-
-                {/* PASO 9 */}
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/resumen-economico`}
-                >
-                  9. Resumen económico
+                  6. Registrar gasto
                 </Link>
 
               </div>
