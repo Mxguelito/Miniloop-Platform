@@ -3,16 +3,33 @@ from sqlalchemy.orm import Session
 
 from models.gasto import Gasto
 from models.usuario import Usuario
-from repositories.consorcio_repository import ConsorcioRepository
-from repositories.gasto_repository import GastoRepository
-from schemas.gasto import GastoCreate
+
+from repositories.consorcio_repository import (
+    ConsorcioRepository
+)
+from repositories.gasto_repository import (
+    GastoRepository
+)
+from repositories.comprobante_gasto_repository import (
+    ComprobanteGastoRepository
+)
+
+from schemas.gasto import GastoCreate, GastoResponse
 
 
 class GastoService:
 
     def __init__(self, db: Session):
+
         self.gasto_repository = GastoRepository(db)
-        self.consorcio_repository = ConsorcioRepository(db)
+
+        self.consorcio_repository = (
+            ConsorcioRepository(db)
+        )
+
+        self.comprobante_repository = (
+            ComprobanteGastoRepository(db)
+        )
 
     # =========================
     # REGISTRAR GASTO
@@ -33,6 +50,7 @@ class GastoService:
         )
 
         if not es_administrador:
+
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(
@@ -56,7 +74,7 @@ class GastoService:
         self,
         consorcio_id: int,
         usuario: Usuario
-    ) -> list[Gasto]:
+    ) -> list[GastoResponse]:
 
         es_miembro = (
             self.consorcio_repository.es_miembro(
@@ -66,13 +84,35 @@ class GastoService:
         )
 
         if not es_miembro:
+
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No pertenecés a este consorcio"
             )
 
-        return (
+        gastos = (
             self.gasto_repository.listar_por_consorcio(
                 consorcio_id
             )
         )
+
+        gastos_con_comprobante = (
+            self.comprobante_repository
+            .listar_gastos_con_comprobante(
+                consorcio_id
+            )
+        )
+
+        return [
+            GastoResponse(
+                id=gasto.id,
+                consorcio_id=gasto.consorcio_id,
+                concepto=gasto.concepto,
+                monto=gasto.monto,
+                fecha=gasto.fecha,
+                tiene_comprobante=(
+                    gasto.id in gastos_con_comprobante
+                )
+            )
+            for gasto in gastos
+        ]

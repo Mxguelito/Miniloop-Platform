@@ -4500,3 +4500,228 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   COMPROBANTES DE GASTOS
+========================================================= */
+
+.consortium-expense-card--receipt {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-md);
+}
+
+
+/* ENCABEZADO DEL GASTO */
+
+.expense-receipt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.expense-receipt-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.expense-receipt-header > strong {
+  flex-shrink: 0;
+
+  color: #cf3939;
+
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+
+/* SECCIÓN DEL COMPROBANTE */
+
+.expense-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-top: var(--space-md);
+
+  border-top: 1px solid var(--color-border);
+}
+
+
+/* ESTADO DEL COMPROBANTE */
+
+.expense-receipt-status {
+  color: var(--color-text-secondary);
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.expense-receipt-status--available {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+
+/* ADJUNTAR ARCHIVO */
+
+.expense-receipt-upload {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 48px;
+
+  padding: 12px 16px;
+
+  border: 2px dashed #b9d9c5;
+  border-radius: var(--radius-md);
+
+  background: var(--color-success-soft);
+  color: var(--color-success);
+
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.expense-receipt-upload:hover {
+  border-color: var(--color-success);
+}
+
+.expense-receipt-upload:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.expense-receipt-upload input {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  opacity: 0;
+  cursor: pointer;
+}
+
+.expense-receipt-upload:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.expense-receipt-upload input:disabled {
+  cursor: not-allowed;
+}
+
+
+/* INFORMACIÓN DEL ARCHIVO */
+
+.expense-receipt-help {
+  color: var(--color-text-secondary);
+
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+
+/* DESCARGAR COMPROBANTE */
+
+.expense-receipt .ui-button {
+  width: 100%;
+  min-height: 46px;
+}
+
+
+/* MENSAJE DE ÉXITO */
+
+.expense-receipt-success {
+  margin-bottom: var(--space-md);
+  padding: var(--space-md);
+
+  border: 1px solid rgba(25, 135, 84, 0.2);
+  border-radius: var(--radius-md);
+
+  background: var(--color-success-soft);
+  color: var(--color-success);
+
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+  .consortium-expense-card--receipt {
+    padding: 20px 16px;
+  }
+
+  .expense-receipt-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .expense-receipt-header h3 {
+    font-size: 1rem;
+  }
+
+  .expense-receipt-header > strong {
+    font-size: 1.15rem;
+  }
+
+  .expense-receipt-upload {
+    font-size: 0.85rem;
+  }
+
+}
+
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .expense-receipt-upload {
+    transition: none;
+  }
+
+}
+
+/* =========================
+   INFORME ECONÓMICO PDF
+========================= */
+
+.economic-report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-bottom: var(--space-md);
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.economic-report-actions .ui-button {
+  width: 100%;
+  min-height: 48px;
+}
+
+.economic-report-actions small {
+  color: var(--color-text-secondary);
+
+  font-size: 0.8rem;
+  text-align: center;
+}

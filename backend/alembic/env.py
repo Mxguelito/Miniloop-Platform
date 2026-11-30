@@ -25,6 +25,7 @@ import models.pedido_item
 import models.comunicado
 import models.unidad
 import models.gasto
+import models.comprobante_gasto
 import models.ingreso
 import models.expensa
 import models.liquidacion

@@ -3,6 +3,9 @@ import { Link, useParams } from "react-router-dom";
 
 import {
   listarGastos,
+  obtenerConsorcio,
+  adjuntarComprobanteGasto,
+  descargarComprobanteGasto,
 } from "../../services/api";
 
 import type {
@@ -23,11 +26,23 @@ function GastosPage() {
   const [gastos, setGastos] =
     useState<Gasto[]>([]);
 
+  const [esAdministrador, setEsAdministrador] =
+    useState(false);
+
   const [cargando, setCargando] =
     useState(true);
 
   const [error, setError] =
     useState("");
+
+  const [errorComprobante, setErrorComprobante] =
+    useState("");
+
+  const [mensaje, setMensaje] =
+    useState("");
+
+  const [procesando, setProcesando] =
+    useState<number | null>(null);
 
 
   // =========================
@@ -37,9 +52,14 @@ function GastosPage() {
   useEffect(() => {
 
     const cargarGastos = async () => {
+
       try {
+
         setCargando(true);
         setError("");
+        setErrorComprobante("");
+        setMensaje("");
+        setEsAdministrador(false);
 
         const consorcioId = Number(id);
 
@@ -48,25 +68,159 @@ function GastosPage() {
           return;
         }
 
-        const data =
-          await listarGastos(consorcioId);
+        const [data, consorcio] =
+          await Promise.all([
+            listarGastos(consorcioId),
+            obtenerConsorcio(consorcioId),
+          ]);
 
         setGastos(data);
 
+        setEsAdministrador(
+          consorcio.rol === "ADMINISTRADOR"
+        );
+
       } catch (err) {
 
-        if (err instanceof Error) {
-          setError(err.message);
-        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No pudimos cargar los gastos"
+        );
 
       } finally {
+
         setCargando(false);
+
       }
     };
 
     cargarGastos();
 
   }, [id]);
+
+
+  // =========================
+  // ADJUNTAR COMPROBANTE
+  // =========================
+
+  const adjuntarComprobante = async (
+    gastoId: number,
+    archivo: File
+  ) => {
+
+    setErrorComprobante("");
+    setMensaje("");
+
+    const tiposPermitidos = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+    ];
+
+    if (!tiposPermitidos.includes(archivo.type)) {
+
+      setErrorComprobante(
+        "Solo se permiten archivos PDF, JPG y PNG"
+      );
+
+      return;
+    }
+
+    if (archivo.size > 5 * 1024 * 1024) {
+
+      setErrorComprobante(
+        "El archivo no puede superar los 5 MB"
+      );
+
+      return;
+    }
+
+    try {
+
+      setProcesando(gastoId);
+
+      await adjuntarComprobanteGasto(
+        Number(id),
+        gastoId,
+        archivo
+      );
+
+      setGastos((anteriores) =>
+        anteriores.map((gasto) =>
+          gasto.id === gastoId
+            ? {
+                ...gasto,
+                tiene_comprobante: true,
+              }
+            : gasto
+        )
+      );
+
+      setMensaje(
+        "Comprobante adjuntado correctamente"
+      );
+
+    } catch (err) {
+
+      setErrorComprobante(
+        err instanceof Error
+          ? err.message
+          : "No pudimos adjuntar el comprobante"
+      );
+
+    } finally {
+
+      setProcesando(null);
+
+    }
+  };
+
+
+  // =========================
+  // DESCARGAR COMPROBANTE
+  // =========================
+
+  const descargarComprobante = async (
+    gastoId: number
+  ) => {
+
+    try {
+
+      setProcesando(gastoId);
+      setErrorComprobante("");
+      setMensaje("");
+
+      await descargarComprobanteGasto(
+        Number(id),
+        gastoId
+      );
+
+    } catch (err) {
+
+      setErrorComprobante(
+        err instanceof Error
+          ? err.message
+          : "No pudimos descargar el comprobante"
+      );
+
+    } finally {
+
+      setProcesando(null);
+
+    }
+  };
+
+
+  // =========================
+  // FORMATO MONETARIO
+  // =========================
+
+  const formatearMonto = (monto: number) =>
+    new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: "ARS",
+    }).format(Number(monto));
 
 
   // =========================
@@ -85,11 +239,14 @@ function GastosPage() {
   // =========================
 
   if (cargando) {
+
     return (
       <PageContainer>
+
         <LoadingState
           message="Cargando gastos..."
         />
+
       </PageContainer>
     );
   }
@@ -100,6 +257,7 @@ function GastosPage() {
   // =========================
 
   return (
+
     <PageContainer>
 
       <section className="consortium-expenses-page">
@@ -111,14 +269,12 @@ function GastosPage() {
           ← Volver al consorcio
         </Link>
 
-
         <PageHeader
           title="Gastos"
           description={
-            "Consultá los gastos registrados del consorcio."
+            "Consultá los gastos registrados y sus comprobantes."
           }
         />
-
 
         {error && (
           <div className="error-message">
@@ -126,6 +282,23 @@ function GastosPage() {
           </div>
         )}
 
+        {errorComprobante && (
+          <div
+            className="error-message"
+            role="alert"
+          >
+            {errorComprobante}
+          </div>
+        )}
+
+        {mensaje && (
+          <div
+            className="expense-receipt-success"
+            role="status"
+          >
+            {mensaje}
+          </div>
+        )}
 
         {!error && gastos.length === 0 ? (
 
@@ -139,6 +312,7 @@ function GastosPage() {
         ) : !error && (
 
           <>
+
             <Card className="consortium-expenses-summary">
 
               <span>
@@ -146,11 +320,10 @@ function GastosPage() {
               </span>
 
               <strong>
-                ${totalGastos.toLocaleString("es-AR")}
+                {formatearMonto(totalGastos)}
               </strong>
 
             </Card>
-
 
             <div className="consortium-expenses-list">
 
@@ -158,34 +331,133 @@ function GastosPage() {
 
                 <Card
                   key={gasto.id}
-                  className="consortium-expense-card"
+                  className="consortium-expense-card consortium-expense-card--receipt"
                 >
 
-                  <div>
-                    <h3>
-                      {gasto.concepto}
-                    </h3>
+                  <div className="expense-receipt-header">
 
-                    <p>
-                      {new Date(
-                        `${gasto.fecha}T00:00:00`
-                      ).toLocaleDateString("es-AR")}
-                    </p>
+                    <div>
+
+                      <h3>
+                        {gasto.concepto}
+                      </h3>
+
+                      <p>
+                        {new Date(
+                          `${gasto.fecha}T00:00:00`
+                        ).toLocaleDateString("es-AR")}
+                      </p>
+
+                    </div>
+
+                    <strong>
+                      {formatearMonto(gasto.monto)}
+                    </strong>
+
                   </div>
 
 
-                  <strong>
-                    $
-                    {Number(
-                      gasto.monto
-                    ).toLocaleString("es-AR")}
-                  </strong>
+                  {/* =========================
+                      COMPROBANTE
+                  ========================= */}
+
+                  <div className="expense-receipt">
+
+                    {gasto.tiene_comprobante ? (
+
+                      <>
+
+                        <span className="expense-receipt-status expense-receipt-status--available">
+
+                          Comprobante disponible
+
+                        </span>
+
+                        <button
+                          type="button"
+                          className="ui-button ui-button--secondary"
+                          disabled={procesando !== null}
+                          onClick={() =>
+                            descargarComprobante(gasto.id)
+                          }
+                        >
+
+                          {procesando === gasto.id
+                            ? "Descargando..."
+                            : "Descargar comprobante"}
+
+                        </button>
+
+                      </>
+
+                    ) : (
+
+                      <>
+
+                        <span className="expense-receipt-status">
+
+                          Sin comprobante adjunto
+
+                        </span>
+
+                        {esAdministrador && (
+
+                          <>
+
+                            <label className="expense-receipt-upload">
+
+                              <span>
+                                {procesando === gasto.id
+                                  ? "Adjuntando..."
+                                  : "Adjuntar comprobante"}
+                              </span>
+
+                              <input
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                disabled={procesando !== null}
+                                onChange={(event) => {
+
+                                  const archivo =
+                                    event.target.files?.[0];
+
+                                  event.target.value = "";
+
+                                  if (archivo) {
+
+                                    void adjuntarComprobante(
+                                      gasto.id,
+                                      archivo
+                                    );
+
+                                  }
+                                }}
+                              />
+
+                            </label>
+
+                            <small className="expense-receipt-help">
+
+                              PDF, JPG o PNG · Máximo 5 MB
+
+                            </small>
+
+                          </>
+
+                        )}
+
+                      </>
+
+                    )}
+
+                  </div>
 
                 </Card>
 
               ))}
 
             </div>
+
           </>
 
         )}
@@ -193,6 +465,7 @@ function GastosPage() {
       </section>
 
     </PageContainer>
+
   );
 }
 

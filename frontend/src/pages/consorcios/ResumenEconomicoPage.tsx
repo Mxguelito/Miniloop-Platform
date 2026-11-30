@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import {
   obtenerResumenEconomico,
+  descargarInformeEconomico,
 } from "../../services/api";
 
 import type {
@@ -62,6 +63,12 @@ function ResumenEconomicoPage() {
   const [error, setError] =
     useState("");
 
+  const [descargando, setDescargando] =
+    useState(false);
+
+  const [errorDescarga, setErrorDescarga] =
+    useState("");
+
 
   // =========================
   // CARGAR RESUMEN
@@ -77,6 +84,7 @@ function ResumenEconomicoPage() {
 
         setCargando(true);
         setError("");
+        setErrorDescarga("");
 
         const consorcioId = Number(id);
 
@@ -121,6 +129,39 @@ function ResumenEconomicoPage() {
     };
 
   }, [id, mes, anio]);
+
+
+  // =========================
+  // DESCARGAR INFORME PDF
+  // =========================
+
+  const descargarInforme = async () => {
+
+    try {
+
+      setDescargando(true);
+      setErrorDescarga("");
+
+      await descargarInformeEconomico(
+        Number(id),
+        mes,
+        anio
+      );
+
+    } catch (err) {
+
+      setErrorDescarga(
+        err instanceof Error
+          ? err.message
+          : "No pudimos descargar el informe"
+      );
+
+    } finally {
+
+      setDescargando(false);
+
+    }
+  };
 
 
   // =========================
@@ -183,7 +224,9 @@ function ResumenEconomicoPage() {
 
           <>
 
-            {/* RESUMEN ACUMULADO */}
+            {/* =========================
+                RESUMEN ACUMULADO
+            ========================= */}
 
             <div className="consortium-summary-grid">
 
@@ -228,7 +271,9 @@ function ResumenEconomicoPage() {
             </div>
 
 
-            {/* EVOLUCIÓN ECONÓMICA */}
+            {/* =========================
+                EVOLUCIÓN ECONÓMICA
+            ========================= */}
 
             <Card className="economic-chart-card">
 
@@ -344,12 +389,16 @@ function ResumenEconomicoPage() {
 
                       <small>
                         Ingresos:{" "}
-                        {formatearDinero(periodo.ingresos)}
+                        {formatearDinero(
+                          periodo.ingresos
+                        )}
                       </small>
 
                       <small>
                         Gastos:{" "}
-                        {formatearDinero(periodo.gastos)}
+                        {formatearDinero(
+                          periodo.gastos
+                        )}
                       </small>
 
                       <strong
@@ -379,7 +428,9 @@ function ResumenEconomicoPage() {
         )}
 
 
-        {/* RECAUDACIÓN MENSUAL */}
+        {/* =========================
+            RECAUDACIÓN MENSUAL
+        ========================= */}
 
         <Card className="economic-collection-card">
 
@@ -395,11 +446,14 @@ function ResumenEconomicoPage() {
           </div>
 
 
+          {/* SELECTOR DE PERÍODO */}
+
           <div className="economic-period-selector">
 
             <select
               aria-label="Mes"
               value={mes}
+              disabled={descargando}
               onChange={(event) =>
                 setMes(Number(event.target.value))
               }
@@ -422,6 +476,7 @@ function ResumenEconomicoPage() {
             <select
               aria-label="Año"
               value={anio}
+              disabled={descargando}
               onChange={(event) =>
                 setAnio(Number(event.target.value))
               }
@@ -442,6 +497,55 @@ function ResumenEconomicoPage() {
 
           </div>
 
+
+          {/* =========================
+              INFORME ECONÓMICO PDF
+          ========================= */}
+
+          <div className="economic-report-actions">
+
+            <button
+              type="button"
+              className="ui-button ui-button--secondary"
+              disabled={
+                descargando ||
+                cargando ||
+                !!error ||
+                !resumen
+              }
+              onClick={descargarInforme}
+            >
+
+              {descargando
+                ? "Generando informe..."
+                : "Descargar informe PDF"}
+
+            </button>
+
+            <small>
+
+              Informe económico de{" "}
+              {MESES[mes - 1]} {anio}
+
+            </small>
+
+            {errorDescarga && (
+
+              <div
+                className="error-message"
+                role="alert"
+              >
+                {errorDescarga}
+              </div>
+
+            )}
+
+          </div>
+
+
+          {/* =========================
+              ESTADO DE RECAUDACIÓN
+          ========================= */}
 
           {cargando ? (
 
@@ -501,6 +605,8 @@ function ResumenEconomicoPage() {
                   </div>
 
 
+                  {/* DETALLE DE RECAUDACIÓN */}
+
                   <div className="economic-collection-details">
 
                     <div>
@@ -543,6 +649,8 @@ function ResumenEconomicoPage() {
 
                   </div>
 
+
+                  {/* ESTADO DE LAS UNIDADES */}
 
                   <div className="economic-units-grid">
 
