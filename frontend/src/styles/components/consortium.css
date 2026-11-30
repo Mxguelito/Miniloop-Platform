@@ -4050,3 +4050,453 @@
     flex-direction: column;
   }
 }
+
+/* =========================
+   DASHBOARD ECONÓMICO
+========================= */
+
+.consortium-summary-page {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+
+/* =========================
+   TARJETAS ECONÓMICAS
+========================= */
+
+.economic-chart-card,
+.economic-collection-card {
+  display: grid;
+  gap: var(--space-lg);
+
+  min-width: 0;
+  padding: 28px;
+
+  background: var(--color-surface);
+
+  border: 2px solid rgba(55, 190, 85, 0.18);
+  border-radius: 26px;
+
+  box-shadow:
+    0 8px 0 rgba(20, 110, 45, 0.14),
+    0 18px 32px rgba(8, 3, 35, 0.12);
+}
+
+
+/* =========================
+   ENCABEZADOS
+========================= */
+
+.economic-section-header {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.economic-section-header h2 {
+  margin: 0;
+
+  color: var(--color-text);
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.economic-section-header p {
+  margin: 0;
+
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+
+/* =========================
+   LEYENDA DEL GRÁFICO
+========================= */
+
+.economic-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+
+.economic-chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.economic-dot {
+  display: inline-block;
+
+  width: 12px;
+  height: 12px;
+
+  border-radius: 4px;
+}
+
+.economic-dot--income {
+  background: var(--color-success);
+}
+
+.economic-dot--expense {
+  background: var(--color-danger);
+}
+
+
+/* =========================
+   GRÁFICO ECONÓMICO
+========================= */
+
+.economic-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-md);
+
+  padding: var(--space-md) 0;
+}
+
+.economic-chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.economic-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+
+  width: 100%;
+  height: 190px;
+
+  border-bottom: 1px solid var(--color-border);
+
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    var(--color-border) calc(25% - 1px),
+    var(--color-border) 25%
+  );
+}
+
+.economic-bar {
+  width: 34%;
+  max-width: 34px;
+
+  border-radius: 7px 7px 0 0;
+
+  transition:
+    height 0.3s ease,
+    opacity 0.2s ease;
+}
+
+.economic-bar:hover {
+  opacity: 0.75;
+}
+
+.economic-bar--income {
+  background: var(--color-success);
+}
+
+.economic-bar--expense {
+  background: var(--color-danger);
+}
+
+.economic-chart-label {
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.economic-chart-column small {
+  color: var(--color-text-secondary);
+  font-size: 0.7rem;
+}
+
+
+/* =========================
+   HISTORIAL ECONÓMICO
+========================= */
+
+.economic-history-list {
+  display: grid;
+}
+
+.economic-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+
+  padding: var(--space-md) 0;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.economic-history-row > span {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.economic-history-values {
+  display: grid;
+  gap: 4px;
+
+  text-align: right;
+}
+
+.economic-history-values small {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+
+.economic-history-values strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.economic-result--positive {
+  color: var(--color-success);
+}
+
+.economic-result--negative {
+  color: var(--color-danger);
+}
+
+
+/* =========================
+   SELECTOR DE PERÍODO
+========================= */
+
+.economic-period-selector {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-sm);
+}
+
+.economic-period-selector select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+
+  padding: 0 var(--space-md);
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.economic-period-selector select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+/* =========================
+   PROGRESO DE RECAUDACIÓN
+========================= */
+
+.economic-collection-progress {
+  display: grid;
+  gap: var(--space-sm);
+
+  padding: var(--space-lg);
+
+  background: var(--color-success-soft);
+  border-radius: var(--radius-lg);
+}
+
+.economic-collection-progress > span {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.economic-collection-progress > strong {
+  color: var(--color-success);
+
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.economic-progress-track {
+  width: 100%;
+  height: 14px;
+
+  overflow: hidden;
+
+  background: rgba(25, 135, 84, 0.15);
+  border-radius: 999px;
+}
+
+.economic-progress-fill {
+  height: 100%;
+
+  background: var(--color-success);
+  border-radius: 999px;
+
+  transition: width 0.35s ease;
+}
+
+
+/* =========================
+   DETALLE DE RECAUDACIÓN
+========================= */
+
+.economic-collection-details {
+  display: grid;
+}
+
+.economic-collection-details > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+
+  padding: var(--space-md) 0;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.economic-collection-details span {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.economic-collection-details strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   ESTADO DE LAS UNIDADES
+========================= */
+
+.economic-units-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.economic-units-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-md) var(--space-xs);
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.economic-units-grid strong {
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.economic-units-grid span {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 600px) {
+
+  .economic-chart-card,
+  .economic-collection-card {
+    padding: 20px 16px;
+    gap: var(--space-md);
+  }
+
+  .economic-section-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .economic-chart {
+    gap: 6px;
+  }
+
+  .economic-chart-bars {
+    height: 145px;
+    gap: 3px;
+  }
+
+  .economic-bar {
+    border-radius: 4px 4px 0 0;
+  }
+
+  .economic-chart-label {
+    font-size: 0.75rem;
+  }
+
+  .economic-history-row {
+    gap: var(--space-xs);
+  }
+
+  .economic-history-row > span {
+    font-size: 0.8rem;
+  }
+
+  .economic-history-values small {
+    font-size: 0.75rem;
+  }
+
+  .economic-collection-progress {
+    padding: var(--space-md);
+  }
+
+  .economic-collection-details strong {
+    font-size: 0.95rem;
+  }
+
+  .economic-units-grid {
+    gap: 6px;
+  }
+
+  .economic-units-grid strong {
+    font-size: 1.5rem;
+  }
+
+  .economic-units-grid span {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .economic-bar,
+  .economic-progress-fill {
+    transition: none;
+  }
+}

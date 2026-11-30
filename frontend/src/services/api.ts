@@ -1381,18 +1381,58 @@ export async function listarIngresos(
 
 
 // =========================
+// RECAUDACIÓN MENSUAL
+// =========================
+
+export interface RecaudacionMensual {
+  mes: number;
+  anio: number;
+
+  total_liquidado: string;
+  total_recaudado: string;
+  total_pendiente: string;
+
+  porcentaje_recaudado: string;
+
+  unidades_totales: number;
+  unidades_pagadas: number;
+  unidades_pendientes: number;
+}
+
+
+// =========================
+// HISTORIAL ECONÓMICO
+// =========================
+
+export interface HistorialEconomicoMensual {
+  mes: number;
+  anio: number;
+
+  ingresos: string;
+  gastos: string;
+  resultado: string;
+}
+
+
+// =========================
 // RESUMEN ECONÓMICO
 // =========================
 
 export interface ResumenEconomico {
-  total_ingresos: number;
-  total_gastos: number;
-  saldo: number;
+  total_ingresos: string;
+  total_gastos: string;
+  saldo: string;
+
+  recaudacion: RecaudacionMensual | null;
+
+  historial: HistorialEconomicoMensual[];
 }
 
 
 export async function obtenerResumenEconomico(
-  consorcioId: number
+  consorcioId: number,
+  mes?: number,
+  anio?: number
 ): Promise<ResumenEconomico> {
 
   const token = localStorage.getItem(
@@ -1405,8 +1445,24 @@ export async function obtenerResumenEconomico(
     );
   }
 
+  const parametros = new URLSearchParams();
+
+  if (mes !== undefined) {
+    parametros.set("mes", String(mes));
+  }
+
+  if (anio !== undefined) {
+    parametros.set("anio", String(anio));
+  }
+
+  const query = parametros.toString();
+
+  const url =
+    `${API_URL}/consorcios/${consorcioId}/resumen-economico` +
+    (query ? `?${query}` : "");
+
   const response = await fetch(
-    `${API_URL}/consorcios/${consorcioId}/resumen-economico`,
+    url,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -1418,8 +1474,10 @@ export async function obtenerResumenEconomico(
     const error = await response.json();
 
     throw new Error(
-      error.detail ||
-      "No pudimos obtener el resumen económico"
+      obtenerMensajeError(
+        error,
+        "No pudimos obtener el resumen económico"
+      )
     );
   }
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -24,6 +24,8 @@ router = APIRouter(
 )
 def obtener_resumen_economico(
     consorcio_id: int,
+    mes: int | None = Query(default=None, ge=1, le=12),
+    anio: int | None = Query(default=None, ge=1, le=9999),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
@@ -31,5 +33,7 @@ def obtener_resumen_economico(
 
     return service.obtener(
         consorcio_id=consorcio_id,
-        usuario=usuario
+        usuario=usuario,
+        mes=mes,
+        anio=anio
     )

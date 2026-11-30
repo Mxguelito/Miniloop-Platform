@@ -1,9 +1,8 @@
-
 from datetime import date
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import extract, func
 
 from models.ingreso import Ingreso
 
@@ -86,3 +85,29 @@ class IngresoRepository:
         )
 
         return total
+
+    # =========================
+    # TOTAL DE INGRESOS POR PERÍODO
+    # =========================
+
+    def obtener_total_por_periodo(
+        self,
+        consorcio_id: int,
+        mes: int,
+        anio: int
+    ) -> Decimal:
+
+        return (
+            self.db.query(
+                func.coalesce(
+                    func.sum(Ingreso.monto),
+                    0
+                )
+            )
+            .filter(
+                Ingreso.consorcio_id == consorcio_id,
+                extract("month", Ingreso.fecha) == mes,
+                extract("year", Ingreso.fecha) == anio
+            )
+            .scalar()
+        )
