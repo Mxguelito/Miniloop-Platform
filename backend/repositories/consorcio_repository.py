@@ -175,14 +175,15 @@ class ConsorcioRepository:
         return relacion is not None
 
 
-    # =========================
+       # =========================
     # AGREGAR MIEMBRO
     # =========================
 
     def agregar_miembro(
         self,
         consorcio_id: int,
-        usuario_id: int
+        usuario_id: int,
+        confirmar: bool = True
     ) -> UsuarioConsorcio:
 
         relacion = UsuarioConsorcio(
@@ -192,11 +193,14 @@ class ConsorcioRepository:
         )
 
         self.db.add(relacion)
-        self.db.commit()
-        self.db.refresh(relacion)
+
+        if confirmar:
+            self.db.commit()
+            self.db.refresh(relacion)
+        else:
+            self.db.flush()
 
         return relacion
-
 
 
        # =========================

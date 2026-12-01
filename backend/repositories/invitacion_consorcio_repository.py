@@ -9,7 +9,7 @@ class InvitacionConsorcioRepository:
         self.db = db
 
     # =========================
-    # CREAR INVITACIÓN
+    # CREAR INVITACION
     # =========================
 
     def crear(
@@ -33,21 +33,26 @@ class InvitacionConsorcioRepository:
         return invitacion
 
     # =========================
-    # BUSCAR POR CÓDIGO
+    # BUSCAR POR CODIGO
     # =========================
 
     def buscar_por_codigo(
         self,
-        codigo: str
+        codigo: str,
+        bloquear: bool = False
     ) -> InvitacionConsorcio | None:
 
-        return (
+        consulta = (
             self.db.query(InvitacionConsorcio)
             .filter(
                 InvitacionConsorcio.codigo == codigo
             )
-            .first()
         )
+
+        if bloquear:
+            consulta = consulta.with_for_update()
+
+        return consulta.first()
 
     # =========================
     # MARCAR COMO USADA
@@ -55,12 +60,16 @@ class InvitacionConsorcioRepository:
 
     def marcar_como_usada(
         self,
-        invitacion: InvitacionConsorcio
+        invitacion: InvitacionConsorcio,
+        confirmar: bool = True
     ) -> InvitacionConsorcio:
 
         invitacion.estado = "USADA"
 
-        self.db.commit()
-        self.db.refresh(invitacion)
+        if confirmar:
+            self.db.commit()
+            self.db.refresh(invitacion)
+        else:
+            self.db.flush()
 
         return invitacion

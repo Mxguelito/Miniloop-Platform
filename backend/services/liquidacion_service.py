@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from models.liquidacion import Liquidacion
@@ -25,6 +26,7 @@ from schemas.liquidacion import LiquidacionCreate
 class LiquidacionService:
 
     def __init__(self, db: Session):
+
         self.db = db
 
         self.consorcio_repository = (
@@ -67,6 +69,7 @@ class LiquidacionService:
         )
 
         if not es_administrador:
+
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(
@@ -89,6 +92,7 @@ class LiquidacionService:
         )
 
         if existente:
+
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=(
@@ -111,6 +115,7 @@ class LiquidacionService:
         )
 
         if not expensas:
+
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
@@ -151,22 +156,62 @@ class LiquidacionService:
             # =========================
 
             for expensa in expensas:
+
                 expensa.liquidacion_id = (
                     liquidacion.id
                 )
 
             # =========================
-            # 7. GUARDAR
+            # 7. GUARDAR TRANSACCIÓN
             # =========================
 
             self.db.commit()
-            self.db.refresh(liquidacion)
 
-            return liquidacion
+        # =========================
+        # 8. CONFLICTOS DE INTEGRIDAD
+        # =========================
+
+        except IntegrityError as error:
+
+            self.db.rollback()
+
+            diagnostico = getattr(
+                error.orig,
+                "diag",
+                None
+            )
+
+            restriccion = getattr(
+                diagnostico,
+                "constraint_name",
+                None
+            )
+
+            if restriccion == "uq_liquidacion_periodo":
+
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        "Ya existe una liquidación "
+                        "para ese período"
+                    )
+                ) from error
+
+            raise
+
+        # =========================
+        # 9. OTROS ERRORES
+        # =========================
 
         except Exception:
+
             self.db.rollback()
+
             raise
+
+        self.db.refresh(liquidacion)
+
+        return liquidacion
 
     # =========================
     # LISTAR LIQUIDACIONES
@@ -191,6 +236,7 @@ class LiquidacionService:
         )
 
         if not es_miembro:
+
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(
@@ -234,6 +280,7 @@ class LiquidacionService:
         )
 
         if not es_miembro:
+
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=(
@@ -257,6 +304,7 @@ class LiquidacionService:
             not liquidacion
             or liquidacion.consorcio_id != consorcio_id
         ):
+
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Liquidación no encontrada"
@@ -272,24 +320,38 @@ class LiquidacionService:
                 liquidacion_id
             )
         )
-        print("================================")
-        print("LIQUIDACION:", liquidacion_id)
-        print("CANTIDAD EXPENSAS:", len(expensas))
 
-        for expensa in expensas:
-         print(
-        "EXPENSA:",
-        expensa.id,
-        "UNIDAD:",
-        expensa.unidad_id,
-        "MONTO:",
-        expensa.monto
-          )
+        # =========================
+        # 4. PRIVACIDAD ECONÓMICA
+        # =========================
 
-        print("================================")
+        es_administrador = (
+            self.consorcio_repository
+            .es_administrador(
+                consorcio_id,
+                usuario.id
+            )
+        )
 
-              # =========================
-        # 4. ARMAR DETALLE
+        if not es_administrador:
+
+            unidad_usuario_id = (
+                self.consorcio_repository
+                .obtener_unidad_usuario(
+                    consorcio_id,
+                    usuario.id
+                )
+            )
+
+            expensas = [
+                expensa
+                for expensa in expensas
+                if unidad_usuario_id is not None
+                and expensa.unidad_id == unidad_usuario_id
+            ]
+
+        # =========================
+        # 5. ARMAR DETALLE
         # =========================
 
         expensas_detalle = []
@@ -304,30 +366,36 @@ class LiquidacionService:
             )
 
             expensas_detalle.append({
-                "id": expensa.id,
+
+                "id":
+                    expensa.id,
+
                 "liquidacion_id":
                     expensa.liquidacion_id,
+
                 "unidad_id":
                     expensa.unidad_id,
+
                 "unidad_identificador":
                     unidad.identificador
                     if unidad
                     else "Unidad",
-                
 
-                # El período pertenece
-                # a la liquidación
                 "mes":
                     liquidacion.mes,
+
                 "anio":
                     liquidacion.anio,
 
                 "monto":
                     expensa.monto,
+
                 "estado":
                     expensa.estado,
-                    "fecha_pago":
-    expensa.fecha_pago,
+
+                "fecha_pago":
+                    expensa.fecha_pago,
+
             })
 
         return liquidacion, expensas_detalle

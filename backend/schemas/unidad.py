@@ -1,13 +1,19 @@
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class UnidadCreate(BaseModel):
-    identificador: str = Field(
-        min_length=1,
-        max_length=50
-    )
+
+    identificador: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=50
+        )
+    ]
 
     metros_cuadrados: Decimal | None = Field(
         default=None,
@@ -16,6 +22,7 @@ class UnidadCreate(BaseModel):
 
 
 class UnidadResponse(BaseModel):
+
     id: int
     consorcio_id: int
     identificador: str

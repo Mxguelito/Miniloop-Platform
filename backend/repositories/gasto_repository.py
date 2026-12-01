@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
-from sqlalchemy import extract,func
 
+from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
 from models.gasto import Gasto
@@ -10,7 +10,12 @@ from models.gasto import Gasto
 class GastoRepository:
 
     def __init__(self, db: Session):
+
         self.db = db
+
+    # =========================
+    # CREAR GASTO
+    # =========================
 
     def crear(
         self,
@@ -27,11 +32,25 @@ class GastoRepository:
             fecha=fecha
         )
 
-        self.db.add(gasto)
-        self.db.commit()
+        try:
+
+            self.db.add(gasto)
+
+            self.db.commit()
+
+        except Exception:
+
+            self.db.rollback()
+
+            raise
+
         self.db.refresh(gasto)
 
         return gasto
+
+    # =========================
+    # LISTAR GASTOS
+    # =========================
 
     def listar_por_consorcio(
         self,
@@ -48,49 +67,49 @@ class GastoRepository:
         )
 
     # =========================
-# TOTAL DE GASTOS
-# =========================
+    # TOTAL DE GASTOS
+    # =========================
 
     def obtener_total(
-     self,
-    consorcio_id: int
+        self,
+        consorcio_id: int
     ):
-     total = (
-        self.db.query(
-            func.coalesce(
-                func.sum(Gasto.monto),
-                0
-            )
-        )
-        .filter(
-            Gasto.consorcio_id == consorcio_id
-        )
-        .scalar()
-    )
 
-     return total
+        return (
+            self.db.query(
+                func.coalesce(
+                    func.sum(Gasto.monto),
+                    0
+                )
+            )
+            .filter(
+                Gasto.consorcio_id == consorcio_id
+            )
+            .scalar()
+        )
 
     # =========================
-# TOTAL DE GASTOS POR PERÍODO
-# =========================
+    # TOTAL DE GASTOS POR PERIODO
+    # =========================
 
     def obtener_total_por_periodo(
-    self,
-    consorcio_id: int,
-    mes: int,
-    anio: int
-):
-     return (
-        self.db.query(
-            func.coalesce(
-                func.sum(Gasto.monto),
-                0
+        self,
+        consorcio_id: int,
+        mes: int,
+        anio: int
+    ):
+
+        return (
+            self.db.query(
+                func.coalesce(
+                    func.sum(Gasto.monto),
+                    0
+                )
             )
+            .filter(
+                Gasto.consorcio_id == consorcio_id,
+                extract("month", Gasto.fecha) == mes,
+                extract("year", Gasto.fecha) == anio
+            )
+            .scalar()
         )
-        .filter(
-            Gasto.consorcio_id == consorcio_id,
-            extract("month", Gasto.fecha) == mes,
-            extract("year", Gasto.fecha) == anio
-        )
-        .scalar()
-    )

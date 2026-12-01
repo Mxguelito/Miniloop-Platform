@@ -6,6 +6,7 @@ from models.comunicado import Comunicado
 class ComunicadoRepository:
 
     def __init__(self, db: Session):
+
         self.db = db
 
     # =========================
@@ -27,8 +28,18 @@ class ComunicadoRepository:
             mensaje=mensaje
         )
 
-        self.db.add(comunicado)
-        self.db.commit()
+        try:
+
+            self.db.add(comunicado)
+
+            self.db.commit()
+
+        except Exception:
+
+            self.db.rollback()
+
+            raise
+
         self.db.refresh(comunicado)
 
         return comunicado

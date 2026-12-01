@@ -53,10 +53,15 @@ function LiquidacionDetallePage() {
 
   useEffect(() => {
 
+    let activo = true;
+
     const cargarDetalle = async () => {
+
       try {
 
+        setCargando(true);
         setError("");
+        setLiquidacion(null);
 
         const consorcioId = Number(id);
 
@@ -64,41 +69,54 @@ function LiquidacionDetallePage() {
           Number(liquidacionId);
 
         if (
-          !consorcioId ||
-          !liquidacionNumero
+          !Number.isInteger(consorcioId) ||
+          consorcioId <= 0 ||
+          !Number.isInteger(liquidacionNumero) ||
+          liquidacionNumero <= 0
         ) {
-          setError(
-            "Liquidación inválida"
-          );
+
+          setError("Liquidación inválida");
 
           return;
         }
 
-       const data =
-  await obtenerDetalleLiquidacion(
-    consorcioId,
-    liquidacionNumero
-  );
+        const data =
+          await obtenerDetalleLiquidacion(
+            consorcioId,
+            liquidacionNumero
+          );
 
-console.log("DETALLE:", data);
-console.log("EXPENSAS:", data.expensas);
-
-setLiquidacion(data);
+        if (activo) {
+          setLiquidacion(data);
+        }
 
       } catch (err) {
 
-        if (err instanceof Error) {
-          setError(err.message);
+        if (activo) {
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "No se pudo cargar la liquidación"
+          );
+
         }
 
       } finally {
 
-        setCargando(false);
+        if (activo) {
+          setCargando(false);
+        }
 
       }
+
     };
 
     cargarDetalle();
+
+    return () => {
+      activo = false;
+    };
 
   }, [id, liquidacionId]);
 
@@ -108,7 +126,9 @@ setLiquidacion(data);
   // =========================
 
   if (cargando) {
+
     return (
+
       <PageContainer>
 
         <LoadingState
@@ -116,7 +136,9 @@ setLiquidacion(data);
         />
 
       </PageContainer>
+
     );
+
   }
 
 
@@ -125,7 +147,9 @@ setLiquidacion(data);
   // =========================
 
   if (error || !liquidacion) {
+
     return (
+
       <PageContainer>
 
         <Link
@@ -135,17 +159,30 @@ setLiquidacion(data);
           ← Volver a liquidaciones
         </Link>
 
-        <div className="error-message">
+        <div
+          className="error-message"
+          role="alert"
+        >
           {error || "Liquidación no encontrada"}
         </div>
 
       </PageContainer>
+
     );
+
   }
 
 
   // =========================
-  // TOTALES
+  // TOTAL GENERAL
+  // =========================
+
+  const totalLiquidado =
+    Number(liquidacion.total_gastos);
+
+
+  // =========================
+  // TOTALES VISIBLES
   // =========================
 
   const totalExpensas =
@@ -171,6 +208,10 @@ setLiquidacion(data);
     totalExpensas - totalCobrado;
 
 
+  // =========================
+  // FORMATO MONETARIO
+  // =========================
+
   const formatearMoneda = (
     monto: number
   ) => {
@@ -191,6 +232,7 @@ setLiquidacion(data);
   // =========================
 
   return (
+
     <PageContainer>
 
       <section className="consortium-liquidation-detail-page">
@@ -214,7 +256,7 @@ setLiquidacion(data);
 
 
         {/* =========================
-            RESUMEN
+            RESUMEN ECONOMICO
         ========================= */}
 
         <div className="consortium-liquidation-summary-grid">
@@ -222,13 +264,11 @@ setLiquidacion(data);
           <Card className="consortium-liquidation-summary-card">
 
             <span>
-              Total expensas
+              Total liquidado del consorcio
             </span>
 
             <strong>
-              {formatearMoneda(
-                totalExpensas
-              )}
+              {formatearMoneda(totalLiquidado)}
             </strong>
 
           </Card>
@@ -237,13 +277,11 @@ setLiquidacion(data);
           <Card className="consortium-liquidation-summary-card">
 
             <span>
-              Total cobrado
+              Expensas consultadas
             </span>
 
             <strong>
-              {formatearMoneda(
-                totalCobrado
-              )}
+              {formatearMoneda(totalExpensas)}
             </strong>
 
           </Card>
@@ -252,13 +290,24 @@ setLiquidacion(data);
           <Card className="consortium-liquidation-summary-card">
 
             <span>
-              Total pendiente
+              Importe pagado
             </span>
 
             <strong>
-              {formatearMoneda(
-                totalPendiente
-              )}
+              {formatearMoneda(totalCobrado)}
+            </strong>
+
+          </Card>
+
+
+          <Card className="consortium-liquidation-summary-card">
+
+            <span>
+              Importe pendiente
+            </span>
+
+            <strong>
+              {formatearMoneda(totalPendiente)}
             </strong>
 
           </Card>
@@ -267,7 +316,7 @@ setLiquidacion(data);
 
 
         {/* =========================
-            ESTADO LIQUIDACIÓN
+            ESTADO LIQUIDACION
         ========================= */}
 
         <Card className="consortium-liquidation-detail-summary">
@@ -298,71 +347,90 @@ setLiquidacion(data);
           </h2>
 
           <p>
-            Estado de pago de cada unidad
-            para este período.
+            Detalle de las expensas disponibles
+            según tus permisos. Los importes
+            pagados y pendientes corresponden
+            a las expensas consultadas.
           </p>
 
 
-          <div className="consortium-liquidation-expenses__list">
+          {liquidacion.expensas.length === 0 ? (
 
-            {liquidacion.expensas.map(
-              (expensa) => (
+            <Card>
 
-                <Card
-                  key={expensa.id}
-                  className="consortium-expense-card"
-                >
+              <p>
+                No hay expensas disponibles
+                para consultar.
+              </p>
 
-                  <div>
+            </Card>
 
-                    <span>
-                      Unidad
-                    </span>
+          ) : (
 
-                    <h3>
-                      {expensa.unidad_identificador}
-                    </h3>
+            <div className="consortium-liquidation-expenses__list">
 
-                  </div>
+              {liquidacion.expensas.map(
+                (expensa) => (
 
+                  <Card
+                    key={expensa.id}
+                    className="consortium-expense-card"
+                  >
 
-                  <div>
+                    <div>
 
-                    <span>
-                      Expensa
-                    </span>
+                      <span>
+                        Unidad
+                      </span>
 
-                    <strong>
-                      {formatearMoneda(
-                        Number(expensa.monto)
-                      )}
-                    </strong>
+                      <h3>
+                        {expensa.unidad_identificador}
+                      </h3>
 
-                  </div>
+                    </div>
 
 
-                  <StatusBadge
-                    status={expensa.estado}
-                    label={
-                      expensa.estado === "PENDIENTE"
-                        ? "Pendiente de pago"
-                        : undefined
-                    }
-                  />
+                    <div>
 
-                </Card>
+                      <span>
+                        Expensa
+                      </span>
 
-              )
-            )}
+                      <strong>
+                        {formatearMoneda(
+                          Number(expensa.monto)
+                        )}
+                      </strong>
 
-          </div>
+                    </div>
+
+
+                    <StatusBadge
+                      status={expensa.estado}
+                      label={
+                        expensa.estado === "PENDIENTE"
+                          ? "Pendiente de pago"
+                          : undefined
+                      }
+                    />
+
+                  </Card>
+
+                )
+              )}
+
+            </div>
+
+          )}
 
         </section>
 
       </section>
 
     </PageContainer>
+
   );
+
 }
 
 

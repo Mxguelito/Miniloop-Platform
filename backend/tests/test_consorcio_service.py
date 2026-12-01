@@ -1,0 +1,360 @@
+from unittest.mock import MagicMock
+
+import pytest
+from fastapi import HTTPException
+
+from services.consorcio_service import ConsorcioService
+from schemas.consorcio import ConsorcioCreate
+
+
+# =========================
+# FIXTURE
+# =========================
+
+@pytest.fixture
+def escenario():
+
+    db = MagicMock()
+
+    service = ConsorcioService(db)
+
+    service.repository = MagicMock()
+    service.unidad_repository = MagicMock()
+
+    usuario = MagicMock()
+    usuario.id = 1
+
+    consorcio = MagicMock()
+    consorcio.id = 10
+    consorcio.nombre = "Consorcio Central"
+    consorcio.direccion = "Manzana 5"
+    consorcio.estado = "ACTIVO"
+
+    unidad = MagicMock()
+    unidad.id = 20
+    unidad.consorcio_id = 10
+
+    relacion = MagicMock()
+    relacion.usuario_id = 2
+    relacion.consorcio_id = 10
+    relacion.unidad_id = 20
+
+    service.repository.crear.return_value = consorcio
+
+    service.repository.listar_por_usuario.return_value = [
+        consorcio
+    ]
+
+    service.repository.buscar_para_usuario.return_value = (
+        consorcio
+    )
+
+    service.repository.obtener_rol_usuario.return_value = (
+        "ADMINISTRADOR"
+    )
+
+    service.repository.es_administrador.return_value = True
+
+    service.repository.asignar_unidad.return_value = relacion
+
+    service.unidad_repository.listar_por_consorcio.return_value = [
+        unidad
+    ]
+
+    return service, usuario, consorcio
+
+
+# =========================
+# CP-CON-01
+# CREAR CONSORCIO
+# =========================
+
+def test_crear_consorcio(escenario):
+
+    service, usuario, consorcio = escenario
+
+    data = ConsorcioCreate(
+        nombre="Consorcio Central",
+        direccion="Manzana 5"
+    )
+
+    resultado = service.crear(
+        data,
+        usuario
+    )
+
+    assert resultado == consorcio
+
+    service.repository.crear.assert_called_once_with(
+        nombre="Consorcio Central",
+        direccion="Manzana 5",
+        usuario_id=1
+    )
+
+
+# =========================
+# CP-CON-02
+# LISTAR MIS CONSORCIOS
+# =========================
+
+def test_listar_mis_consorcios(escenario):
+
+    service, usuario, consorcio = escenario
+
+    resultado = service.listar_del_usuario(
+        usuario
+    )
+
+    assert resultado == [consorcio]
+
+    service.repository.listar_por_usuario.assert_called_once_with(
+        usuario.id
+    )
+
+
+# =========================
+# CP-CON-03
+# USUARIO SIN CONSORCIOS
+# =========================
+
+def test_usuario_sin_consorcios(escenario):
+
+    service, usuario, _ = escenario
+
+    service.repository.listar_por_usuario.return_value = []
+
+    resultado = service.listar_del_usuario(
+        usuario
+    )
+
+    assert resultado == []
+
+
+# =========================
+# CP-CON-04
+# CONSULTAR CONSORCIO
+# =========================
+
+@pytest.mark.parametrize(
+    "rol",
+    [
+        "ADMINISTRADOR",
+        "MIEMBRO"
+    ]
+)
+def test_consultar_consorcio(escenario, rol):
+
+    service, usuario, _ = escenario
+
+    service.repository.obtener_rol_usuario.return_value = rol
+
+    resultado = service.obtener_del_usuario(
+        10,
+        usuario
+    )
+
+    assert resultado == {
+        "id": 10,
+        "nombre": "Consorcio Central",
+        "direccion": "Manzana 5",
+        "estado": "ACTIVO",
+        "rol": rol
+    }
+
+    service.repository.buscar_para_usuario.assert_called_once_with(
+        10,
+        usuario.id
+    )
+
+
+# =========================
+# CP-CON-05
+# USUARIO EXTERNO
+# =========================
+
+def test_usuario_externo_no_consulta(escenario):
+
+    service, usuario, _ = escenario
+
+    service.repository.buscar_para_usuario.return_value = None
+
+    with pytest.raises(HTTPException) as error:
+
+        service.obtener_del_usuario(
+            10,
+            usuario
+        )
+
+    assert error.value.status_code == 404
+
+    service.repository.obtener_rol_usuario.assert_not_called()
+
+
+# =========================
+# CP-CON-06
+# LISTAR MIEMBROS
+# =========================
+
+def test_listar_miembros(escenario):
+
+    service, usuario, _ = escenario
+
+    miembro = MagicMock()
+
+    miembro.id = 2
+    miembro.nombre = "Vecino de prueba"
+    miembro.email = "vecino@example.com"
+
+    service.repository.listar_miembros.return_value = [
+        (miembro, "MIEMBRO", 20)
+    ]
+
+    resultado = service.listar_miembros(
+        10,
+        usuario
+    )
+
+    assert resultado == [
+        {
+            "id": 2,
+            "nombre": "Vecino de prueba",
+            "email": "vecino@example.com",
+            "rol": "MIEMBRO",
+            "unidad_id": 20
+        }
+    ]
+
+    service.repository.listar_miembros.assert_called_once_with(
+        10
+    )
+
+
+# =========================
+# CP-CON-07
+# EXTERNO NO LISTA MIEMBROS
+# =========================
+
+def test_externo_no_lista_miembros(escenario):
+
+    service, usuario, _ = escenario
+
+    service.repository.buscar_para_usuario.return_value = None
+
+    with pytest.raises(HTTPException) as error:
+
+        service.listar_miembros(
+            10,
+            usuario
+        )
+
+    assert error.value.status_code == 404
+
+    service.repository.listar_miembros.assert_not_called()
+
+
+# =========================
+# CP-CON-08
+# ASIGNAR UNIDAD
+# =========================
+
+def test_administrador_asigna_unidad(escenario):
+
+    service, usuario, _ = escenario
+
+    resultado = service.asignar_unidad(
+        consorcio_id=10,
+        usuario_id=2,
+        unidad_id=20,
+        usuario=usuario
+    )
+
+    assert resultado == {
+        "usuario_id": 2,
+        "consorcio_id": 10,
+        "unidad_id": 20,
+        "mensaje": "Unidad asignada correctamente"
+    }
+
+    service.repository.asignar_unidad.assert_called_once_with(
+        consorcio_id=10,
+        usuario_id=2,
+        unidad_id=20
+    )
+
+
+# =========================
+# CP-CON-09
+# VECINO NO ASIGNA UNIDADES
+# =========================
+
+def test_vecino_no_asigna_unidad(escenario):
+
+    service, usuario, _ = escenario
+
+    service.repository.es_administrador.return_value = False
+
+    with pytest.raises(HTTPException) as error:
+
+        service.asignar_unidad(
+            consorcio_id=10,
+            usuario_id=2,
+            unidad_id=20,
+            usuario=usuario
+        )
+
+    assert error.value.status_code == 403
+
+    service.unidad_repository.listar_por_consorcio.assert_not_called()
+
+    service.repository.asignar_unidad.assert_not_called()
+
+
+# =========================
+# CP-CON-10
+# UNIDAD DE OTRO CONSORCIO
+# =========================
+
+def test_no_asignar_unidad_ajena(escenario):
+
+    service, usuario, _ = escenario
+
+    with pytest.raises(HTTPException) as error:
+
+        service.asignar_unidad(
+            consorcio_id=10,
+            usuario_id=2,
+            unidad_id=999,
+            usuario=usuario
+        )
+
+    assert error.value.status_code == 404
+
+    service.unidad_repository.listar_por_consorcio.assert_called_once_with(
+        10
+    )
+
+    service.repository.asignar_unidad.assert_not_called()
+
+
+# =========================
+# CP-CON-11
+# USUARIO NO PERTENECE
+# AL CONSORCIO
+# =========================
+
+def test_no_asignar_unidad_a_usuario_externo(escenario):
+
+    service, usuario, _ = escenario
+
+    service.repository.asignar_unidad.return_value = None
+
+    with pytest.raises(HTTPException) as error:
+
+        service.asignar_unidad(
+            consorcio_id=10,
+            usuario_id=999,
+            unidad_id=20,
+            usuario=usuario
+        )
+
+    assert error.value.status_code == 404

@@ -1,7 +1,11 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel,
+    Field,
+    field_validator
+)
 
 
 class GastoCreate(BaseModel):
@@ -12,10 +16,25 @@ class GastoCreate(BaseModel):
     )
 
     monto: Decimal = Field(
-        gt=0
+        gt=0,
+        max_digits=12,
+        decimal_places=2
     )
 
     fecha: date
+
+    # =========================
+    # NORMALIZAR CONCEPTO
+    # =========================
+
+    @field_validator("concepto", mode="before")
+    @classmethod
+    def validar_concepto(cls, valor):
+
+        if isinstance(valor, str):
+            return valor.strip()
+
+        return valor
 
 
 class GastoResponse(BaseModel):
