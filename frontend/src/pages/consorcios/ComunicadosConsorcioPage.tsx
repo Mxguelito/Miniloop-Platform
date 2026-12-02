@@ -1,5 +1,16 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  Megaphone,
+  SquarePen,
+  Send,
+  Bell,
+  CalendarDays,
+  CheckCircle2,
+} from "lucide-react";
 
 import {
   crearComunicado,
@@ -13,13 +24,7 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
-import FormField from "../../components/ui/FormField";
 import LoadingState from "../../components/ui/LoadingState";
-import EmptyState from "../../components/ui/EmptyState";
-
 
 function ComunicadosConsorcioPage() {
   const { id } = useParams();
@@ -36,14 +41,16 @@ function ComunicadosConsorcioPage() {
   const [cargando, setCargando] = useState(true);
   const [publicando, setPublicando] = useState(false);
   const [error, setError] = useState("");
+  const [exito, setExito] = useState("");
 
+  const esAdministrador =
+    consorcio?.rol === "ADMINISTRADOR";
 
   // =========================
   // CARGAR DATOS
   // =========================
 
   useEffect(() => {
-
     const cargarDatos = async () => {
       try {
         setCargando(true);
@@ -56,40 +63,38 @@ function ComunicadosConsorcioPage() {
           return;
         }
 
-        const [
-          datosConsorcio,
-          datosComunicados,
-        ] = await Promise.all([
-          obtenerConsorcio(consorcioId),
-          listarComunicados(consorcioId),
-        ]);
+        const [datosConsorcio, datosComunicados] =
+          await Promise.all([
+            obtenerConsorcio(consorcioId),
+            listarComunicados(consorcioId),
+          ]);
 
         setConsorcio(datosConsorcio);
         setComunicados(datosComunicados);
-
       } catch (err) {
-
-        if (err instanceof Error) {
-          setError(err.message);
-        }
-
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudieron cargar los comunicados."
+        );
       } finally {
         setCargando(false);
       }
     };
 
     cargarDatos();
-
   }, [id]);
-
 
   // =========================
   // PUBLICAR
   // =========================
 
   const publicar = async () => {
+    if (!esAdministrador || publicando) return;
+
     try {
       setError("");
+      setExito("");
 
       const consorcioId = Number(id);
       const tituloLimpio = titulo.trim();
@@ -100,22 +105,19 @@ function ComunicadosConsorcioPage() {
         !tituloLimpio ||
         !mensajeLimpio
       ) {
-        setError(
-          "Completá el título y el mensaje."
-        );
+        setError("Completá el título y el mensaje.");
         return;
       }
 
       setPublicando(true);
 
-      const nuevoComunicado =
-        await crearComunicado(
-          consorcioId,
-          {
-            titulo: tituloLimpio,
-            mensaje: mensajeLimpio,
-          }
-        );
+      const nuevoComunicado = await crearComunicado(
+        consorcioId,
+        {
+          titulo: tituloLimpio,
+          mensaje: mensajeLimpio,
+        }
+      );
 
       setComunicados((actuales) => [
         nuevoComunicado,
@@ -124,18 +126,17 @@ function ComunicadosConsorcioPage() {
 
       setTitulo("");
       setMensaje("");
-
+      setExito("Comunicado publicado correctamente.");
     } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo publicar el comunicado."
+      );
     } finally {
       setPublicando(false);
     }
   };
-
 
   // =========================
   // CARGANDO
@@ -144,13 +145,10 @@ function ComunicadosConsorcioPage() {
   if (cargando) {
     return (
       <PageContainer>
-        <LoadingState
-          message="Cargando comunicados..."
-        />
+        <LoadingState message="Cargando comunicados..." />
       </PageContainer>
     );
   }
-
 
   // =========================
   // VISTA
@@ -158,146 +156,226 @@ function ComunicadosConsorcioPage() {
 
   return (
     <PageContainer>
+      <section className="communications-hub">
 
-      <section className="consortium-communications-page">
+        <nav className="communications-hub__nav">
+          <Link
+            className="communications-hub__back"
+            to={`/consorcios/${id}`}
+          >
+            <ArrowLeft size={18} />
+            Mi consorcio
+          </Link>
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+          <span className="communications-hub__brand">
+            MINILOOP
+          </span>
+        </nav>
 
+        <header className="communications-hub__header">
+          <div className="communications-hub__header-icon">
+            <Megaphone size={27} />
+          </div>
 
-        <PageHeader
-          title="Comunicados"
-          description="Novedades e información importante de tu comunidad."
-        />
-
+          <div>
+            <h1>Comunicados</h1>
+            <p>Toda tu comunidad, informada.</p>
+          </div>
+        </header>
 
         {error && (
-          <div className="error-message">
+          <div
+            className="communications-hub__error"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
-
-        {consorcio?.rol === "ADMINISTRADOR" && (
-
-          <Card className="consortium-communication-form-card">
-
-            <div className="consortium-communication-form-card__header">
-              <h2>
-                Publicar comunicado
-              </h2>
-
-              <p>
-                Compartí información importante
-                con los miembros del consorcio.
-              </p>
-            </div>
-
-
-            <div className="consortium-communication-form">
-
-              <FormField
-                label="Título"
-                placeholder="Ej: Corte de agua"
-                value={titulo}
-                onChange={(e) =>
-                  setTitulo(e.target.value)
-                }
-                disabled={publicando}
-              />
-
-
-              <div className="consortium-communication-field">
-                <label htmlFor="comunicado-mensaje">
-                  Mensaje
-                </label>
-
-                <textarea
-                  id="comunicado-mensaje"
-                  placeholder="Escribí el comunicado..."
-                  value={mensaje}
-                  onChange={(e) =>
-                    setMensaje(e.target.value)
-                  }
-                  disabled={publicando}
-                  rows={4}
-                />
-              </div>
-
-
-              <Button
-                disabled={publicando}
-                onClick={publicar}
-              >
-                {publicando
-                  ? "Publicando..."
-                  : "Publicar comunicado"}
-              </Button>
-
-            </div>
-
-          </Card>
+        {exito && (
+          <div
+            className="communications-hub__success"
+            role="status"
+          >
+            <CheckCircle2 size={18} />
+            {exito}
+          </div>
         )}
 
+        <div
+          className={`communications-hub__layout ${
+            !esAdministrador
+              ? "communications-hub__layout--reader"
+              : ""
+          }`}
+        >
 
-        <div className="consortium-communications-section">
+          {/* NUEVA PUBLICACIÓN */}
 
-          <h2>
-            Últimos comunicados
-          </h2>
+          {esAdministrador && (
+            <article className="communications-hub__composer">
 
+              <div className="communications-hub__section-heading">
+                <SquarePen size={21} />
+                <h2>Nueva publicación</h2>
+              </div>
 
-          {comunicados.length === 0 ? (
+              <p className="communications-hub__description">
+                Compartí novedades con tus vecinos.
+              </p>
 
-            <EmptyState
-              title="Todavía no hay comunicados"
-              description="Cuando se publique una novedad, aparecerá acá."
-            />
+              <form
+                className="communications-hub__form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void publicar();
+                }}
+              >
 
-          ) : (
+                <div className="communications-hub__field">
+                  <label htmlFor="comunicado-titulo">
+                    Título
+                  </label>
 
-            <div className="consortium-communications-list">
+                  <input
+                    id="comunicado-titulo"
+                    type="text"
+                    placeholder="Ej.: Corte de agua"
+                    value={titulo}
+                    onChange={(e) =>
+                      setTitulo(e.target.value)
+                    }
+                    disabled={publicando}
+                    required
+                  />
+                </div>
 
-              {comunicados.map((comunicado) => (
+                <div className="communications-hub__field">
+                  <label htmlFor="comunicado-mensaje">
+                    Mensaje
+                  </label>
 
-                <Card
-                  key={comunicado.id}
-                  className="consortium-communication-card"
+                  <textarea
+                    id="comunicado-mensaje"
+                    placeholder="Escribí el comunicado..."
+                    value={mensaje}
+                    onChange={(e) =>
+                      setMensaje(e.target.value)
+                    }
+                    disabled={publicando}
+                    rows={5}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="communications-hub__publish"
+                  disabled={
+                    publicando ||
+                    !titulo.trim() ||
+                    !mensaje.trim()
+                  }
                 >
+                  <Send size={17} />
 
-                  <h3>
-                    {comunicado.titulo}
-                  </h3>
+                  {publicando
+                    ? "Publicando..."
+                    : "Publicar comunicado"}
+                </button>
 
-                  <p>
-                    {comunicado.mensaje}
-                  </p>
+              </form>
 
-                  <span className="consortium-communication-card__date">
-                    {new Date(
-                      comunicado.fecha_creacion
-                    ).toLocaleString()}
-                  </span>
+            </article>
+          )}
 
-                </Card>
+          {/* CARTELERA */}
 
-              ))}
+          <section className="communications-hub__feed">
+
+            <div className="communications-hub__feed-header">
+
+              <div className="communications-hub__section-heading">
+                <Bell size={21} />
+                <h2>Últimas novedades</h2>
+              </div>
+
+              <span className="communications-hub__count">
+                {comunicados.length}
+              </span>
 
             </div>
 
-          )}
+            {comunicados.length === 0 ? (
+              <div className="communications-hub__empty">
+
+                <div className="communications-hub__empty-icon">
+                  <Megaphone size={30} />
+                </div>
+
+                <h3>Todavía no hay comunicados</h3>
+
+                <p>
+                  Las novedades de tu comunidad
+                  aparecerán acá.
+                </p>
+
+              </div>
+            ) : (
+              <div className="communications-hub__list">
+
+                {comunicados.map((comunicado) => (
+                  <article
+                    key={comunicado.id}
+                    className="communications-hub__card"
+                  >
+
+                    <div className="communications-hub__card-header">
+
+                      <div className="communications-hub__card-icon">
+                        <Megaphone size={20} />
+                      </div>
+
+                      <div className="communications-hub__card-info">
+                        <h3>{comunicado.titulo}</h3>
+
+                        <time
+                          className="communications-hub__date"
+                          dateTime={comunicado.fecha_creacion}
+                        >
+                          <CalendarDays size={13} />
+
+                          {new Date(
+                            comunicado.fecha_creacion
+                          ).toLocaleString("es-AR", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </time>
+                      </div>
+
+                    </div>
+
+                    <p className="communications-hub__message">
+                      {comunicado.mensaje}
+                    </p>
+
+                  </article>
+                ))}
+
+              </div>
+            )}
+
+          </section>
 
         </div>
 
       </section>
-
     </PageContainer>
   );
 }
-
 
 export default ComunicadosConsorcioPage;

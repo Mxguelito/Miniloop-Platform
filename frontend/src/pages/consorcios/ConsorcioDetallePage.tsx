@@ -1,16 +1,43 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  ChevronRight,
+  Users,
+  Megaphone,
+  Wallet,
+  UserPlus,
+  ChartNoAxesCombined,
+  TrendingUp,
+  Receipt,
+  Building2,
+  ClipboardList,
+  FilePlus2,
+  Files,
+  CirclePlus,
+  CircleMinus,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
+
+import type { LucideIcon } from "lucide-react";
 
 import { obtenerConsorcio } from "../../services/api";
 import type { Consorcio } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
 import StatusBadge from "../../components/ui/StatusBadge";
 
 import consorcio3d from "../../assets/dashboard/consorcio-3d.png";
+
+type OpcionConsorcio = {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  icono: LucideIcon;
+};
 
 function ConsorcioDetallePage() {
   const { id } = useParams();
@@ -18,15 +45,8 @@ function ConsorcioDetallePage() {
   const [consorcio, setConsorcio] =
     useState<Consorcio | null>(null);
 
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  // =========================
-  // CARGAR CONSORCIO
-  // =========================
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const cargarConsorcio = async () => {
@@ -41,57 +61,47 @@ function ConsorcioDetallePage() {
           return;
         }
 
-        const data =
-          await obtenerConsorcio(consorcioId);
+        const data = await obtenerConsorcio(consorcioId);
 
         setConsorcio(data);
-
       } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        }
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudo cargar el consorcio"
+        );
       } finally {
         setCargando(false);
       }
     };
 
     cargarConsorcio();
-
   }, [id]);
-
-  // =========================
-  // CARGANDO
-  // =========================
 
   if (cargando) {
     return (
       <PageContainer>
-        <LoadingState
-          message="Cargando consorcio..."
-        />
+        <LoadingState message="Cargando consorcio..." />
       </PageContainer>
     );
   }
 
-  // =========================
-  // ERROR
-  // =========================
-
   if (error || !consorcio) {
     return (
       <PageContainer>
+        <section className="consortium-hub">
+          <Link
+            className="consortium-hub__back"
+            to="/consorcios"
+          >
+            <ArrowLeft size={17} />
+            Mis consorcios
+          </Link>
 
-        <Link
-          className="back-link"
-          to="/consorcios"
-        >
-          ← Volver a mis consorcios
-        </Link>
-
-        <div className="error-message">
-          {error || "Consorcio no encontrado"}
-        </div>
-
+          <div className="error-message">
+            {error || "Consorcio no encontrado"}
+          </div>
+        </section>
       </PageContainer>
     );
   }
@@ -99,256 +109,216 @@ function ConsorcioDetallePage() {
   const esAdministrador =
     consorcio.rol === "ADMINISTRADOR";
 
-  // =========================
-  // VISTA
-  // =========================
+  const base = `/consorcios/${consorcio.id}`;
+
+  const comunidad: OpcionConsorcio[] = [
+    {
+      titulo: "Miembros",
+      descripcion: "Tu comunidad",
+      ruta: "miembros",
+      icono: Users,
+    },
+    {
+      titulo: "Comunicados",
+      descripcion: "Noticias y avisos",
+      ruta: "comunicados",
+      icono: Megaphone,
+    },
+    {
+      titulo: "Mis expensas",
+      descripcion: "Consultá tus pagos",
+      ruta: "mis-expensas",
+      icono: Wallet,
+    },
+  ];
+
+  if (esAdministrador) {
+    comunidad.push({
+      titulo: "Invitaciones",
+      descripcion: "Invitá a tus vecinos",
+      ruta: "invitaciones",
+      icono: UserPlus,
+    });
+  }
+
+  const economia: OpcionConsorcio[] = [
+    {
+      titulo: "Resumen económico",
+      descripcion: "Balance y recaudación",
+      ruta: "resumen-economico",
+      icono: ChartNoAxesCombined,
+    },
+    {
+      titulo: "Ingresos",
+      descripcion: "Dinero recibido",
+      ruta: "ingresos",
+      icono: TrendingUp,
+    },
+    {
+      titulo: "Gastos",
+      descripcion: "Egresos y comprobantes",
+      ruta: "gastos",
+      icono: Receipt,
+    },
+  ];
+
+  const administracion: OpcionConsorcio[] = [
+    {
+      titulo: "Unidades",
+      descripcion: "Departamentos",
+      ruta: "unidades",
+      icono: Building2,
+    },
+    {
+      titulo: "Expensas",
+      descripcion: "Gestioná las expensas",
+      ruta: "expensas",
+      icono: ClipboardList,
+    },
+    {
+      titulo: "Generar liquidación",
+      descripcion: "Nuevo período",
+      ruta: "liquidaciones/nueva",
+      icono: FilePlus2,
+    },
+    {
+      titulo: "Ver liquidaciones",
+      descripcion: "Historial de períodos",
+      ruta: "liquidaciones",
+      icono: Files,
+    },
+    {
+      titulo: "Registrar ingreso",
+      descripcion: "Agregar un ingreso",
+      ruta: "ingresos/nuevo",
+      icono: CirclePlus,
+    },
+    {
+      titulo: "Registrar gasto",
+      descripcion: "Agregar un gasto",
+      ruta: "gastos/nuevo",
+      icono: CircleMinus,
+    },
+  ];
+
+  const renderOpciones = (
+    opciones: OpcionConsorcio[]
+  ) => (
+    <div className="consortium-hub__grid">
+      {opciones.map((opcion) => {
+        const Icono = opcion.icono;
+
+        return (
+          <Link
+            key={opcion.ruta}
+            className="consortium-hub__option"
+            to={`${base}/${opcion.ruta}`}
+          >
+            <span
+              className="consortium-hub__icon"
+              aria-hidden="true"
+            >
+              <Icono size={23} strokeWidth={2} />
+            </span>
+
+            <div className="consortium-hub__option-content">
+              <strong>{opcion.titulo}</strong>
+              <span>{opcion.descripcion}</span>
+            </div>
+
+            <ChevronRight
+              className="consortium-hub__arrow"
+              size={17}
+              aria-hidden="true"
+            />
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
     <PageContainer>
+      <section className="consortium-hub">
 
-      <section className="consortium-detail-page">
+        <nav className="consortium-hub__navigation">
+          <Link
+            className="consortium-hub__back"
+            to="/consorcios"
+          >
+            <ArrowLeft size={17} />
+            Mis consorcios
+          </Link>
 
-        <Link
-          className="back-link"
-          to="/consorcios"
-        >
-          ← Volver a mis consorcios
-        </Link>
-
-        {/* =========================
-            HERO
-        ========================= */}
-
-        <div className="consortium-detail-hero">
-
-          <span className="consortium-detail-hero__eyebrow">
-            MI COMUNIDAD
+          <span className="consortium-hub__brand">
+            MINILOOP
           </span>
+        </nav>
 
-          <h1>
-            {consorcio.nombre}
-          </h1>
+        <header className="consortium-hub__header">
 
-          <div className="consortium-detail-hero__address">
+          <div className="consortium-hub__visual">
+            <img
+              src={consorcio3d}
+              alt=""
+              aria-hidden="true"
+            />
+          </div>
 
-            <span className="consortium-detail-hero__pin">
-              ●
+          <div className="consortium-hub__identity">
+            <span className="consortium-hub__eyebrow">
+              MI COMUNIDAD
             </span>
 
-            <span>
+            <h1>{consorcio.nombre}</h1>
+
+            <p>
+              <MapPin size={14} aria-hidden="true" />
               {consorcio.direccion}
+            </p>
+          </div>
+
+          <div className="consortium-hub__badges">
+            <StatusBadge status={consorcio.estado} />
+
+            <span className="consortium-hub__role">
+              <ShieldCheck size={15} aria-hidden="true" />
+
+              {esAdministrador
+                ? "Administrador"
+                : "Miembro"}
             </span>
-
           </div>
 
-        </div>
+        </header>
 
-        <Card className="consortium-detail-card">
+        <section className="
+          consortium-hub__section
+          consortium-hub__section--community
+        ">
+          <h2>Comunidad</h2>
+          {renderOpciones(comunidad)}
+        </section>
 
-          {/* =========================
-              ESTADO
-          ========================= */}
+        <section className="
+          consortium-hub__section
+          consortium-hub__section--economic
+        ">
+          <h2>Transparencia económica</h2>
+          {renderOpciones(economia)}
+        </section>
 
-          <div className="consortium-detail-card__header">
-
-            <div className="consortium-detail-card__visual">
-
-              <img
-                src={consorcio3d}
-                alt=""
-                className="consortium-detail-card__image"
-                aria-hidden="true"
-              />
-
-            </div>
-
-            <div className="consortium-detail-card__info">
-
-              <span className="consortium-detail-card__label">
-                TU CONSORCIO
-              </span>
-
-              <h2>
-                {consorcio.nombre}
-              </h2>
-
-              <p>
-                {consorcio.direccion}
-              </p>
-
-              <StatusBadge
-                status={consorcio.estado}
-              />
-
-            </div>
-
-          </div>
-
-          {/* =========================
-              COMUNIDAD
-          ========================= */}
-
-          <div className="consortium-detail-section">
-
-            <h2>
-              Comunidad
-            </h2>
-
-            <p>
-              Conectate con tu comunidad y consultá
-              la información de tu consorcio.
-            </p>
-
-            <div className="consortium-detail-actions">
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/miembros`}
-              >
-                Miembros
-              </Link>
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/comunicados`}
-              >
-                Comunicados
-              </Link>
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/mis-expensas`}
-              >
-                Mis expensas
-              </Link>
-
-              {esAdministrador && (
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/invitaciones`}
-                >
-                  Invitaciones
-                </Link>
-              )}
-
-            </div>
-
-          </div>
-
-          {/* =========================
-              TRANSPARENCIA ECONÓMICA
-          ========================= */}
-
-          <div className="consortium-detail-section">
-
-            <h2>
-              Transparencia económica
-            </h2>
-
-            <p>
-              Conocé cuánto dinero ingresa, en qué se
-              utiliza y cuál es el saldo disponible
-              de tu consorcio.
-            </p>
-
-            <div className="consortium-detail-actions">
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/resumen-economico`}
-              >
-                Resumen económico
-              </Link>
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/ingresos`}
-              >
-                Ingresos
-              </Link>
-
-              <Link
-                className="ui-button ui-button--secondary"
-                to={`/consorcios/${consorcio.id}/gastos`}
-              >
-                Gastos
-              </Link>
-
-            </div>
-
-          </div>
-
-          {/* =========================
-              ADMINISTRACIÓN
-          ========================= */}
-
-          {esAdministrador && (
-
-            <div className="consortium-detail-section">
-
-              <h2>
-                Administración
-              </h2>
-
-              <p>
-                Gestioná el circuito económico
-                de tu consorcio paso a paso.
-              </p>
-
-              <div className="consortium-detail-actions">
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/unidades`}
-                >
-                  1. Unidades
-                </Link>
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/expensas`}
-                >
-                  2. Expensas
-                </Link>
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/liquidaciones/nueva`}
-                >
-                  3. Generar liquidación
-                </Link>
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/liquidaciones`}
-                >
-                  4. Ver liquidaciones
-                </Link>
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/ingresos/nuevo`}
-                >
-                  5. Registrar ingreso
-                </Link>
-
-                <Link
-                  className="ui-button ui-button--secondary"
-                  to={`/consorcios/${consorcio.id}/gastos/nuevo`}
-                >
-                  6. Registrar gasto
-                </Link>
-
-              </div>
-
-            </div>
-
-          )}
-
-        </Card>
+        {esAdministrador && (
+          <section className="
+            consortium-hub__section
+            consortium-hub__section--admin
+          ">
+            <h2>Administración</h2>
+            {renderOpciones(administracion)}
+          </section>
+        )}
 
       </section>
-
     </PageContainer>
   );
 }

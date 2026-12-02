@@ -1,5 +1,21 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  ChartNoAxesCombined,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  CalendarDays,
+  Download,
+  Building2,
+  CircleCheck,
+  Clock,
+  ShieldCheck,
+  LoaderCircle,
+} from "lucide-react";
 
 import {
   obtenerResumenEconomico,
@@ -11,10 +27,7 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
-
 
 const MESES = [
   "Enero",
@@ -31,7 +44,6 @@ const MESES = [
   "Diciembre",
 ];
 
-
 function formatearDinero(valor: number | string) {
   return Number(valor).toLocaleString("es-AR", {
     style: "currency",
@@ -39,9 +51,7 @@ function formatearDinero(valor: number | string) {
   });
 }
 
-
 function ResumenEconomicoPage() {
-
   const { id } = useParams();
 
   const hoy = new Date();
@@ -57,31 +67,20 @@ function ResumenEconomicoPage() {
   const [resumen, setResumen] =
     useState<ResumenEconomico | null>(null);
 
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const [descargando, setDescargando] =
-    useState(false);
-
-  const [errorDescarga, setErrorDescarga] =
-    useState("");
-
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [descargando, setDescargando] = useState(false);
+  const [errorDescarga, setErrorDescarga] = useState("");
 
   // =========================
   // CARGAR RESUMEN
   // =========================
 
   useEffect(() => {
-
     let activo = true;
 
     const cargarResumen = async () => {
-
       try {
-
         setCargando(true);
         setError("");
         setErrorDescarga("");
@@ -92,19 +91,16 @@ function ResumenEconomicoPage() {
           throw new Error("Consorcio inválido");
         }
 
-        const data =
-          await obtenerResumenEconomico(
-            consorcioId,
-            mes,
-            anio
-          );
+        const data = await obtenerResumenEconomico(
+          consorcioId,
+          mes,
+          anio
+        );
 
         if (activo) {
           setResumen(data);
         }
-
       } catch (err) {
-
         if (activo) {
           setError(
             err instanceof Error
@@ -112,13 +108,10 @@ function ResumenEconomicoPage() {
               : "No pudimos cargar el resumen"
           );
         }
-
       } finally {
-
         if (activo) {
           setCargando(false);
         }
-
       }
     };
 
@@ -127,18 +120,14 @@ function ResumenEconomicoPage() {
     return () => {
       activo = false;
     };
-
   }, [id, mes, anio]);
 
-
   // =========================
-  // DESCARGAR INFORME PDF
+  // DESCARGAR INFORME
   // =========================
 
   const descargarInforme = async () => {
-
     try {
-
       setDescargando(true);
       setErrorDescarga("");
 
@@ -147,33 +136,31 @@ function ResumenEconomicoPage() {
         mes,
         anio
       );
-
     } catch (err) {
-
       setErrorDescarga(
         err instanceof Error
           ? err.message
           : "No pudimos descargar el informe"
       );
-
     } finally {
-
       setDescargando(false);
-
     }
   };
 
-
   // =========================
-  // DATOS DEL DASHBOARD
+  // DATOS
   // =========================
 
   const recaudacion = resumen?.recaudacion;
-
   const historial = resumen?.historial ?? [];
 
   const porcentaje = Number(
     recaudacion?.porcentaje_recaudado ?? 0
+  );
+
+  const progreso = Math.min(
+    100,
+    Math.max(0, porcentaje)
   );
 
   const maximoHistorial = Math.max(
@@ -189,363 +176,190 @@ function ResumenEconomicoPage() {
     (_, index) => hoy.getFullYear() - index
   );
 
-
   // =========================
   // VISTA
   // =========================
 
   return (
-
     <PageContainer>
 
-      <section className="consortium-summary-page">
+      <section className="finance-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
-        <PageHeader
-          title="Resumen económico"
-          description="Conocé la situación económica y la evolución de tu comunidad."
-        />
+        <nav className="finance-hub__nav">
 
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+          >
+            <ArrowLeft size={18} />
+            Mi consorcio
+          </Link>
+
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
+
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+
+          <div className="finance-hub__header-icon">
+            <ChartNoAxesCombined size={28} />
+          </div>
+
+          <div>
+            <h1>Resumen económico</h1>
+            <p>
+              Las cuentas de tu comunidad,
+              siempre claras.
+            </p>
+          </div>
+
+        </header>
 
         {error && (
-          <div className="error-message">
+          <div
+            className="finance-hub__error"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
+        {cargando && !resumen && (
+          <LoadingState
+            message="Cargando resumen económico..."
+          />
+        )}
+
+        {/* INDICADORES ECONÓMICOS */}
 
         {resumen && !error && (
 
-          <>
+          <div className="finance-hub__metrics">
 
-            {/* =========================
-                RESUMEN ACUMULADO
-            ========================= */}
+            <article className="finance-hub__metric finance-hub__metric--income">
 
-            <div className="consortium-summary-grid">
-
-              <Card className="consortium-summary-card">
-
-                <span>Ingresos acumulados</span>
-
-                <strong>
-                  {formatearDinero(
-                    resumen.total_ingresos
-                  )}
-                </strong>
-
-              </Card>
-
-
-              <Card className="consortium-summary-card">
-
-                <span>Gastos acumulados</span>
-
-                <strong>
-                  {formatearDinero(
-                    resumen.total_gastos
-                  )}
-                </strong>
-
-              </Card>
-
-
-              <Card className="consortium-summary-card consortium-summary-card--balance">
-
-                <span>Saldo disponible</span>
-
-                <strong>
-                  {formatearDinero(
-                    resumen.saldo
-                  )}
-                </strong>
-
-              </Card>
-
-            </div>
-
-
-            {/* =========================
-                EVOLUCIÓN ECONÓMICA
-            ========================= */}
-
-            <Card className="economic-chart-card">
-
-              <div className="economic-section-header">
-
-                <h2>Evolución económica</h2>
-
-                <p>
-                  Ingresos y gastos de los últimos
-                  seis meses.
-                </p>
-
+              <div className="finance-hub__metric-icon">
+                <TrendingUp size={23} />
               </div>
 
+              <span>Ingresos acumulados</span>
 
-              <div className="economic-chart-legend">
+              <strong>
+                {formatearDinero(
+                  resumen.total_ingresos
+                )}
+              </strong>
 
-                <span>
-                  <i className="economic-dot economic-dot--income" />
-                  Ingresos
-                </span>
+              <small>Dinero recibido</small>
 
-                <span>
-                  <i className="economic-dot economic-dot--expense" />
-                  Gastos
-                </span>
+            </article>
 
+            <article className="finance-hub__metric finance-hub__metric--expense">
+
+              <div className="finance-hub__metric-icon">
+                <TrendingDown size={23} />
               </div>
 
+              <span>Gastos acumulados</span>
 
-              {historial.length > 0 ? (
+              <strong>
+                {formatearDinero(
+                  resumen.total_gastos
+                )}
+              </strong>
 
-                <div className="economic-chart">
+              <small>Egresos registrados</small>
 
-                  {historial.map((periodo) => (
+            </article>
 
-                    <div
-                      key={`${periodo.anio}-${periodo.mes}`}
-                      className="economic-chart-column"
-                    >
+            <article className="finance-hub__metric finance-hub__metric--balance">
 
-                      <div className="economic-chart-bars">
-
-                        <div
-                          className="economic-bar economic-bar--income"
-                          style={{
-                            height: `${
-                              Number(periodo.ingresos)
-                              / maximoHistorial
-                              * 100
-                            }%`,
-                          }}
-                          title={`Ingresos: ${formatearDinero(
-                            periodo.ingresos
-                          )}`}
-                        />
-
-                        <div
-                          className="economic-bar economic-bar--expense"
-                          style={{
-                            height: `${
-                              Number(periodo.gastos)
-                              / maximoHistorial
-                              * 100
-                            }%`,
-                          }}
-                          title={`Gastos: ${formatearDinero(
-                            periodo.gastos
-                          )}`}
-                        />
-
-                      </div>
-
-                      <span className="economic-chart-label">
-
-                        {MESES[periodo.mes - 1]
-                          .slice(0, 3)}
-
-                      </span>
-
-                      <small>
-                        {periodo.anio}
-                      </small>
-
-                    </div>
-
-                  ))}
-
-                </div>
-
-              ) : (
-
-                <p>No hay historial disponible.</p>
-
-              )}
-
-
-              <div className="economic-history-list">
-
-                {historial.map((periodo) => (
-
-                  <div
-                    key={`${periodo.anio}-${periodo.mes}`}
-                    className="economic-history-row"
-                  >
-
-                    <span>
-                      {MESES[periodo.mes - 1]}{" "}
-                      {periodo.anio}
-                    </span>
-
-                    <div className="economic-history-values">
-
-                      <small>
-                        Ingresos:{" "}
-                        {formatearDinero(
-                          periodo.ingresos
-                        )}
-                      </small>
-
-                      <small>
-                        Gastos:{" "}
-                        {formatearDinero(
-                          periodo.gastos
-                        )}
-                      </small>
-
-                      <strong
-                        className={
-                          Number(periodo.resultado) >= 0
-                            ? "economic-result--positive"
-                            : "economic-result--negative"
-                        }
-                      >
-                        {formatearDinero(
-                          periodo.resultado
-                        )}
-                      </strong>
-
-                    </div>
-
-                  </div>
-
-                ))}
-
+              <div className="finance-hub__metric-icon">
+                <Wallet size={23} />
               </div>
 
-            </Card>
+              <span>Saldo disponible</span>
 
-          </>
+              <strong
+                className={
+                  Number(resumen.saldo) < 0
+                    ? "finance-hub__negative"
+                    : undefined
+                }
+              >
+                {formatearDinero(resumen.saldo)}
+              </strong>
+
+              <small>Balance acumulado</small>
+
+            </article>
+
+          </div>
 
         )}
 
+        {/* RECAUDACIÓN MENSUAL */}
 
-        {/* =========================
-            RECAUDACIÓN MENSUAL
-        ========================= */}
+        <article className="finance-hub__panel">
 
-        <Card className="economic-collection-card">
+          <div className="finance-hub__section-header">
 
-          <div className="economic-section-header">
+            <div>
+              <h2>Recaudación de expensas</h2>
+              <p>
+                Conocé el progreso de tu comunidad.
+              </p>
+            </div>
 
-            <h2>Recaudación de expensas</h2>
+            <div className="finance-hub__period">
 
-            <p>
-              Consultá el progreso colectivo
-              de cada período.
-            </p>
+              <CalendarDays size={18} />
 
-          </div>
-
-
-          {/* SELECTOR DE PERÍODO */}
-
-          <div className="economic-period-selector">
-
-            <select
-              aria-label="Mes"
-              value={mes}
-              disabled={descargando}
-              onChange={(event) =>
-                setMes(Number(event.target.value))
-              }
-            >
-
-              {MESES.map((nombre, index) => (
-
-                <option
-                  key={nombre}
-                  value={index + 1}
-                >
-                  {nombre}
-                </option>
-
-              ))}
-
-            </select>
-
-
-            <select
-              aria-label="Año"
-              value={anio}
-              disabled={descargando}
-              onChange={(event) =>
-                setAnio(Number(event.target.value))
-              }
-            >
-
-              {anios.map((valor) => (
-
-                <option
-                  key={valor}
-                  value={valor}
-                >
-                  {valor}
-                </option>
-
-              ))}
-
-            </select>
-
-          </div>
-
-
-          {/* =========================
-              INFORME ECONÓMICO PDF
-          ========================= */}
-
-          <div className="economic-report-actions">
-
-            <button
-              type="button"
-              className="ui-button ui-button--secondary"
-              disabled={
-                descargando ||
-                cargando ||
-                !!error ||
-                !resumen
-              }
-              onClick={descargarInforme}
-            >
-
-              {descargando
-                ? "Generando informe..."
-                : "Descargar informe PDF"}
-
-            </button>
-
-            <small>
-
-              Informe económico de{" "}
-              {MESES[mes - 1]} {anio}
-
-            </small>
-
-            {errorDescarga && (
-
-              <div
-                className="error-message"
-                role="alert"
+              <select
+                aria-label="Mes"
+                value={mes}
+                disabled={descargando}
+                onChange={(event) =>
+                  setMes(Number(event.target.value))
+                }
               >
-                {errorDescarga}
-              </div>
+                {MESES.map((nombre, index) => (
+                  <option
+                    key={nombre}
+                    value={index + 1}
+                  >
+                    {nombre}
+                  </option>
+                ))}
+              </select>
 
-            )}
+              <select
+                aria-label="Año"
+                value={anio}
+                disabled={descargando}
+                onChange={(event) =>
+                  setAnio(Number(event.target.value))
+                }
+              >
+                {anios.map((valor) => (
+                  <option
+                    key={valor}
+                    value={valor}
+                  >
+                    {valor}
+                  </option>
+                ))}
+              </select>
+
+            </div>
 
           </div>
-
-
-          {/* =========================
-              ESTADO DE RECAUDACIÓN
-          ========================= */}
 
           {cargando ? (
 
@@ -555,155 +369,375 @@ function ResumenEconomicoPage() {
 
           ) : !error && recaudacion ? (
 
-            <>
+            recaudacion.unidades_totales === 0 ? (
 
-              {recaudacion.unidades_totales === 0 ? (
-
+              <div className="finance-hub__empty">
+                <CalendarDays size={28} />
                 <p>
                   No hay expensas registradas
                   para este período.
                 </p>
+              </div>
 
-              ) : (
+            ) : (
 
-                <>
+              <>
 
-                  <div className="economic-collection-progress">
+                <div className="finance-hub__progress-header">
 
-                    <span>Porcentaje recaudado</span>
-
+                  <div>
+                    <span>Progreso de recaudación</span>
                     <strong>
                       {porcentaje.toLocaleString("es-AR")}%
                     </strong>
+                  </div>
 
-                    <div
-                      className="economic-progress-track"
-                      role="progressbar"
-                      aria-label="Porcentaje recaudado"
-                      aria-valuenow={Math.min(
-                        100,
-                        Math.max(0, porcentaje)
+                  <span className="finance-hub__progress-caption">
+                    {MESES[mes - 1]} {anio}
+                  </span>
+
+                </div>
+
+                <div
+                  className="finance-hub__progress-track"
+                  role="progressbar"
+                  aria-label="Porcentaje recaudado"
+                  aria-valuenow={progreso}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+
+                  <div
+                    className="finance-hub__progress-fill"
+                    style={{
+                      width: `${progreso}%`,
+                    }}
+                  />
+
+                </div>
+
+                {/* IMPORTES */}
+
+                <div className="finance-hub__amounts">
+
+                  <div>
+                    <span>Total liquidado</span>
+                    <strong>
+                      {formatearDinero(
+                        recaudacion.total_liquidado
                       )}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-
-                      <div
-                        className="economic-progress-fill"
-                        style={{
-                          width: `${
-                            Math.min(
-                              100,
-                              Math.max(0, porcentaje)
-                            )
-                          }%`,
-                        }}
-                      />
-
-                    </div>
-
+                    </strong>
                   </div>
 
-
-                  {/* DETALLE DE RECAUDACIÓN */}
-
-                  <div className="economic-collection-details">
-
-                    <div>
-
-                      <span>Total liquidado</span>
-
-                      <strong>
-                        {formatearDinero(
-                          recaudacion.total_liquidado
-                        )}
-                      </strong>
-
-                    </div>
-
-
-                    <div>
-
-                      <span>Total recaudado</span>
-
-                      <strong className="economic-result--positive">
-                        {formatearDinero(
-                          recaudacion.total_recaudado
-                        )}
-                      </strong>
-
-                    </div>
-
-
-                    <div>
-
-                      <span>Total pendiente</span>
-
-                      <strong>
-                        {formatearDinero(
-                          recaudacion.total_pendiente
-                        )}
-                      </strong>
-
-                    </div>
-
+                  <div>
+                    <span>Total recaudado</span>
+                    <strong className="finance-hub__positive">
+                      {formatearDinero(
+                        recaudacion.total_recaudado
+                      )}
+                    </strong>
                   </div>
 
-
-                  {/* ESTADO DE LAS UNIDADES */}
-
-                  <div className="economic-units-grid">
-
-                    <div>
-
-                      <strong>
-                        {recaudacion.unidades_totales}
-                      </strong>
-
-                      <span>Unidades</span>
-
-                    </div>
-
-
-                    <div>
-
-                      <strong className="economic-result--positive">
-                        {recaudacion.unidades_pagadas}
-                      </strong>
-
-                      <span>Pagadas</span>
-
-                    </div>
-
-
-                    <div>
-
-                      <strong>
-                        {recaudacion.unidades_pendientes}
-                      </strong>
-
-                      <span>Pendientes</span>
-
-                    </div>
-
+                  <div>
+                    <span>Total pendiente</span>
+                    <strong className="finance-hub__pending">
+                      {formatearDinero(
+                        recaudacion.total_pendiente
+                      )}
+                    </strong>
                   </div>
 
-                </>
+                </div>
 
-              )}
+                {/* UNIDADES */}
 
-            </>
+                <div className="finance-hub__units">
+
+                  <div>
+                    <Building2 size={22} />
+                    <strong>
+                      {recaudacion.unidades_totales}
+                    </strong>
+                    <span>Unidades</span>
+                  </div>
+
+                  <div className="finance-hub__unit--paid">
+                    <CircleCheck size={22} />
+                    <strong>
+                      {recaudacion.unidades_pagadas}
+                    </strong>
+                    <span>Pagadas</span>
+                  </div>
+
+                  <div className="finance-hub__unit--pending">
+                    <Clock size={22} />
+                    <strong>
+                      {recaudacion.unidades_pendientes}
+                    </strong>
+                    <span>Pendientes</span>
+                  </div>
+
+                </div>
+
+              </>
+
+            )
 
           ) : null}
 
-        </Card>
+          {/* INFORME PDF */}
+
+          <div className="finance-hub__report">
+
+            <div>
+              <h3>Informe económico</h3>
+              <p>
+                {MESES[mes - 1]} {anio}
+                {" · "}Documento PDF
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="finance-hub__button"
+              disabled={
+                descargando ||
+                cargando ||
+                !!error ||
+                !resumen
+              }
+              onClick={descargarInforme}
+            >
+
+              {descargando ? (
+                <LoaderCircle
+                  size={18}
+                  className="finance-hub__spinner"
+                />
+              ) : (
+                <Download size={18} />
+              )}
+
+              {descargando
+                ? "Generando..."
+                : "Descargar PDF"}
+
+            </button>
+
+          </div>
+
+          {errorDescarga && (
+            <div
+              className="finance-hub__error"
+              role="alert"
+            >
+              {errorDescarga}
+            </div>
+          )}
+
+        </article>
+
+        {/* EVOLUCIÓN ECONÓMICA */}
+
+        {resumen && !error && (
+
+          <article className="finance-hub__panel">
+
+            <div className="finance-hub__section-header">
+
+              <div>
+                <h2>Evolución económica</h2>
+                <p>
+                  Ingresos y gastos de los últimos
+                  seis meses.
+                </p>
+              </div>
+
+              <div className="finance-hub__legend">
+                <span>
+                  <i className="finance-hub__dot--income" />
+                  Ingresos
+                </span>
+
+                <span>
+                  <i className="finance-hub__dot--expense" />
+                  Gastos
+                </span>
+              </div>
+
+            </div>
+
+            {historial.length > 0 ? (
+
+              <div className="finance-hub__chart">
+
+                <div className="finance-hub__axis">
+
+                  {[1, 0.75, 0.5, 0.25, 0].map(
+                    (factor) => (
+                      <span key={factor}>
+                        {new Intl.NumberFormat("es-AR", {
+                          notation: "compact",
+                          maximumFractionDigits: 1,
+                        }).format(
+                          maximoHistorial * factor
+                        )}
+                      </span>
+                    )
+                  )}
+
+                </div>
+
+                <div className="finance-hub__chart-columns">
+
+                  {historial.map((periodo) => (
+
+                    <div
+                      key={`${periodo.anio}-${periodo.mes}`}
+                      className="finance-hub__chart-column"
+                    >
+
+                      <div className="finance-hub__bars">
+
+                        <div
+                          className="finance-hub__bar finance-hub__bar--income"
+                          style={{
+                            height: `${
+                              Number(periodo.ingresos) /
+                              maximoHistorial * 100
+                            }%`,
+                          }}
+                          title={`Ingresos: ${formatearDinero(
+                            periodo.ingresos
+                          )}`}
+                        />
+
+                        <div
+                          className="finance-hub__bar finance-hub__bar--expense"
+                          style={{
+                            height: `${
+                              Number(periodo.gastos) /
+                              maximoHistorial * 100
+                            }%`,
+                          }}
+                          title={`Gastos: ${formatearDinero(
+                            periodo.gastos
+                          )}`}
+                        />
+
+                      </div>
+
+                      <div className="finance-hub__chart-label">
+
+                        <strong>
+                          {MESES[periodo.mes - 1].slice(0, 3)}
+                        </strong>
+
+                        <small>{periodo.anio}</small>
+
+                      </div>
+
+                    </div>
+
+                  ))}
+
+                </div>
+
+              </div>
+
+            ) : (
+
+              <div className="finance-hub__empty">
+                No hay historial disponible.
+              </div>
+
+            )}
+
+            {/* HISTORIAL DETALLADO */}
+
+            {historial.length > 0 && (
+
+              <details className="finance-hub__history">
+
+                <summary>
+                  Ver detalle de los períodos
+                </summary>
+
+                <div className="finance-hub__history-list">
+
+                  {historial.map((periodo) => (
+
+                    <div
+                      key={`${periodo.anio}-${periodo.mes}`}
+                      className="finance-hub__history-row"
+                    >
+
+                      <h3>
+                        {MESES[periodo.mes - 1]}{" "}
+                        {periodo.anio}
+                      </h3>
+
+                      <div>
+                        <span>Ingresos</span>
+                        <strong className="finance-hub__positive">
+                          {formatearDinero(periodo.ingresos)}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Gastos</span>
+                        <strong className="finance-hub__negative">
+                          {formatearDinero(periodo.gastos)}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Resultado</span>
+                        <strong
+                          className={
+                            Number(periodo.resultado) >= 0
+                              ? "finance-hub__positive"
+                              : "finance-hub__negative"
+                          }
+                        >
+                          {formatearDinero(periodo.resultado)}
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  ))}
+
+                </div>
+
+              </details>
+
+            )}
+
+          </article>
+
+        )}
+
+        {/* TRANSPARENCIA */}
+
+        <footer className="finance-hub__footer">
+
+          <ShieldCheck size={22} />
+
+          <div>
+            <strong>Transparencia para tu comunidad</strong>
+            <p>
+              Consultá la información económica colectiva
+              sin exponer datos personales de los vecinos.
+            </p>
+          </div>
+
+        </footer>
 
       </section>
 
     </PageContainer>
-
   );
 }
-
 
 export default ResumenEconomicoPage;

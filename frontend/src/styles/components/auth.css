@@ -506,3 +506,257 @@
     min-height: 48px;
   }
 }
+/* =========================
+   AUTH - ENCUADRE RESPONSIVE
+========================= */
+
+.auth-page {
+  max-width: 480px;
+  padding: 0.75rem 0 1.5rem;
+}
+
+.auth-back {
+  margin-bottom: 1.25rem;
+}
+
+.auth-back .back-link {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 0.85rem;
+}
+
+.auth-brand {
+  margin-bottom: 1.25rem;
+}
+
+.auth-brand__tagline {
+  margin-top: 0.3rem;
+}
+
+.auth-card {
+  padding: 1.75rem;
+  border-radius: 26px;
+}
+
+.auth-card__header {
+  margin-bottom: 1.25rem;
+}
+
+.auth-card__header h1 {
+  font-size: clamp(1.75rem, 4vw, 2rem);
+  margin-bottom: 0.5rem;
+}
+
+.auth-card__header p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.auth-form {
+  gap: 1rem;
+}
+
+.auth-card .form-field input {
+  min-height: 48px;
+  padding: 0 1rem;
+}
+
+.auth-card .ui-button--primary {
+  min-height: 48px;
+  margin-top: 0.15rem;
+}
+
+.auth-footer {
+  flex-wrap: wrap;
+  flex-direction: row;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.85rem;
+}
+
+.auth-help {
+  margin-top: 1.25rem;
+  font-size: 0.85rem;
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+  .auth-page {
+    max-width: 420px;
+    padding: 0.5rem 0 1rem;
+  }
+
+  .auth-back {
+    margin-bottom: 1rem;
+  }
+
+  .auth-brand {
+    margin-bottom: 1rem;
+  }
+
+  .auth-card {
+    padding: 1.25rem;
+    border-radius: 22px;
+  }
+
+  .auth-card__header {
+    margin-bottom: 1rem;
+  }
+
+  .auth-form {
+    gap: 0.85rem;
+  }
+
+  .auth-footer {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+  }
+
+  .auth-help {
+    margin-top: 1rem;
+  }
+}
+
+/* =========================
+   REGISTER - COMPACT LAYOUT
+========================= */
+
+.auth-page--register {
+  max-width: 480px;
+  padding: 0.75rem 0 1rem;
+}
+
+.auth-page--register .auth-back {
+  margin-bottom: 0.85rem;
+}
+
+.auth-page--register .auth-brand {
+  margin-bottom: 1rem;
+}
+
+.auth-page--register .auth-brand__tagline {
+  margin-top: 0.25rem;
+}
+
+.auth-page--register .auth-card {
+  padding: 1.5rem;
+}
+
+.auth-page--register .auth-card__header {
+  margin-bottom: 1rem;
+}
+
+.auth-page--register .auth-card__header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+}
+
+.auth-page--register .auth-card__header p {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.auth-page--register .auth-form {
+  gap: 0.75rem;
+}
+
+.auth-page--register .form-field {
+  gap: 0.35rem;
+}
+
+.auth-page--register .form-field input {
+  min-height: 46px;
+}
+
+.auth-page--register .ui-button--primary {
+  min-height: 48px;
+  margin-top: 0.25rem;
+}
+
+.auth-page--register .auth-footer {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.auth-page--register .auth-help {
+  margin-top: 0.85rem;
+  font-size: 0.85rem;
+}
+
+
+/* =========================
+   REGISTER - MOBILE
+========================= */
+
+@media (max-width: 640px) {
+
+  .auth-page--register {
+    padding: 0.5rem 0 1rem;
+  }
+
+  .auth-page--register .auth-card {
+    padding: 1.25rem;
+    border-radius: 24px;
+  }
+
+  .auth-page--register .auth-card__header h1 {
+    font-size: 1.8rem;
+  }
+
+  .auth-page--register .auth-back .back-link {
+    min-height: 42px;
+  }
+
+  .auth-page--register .auth-form {
+    gap: 0.7rem;
+  }
+
+}
+/* =========================
+   REGISTER - VIEWPORT FIT
+========================= */
+
+.auth-page--register {
+  padding-top: 0;
+  padding-bottom: 0.5rem;
+}
+
+.auth-page--register .auth-back {
+  margin-bottom: 0.5rem;
+}
+
+.auth-page--register .auth-brand {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  padding-top: 0;
+}
+
+.auth-page--register .auth-card {
+  padding: 1.25rem 1.5rem;
+}
+
+.auth-page--register .auth-card__header {
+  margin-bottom: 0.85rem;
+}
+
+.auth-page--register .auth-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.auth-page--register .auth-help {
+  margin: 0.85rem 0 0;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 640px) {
+
+  .auth-page--register .auth-card {
+    padding: 1.25rem;
+  }
+
+}

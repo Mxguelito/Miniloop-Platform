@@ -4,6 +4,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import "../../styles/components/profile.css";
+
 import Button from "../../components/ui/Button";
 
 import {
@@ -22,7 +24,7 @@ import StatusBadge from "../../components/ui/StatusBadge";
 
 
 function PerfilPage() {
-    
+
     const navigate = useNavigate();
   const [usuario, setUsuario] =
     useState<Usuario | null>(null);

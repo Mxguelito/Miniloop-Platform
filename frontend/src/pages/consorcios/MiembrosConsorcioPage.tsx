@@ -1,5 +1,16 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  Users,
+  ShieldCheck,
+  Building2,
+  UserRound,
+  CheckCircle2,
+  ChevronDown,
+} from "lucide-react";
 
 import {
   listarMiembrosConsorcio,
@@ -13,16 +24,9 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
-import StatusBadge from "../../components/ui/StatusBadge";
-import Button from "../../components/ui/Button";
-import miembroRobot3d from "../../assets/consorcios/miembro-robot-3d.png";
-
 
 function MiembrosConsorcioPage() {
-
   const { id } = useParams();
 
   const [miembros, setMiembros] =
@@ -37,25 +41,17 @@ function MiembrosConsorcioPage() {
   const [asignando, setAsignando] =
     useState<number | null>(null);
 
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const [mensaje, setMensaje] =
-    useState("");
-
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [mensaje, setMensaje] = useState("");
 
   // =========================
   // CARGAR DATOS
   // =========================
 
   useEffect(() => {
-
     const cargarDatos = async () => {
       try {
-
         setCargando(true);
         setError("");
 
@@ -66,50 +62,38 @@ function MiembrosConsorcioPage() {
           return;
         }
 
-        const [
-          miembrosData,
-          unidadesData,
-        ] = await Promise.all([
-          listarMiembrosConsorcio(
-            consorcioId
-          ),
-          listarUnidades(
-            consorcioId
-          ),
-        ]);
+        const [miembrosData, unidadesData] =
+          await Promise.all([
+            listarMiembrosConsorcio(consorcioId),
+            listarUnidades(consorcioId),
+          ]);
 
         setMiembros(miembrosData);
         setUnidades(unidadesData);
+
         const seleccionesIniciales: Record<number, string> = {};
 
-miembrosData.forEach((miembro) => {
-  if (miembro.unidad_id) {
-    seleccionesIniciales[miembro.id] =
-      String(miembro.unidad_id);
-  }
-});
+        miembrosData.forEach((miembro) => {
+          if (miembro.unidad_id) {
+            seleccionesIniciales[miembro.id] =
+              String(miembro.unidad_id);
+          }
+        });
 
-setUnidadesSeleccionadas(
-  seleccionesIniciales
-);
-
+        setUnidadesSeleccionadas(seleccionesIniciales);
       } catch (err) {
-
-        if (err instanceof Error) {
-          setError(err.message);
-        }
-
+        setError(
+          err instanceof Error
+            ? err.message
+            : "No se pudieron cargar los miembros."
+        );
       } finally {
-
         setCargando(false);
-
       }
     };
 
     cargarDatos();
-
   }, [id]);
-
 
   // =========================
   // CAMBIAR UNIDAD
@@ -119,32 +103,22 @@ setUnidadesSeleccionadas(
     miembroId: number,
     unidadId: string
   ) => {
-
-    setUnidadesSeleccionadas(
-      (actuales) => ({
-        ...actuales,
-        [miembroId]: unidadId,
-      })
-    );
-
+    setUnidadesSeleccionadas((actuales) => ({
+      ...actuales,
+      [miembroId]: unidadId,
+    }));
   };
-
 
   // =========================
   // ASIGNAR UNIDAD
   // =========================
 
-  const asignarUnidad = async (
-    miembroId: number
-  ) => {
-
+  const asignarUnidad = async (miembroId: number) => {
     try {
-
       setError("");
       setMensaje("");
 
       const consorcioId = Number(id);
-
       const unidadId = Number(
         unidadesSeleccionadas[miembroId]
       );
@@ -155,9 +129,7 @@ setUnidadesSeleccionadas(
       }
 
       if (!unidadId) {
-        setError(
-          "Seleccioná una unidad."
-        );
+        setError("Seleccioná una unidad.");
         return;
       }
 
@@ -169,43 +141,49 @@ setUnidadesSeleccionadas(
         unidadId
       );
 
-      setMensaje(
-        "Unidad asignada correctamente."
+      setMiembros((actuales) =>
+        actuales.map((miembro) =>
+          miembro.id === miembroId
+            ? { ...miembro, unidad_id: unidadId }
+            : miembro
+        )
       );
 
+      setMensaje("Unidad asignada correctamente.");
     } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo asignar la unidad."
+      );
     } finally {
-
       setAsignando(null);
-
     }
-
   };
 
+  // =========================
+  // INDICADORES
+  // =========================
+
+  const totalAdministradores = miembros.filter(
+    (miembro) => miembro.rol === "ADMINISTRADOR"
+  ).length;
+
+  const totalAsignados = miembros.filter(
+    (miembro) => Boolean(miembro.unidad_id)
+  ).length;
 
   // =========================
   // CARGANDO
   // =========================
 
   if (cargando) {
-
     return (
       <PageContainer>
-
-        <LoadingState
-          message="Cargando miembros..."
-        />
-
+        <LoadingState message="Cargando miembros..." />
       </PageContainer>
     );
-
   }
-
 
   // =========================
   // VISTA
@@ -213,162 +191,225 @@ setUnidadesSeleccionadas(
 
   return (
     <PageContainer>
+      <section className="members-hub">
 
-      <section className="consortium-members-page">
+        <nav className="members-hub__nav">
+          <Link
+            className="members-hub__back"
+            to={`/consorcios/${id}`}
+          >
+            <ArrowLeft size={18} />
+            Volver al consorcio
+          </Link>
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+          <span className="members-hub__brand">
+            MINILOOP
+          </span>
+        </nav>
 
+        <header className="members-hub__header">
+          <div className="members-hub__header-icon">
+            <Users size={26} />
+          </div>
 
-        <PageHeader
-          title="Miembros"
-          description={
-            "Personas que forman parte de este consorcio."
-          }
-        />
+          <div>
+            <h1>Miembros</h1>
+            <p>Gestioná las personas de tu comunidad.</p>
+          </div>
+        </header>
 
+        {/* INDICADORES */}
+
+        {!error && (
+          <div className="members-hub__stats">
+
+            <article className="members-hub__stat">
+              <div className="members-hub__stat-icon">
+                <Users size={21} />
+              </div>
+
+              <div>
+                <strong>{miembros.length}</strong>
+                <span>Miembros</span>
+              </div>
+            </article>
+
+            <article className="members-hub__stat">
+              <div className="members-hub__stat-icon">
+                <ShieldCheck size={21} />
+              </div>
+
+              <div>
+                <strong>{totalAdministradores}</strong>
+                <span>Administradores</span>
+              </div>
+            </article>
+
+            <article className="members-hub__stat members-hub__stat--green">
+              <div className="members-hub__stat-icon">
+                <Building2 size={21} />
+              </div>
+
+              <div>
+                <strong>{totalAsignados}</strong>
+                <span>Asignados</span>
+              </div>
+            </article>
+
+          </div>
+        )}
 
         {error && (
-          <div
-            className="error-message"
-            role="alert"
-          >
+          <div className="error-message" role="alert">
             {error}
           </div>
         )}
 
-
         {mensaje && (
           <div
-            className="success-message"
+            className="members-hub__success"
             role="status"
           >
+            <CheckCircle2 size={18} />
             {mensaje}
           </div>
         )}
 
+        <h2 className="members-hub__section-title">
+          Personas de tu comunidad
+        </h2>
 
-        <div className="consortium-members-list">
+        <div className="members-hub__list">
 
-          {miembros.map((miembro) => (
+          {miembros.length === 0 && !error && (
+            <div className="members-hub__empty">
+              <Users size={30} />
+              <p>No hay miembros registrados.</p>
+            </div>
+          )}
 
-            <Card
-              key={miembro.id}
-              className="consortium-member-card"
-            >
+          {miembros.map((miembro) => {
+            const esAdministrador =
+              miembro.rol === "ADMINISTRADOR";
 
-              <div className="consortium-member-card__content">
+            const inicial =
+              miembro.nombre.trim().charAt(0).toUpperCase() || "?";
 
-                <div className="consortium-member-card__info">
+            return (
+              <article
+                key={miembro.id}
+                className="members-hub__card"
+              >
 
-                 <div className="consortium-member-card__avatar">
-  <img
-    src={miembroRobot3d}
-    alt=""
-    className="consortium-member-card__avatar-image"
-    aria-hidden="true"
-  />
-</div>
+                <div className="members-hub__identity">
 
-                  <div className="consortium-member-card__text">
-
-                    <h3>
-                      {miembro.nombre}
-                    </h3>
-
-                    <p>
-                      {miembro.email}
-                    </p>
-
+                  <div className="members-hub__avatar">
+                    {inicial}
                   </div>
+
+                  <div className="members-hub__person">
+                    <h3>{miembro.nombre}</h3>
+                    <p>{miembro.email}</p>
+                  </div>
+
+                  <span
+                    className={`members-hub__role ${
+                      esAdministrador
+                        ? "members-hub__role--admin"
+                        : ""
+                    }`}
+                  >
+                    {esAdministrador ? (
+                      <ShieldCheck size={14} />
+                    ) : (
+                      <UserRound size={14} />
+                    )}
+
+                    {esAdministrador
+                      ? "Administrador"
+                      : miembro.rol === "MIEMBRO"
+                        ? "Miembro"
+                        : miembro.rol}
+                  </span>
 
                 </div>
 
+                <div className="members-hub__assignment">
 
-                <StatusBadge
-                  status={miembro.rol}
-                />
+                  <label
+                    className="members-hub__field"
+                    htmlFor={`unidad-${miembro.id}`}
+                  >
+                    <span>Unidad asignada</span>
 
-              </div>
+                    <div className="members-hub__select-wrap">
 
+                      <Building2 size={18} />
 
-              <div className="consortium-member-card__unit">
+                      <select
+                        id={`unidad-${miembro.id}`}
+                        value={
+                          unidadesSeleccionadas[miembro.id] ?? ""
+                        }
+                        onChange={(e) =>
+                          cambiarUnidad(
+                            miembro.id,
+                            e.target.value
+                          )
+                        }
+                        disabled={asignando !== null}
+                      >
+                        <option value="">
+                          Seleccionar unidad
+                        </option>
 
-  <label>
+                        {unidades.map((unidad) => (
+                          <option
+                            key={unidad.id}
+                            value={unidad.id}
+                          >
+                            {unidad.identificador}
+                          </option>
+                        ))}
+                      </select>
 
-    Unidad asignada
+                      <ChevronDown
+                        size={16}
+                        className="members-hub__select-arrow"
+                      />
 
-    <select
-      value={
-        unidadesSeleccionadas[
-          miembro.id
-        ] ?? ""
-      }
-      onChange={(e) =>
-        cambiarUnidad(
-          miembro.id,
-          e.target.value
-        )
-      }
-      disabled={
-        asignando === miembro.id
-      }
-    >
+                    </div>
+                  </label>
 
-      <option value="">
-        Seleccionar unidad
-      </option>
+                  <button
+                    type="button"
+                    className="members-hub__assign"
+                    onClick={() =>
+                      asignarUnidad(miembro.id)
+                    }
+                    disabled={
+                      asignando !== null ||
+                      !unidadesSeleccionadas[miembro.id]
+                    }
+                  >
+                    <CheckCircle2 size={17} />
 
-      {unidades.map(
-        (unidad) => (
+                    {asignando === miembro.id
+                      ? "Asignando..."
+                      : "Asignar"}
+                  </button>
 
-          <option
-            key={unidad.id}
-            value={unidad.id}
-          >
-            {unidad.identificador}
-          </option>
+                </div>
 
-        )
-      )}
-
-    </select>
-
-  </label>
-
-
-  <Button
-    onClick={() =>
-      asignarUnidad(
-        miembro.id
-      )
-    }
-    disabled={
-      asignando === miembro.id
-    }
-  >
-    {asignando === miembro.id
-      ? "Asignando..."
-      : "Asignar"}
-  </Button>
-
-</div>
-
-            </Card>
-
-          ))}
+              </article>
+            );
+          })}
 
         </div>
 
       </section>
-
     </PageContainer>
   );
 }
-
 
 export default MiembrosConsorcioPage;

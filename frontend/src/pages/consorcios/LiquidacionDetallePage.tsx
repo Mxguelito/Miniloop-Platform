@@ -1,5 +1,19 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  CalendarDays,
+  Wallet,
+  ClipboardList,
+  CheckCircle2,
+  Clock,
+  Building2,
+  ShieldCheck,
+  AlertCircle,
+  FileText,
+} from "lucide-react";
 
 import {
   obtenerDetalleLiquidacion,
@@ -10,11 +24,8 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
 import StatusBadge from "../../components/ui/StatusBadge";
-
 
 const MESES = [
   "",
@@ -32,6 +43,11 @@ const MESES = [
   "Diciembre",
 ];
 
+const formatearMoneda = (monto: number) =>
+  monto.toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  });
 
 function LiquidacionDetallePage() {
 
@@ -45,7 +61,6 @@ function LiquidacionDetallePage() {
 
   const [error, setError] =
     useState("");
-
 
   // =========================
   // CARGAR DETALLE
@@ -64,9 +79,7 @@ function LiquidacionDetallePage() {
         setLiquidacion(null);
 
         const consorcioId = Number(id);
-
-        const liquidacionNumero =
-          Number(liquidacionId);
+        const liquidacionNumero = Number(liquidacionId);
 
         if (
           !Number.isInteger(consorcioId) ||
@@ -74,10 +87,7 @@ function LiquidacionDetallePage() {
           !Number.isInteger(liquidacionNumero) ||
           liquidacionNumero <= 0
         ) {
-
-          setError("Liquidación inválida");
-
-          return;
+          throw new Error("Liquidación inválida.");
         }
 
         const data =
@@ -97,7 +107,7 @@ function LiquidacionDetallePage() {
           setError(
             err instanceof Error
               ? err.message
-              : "No se pudo cargar la liquidación"
+              : "No se pudo cargar la liquidación."
           );
 
         }
@@ -112,7 +122,7 @@ function LiquidacionDetallePage() {
 
     };
 
-    cargarDetalle();
+    void cargarDetalle();
 
     return () => {
       activo = false;
@@ -120,83 +130,26 @@ function LiquidacionDetallePage() {
 
   }, [id, liquidacionId]);
 
-
   // =========================
-  // CARGANDO
-  // =========================
-
-  if (cargando) {
-
-    return (
-
-      <PageContainer>
-
-        <LoadingState
-          message="Cargando liquidación..."
-        />
-
-      </PageContainer>
-
-    );
-
-  }
-
-
-  // =========================
-  // ERROR
+  // INDICADORES
   // =========================
 
-  if (error || !liquidacion) {
-
-    return (
-
-      <PageContainer>
-
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}/liquidaciones`}
-        >
-          ← Volver a liquidaciones
-        </Link>
-
-        <div
-          className="error-message"
-          role="alert"
-        >
-          {error || "Liquidación no encontrada"}
-        </div>
-
-      </PageContainer>
-
-    );
-
-  }
-
-
-  // =========================
-  // TOTAL GENERAL
-  // =========================
+  const expensas = liquidacion?.expensas ?? [];
 
   const totalLiquidado =
-    Number(liquidacion.total_gastos);
-
-
-  // =========================
-  // TOTALES VISIBLES
-  // =========================
+    Number(liquidacion?.total_gastos ?? 0);
 
   const totalExpensas =
-    liquidacion.expensas.reduce(
+    expensas.reduce(
       (total, expensa) =>
         total + Number(expensa.monto),
       0
     );
 
   const totalCobrado =
-    liquidacion.expensas
+    expensas
       .filter(
-        (expensa) =>
-          expensa.estado === "PAGADA"
+        (expensa) => expensa.estado === "PAGADA"
       )
       .reduce(
         (total, expensa) =>
@@ -207,25 +160,32 @@ function LiquidacionDetallePage() {
   const totalPendiente =
     totalExpensas - totalCobrado;
 
-
-  // =========================
-  // FORMATO MONETARIO
-  // =========================
-
-  const formatearMoneda = (
-    monto: number
-  ) => {
-
-    return monto.toLocaleString(
-      "es-AR",
-      {
-        style: "currency",
-        currency: "ARS",
-      }
-    );
-
-  };
-
+  const indicadores = [
+    {
+      titulo: "Total liquidado",
+      monto: totalLiquidado,
+      icono: Wallet,
+      variante: "default",
+    },
+    {
+      titulo: "Expensas consultadas",
+      monto: totalExpensas,
+      icono: ClipboardList,
+      variante: "default",
+    },
+    {
+      titulo: "Expensas pagadas",
+      monto: totalCobrado,
+      icono: CheckCircle2,
+      variante: "paid",
+    },
+    {
+      titulo: "Expensas no pagadas en su totalidad",
+      monto: totalPendiente,
+      icono: Clock,
+      variante: "pending",
+    },
+  ];
 
   // =========================
   // VISTA
@@ -235,195 +195,320 @@ function LiquidacionDetallePage() {
 
     <PageContainer>
 
-      <section className="consortium-liquidation-detail-page">
+      <section className="finance-hub liquidations-hub liquidation-detail-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}/liquidaciones`}
-        >
-          ← Volver a liquidaciones
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="finance-hub__nav">
 
-        <PageHeader
-          title={
-            `${MESES[liquidacion.mes]} ${liquidacion.anio}`
-          }
-          description={
-            "Resumen de las expensas del período."
-          }
-        />
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}/liquidaciones`}
+          >
 
+            <ArrowLeft size={18} />
 
-        {/* =========================
-            RESUMEN ECONOMICO
-        ========================= */}
+            Liquidaciones
 
-        <div className="consortium-liquidation-summary-grid">
+          </Link>
 
-          <Card className="consortium-liquidation-summary-card">
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
 
-            <span>
-              Total liquidado del consorcio
-            </span>
+        </nav>
 
-            <strong>
-              {formatearMoneda(totalLiquidado)}
-            </strong>
+        {/* ENCABEZADO */}
 
-          </Card>
+        <header className="finance-hub__header liquidation-detail-hub__header">
 
+          <div className="finance-hub__header-icon expenses-hub__header-icon">
 
-          <Card className="consortium-liquidation-summary-card">
-
-            <span>
-              Expensas consultadas
-            </span>
-
-            <strong>
-              {formatearMoneda(totalExpensas)}
-            </strong>
-
-          </Card>
-
-
-          <Card className="consortium-liquidation-summary-card">
-
-            <span>
-              Importe pagado
-            </span>
-
-            <strong>
-              {formatearMoneda(totalCobrado)}
-            </strong>
-
-          </Card>
-
-
-          <Card className="consortium-liquidation-summary-card">
-
-            <span>
-              Importe pendiente
-            </span>
-
-            <strong>
-              {formatearMoneda(totalPendiente)}
-            </strong>
-
-          </Card>
-
-        </div>
-
-
-        {/* =========================
-            ESTADO LIQUIDACION
-        ========================= */}
-
-        <Card className="consortium-liquidation-detail-summary">
-
-          <div>
-
-            <span>
-              Estado de la liquidación
-            </span>
+            <CalendarDays size={28} />
 
           </div>
 
-          <StatusBadge
-            status={liquidacion.estado}
-          />
+          <div className="liquidation-detail-hub__heading">
 
-        </Card>
+            <span className="liquidation-detail-hub__eyebrow">
 
+              DETALLE DE LIQUIDACIÓN
 
-        {/* =========================
-            EXPENSAS
-        ========================= */}
+            </span>
 
-        <section className="consortium-liquidation-expenses">
+            <h1>
 
-          <h2>
-            Expensas del período
-          </h2>
+              {liquidacion
+                ? `${MESES[liquidacion.mes]} ${liquidacion.anio}`
+                : "Detalle de liquidación"}
 
-          <p>
-            Detalle de las expensas disponibles
-            según tus permisos. Los importes
-            pagados y pendientes corresponden
-            a las expensas consultadas.
-          </p>
+            </h1>
 
+            <p>
+              Resumen de las expensas del período.
+            </p>
 
-          {liquidacion.expensas.length === 0 ? (
+          </div>
 
-            <Card>
+          {liquidacion && (
 
-              <p>
-                No hay expensas disponibles
-                para consultar.
-              </p>
+            <div className="liquidation-detail-hub__header-status">
 
-            </Card>
+              {liquidacion.estado === "GENERADA" ? (
 
-          ) : (
+                <span className="liquidations-hub__status">
 
-            <div className="consortium-liquidation-expenses__list">
+                  <CheckCircle2 size={16} />
 
-              {liquidacion.expensas.map(
-                (expensa) => (
+                  Generada
 
-                  <Card
-                    key={expensa.id}
-                    className="consortium-expense-card"
-                  >
+                </span>
 
-                    <div>
+              ) : (
 
-                      <span>
-                        Unidad
-                      </span>
+                <StatusBadge
+                  status={liquidacion.estado}
+                />
 
-                      <h3>
-                        {expensa.unidad_identificador}
-                      </h3>
-
-                    </div>
-
-
-                    <div>
-
-                      <span>
-                        Expensa
-                      </span>
-
-                      <strong>
-                        {formatearMoneda(
-                          Number(expensa.monto)
-                        )}
-                      </strong>
-
-                    </div>
-
-
-                    <StatusBadge
-                      status={expensa.estado}
-                      label={
-                        expensa.estado === "PENDIENTE"
-                          ? "Pendiente de pago"
-                          : undefined
-                      }
-                    />
-
-                  </Card>
-
-                )
               )}
 
             </div>
 
           )}
 
-        </section>
+        </header>
+
+        {/* ESTADOS */}
+
+        {cargando ? (
+
+          <LoadingState
+            message="Cargando liquidación..."
+          />
+
+        ) : error || !liquidacion ? (
+
+          <div
+            className="liquidations-hub__error"
+            role="alert"
+          >
+
+            <AlertCircle size={21} />
+
+            <span>
+              {error || "Liquidación no encontrada."}
+            </span>
+
+          </div>
+
+        ) : (
+
+          <>
+
+            {/* INDICADORES */}
+
+            <div className="liquidation-detail-hub__stats">
+
+              {indicadores.map((indicador) => {
+
+                const Icono = indicador.icono;
+
+                return (
+
+                  <article
+                    key={indicador.titulo}
+                    className={
+                      `liquidation-detail-hub__stat ` +
+                      `liquidation-detail-hub__stat--${indicador.variante}`
+                    }
+                  >
+
+                    <div className="liquidation-detail-hub__stat-icon">
+
+                      <Icono size={23} />
+
+                    </div>
+
+                    <span>
+                      {indicador.titulo}
+                    </span>
+
+                    <strong>
+                      {formatearMoneda(indicador.monto)}
+                    </strong>
+
+                  </article>
+
+                );
+
+              })}
+
+            </div>
+
+            {/* EXPENSAS DEL PERÍODO */}
+
+            <section className="liquidation-detail-hub__expenses">
+
+              <div className="liquidation-detail-hub__expenses-heading">
+
+                <div>
+
+                  <h2>
+                    Expensas del período
+                  </h2>
+
+                  <p>
+                    Detalle disponible según tus permisos.
+                  </p>
+
+                </div>
+
+                <span className="liquidation-detail-hub__count">
+
+                  {expensas.length}{" "}
+
+                  {expensas.length === 1
+                    ? "expensa"
+                    : "expensas"}
+
+                </span>
+
+              </div>
+
+              {expensas.length === 0 ? (
+
+                <div className="liquidations-hub__empty">
+
+                  <div className="liquidations-hub__icon">
+
+                    <FileText size={26} />
+
+                  </div>
+
+                  <h3>
+                    No hay expensas disponibles
+                  </h3>
+
+                  <p>
+                    No encontramos expensas para consultar.
+                  </p>
+
+                </div>
+
+              ) : (
+
+                <div className="liquidation-detail-hub__list">
+
+                  {expensas.map((expensa) => (
+
+                    <article
+                      key={expensa.id}
+                      className="liquidation-detail-hub__expense"
+                    >
+
+                      <div className="liquidation-detail-hub__unit">
+
+                        <div className="liquidations-hub__icon">
+
+                          <Building2 size={22} />
+
+                        </div>
+
+                        <div>
+
+                          <span>Unidad</span>
+
+                          <h3>
+                            {expensa.unidad_identificador}
+                          </h3>
+
+                        </div>
+
+                      </div>
+
+                      <div className="liquidation-detail-hub__amount">
+
+                        <span>Importe de expensa</span>
+
+                        <strong>
+
+                          {formatearMoneda(
+                            Number(expensa.monto)
+                          )}
+
+                        </strong>
+
+                      </div>
+
+                      <div className="liquidation-detail-hub__expense-status">
+
+                        {expensa.estado === "PAGADA" ? (
+
+                          <span className="liquidation-detail-hub__badge liquidation-detail-hub__badge--paid">
+
+                            <CheckCircle2 size={15} />
+
+                            Pagada
+
+                          </span>
+
+                        ) : expensa.estado === "PENDIENTE" ? (
+
+                          <span className="liquidation-detail-hub__badge liquidation-detail-hub__badge--pending">
+
+                            <Clock size={15} />
+
+                            Pendiente de pago
+
+                          </span>
+
+                        ) : (
+
+                          <StatusBadge
+                            status={expensa.estado}
+                          />
+
+                        )}
+
+                      </div>
+
+                    </article>
+
+                  ))}
+
+                </div>
+
+              )}
+
+            </section>
+
+          </>
+
+        )}
+
+        {/* FOOTER */}
+
+        <footer className="finance-hub__footer">
+
+          <ShieldCheck size={22} />
+
+          <div>
+
+            <strong>
+              Información transparente
+            </strong>
+
+            <p>
+              Los indicadores de expensas corresponden
+              a los registros que podés consultar.
+              Los importes pendientes representan el
+              valor nominal de las expensas no pagadas
+              en su totalidad.
+            </p>
+
+          </div>
+
+        </footer>
 
       </section>
 
@@ -432,6 +517,5 @@ function LiquidacionDetallePage() {
   );
 
 }
-
 
 export default LiquidacionDetallePage;

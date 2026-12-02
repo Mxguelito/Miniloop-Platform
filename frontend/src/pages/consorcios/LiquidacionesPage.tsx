@@ -1,5 +1,19 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  Files,
+  CalendarDays,
+  ClipboardList,
+  Wallet,
+  CheckCircle2,
+  ChevronRight,
+  ShieldCheck,
+  AlertCircle,
+  FileText,
+} from "lucide-react";
 
 import {
   listarLiquidaciones,
@@ -10,12 +24,8 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
-import EmptyState from "../../components/ui/EmptyState";
 import StatusBadge from "../../components/ui/StatusBadge";
-
 
 const MESES = [
   "",
@@ -33,6 +43,16 @@ const MESES = [
   "Diciembre",
 ];
 
+const formatearMonto = (monto: number) =>
+  monto.toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  });
+
+const formatearFecha = (fecha: string) =>
+  new Date(
+    `${fecha.slice(0, 10)}T00:00:00`
+  ).toLocaleDateString("es-AR");
 
 function LiquidacionesPage() {
 
@@ -47,201 +67,388 @@ function LiquidacionesPage() {
   const [error, setError] =
     useState("");
 
-
   // =========================
   // CARGAR LIQUIDACIONES
   // =========================
 
   useEffect(() => {
 
+    let activo = true;
+
     const cargarLiquidaciones = async () => {
+
       try {
 
+        setCargando(true);
         setError("");
+        setLiquidaciones([]);
 
         const consorcioId = Number(id);
 
         if (!consorcioId) {
-          setError("Consorcio inválido");
-          return;
+          throw new Error("Consorcio inválido.");
         }
 
         const data =
-          await listarLiquidaciones(
-            consorcioId
+          await listarLiquidaciones(consorcioId);
+
+        if (activo) {
+
+          setLiquidaciones(
+            [...data].sort(
+              (a, b) =>
+                b.anio - a.anio ||
+                b.mes - a.mes
+            )
           );
 
-        setLiquidaciones(data);
+        }
 
       } catch (err) {
 
-        if (err instanceof Error) {
-          setError(err.message);
+        if (activo) {
+
+          setError(
+            err instanceof Error
+              ? err.message
+              : "No pudimos cargar las liquidaciones."
+          );
+
         }
 
       } finally {
-        setCargando(false);
+
+        if (activo) {
+          setCargando(false);
+        }
+
       }
+
     };
 
-    cargarLiquidaciones();
+    void cargarLiquidaciones();
+
+    return () => {
+      activo = false;
+    };
 
   }, [id]);
 
-
   // =========================
-  // CARGANDO
+  // INDICADORES
   // =========================
 
-  if (cargando) {
-    return (
-      <PageContainer>
-
-        <LoadingState
-          message="Cargando liquidaciones..."
-        />
-
-      </PageContainer>
+  const totalLiquidado =
+    liquidaciones.reduce(
+      (total, liquidacion) =>
+        total + Number(liquidacion.total_gastos),
+      0
     );
-  }
-
 
   // =========================
   // VISTA
   // =========================
 
   return (
+
     <PageContainer>
 
-      <section className="consortium-liquidations-page">
+      <section className="finance-hub liquidations-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="finance-hub__nav">
 
-        <PageHeader
-          title="Liquidaciones"
-          description={
-            "Consultá las liquidaciones generadas del consorcio."
-          }
-        />
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+          >
 
+            <ArrowLeft size={18} />
 
-        {error && (
+            Mi consorcio
+
+          </Link>
+
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
+
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+
+          <div className="finance-hub__header-icon expenses-hub__header-icon">
+
+            <Files size={28} />
+
+          </div>
+
+          <div>
+
+            <h1>Liquidaciones</h1>
+
+            <p>
+              Historial de liquidaciones de tu comunidad.
+            </p>
+
+          </div>
+
+        </header>
+
+        {/* ESTADOS */}
+
+        {cargando ? (
+
+          <LoadingState
+            message="Cargando liquidaciones..."
+          />
+
+        ) : error ? (
+
           <div
-            className="error-message"
+            className="liquidations-hub__error"
             role="alert"
           >
-            {error}
+
+            <AlertCircle size={21} />
+
+            <span>{error}</span>
+
           </div>
-        )}
-
-
-        {liquidaciones.length === 0 ? (
-
-          <EmptyState
-            title="Todavía no hay liquidaciones"
-            description={
-              "Cuando se genere una liquidación aparecerá acá."
-            }
-          />
 
         ) : (
 
-          <div className="consortium-liquidations-list">
+          <>
 
-            {liquidaciones.map(
-              (liquidacion) => (
+            {/* INDICADORES */}
 
-                <Card
-                  key={liquidacion.id}
-                  className="consortium-liquidation-card"
-                >
+            <div className="liquidations-hub__stats">
 
-                  <div className="consortium-liquidation-card__main">
+              <article className="liquidations-hub__stat">
 
-                    <div>
+                <div className="liquidations-hub__icon">
 
-                      <span className="consortium-liquidation-card__label">
-                        Período
-                      </span>
+                  <ClipboardList size={23} />
 
-                      <h2>
-                        {MESES[liquidacion.mes]}{" "}
-                        {liquidacion.anio}
-                      </h2>
+                </div>
+
+                <div>
+
+                  <span>
+                    Liquidaciones generadas
+                  </span>
+
+                  <strong>
+                    {liquidaciones.length}
+                  </strong>
+
+                </div>
+
+              </article>
+
+              <article className="liquidations-hub__stat">
+
+                <div className="liquidations-hub__icon">
+
+                  <Wallet size={23} />
+
+                </div>
+
+                <div>
+
+                  <span>
+                    Total histórico liquidado
+                  </span>
+
+                  <strong>
+                    {formatearMonto(totalLiquidado)}
+                  </strong>
+
+                </div>
+
+              </article>
+
+            </div>
+
+            {/* HISTORIAL */}
+
+            <div className="liquidations-hub__section-heading">
+
+              <h2>Historial de períodos</h2>
+
+              <span>
+
+                {liquidaciones.length}{" "}
+
+                {liquidaciones.length === 1
+                  ? "registro"
+                  : "registros"}
+
+              </span>
+
+            </div>
+
+            {liquidaciones.length === 0 ? (
+
+              <div className="liquidations-hub__empty">
+
+                <div className="liquidations-hub__icon">
+
+                  <FileText size={26} />
+
+                </div>
+
+                <h3>
+                  Todavía no hay liquidaciones
+                </h3>
+
+                <p>
+                  Cuando se genere una liquidación
+                  aparecerá en este historial.
+                </p>
+
+              </div>
+
+            ) : (
+
+              <div className="liquidations-hub__list">
+
+                {liquidaciones.map((liquidacion) => (
+
+                  <article
+                    key={liquidacion.id}
+                    className="liquidations-hub__card"
+                  >
+
+                    {/* PERÍODO */}
+
+                    <div className="liquidations-hub__card-header">
+
+                      <div className="liquidations-hub__identity">
+
+                        <div className="liquidations-hub__icon">
+
+                          <CalendarDays size={24} />
+
+                        </div>
+
+                        <div>
+
+                          <h3>
+
+                            {MESES[liquidacion.mes]}{" "}
+
+                            {liquidacion.anio}
+
+                          </h3>
+
+                          <span>
+
+                            Generada el{" "}
+
+                            {formatearFecha(
+                              liquidacion.fecha_generacion
+                            )}
+
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                      {liquidacion.estado === "GENERADA" ? (
+
+                        <span className="liquidations-hub__status">
+
+                          <CheckCircle2 size={15} />
+
+                          Generada
+
+                        </span>
+
+                      ) : (
+
+                        <StatusBadge
+                          status={liquidacion.estado}
+                        />
+
+                      )}
 
                     </div>
 
+                    {/* IMPORTE Y ACCIONES */}
 
-                    <StatusBadge
-                      status={liquidacion.estado}
-                    />
+                    <div className="liquidations-hub__card-footer">
 
-                  </div>
+                      <div className="liquidations-hub__amount">
 
+                        <span>Total liquidado</span>
 
-                  <div className="consortium-liquidation-card__amount">
+                        <strong>
 
-                    <span>
-                      Total liquidado
-                    </span>
+                          {formatearMonto(
+                            Number(liquidacion.total_gastos)
+                          )}
 
-                    <strong>
-                      {Number(
-                        liquidacion.total_gastos
-                      ).toLocaleString(
-                        "es-AR",
-                        {
-                          style: "currency",
-                          currency: "ARS",
-                        }
-                      )}
-                    </strong>
+                        </strong>
 
-                  </div>
+                      </div>
 
+                      <Link
+                        className="liquidations-hub__detail"
+                        to={`/consorcios/${id}/liquidaciones/${liquidacion.id}`}
+                      >
 
-                  <div className="consortium-liquidation-card__footer">
+                        Ver detalle
 
-                    <span>
-                      Generada el{" "}
-                      {new Date(
-                        `${liquidacion.fecha_generacion}T00:00:00`
-                      ).toLocaleDateString(
-                        "es-AR"
-                      )}
-                    </span>
+                        <ChevronRight size={18} />
 
-                  </div>
+                      </Link>
 
-                  <Link
-  className="ui-button ui-button--secondary"
-  to={
-    `/consorcios/${id}/liquidaciones/${liquidacion.id}`
-  }
->
-  Ver detalle
-</Link>
+                    </div>
 
-                </Card>
+                  </article>
 
-              )
+                ))}
+
+              </div>
+
             )}
+
+          </>
+
+        )}
+
+        {/* FOOTER */}
+
+        <footer className="finance-hub__footer">
+
+          <ShieldCheck size={22} />
+
+          <div>
+
+            <strong>
+              Administración transparente
+            </strong>
+
+            <p>
+              Todos tus períodos organizados
+              en un solo lugar.
+            </p>
 
           </div>
 
-        )}
+        </footer>
 
       </section>
 
     </PageContainer>
-  );
-}
 
+  );
+
+}
 
 export default LiquidacionesPage;

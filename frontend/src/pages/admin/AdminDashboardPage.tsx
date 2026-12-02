@@ -118,8 +118,6 @@ export default function AdminDashboardPage() {
       : `${valor.toLocaleString("es-AR", {
           maximumFractionDigits: 2,
         })}%`;
-  const formatearFecha = (fecha: string) =>
-    fecha.split("-").reverse().join("/");
   // =========================
   // INDICADORES GENERALES
   // =========================
@@ -237,58 +235,6 @@ export default function AdminDashboardPage() {
   // =========================
   // EVOLUCIÓN TEMPORAL
   // =========================
-  const evolucion = [
-    ...(pedidosPorDia?.evolucion ?? []),
-  ].sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const maximoPedidosDia = Math.max(
-    0,
-    ...evolucion.map((item) => item.cantidad)
-  );
-  const diasMayorActividad = evolucion.filter(
-    (item) => item.cantidad === maximoPedidosDia
-  );
-  const escalaTemporal = Math.max(1, maximoPedidosDia);
-  const pasoTemporal = Math.max(
-    1,
-    Math.ceil(escalaTemporal / 5)
-  );
-  const limiteTemporal =
-    Math.ceil(escalaTemporal / pasoTemporal) *
-    pasoTemporal;
-  const marcasTemporales = Array.from(
-    { length: limiteTemporal / pasoTemporal + 1 },
-    (_, index) => index * pasoTemporal
-  );
-  // =========================
-  // DIMENSIONES DEL GRÁFICO
-  // =========================
-  const anchoGrafico = Math.max(
-    800,
-    evolucion.length * 110 + 120
-  );
-  const izquierda = 80;
-  const derecha = anchoGrafico - 50;
-  const arriba = 35;
-  const abajo = 240;
-  const ancho = derecha - izquierda;
-  const alto = abajo - arriba;
-  const espacio =
-    ancho / Math.max(1, evolucion.length);
-  const anchoBarra = Math.min(90, espacio * 0.55);
-  const posicionY = (valor: number) =>
-    abajo - (valor / limiteTemporal) * alto;
-  // =========================
-  // ESTILOS REUTILIZABLES
-  // =========================
-  const estiloInterpretacion = {
-    background: "#f8fafc",
-    borderLeft: "4px solid #5b4cf0",
-    borderRadius: "8px",
-    padding: "22px",
-    marginTop: "24px",
-    lineHeight: 1.7,
-    color: "#334155",
-  };
   const estiloDescripcion = {
     color: "#64748b",
     lineHeight: 1.7,

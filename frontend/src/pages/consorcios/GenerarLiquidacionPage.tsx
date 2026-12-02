@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+
 import {
   Link,
   useNavigate,
@@ -6,19 +8,43 @@ import {
 } from "react-router-dom";
 
 import {
+  ArrowLeft,
+  FilePlus2,
+  CalendarDays,
+  FileText,
+  Sparkles,
+  CheckCircle2,
+  ShieldCheck,
+  LoaderCircle,
+  X,
+} from "lucide-react";
+
+import {
   generarLiquidacion,
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import FormField from "../../components/ui/FormField";
-import Button from "../../components/ui/Button";
 
+const MESES = [
+  "",
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
 
 function GenerarLiquidacionPage() {
 
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const fechaActual = new Date();
@@ -37,44 +63,53 @@ function GenerarLiquidacionPage() {
   const [error, setError] =
     useState("");
 
+  // =========================
+  // VALIDACIÓN DEL PERÍODO
+  // =========================
+
+  const mesNumero = Number(mes);
+
+  const anioNumero = Number(anio);
+
+  const periodoValido =
+    Number.isInteger(mesNumero) &&
+    mesNumero >= 1 &&
+    mesNumero <= 12 &&
+    Number.isInteger(anioNumero) &&
+    anioNumero >= 2000 &&
+    anioNumero <= 2100;
 
   // =========================
   // GENERAR LIQUIDACIÓN
   // =========================
 
   const generar = async () => {
+
+    if (generando) {
+      return;
+    }
+
     try {
 
       setError("");
 
       const consorcioId = Number(id);
-      const mesNumero = Number(mes);
-      const anioNumero = Number(anio);
 
       if (!consorcioId) {
-        setError("Consorcio inválido");
+
+        setError("Consorcio inválido.");
         return;
+
       }
 
-      if (
-        !Number.isInteger(mesNumero) ||
-        mesNumero < 1 ||
-        mesNumero > 12
-      ) {
-        setError(
-          "Ingresá un mes válido entre 1 y 12."
-        );
-        return;
-      }
+      if (!periodoValido) {
 
-      if (
-        !Number.isInteger(anioNumero) ||
-        anioNumero < 2000
-      ) {
         setError(
-          "Ingresá un año válido."
+          "Seleccioná un período válido."
         );
+
         return;
+
       }
 
       setGenerando(true);
@@ -100,120 +135,344 @@ function GenerarLiquidacionPage() {
 
     } catch (err) {
 
-      if (err instanceof Error) {
-        setError(err.message);
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No pudimos generar la liquidación."
+      );
 
     } finally {
+
       setGenerando(false);
+
     }
+
   };
 
+  // =========================
+  // VISTA
+  // =========================
 
   return (
+
     <PageContainer>
 
-      <section className="consortium-liquidation-create-page">
+      <section className="finance-hub liquidation-create-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="finance-hub__nav">
 
-        <PageHeader
-  title="Generar liquidación"
-  description={
-    "Seleccioná el período que querés liquidar."
-  }
-/>
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+            aria-disabled={generando}
+            onClick={(event) => {
 
+              if (generando) {
+                event.preventDefault();
+              }
 
-        {error && (
-          <div
-            className="error-message"
-            role="alert"
+            }}
           >
-            {error}
+
+            <ArrowLeft size={18} />
+
+            Mi consorcio
+
+          </Link>
+
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
+
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+
+          <div className="finance-hub__header-icon expenses-hub__header-icon">
+
+            <FilePlus2 size={28} />
+
           </div>
-        )}
 
+          <div>
 
-        <Card className="consortium-liquidation-form-card">
+            <h1>Generar liquidación</h1>
 
-          <div className="consortium-liquidation-form">
+            <p>
+              Organizá las expensas de tu comunidad.
+            </p>
 
-            <FormField
-              label="Mes"
-              type="number"
-              value={mes}
-              onChange={(e) =>
-                setMes(e.target.value)
-              }
-              disabled={generando}
-            />
+          </div>
 
+        </header>
 
-            <FormField
-              label="Año"
-              type="number"
-              value={anio}
-              onChange={(e) =>
-                setAnio(e.target.value)
-              }
-              disabled={generando}
-            />
+        {/* FORMULARIO */}
 
+        <form
+          className="expenses-hub__period liquidation-create-hub__form"
+          onSubmit={(event) => {
 
-            <div className="consortium-liquidation-form__info">
-  <strong>
-    ¿Qué hará MiniLoop?
-  </strong>
-  <p>
-    Agrupará las expensas cargadas
-    para este período y calculará
-    el total de la liquidación.
-  </p>
-</div>
+            event.preventDefault();
 
+            void generar();
 
-            <div className="consortium-liquidation-form__actions">
+          }}
+        >
 
-              <Button
-                variant="secondary"
-                disabled={generando}
-                onClick={() =>
-                  navigate(
-                    `/consorcios/${id}`
-                  )
-                }
-              >
-                Cancelar
-              </Button>
+          {/* PERÍODO */}
 
+          <div className="expenses-hub__section-heading">
 
-              <Button
-                disabled={generando}
-                onClick={generar}
-              >
-                {generando
-                  ? "Generando..."
-                  : "Generar liquidación"}
-              </Button>
+            <div className="expenses-hub__icon">
+
+              <CalendarDays size={23} />
+
+            </div>
+
+            <div>
+
+              <h2>Período de liquidación</h2>
+
+              <p>
+                Seleccioná el mes y año correspondiente.
+              </p>
 
             </div>
 
           </div>
 
-        </Card>
+          <div className="expenses-hub__period-fields">
+
+            <label>
+
+              <span>Mes</span>
+
+              <select
+                value={mes}
+                disabled={generando}
+                onChange={(event) => {
+
+                  setMes(event.target.value);
+                  setError("");
+
+                }}
+              >
+
+                {MESES.slice(1).map(
+                  (nombre, index) => (
+
+                    <option
+                      key={nombre}
+                      value={index + 1}
+                    >
+
+                      {nombre}
+
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </label>
+
+            <label>
+
+              <span>Año</span>
+
+              <input
+                type="number"
+                min="2000"
+                max="2100"
+                step="1"
+                required
+                value={anio}
+                disabled={generando}
+                onChange={(event) => {
+
+                  setAnio(event.target.value);
+                  setError("");
+
+                }}
+              />
+
+            </label>
+
+          </div>
+
+          {/* INFORMACIÓN */}
+
+          <div className="liquidation-create-hub__info">
+
+            <div className="liquidation-create-hub__info-heading">
+
+              <Sparkles size={21} />
+
+              <h3>MiniLoop lo hace por vos</h3>
+
+            </div>
+
+            <ul>
+
+              <li>
+
+                <CheckCircle2 size={17} />
+
+                <span>
+                  Agrupa las expensas del período.
+                </span>
+
+              </li>
+
+              <li>
+
+                <CheckCircle2 size={17} />
+
+                <span>
+                  Calcula el importe total de la liquidación.
+                </span>
+
+              </li>
+
+              <li>
+
+                <CheckCircle2 size={17} />
+
+                <span>
+                  Registra la liquidación para su posterior consulta.
+                </span>
+
+              </li>
+
+            </ul>
+
+          </div>
+
+          {/* PERÍODO SELECCIONADO */}
+
+          <div className="liquidation-create-hub__preview">
+
+            <div className="expenses-hub__icon">
+
+              <FileText size={23} />
+
+            </div>
+
+            <div>
+
+              <span>
+                Liquidación seleccionada
+              </span>
+
+              <strong>
+
+                {periodoValido
+                  ? `${MESES[mesNumero]} ${anio}`
+                  : "Seleccioná un período válido"}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+          {/* ERRORES */}
+
+          {error && (
+
+            <div
+              className="expenses-hub__error"
+              role="alert"
+            >
+
+              {error}
+
+            </div>
+
+          )}
+
+          {/* ACCIONES */}
+
+          <div className="liquidation-create-hub__actions">
+
+            <button
+              type="button"
+              className="liquidation-create-hub__cancel"
+              disabled={generando}
+              onClick={() =>
+                navigate(`/consorcios/${id}`)
+              }
+            >
+
+              <X size={17} />
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              className="units-hub__submit"
+              disabled={
+                generando || !periodoValido
+              }
+            >
+
+              {generando ? (
+
+                <LoaderCircle
+                  size={19}
+                  className="units-hub__spinner"
+                />
+
+              ) : (
+
+                <FilePlus2 size={19} />
+
+              )}
+
+              {generando
+                ? "Generando..."
+                : "Generar liquidación"}
+
+            </button>
+
+          </div>
+
+        </form>
+
+        {/* FOOTER */}
+
+        <footer className="finance-hub__footer">
+
+          <ShieldCheck size={22} />
+
+          <div>
+
+            <strong>
+              Administración transparente
+            </strong>
+
+            <p>
+              Información organizada para
+              tu comunidad.
+            </p>
+
+          </div>
+
+        </footer>
 
       </section>
 
     </PageContainer>
-  );
-}
 
+  );
+
+}
 
 export default GenerarLiquidacionPage;

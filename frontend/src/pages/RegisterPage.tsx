@@ -82,7 +82,7 @@ function RegisterPage() {
 return (
   <PageContainer>
 
-    <section className="auth-page">
+    <section className="auth-page auth-page--register">
 
       {/* VOLVER A LANDING */}
 

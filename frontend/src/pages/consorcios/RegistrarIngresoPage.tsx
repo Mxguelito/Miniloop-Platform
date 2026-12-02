@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   Link,
@@ -5,41 +6,39 @@ import {
   useParams,
 } from "react-router-dom";
 
+import {
+  ArrowLeft,
+  CirclePlus,
+  TrendingUp,
+  ShieldCheck,
+  Check,
+  AlertCircle,
+  Wallet,
+} from "lucide-react";
+
 import { crearIngreso } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import FormField from "../../components/ui/FormField";
-import Button from "../../components/ui/Button";
-
 
 function RegistrarIngresoPage() {
 
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [concepto, setConcepto] =
-    useState("");
-
-  const [monto, setMonto] =
-    useState("");
-
-  const [fecha, setFecha] =
-    useState("");
-
-  const [guardando, setGuardando] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
-
+  const [concepto, setConcepto] = useState("");
+  const [monto, setMonto] = useState("");
+  const [fecha, setFecha] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
 
   // =========================
   // REGISTRAR INGRESO
   // =========================
 
   const registrarIngreso = async () => {
+
+    if (guardando) return;
+
     try {
 
       setError("");
@@ -47,158 +46,319 @@ function RegistrarIngresoPage() {
       const consorcioId = Number(id);
       const montoNumero = Number(monto);
 
-      if (!consorcioId) {
-        setError("Consorcio inválido");
-        return;
-      }
-
       if (
-        !concepto.trim() ||
-        !monto ||
-        !fecha
+        !Number.isInteger(consorcioId) ||
+        consorcioId <= 0
       ) {
-        setError(
-          "Completá todos los campos."
-        );
+        setError("Consorcio inválido.");
+        return;
+      }
+
+      if (!concepto.trim() || !monto || !fecha) {
+        setError("Completá todos los campos.");
         return;
       }
 
       if (
-        Number.isNaN(montoNumero) ||
+        !Number.isFinite(montoNumero) ||
         montoNumero <= 0
       ) {
-        setError(
-          "Ingresá un monto válido."
-        );
+        setError("Ingresá un monto válido.");
         return;
       }
 
       setGuardando(true);
 
-      await crearIngreso(
-        consorcioId,
-        {
-          concepto: concepto.trim(),
-          monto: montoNumero,
-          fecha,
-        }
-      );
+      await crearIngreso(consorcioId, {
+        concepto: concepto.trim(),
+        monto: montoNumero,
+        fecha,
+      });
 
-      navigate(
-        `/consorcios/${consorcioId}`
-      );
+      navigate(`/consorcios/${consorcioId}`);
 
     } catch (err) {
 
-      if (err instanceof Error) {
-        setError(err.message);
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo registrar el ingreso."
+      );
 
     } finally {
+
       setGuardando(false);
+
     }
+
   };
 
+  // =========================
+  // VISTA
+  // =========================
 
   return (
+
     <PageContainer>
 
-      <section className="consortium-income-create-page">
+      <section className="finance-hub movement-create-hub movement-create-hub--income">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="finance-hub__nav">
 
-        <PageHeader
-          title="Registrar ingreso"
-          description={
-            "Registrá un fondo o ingreso del consorcio."
-          }
-        />
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+          >
 
+            <ArrowLeft size={18} />
+
+            Volver al consorcio
+
+          </Link>
+
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
+
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+
+          <div className="finance-hub__header-icon movement-create-hub__header-icon">
+
+            <CirclePlus size={28} />
+
+          </div>
+
+          <div>
+
+            <span className="movement-create-hub__eyebrow">
+
+              ADMINISTRACIÓN ECONÓMICA
+
+            </span>
+
+            <h1>Registrar ingreso</h1>
+
+            <p>
+              Incorporá fondos a tu comunidad.
+            </p>
+
+          </div>
+
+        </header>
+
+        {/* ERROR */}
 
         {error && (
-          <div className="error-message">
-            {error}
+
+          <div
+            className="movement-create-hub__error"
+            role="alert"
+          >
+
+            <AlertCircle size={20} />
+
+            <span>{error}</span>
+
           </div>
+
         )}
 
+        {/* FORMULARIO */}
 
-        <Card className="consortium-income-form-card">
+        <form
+          className="movement-create-hub__form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void registrarIngreso();
+          }}
+        >
 
-          <div className="consortium-income-form">
+          <div className="movement-create-hub__form-heading">
 
-            <FormField
-              label="Concepto"
-              placeholder="Ej: Saldo inicial"
-              value={concepto}
-              onChange={(e) =>
-                setConcepto(e.target.value)
-              }
-              disabled={guardando}
-            />
+            <div className="movement-create-hub__form-icon">
 
+              <Wallet size={23} />
 
-            <FormField
-              label="Monto"
-              type="number"
-              placeholder="Ej: 500000"
-              value={monto}
-              onChange={(e) =>
-                setMonto(e.target.value)
-              }
-              disabled={guardando}
-            />
+            </div>
 
+            <div>
 
-            <FormField
-              label="Fecha"
-              type="date"
-              value={fecha}
-              onChange={(e) =>
-                setFecha(e.target.value)
-              }
-              disabled={guardando}
-            />
+              <h2>Datos del ingreso</h2>
 
-
-            <div className="consortium-income-form__actions">
-
-              <Button
-                variant="secondary"
-                disabled={guardando}
-                onClick={() =>
-                  navigate(`/consorcios/${id}`)
-                }
-              >
-                Cancelar
-              </Button>
-
-
-              <Button
-                disabled={guardando}
-                onClick={registrarIngreso}
-              >
-                {guardando
-                  ? "Registrando..."
-                  : "Registrar ingreso"}
-              </Button>
+              <p>
+                Completá la información del movimiento.
+              </p>
 
             </div>
 
           </div>
 
-        </Card>
+          {/* CONCEPTO */}
+
+          <div className="movement-create-hub__field">
+
+            <label htmlFor="concepto-ingreso">
+              Concepto
+            </label>
+
+            <input
+              id="concepto-ingreso"
+              type="text"
+              placeholder="Ej: Alquiler de espacio común"
+              value={concepto}
+              onChange={(e) =>
+                setConcepto(e.target.value)
+              }
+              maxLength={150}
+              disabled={guardando}
+              required
+            />
+
+          </div>
+
+          {/* IMPORTE Y FECHA */}
+
+          <div className="movement-create-hub__grid">
+
+            <div className="movement-create-hub__field">
+
+              <label htmlFor="monto-ingreso">
+                Importe
+              </label>
+
+              <div className="movement-create-hub__money-input">
+
+                <span>$</span>
+
+                <input
+                  id="monto-ingreso"
+                  type="number"
+                  placeholder="0,00"
+                  min="0.01"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={monto}
+                  onChange={(e) =>
+                    setMonto(e.target.value)
+                  }
+                  disabled={guardando}
+                  required
+                />
+
+              </div>
+
+            </div>
+
+            <div className="movement-create-hub__field">
+
+              <label htmlFor="fecha-ingreso">
+                Fecha
+              </label>
+
+              <input
+                id="fecha-ingreso"
+                type="date"
+                value={fecha}
+                onChange={(e) =>
+                  setFecha(e.target.value)
+                }
+                disabled={guardando}
+                required
+              />
+
+            </div>
+
+          </div>
+
+          {/* IMPACTO ECONÓMICO */}
+
+          <div className="movement-create-hub__impact">
+
+            <TrendingUp size={25} />
+
+            <div>
+
+              <strong>
+                Impacto económico
+              </strong>
+
+              <p>
+                El ingreso incrementará el saldo
+                disponible del consorcio.
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* ACCIONES */}
+
+          <div className="movement-create-hub__actions">
+
+            <button
+              type="button"
+              className="movement-create-hub__cancel"
+              disabled={guardando}
+              onClick={() =>
+                navigate(`/consorcios/${id}`)
+              }
+            >
+
+              Cancelar
+
+            </button>
+
+            <button
+              type="submit"
+              className="movement-create-hub__submit"
+              disabled={guardando}
+            >
+
+              <Check size={19} />
+
+              {guardando
+                ? "Registrando..."
+                : "Registrar ingreso"}
+
+            </button>
+
+          </div>
+
+        </form>
+
+        {/* FOOTER */}
+
+        <footer className="finance-hub__footer">
+
+          <ShieldCheck size={22} />
+
+          <div>
+
+            <strong>
+              Transparencia económica
+            </strong>
+
+            <p>
+              Cada movimiento contribuye al registro
+              financiero de tu comunidad.
+            </p>
+
+          </div>
+
+        </footer>
 
       </section>
 
     </PageContainer>
-  );
-}
 
+  );
+
+}
 
 export default RegistrarIngresoPage;

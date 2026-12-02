@@ -1,5 +1,21 @@
+
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  UserPlus,
+  Users,
+  KeyRound,
+  Share2,
+  UserCheck,
+  Copy,
+  Check,
+  CheckCircle2,
+  Plus,
+  LoaderCircle,
+  ShieldCheck,
+} from "lucide-react";
 
 import {
   generarInvitacionConsorcio,
@@ -10,11 +26,6 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
-import StatusBadge from "../../components/ui/StatusBadge";
-
 
 function InvitacionesConsorcioPage() {
   const { id } = useParams();
@@ -25,17 +36,22 @@ function InvitacionesConsorcioPage() {
   const [generando, setGenerando] =
     useState(false);
 
+  const [copiado, setCopiado] =
+    useState(false);
+
   const [error, setError] =
     useState("");
-
 
   // =========================
   // GENERAR INVITACIÓN
   // =========================
 
   const generarInvitacion = async () => {
+    if (generando) return;
+
     try {
       setError("");
+      setCopiado(false);
 
       const consorcioId = Number(id);
 
@@ -54,16 +70,38 @@ function InvitacionesConsorcioPage() {
       setInvitacion(nuevaInvitacion);
 
     } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo generar la invitación."
+      );
     } finally {
       setGenerando(false);
     }
   };
 
+  // =========================
+  // COPIAR CÓDIGO
+  // =========================
+
+  const copiarCodigo = async () => {
+    if (!invitacion) return;
+
+    try {
+      setError("");
+
+      await navigator.clipboard.writeText(
+        invitacion.codigo
+      );
+
+      setCopiado(true);
+
+    } catch {
+      setError(
+        "No se pudo copiar el código. Podés seleccionarlo y copiarlo manualmente."
+      );
+    }
+  };
 
   // =========================
   // VISTA
@@ -72,101 +110,227 @@ function InvitacionesConsorcioPage() {
   return (
     <PageContainer>
 
-      <section className="consortium-invitations-page">
+      <section className="invitations-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="invitations-hub__nav">
 
-        <PageHeader
-          title="Invitaciones"
-          description="Generá un código para sumar una persona a tu consorcio."
-        />
+          <Link
+            className="invitations-hub__back"
+            to={`/consorcios/${id}`}
+          >
+            <ArrowLeft size={18} />
+            Mi consorcio
+          </Link>
 
+          <span className="invitations-hub__brand">
+            MINILOOP
+          </span>
+
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="invitations-hub__header">
+
+          <div className="invitations-hub__header-icon">
+            <UserPlus size={27} />
+          </div>
+
+          <div>
+            <h1>Invitaciones</h1>
+            <p>Hacé crecer tu comunidad.</p>
+          </div>
+
+        </header>
 
         {error && (
-          <div className="error-message">
+          <div
+            className="invitations-hub__error"
+            role="alert"
+          >
             {error}
           </div>
         )}
 
+        {/* GENERAR INVITACIÓN */}
 
         {!invitacion ? (
 
-          <Card className="consortium-invitation-create">
+          <article className="invitations-hub__main">
 
-            <div>
-              <h2>
-                Nueva invitación
-              </h2>
-
-              <p>
-                Generá un código y compartilo
-                con la persona que querés sumar.
-              </p>
+            <div className="invitations-hub__hero-icon">
+              <Users size={40} strokeWidth={1.8} />
             </div>
 
+            <span className="invitations-hub__eyebrow">
+              TU COMUNIDAD
+            </span>
 
-            <Button
+            <h2>Invitá a tus vecinos</h2>
+
+            <p>
+              Generá un código de invitación para
+              incorporar nuevos miembros a tu consorcio.
+            </p>
+
+            <button
+              type="button"
+              className="invitations-hub__button"
               disabled={generando}
               onClick={generarInvitacion}
             >
+              {generando ? (
+                <LoaderCircle
+                  size={19}
+                  className="invitations-hub__spinner"
+                />
+              ) : (
+                <Plus size={19} />
+              )}
+
               {generando
                 ? "Generando..."
                 : "Generar invitación"}
-            </Button>
+            </button>
 
-          </Card>
+          </article>
 
         ) : (
 
-          <Card className="consortium-invitation-result">
+          /* INVITACIÓN GENERADA */
 
-            <div className="consortium-invitation-result__header">
+          <article className="invitations-hub__main">
 
-              <div>
-                <h2>
-                  Invitación creada
-                </h2>
-
-                <p>
-                  Compartí este código con
-                  la persona que querés sumar.
-                </p>
-              </div>
-
-              <StatusBadge
-                status={invitacion.estado}
-              />
-
+            <div className="invitations-hub__hero-icon invitations-hub__hero-icon--success">
+              <CheckCircle2 size={40} strokeWidth={1.8} />
             </div>
 
+            <span className="invitations-hub__eyebrow invitations-hub__eyebrow--success">
+              INVITACIÓN GENERADA
+            </span>
 
-            <div className="consortium-invitation-code">
+            <h2>¡Tu invitación está lista!</h2>
 
-              <span>
-                Código de invitación
-              </span>
+            <p>
+              Compartí este código con la persona
+              que querés sumar a tu consorcio.
+            </p>
+
+            <div className="invitations-hub__code">
+
+              <span>Código de invitación</span>
 
               <strong>
                 {invitacion.codigo}
               </strong>
 
+              <small>
+                Estado: {invitacion.estado}
+              </small>
+
             </div>
 
-          </Card>
+            <button
+              type="button"
+              className="invitations-hub__button"
+              onClick={copiarCodigo}
+            >
+              {copiado
+                ? <Check size={19} />
+                : <Copy size={19} />}
+
+              {copiado
+                ? "Código copiado"
+                : "Copiar código"}
+            </button>
+
+            <span
+              className="invitations-hub__copy-feedback"
+              role="status"
+            >
+              {copiado
+                ? "Ya podés compartirlo con tu vecino."
+                : ""}
+            </span>
+
+          </article>
 
         )}
+
+        {/* CÓMO FUNCIONA */}
+
+        <section className="invitations-hub__guide">
+
+          <h2>¿Cómo funciona?</h2>
+
+          <div className="invitations-hub__steps">
+
+            <article className="invitations-hub__step">
+
+              <div className="invitations-hub__step-icon">
+                <KeyRound size={23} />
+              </div>
+
+              <div>
+                <h3>1. Generá</h3>
+                <p>Creá un código de invitación.</p>
+              </div>
+
+            </article>
+
+            <article className="invitations-hub__step">
+
+              <div className="invitations-hub__step-icon">
+                <Share2 size={23} />
+              </div>
+
+              <div>
+                <h3>2. Compartí</h3>
+                <p>Enviale el código a tu vecino.</p>
+              </div>
+
+            </article>
+
+            <article className="invitations-hub__step">
+
+              <div className="invitations-hub__step-icon">
+                <UserCheck size={23} />
+              </div>
+
+              <div>
+                <h3>3. Conectá</h3>
+                <p>
+                  Tu vecino podrá unirse utilizando
+                  el código.
+                </p>
+              </div>
+
+            </article>
+
+          </div>
+
+        </section>
+
+        {/* SEGURIDAD */}
+
+        <div className="invitations-hub__security">
+
+          <ShieldCheck size={21} />
+
+          <p>
+            Compartí los códigos únicamente con
+            personas que quieras incorporar
+            a tu comunidad.
+          </p>
+
+        </div>
 
       </section>
 
     </PageContainer>
   );
 }
-
 
 export default InvitacionesConsorcioPage;

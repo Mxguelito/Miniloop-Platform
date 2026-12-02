@@ -1,5 +1,21 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  ClipboardList,
+  CalendarDays,
+  DoorOpen,
+  Calculator,
+  Save,
+  CheckCircle2,
+  Clock3,
+  Wallet,
+  LoaderCircle,
+  ShieldCheck,
+  Building2,
+} from "lucide-react";
 
 import {
   crearExpensa,
@@ -14,13 +30,7 @@ import type {
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import FormField from "../../components/ui/FormField";
-import Button from "../../components/ui/Button";
 import LoadingState from "../../components/ui/LoadingState";
-import EmptyState from "../../components/ui/EmptyState";
-
 
 const MESES = [
   "",
@@ -38,6 +48,11 @@ const MESES = [
   "Diciembre",
 ];
 
+const formatearMoneda = (monto: number) =>
+  monto.toLocaleString("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  });
 
 function ExpensasPage() {
 
@@ -63,18 +78,34 @@ function ExpensasPage() {
   const [cargando, setCargando] =
     useState(true);
 
+  const [cargandoPeriodo, setCargandoPeriodo] =
+    useState(true);
+
   const [guardando, setGuardando] =
     useState(false);
 
-    const [pagandoId, setPagandoId] =
-  useState<number | null>(null);
+  const [pagandoId, setPagandoId] =
+    useState<number | null>(null);
 
   const [error, setError] =
+    useState("");
+
+  const [errorUnidades, setErrorUnidades] =
+    useState("");
+
+  const [errorPeriodo, setErrorPeriodo] =
     useState("");
 
   const [mensaje, setMensaje] =
     useState("");
 
+  const ocupado =
+    guardando || pagandoId !== null;
+
+  const periodoValido =
+    Number.isInteger(anio) &&
+    anio >= 1900 &&
+    anio <= 2100;
 
   // =========================
   // CARGAR UNIDADES
@@ -82,79 +113,132 @@ function ExpensasPage() {
 
   useEffect(() => {
 
+    let activo = true;
+
     const cargar = async () => {
+
       try {
 
-        setError("");
+        setCargando(true);
+        setErrorUnidades("");
+        setUnidades([]);
 
         const consorcioId = Number(id);
 
         if (!consorcioId) {
-          setError("Consorcio inválido");
-          return;
+          throw new Error("Consorcio inválido.");
         }
 
         const data =
           await listarUnidades(consorcioId);
 
-        setUnidades(data);
+        if (activo) {
+          setUnidades(data);
+        }
 
       } catch (err) {
 
-        if (err instanceof Error) {
-          setError(err.message);
+        if (activo) {
+
+          setErrorUnidades(
+            err instanceof Error
+              ? err.message
+              : "No pudimos cargar las unidades."
+          );
+
         }
 
       } finally {
-        setCargando(false);
+
+        if (activo) {
+          setCargando(false);
+        }
+
       }
+
     };
 
-    cargar();
+    void cargar();
+
+    return () => {
+      activo = false;
+    };
 
   }, [id]);
 
-
   // =========================
-  // CARGAR EXPENSAS DEL PERÍODO
+  // CARGAR EXPENSAS
   // =========================
 
   useEffect(() => {
 
-    const cargarExpensas = async () => {
-      try {
+    let activo = true;
 
-        setError("");
-        setMensaje("");
+    setExpensas([]);
+    setMontos({});
+    setError("");
+    setMensaje("");
+    setErrorPeriodo("");
+    setCargandoPeriodo(true);
+
+    if (!periodoValido) {
+
+      setErrorPeriodo("Ingresá un año válido.");
+      setCargandoPeriodo(false);
+
+      return;
+
+    }
+
+    const cargarExpensas = async () => {
+
+      try {
 
         const consorcioId = Number(id);
 
         if (!consorcioId) {
-          return;
+          throw new Error("Consorcio inválido.");
         }
 
-        const data =
-          await listarExpensas(
-            consorcioId,
-            mes,
-            anio
-          );
+        const data = await listarExpensas(
+          consorcioId,
+          mes,
+          anio
+        );
 
-        setExpensas(data);
+        if (activo) {
+          setExpensas(data);
+        }
 
       } catch (err) {
 
-        if (err instanceof Error) {
-          setError(err.message);
+        if (activo) {
+
+          setErrorPeriodo(
+            err instanceof Error
+              ? err.message
+              : "No pudimos cargar las expensas."
+          );
+
+        }
+
+      } finally {
+
+        if (activo) {
+          setCargandoPeriodo(false);
         }
 
       }
+
     };
 
-    cargarExpensas();
+    void cargarExpensas();
 
-  }, [id, mes, anio]);
+    return () => {
+      activo = false;
+    };
 
+  }, [id, mes, anio, periodoValido]);
 
   // =========================
   // CAMBIAR MONTO
@@ -169,64 +253,128 @@ function ExpensasPage() {
       ...actuales,
       [unidadId]: valor,
     }));
+
   };
 
+  // =========================
+  // INDICADORES
+  // =========================
+
+  const unidadesSinExpensa =
+    unidades.filter(
+      (unidad) =>
+        !expensas.some(
+          (expensa) =>
+            expensa.unidad_id === unidad.id
+        )
+    );
+
+  const totalRegistrado =
+    expensas.reduce(
+      (total, expensa) =>
+        total + Number(expensa.monto),
+      0
+    );
+
+  const totalNuevo =
+    unidadesSinExpensa.reduce(
+      (total, unidad) => {
+
+        const monto =
+          Number(montos[unidad.id]);
+
+        return total + (
+          Number.isFinite(monto) && monto > 0
+            ? monto
+            : 0
+        );
+
+      },
+      0
+    );
+
+  const totalPeriodo =
+    totalRegistrado + totalNuevo;
+
+  const expensasPagadas =
+    expensas.filter(
+      (expensa) =>
+        expensa.estado === "PAGADA"
+    ).length;
 
   // =========================
   // GUARDAR EXPENSAS
   // =========================
 
   const guardarExpensas = async () => {
-    try {
 
-      setError("");
-      setMensaje("");
+    if (
+      ocupado ||
+      cargando ||
+      cargandoPeriodo ||
+      errorPeriodo ||
+      errorUnidades ||
+      !periodoValido
+    ) {
+      return;
+    }
 
-      const consorcioId = Number(id);
+    setError("");
+    setMensaje("");
 
-      if (!consorcioId) {
-        setError("Consorcio inválido");
-        return;
-      }
+    const consorcioId = Number(id);
 
+    if (!consorcioId) {
 
-      // Solo unidades que todavía
-      // no tienen expensa cargada.
-      const unidadesConMonto =
-        unidades.filter((unidad) => {
+      setError("Consorcio inválido.");
+      return;
 
-          const expensaExistente =
-            expensas.find(
-              (expensa) =>
-                expensa.unidad_id === unidad.id
-            );
+    }
 
-          if (expensaExistente) {
-            return false;
-          }
+    const unidadesConMonto =
+      unidadesSinExpensa.filter(
+        (unidad) =>
+          (montos[unidad.id] ?? "").trim() !== ""
+      );
 
-          const monto =
-            Number(montos[unidad.id]);
+    if (unidadesConMonto.length === 0) {
 
-          return (
-            !Number.isNaN(monto) &&
-            monto > 0
-          );
-        });
+      setError(
+        "Ingresá al menos un monto de expensa."
+      );
 
+      return;
 
-      if (unidadesConMonto.length === 0) {
+    }
 
-        setError(
-          "Ingresá al menos un monto de expensa."
+    const hayMontoInvalido =
+      unidadesConMonto.some((unidad) => {
+
+        const monto =
+          Number(montos[unidad.id]);
+
+        return (
+          !Number.isFinite(monto) ||
+          monto <= 0
         );
 
-        return;
-      }
+      });
 
+    if (hayMontoInvalido) {
+
+      setError(
+        "Todos los importes ingresados deben ser mayores a cero."
+      );
+
+      return;
+
+    }
+
+    let registradas = 0;
+
+    try {
 
       setGuardando(true);
-
 
       for (const unidad of unidadesConMonto) {
 
@@ -236,28 +384,13 @@ function ExpensasPage() {
             unidad_id: unidad.id,
             mes,
             anio,
-            monto: Number(
-              montos[unidad.id]
-            ),
+            monto: Number(montos[unidad.id]),
           }
         );
+
+        registradas += 1;
+
       }
-
-
-      // =========================
-      // RECARGAR EXPENSAS
-      // =========================
-
-      const expensasActualizadas =
-        await listarExpensas(
-          consorcioId,
-          mes,
-          anio
-        );
-
-      setExpensas(
-        expensasActualizadas
-      );
 
       setMontos({});
 
@@ -267,25 +400,60 @@ function ExpensasPage() {
 
     } catch (err) {
 
-      if (err instanceof Error) {
-        setError(err.message);
-      }
+      const detalle =
+        err instanceof Error
+          ? err.message
+          : "No pudimos guardar las expensas.";
+
+      setError(
+        registradas > 0
+          ? `Se registraron ${registradas} expensas antes del error. ${detalle}`
+          : detalle
+      );
 
     } finally {
+
+      try {
+
+        const actualizadas =
+          await listarExpensas(
+            consorcioId,
+            mes,
+            anio
+          );
+
+        setExpensas(actualizadas);
+
+      } catch {
+
+        setErrorPeriodo(
+          "No pudimos actualizar el listado. Recargá la página antes de continuar."
+        );
+
+      }
 
       setGuardando(false);
 
     }
+
   };
 
   // =========================
-// REGISTRAR PAGO
-// =========================
+  // REGISTRAR PAGO
+  // =========================
 
-const registrarPago = async (
-  expensaId: number
-) => {
-  try {
+  const registrarPago = async (
+    expensaId: number
+  ) => {
+
+    if (
+      ocupado ||
+      cargandoPeriodo ||
+      errorPeriodo ||
+      errorUnidades
+    ) {
+      return;
+    }
 
     setError("");
     setMensaje("");
@@ -293,110 +461,154 @@ const registrarPago = async (
     const consorcioId = Number(id);
 
     if (!consorcioId) {
-      setError("Consorcio inválido");
+
+      setError("Consorcio inválido.");
       return;
+
     }
 
-    setPagandoId(expensaId);
+    try {
 
-    await pagarExpensa(
-      consorcioId,
-      expensaId
-    );
+      setPagandoId(expensaId);
 
-    const expensasActualizadas =
-      await listarExpensas(
+      await pagarExpensa(
         consorcioId,
-        mes,
-        anio
+        expensaId
       );
 
-    setExpensas(expensasActualizadas);
+      setMensaje(
+        "Pago registrado correctamente."
+      );
 
-    setMensaje(
-      "Pago registrado correctamente."
-    );
+    } catch (err) {
 
-  } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No pudimos registrar el pago."
+      );
 
-    if (err instanceof Error) {
-      setError(err.message);
+    } finally {
+
+      try {
+
+        const actualizadas =
+          await listarExpensas(
+            consorcioId,
+            mes,
+            anio
+          );
+
+        setExpensas(actualizadas);
+
+      } catch {
+
+        setErrorPeriodo(
+          "No pudimos actualizar las expensas. Recargá la página."
+        );
+
+      }
+
+      setPagandoId(null);
+
     }
 
-  } finally {
-
-    setPagandoId(null);
-
-  }
-};
-
-
-  // =========================
-  // CARGANDO
-  // =========================
-
-  if (cargando) {
-    return (
-      <PageContainer>
-
-        <LoadingState
-          message="Cargando unidades..."
-        />
-
-      </PageContainer>
-    );
-  }
-
+  };
 
   // =========================
   // VISTA
   // =========================
 
   return (
+
     <PageContainer>
 
-      <section className="consortium-expenses-page">
+      <section className="finance-hub expenses-hub">
 
-        <Link
-          className="back-link"
-          to={`/consorcios/${id}`}
-        >
-          ← Volver al consorcio
-        </Link>
+        {/* NAVEGACIÓN */}
 
+        <nav className="finance-hub__nav">
 
-        <PageHeader
-          title="Expensas"
-          description={
-            "Definí cuánto debe pagar cada unidad en el período."
-          }
-        />
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+          >
 
+            <ArrowLeft size={18} />
 
-        {/* =========================
-            PERÍODO
-        ========================= */}
+            Mi consorcio
 
-        <Card className="consortium-expenses-period">
+          </Link>
 
-          <h2>
-            Período
-          </h2>
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
 
-          <div className="consortium-expenses-period__fields">
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+
+          <div className="finance-hub__header-icon expenses-hub__header-icon">
+
+            <ClipboardList size={28} />
+
+          </div>
+
+          <div>
+
+            <h1>Expensas</h1>
+
+            <p>
+              Gestioná los importes y pagos
+              de cada unidad.
+            </p>
+
+          </div>
+
+        </header>
+
+        {/* PERÍODO */}
+
+        <article className="expenses-hub__period">
+
+          <div className="expenses-hub__section-heading">
+
+            <div className="expenses-hub__icon">
+
+              <CalendarDays size={23} />
+
+            </div>
+
+            <div>
+
+              <h2>Período de expensas</h2>
+
+              <p>
+                Seleccioná el mes que querés administrar.
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="expenses-hub__period-fields">
 
             <label>
 
-              Mes
+              <span>Mes</span>
 
               <select
                 value={mes}
-                onChange={(e) =>
-                  setMes(
-                    Number(e.target.value)
-                  )
-                }
-                disabled={guardando}
+                disabled={ocupado}
+                onChange={(event) => {
+
+                  setCargandoPeriodo(true);
+                  setMontos({});
+                  setMes(Number(event.target.value));
+
+                }}
               >
 
                 {MESES.slice(1).map(
@@ -406,7 +618,9 @@ const registrarPago = async (
                       key={nombre}
                       value={index + 1}
                     >
+
                       {nombre}
+
                     </option>
 
                   )
@@ -416,217 +630,446 @@ const registrarPago = async (
 
             </label>
 
+            <label>
 
-            <FormField
-              label="Año"
-              type="number"
-              value={String(anio)}
-              onChange={(e) =>
-                setAnio(
-                  Number(e.target.value)
-                )
-              }
-              disabled={guardando}
-            />
+              <span>Año</span>
+
+              <input
+                type="number"
+                min="1900"
+                max="2100"
+                step="1"
+                value={anio || ""}
+                disabled={ocupado}
+                onChange={(event) => {
+
+                  setCargandoPeriodo(true);
+                  setMontos({});
+                  setAnio(Number(event.target.value));
+
+                }}
+              />
+
+            </label>
 
           </div>
 
-        </Card>
+        </article>
 
+        {/* MENSAJES */}
 
-        {/* =========================
-            MENSAJES
-        ========================= */}
+        {(errorUnidades || errorPeriodo || error) && (
 
-        {error && (
           <div
-            className="error-message"
+            className="expenses-hub__error"
             role="alert"
           >
-            {error}
-          </div>
-        )}
 
+            {errorUnidades || errorPeriodo || error}
+
+          </div>
+
+        )}
 
         {mensaje && (
+
           <div
-            className="success-message"
+            className="units-hub__success"
             role="status"
           >
+
+            <CheckCircle2 size={20} />
+
             {mensaje}
+
           </div>
+
         )}
 
+        {(cargando || cargandoPeriodo) && (
 
-        {/* =========================
-            UNIDADES
-        ========================= */}
-
-        {unidades.length === 0 ? (
-
-          <EmptyState
-            title="No hay unidades"
-            description={
-              "Primero agregá las unidades del consorcio."
-            }
+          <LoadingState
+            message="Cargando expensas..."
           />
 
-        ) : (
+        )}
+
+        {!cargando &&
+          !cargandoPeriodo &&
+          !errorUnidades &&
+          !errorPeriodo && (
 
           <>
 
-            <div className="consortium-expenses-list">
+            {/* INDICADORES */}
 
-              {unidades.map((unidad) => {
+            <div className="expenses-hub__stats">
 
-                const expensaExistente =
-                  expensas.find(
-                    (expensa) =>
-                      expensa.unidad_id === unidad.id
-                  );
+              <article className="expenses-hub__stat">
 
-                return (
+                <Building2 size={21} />
 
-                  <Card
-                    key={unidad.id}
-                    className="consortium-expense-unit-card"
-                  >
+                <span>Unidades</span>
 
-                    {/* =========================
-                        INFORMACIÓN UNIDAD
-                    ========================= */}
+                <strong>
+                  {unidades.length}
+                </strong>
 
-                    <div className="consortium-expense-unit-card__info">
+              </article>
 
-                      <span>
-                        Unidad
-                      </span>
+              <article className="expenses-hub__stat expenses-hub__stat--paid">
 
-                      <h3>
-                        {unidad.identificador}
-                      </h3>
+                <CheckCircle2 size={21} />
 
-                      {unidad.metros_cuadrados && (
+                <span>Pagadas</span>
 
-                        <p>
-                          {Number(
-                            unidad.metros_cuadrados
-                          ).toLocaleString(
-                            "es-AR"
-                          )} m²
-                        </p>
+                <strong>
+                  {expensasPagadas}
+                </strong>
 
-                      )}
+              </article>
 
-                    </div>
+              <article className="expenses-hub__stat expenses-hub__stat--pending">
 
+                <Clock3 size={21} />
 
-                    {/* =========================
-                        EXPENSA
-                    ========================= */}
+                <span>Pendientes de pago</span>
 
-                    <div className="consortium-expense-unit-card__amount">
+                <strong>
+                  {expensas.length - expensasPagadas}
+                </strong>
 
-                      {expensaExistente ? (
-
-                        <>
-
-                          <span>
-                            Expensa del período
-                          </span>
-
-                          <h3>
-                            {Number(
-                              expensaExistente.monto
-                            ).toLocaleString(
-                              "es-AR",
-                              {
-                                style: "currency",
-                                currency: "ARS",
-                              }
-                            )}
-                          </h3>
-
-                         {expensaExistente.estado === "PAGADA" ? (
-
-  <span>
-    Pagada
-  </span>
-
-) : (
-
-  <Button
-    onClick={() =>
-      registrarPago(
-        expensaExistente.id
-      )
-    }
-    disabled={
-      pagandoId === expensaExistente.id
-    }
-  >
-    {pagandoId === expensaExistente.id
-      ? "Registrando..."
-      : "Registrar pago"}
-  </Button>
-
-)}
-
-                        </>
-
-                      ) : (
-
-                        <FormField
-                          label="Monto"
-                          type="number"
-                          placeholder="Ej: 45000"
-                          value={
-                            montos[unidad.id] ?? ""
-                          }
-                          onChange={(e) =>
-                            cambiarMonto(
-                              unidad.id,
-                              e.target.value
-                            )
-                          }
-                          disabled={guardando}
-                        />
-
-                      )}
-
-                    </div>
-
-                  </Card>
-
-                );
-
-              })}
+              </article>
 
             </div>
 
+            {/* LISTADO */}
 
-            {/* =========================
-                ACCIONES
-            ========================= */}
+            <div className="expenses-hub__list-heading">
 
-           {expensas.length < unidades.length && (
+              <div>
 
-  <div className="consortium-expenses-actions">
+                <h2>Importes por unidad</h2>
 
-    <Button
-      onClick={guardarExpensas}
-      disabled={guardando}
-    >
+                <p>
+                  {MESES[mes]} {anio}
+                </p>
 
-      {guardando
-        ? "Guardando..."
-        : "Guardar expensas"}
+              </div>
 
-    </Button>
+              <span className="expenses-hub__count">
 
-  </div>
+                {unidades.length} unidades
 
-)}
+              </span>
+
+            </div>
+
+            {unidades.length === 0 ? (
+
+              <article className="units-hub__empty">
+
+                <Building2 size={32} />
+
+                <h3>No hay unidades registradas</h3>
+
+                <p>
+                  Primero agregá los departamentos
+                  de tu consorcio.
+                </p>
+
+                <Link
+                  className="finance-hub__back"
+                  to={`/consorcios/${id}/unidades`}
+                >
+
+                  Administrar unidades
+
+                </Link>
+
+              </article>
+
+            ) : (
+
+              <>
+
+                <div className="expenses-hub__list">
+
+                  {unidades.map((unidad) => {
+
+                    const expensaExistente =
+                      expensas.find(
+                        (expensa) =>
+                          expensa.unidad_id === unidad.id
+                      );
+
+                    const pagada =
+                      expensaExistente?.estado === "PAGADA";
+
+                    return (
+
+                      <article
+                        key={unidad.id}
+                        className="expenses-hub__unit"
+                      >
+
+                        {/* INFORMACIÓN */}
+
+                        <div className="expenses-hub__unit-info">
+
+                          <div className="expenses-hub__icon">
+
+                            <DoorOpen size={23} />
+
+                          </div>
+
+                          <div>
+
+                            <h3>
+                              {unidad.identificador}
+                            </h3>
+
+                            <p>
+
+                              {unidad.metros_cuadrados != null
+                                ? `${Number(
+                                    unidad.metros_cuadrados
+                                  ).toLocaleString("es-AR")} m²`
+                                : "Superficie no informada"}
+
+                            </p>
+
+                          </div>
+
+                        </div>
+
+                        {/* IMPORTE */}
+
+                        {expensaExistente ? (
+
+                          <div className="expenses-hub__registered">
+
+                            <div className="expenses-hub__amount">
+
+                              <span>Importe registrado</span>
+
+                              <strong>
+
+                                {formatearMoneda(
+                                  Number(expensaExistente.monto)
+                                )}
+
+                              </strong>
+
+                            </div>
+
+                            <div className="expenses-hub__payment">
+
+                              <span
+                                className={
+                                  pagada
+                                    ? "expenses-hub__status expenses-hub__status--paid"
+                                    : "expenses-hub__status expenses-hub__status--pending"
+                                }
+                              >
+
+                                {pagada ? (
+                                  <CheckCircle2 size={15} />
+                                ) : (
+                                  <Clock3 size={15} />
+                                )}
+
+                                {pagada
+                                  ? "Pagada"
+                                  : "Pendiente"}
+
+                              </span>
+
+                              {!pagada && (
+
+                                <button
+                                  type="button"
+                                  className="expenses-hub__pay-button"
+                                  disabled={ocupado}
+                                  onClick={() =>
+                                    void registrarPago(
+                                      expensaExistente.id
+                                    )
+                                  }
+                                >
+
+                                  {pagandoId === expensaExistente.id ? (
+
+                                    <LoaderCircle
+                                      size={16}
+                                      className="units-hub__spinner"
+                                    />
+
+                                  ) : (
+
+                                    <Wallet size={16} />
+
+                                  )}
+
+                                  {pagandoId === expensaExistente.id
+                                    ? "Registrando..."
+                                    : "Registrar pago"}
+
+                                </button>
+
+                              )}
+
+                            </div>
+
+                          </div>
+
+                        ) : (
+
+                          <label className="expenses-hub__amount-field">
+
+                            <span>Monto de expensa</span>
+
+                            <div className="expenses-hub__money-input">
+
+                              <span>$</span>
+
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                inputMode="decimal"
+                                aria-label={`Monto de unidad ${unidad.identificador}`}
+                                placeholder="0,00"
+                                value={
+                                  montos[unidad.id] ?? ""
+                                }
+                                disabled={ocupado}
+                                onChange={(event) =>
+                                  cambiarMonto(
+                                    unidad.id,
+                                    event.target.value
+                                  )
+                                }
+                              />
+
+                            </div>
+
+                          </label>
+
+                        )}
+
+                      </article>
+
+                    );
+
+                  })}
+
+                </div>
+
+                {/* TOTAL */}
+
+                <article className="expenses-hub__total">
+
+                  <div className="expenses-hub__total-main">
+
+                    <div className="expenses-hub__icon">
+
+                      <Calculator size={25} />
+
+                    </div>
+
+                    <div>
+
+                      <span>Total del período</span>
+
+                      <strong>
+
+                        {formatearMoneda(totalPeriodo)}
+
+                      </strong>
+
+                      {totalNuevo > 0 && (
+
+                        <small>
+
+                          Incluye {formatearMoneda(totalNuevo)}
+                          {" "}por registrar.
+
+                        </small>
+
+                      )}
+
+                    </div>
+
+                  </div>
+
+                  {unidadesSinExpensa.length > 0 ? (
+
+                    <button
+                      type="button"
+                      className="units-hub__submit"
+                      disabled={ocupado || totalNuevo <= 0}
+                      onClick={() =>
+                        void guardarExpensas()
+                      }
+                    >
+
+                      {guardando ? (
+
+                        <LoaderCircle
+                          size={19}
+                          className="units-hub__spinner"
+                        />
+
+                      ) : (
+
+                        <Save size={19} />
+
+                      )}
+
+                      {guardando
+                        ? "Guardando..."
+                        : "Guardar expensas"}
+
+                    </button>
+
+                  ) : (
+
+                    <span className="expenses-hub__status expenses-hub__status--paid">
+
+                      <CheckCircle2 size={17} />
+
+                      Período cargado
+
+                    </span>
+
+                  )}
+
+                </article>
+
+              </>
+
+            )}
+
+            <footer className="finance-hub__footer">
+
+              <ShieldCheck size={22} />
+
+              <div>
+
+                <strong>
+                  Administración transparente
+                </strong>
+
+                <p>
+                  Los pagos registrados se reflejan
+                  en la información económica
+                  del consorcio.
+                </p>
+
+              </div>
+
+            </footer>
 
           </>
 
@@ -635,8 +1078,9 @@ const registrarPago = async (
       </section>
 
     </PageContainer>
-  );
-}
 
+  );
+
+}
 
 export default ExpensasPage;
