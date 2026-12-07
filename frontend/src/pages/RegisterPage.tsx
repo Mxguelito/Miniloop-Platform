@@ -1,8 +1,14 @@
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 
 import { crearUsuario } from "../services/api";
 import type { Usuario } from "../services/api";
+import { obtenerRutaConPlan } from "../utils/plan";
 
 import Card from "../components/ui/Card";
 import PageContainer from "../components/ui/PageContainer";
@@ -11,6 +17,14 @@ import FormField from "../components/ui/FormField";
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const plan = searchParams.get("plan");
+
+  const rutaLogin = obtenerRutaConPlan(
+    "/login",
+    plan
+  );
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -19,12 +33,8 @@ function RegisterPage() {
   const [usuario, setUsuario] =
     useState<Usuario | null>(null);
 
-  const [error, setError] =
-    useState("");
-
-  const [registrando, setRegistrando] =
-    useState(false);
-
+  const [error, setError] = useState("");
+  const [registrando, setRegistrando] = useState(false);
 
   // =========================
   // REGISTRAR
@@ -38,11 +48,7 @@ function RegisterPage() {
       const nombreLimpio = nombre.trim();
       const emailLimpio = email.trim();
 
-      if (
-        !nombreLimpio ||
-        !emailLimpio ||
-        !password
-      ) {
+      if (!nombreLimpio || !emailLimpio || !password) {
         setError(
           "Completá todos los campos para continuar."
         );
@@ -51,12 +57,11 @@ function RegisterPage() {
 
       setRegistrando(true);
 
-      const nuevoUsuario =
-        await crearUsuario({
-          nombre: nombreLimpio,
-          email: emailLimpio,
-          password,
-        });
+      const nuevoUsuario = await crearUsuario({
+        nombre: nombreLimpio,
+        email: emailLimpio,
+        password,
+      });
 
       setUsuario(nuevoUsuario);
 
@@ -65,98 +70,100 @@ function RegisterPage() {
       setPassword("");
 
     } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo crear la cuenta."
+      );
     } finally {
       setRegistrando(false);
     }
   };
 
-
   // =========================
   // VISTA
   // =========================
-return (
-  <PageContainer>
 
-    <section className="auth-page auth-page--register">
+  return (
+    <PageContainer>
+      <section className="auth-page auth-page--register">
 
-      {/* VOLVER A LANDING */}
+        <div className="auth-back">
+          <Link
+            className="back-link"
+            to={
+              plan
+                ? "/soluciones/consorcios#planes"
+                : "/"
+            }
+          >
+            {plan
+              ? "← Volver a los planes"
+              : "← Volver al inicio"}
+          </Link>
+        </div>
 
-      <div className="auth-back">
-        <Link
-          className="back-link"
-          to="/"
-        >
-          ← Volver al inicio
-        </Link>
-      </div>
-
-
-      <BrandHeader />
-
+        <BrandHeader />
 
         <Card className="auth-card">
 
           {!usuario ? (
             <>
-
               <div className="auth-card__header">
 
                 <h1>Crear cuenta</h1>
 
                 <p>
-                  Empezá a comprar y conectarte
-                  con los comercios de tu barrio.
+                  {plan
+                    ? "Creá tu cuenta para continuar con la contratación de MiniLoop Consorcios."
+                    : "Empezá a disfrutar de todo lo que MiniLoop tiene para vos."}
                 </p>
 
               </div>
 
-
               <div className="auth-form">
 
-               <FormField
-  label="Tu nombre"
-  type="text"
-  placeholder="Ej: Víctor"
-  value={nombre}
-  onChange={(e) => setNombre(e.target.value)}
-  autoComplete="name"
-  disabled={registrando}
-/>
-
-
-               <FormField
-  label="Correo electrónico"
-  type="email"
-  placeholder="nombre@correo.com"
-  value={email}
-  onChange={(e) => setEmail(e.target.value)}
-  autoComplete="email"
-  disabled={registrando}
-/>
-
+                <FormField
+                  label="Tu nombre"
+                  type="text"
+                  placeholder="Ej: Víctor"
+                  value={nombre}
+                  onChange={(e) =>
+                    setNombre(e.target.value)
+                  }
+                  autoComplete="name"
+                  disabled={registrando}
+                />
 
                 <FormField
-  label="Contraseña"
-  type="password"
-  placeholder="Creá una contraseña"
-  value={password}
-  onChange={(e) => setPassword(e.target.value)}
-  autoComplete="new-password"
-  disabled={registrando}
-/>
+                  label="Correo electrónico"
+                  type="email"
+                  placeholder="nombre@correo.com"
+                  value={email}
+                  onChange={(e) =>
+                    setEmail(e.target.value)
+                  }
+                  autoComplete="email"
+                  disabled={registrando}
+                />
 
+                <FormField
+                  label="Contraseña"
+                  type="password"
+                  placeholder="Creá una contraseña"
+                  value={password}
+                  onChange={(e) =>
+                    setPassword(e.target.value)
+                  }
+                  autoComplete="new-password"
+                  disabled={registrando}
+                />
 
                 {error && (
                   <div className="error-message">
                     {error}
                   </div>
                 )}
-
 
                 <button
                   className="
@@ -175,17 +182,12 @@ return (
 
               </div>
 
-
               <div className="auth-footer">
+                <span>¿Ya tenés una cuenta?</span>
 
-                <span>
-                  ¿Ya tenés una cuenta?
-                </span>
-
-                <Link to="/login">
+                <Link to={rutaLogin}>
                   Iniciar sesión
                 </Link>
-
               </div>
 
             </>
@@ -196,20 +198,17 @@ return (
                 ✓
               </div>
 
-              <h1>
-                Tu cuenta está lista
-              </h1>
+              <h1>Tu cuenta está lista</h1>
 
               <p>
                 Bienvenido,{" "}
-                <strong>
-                  {usuario.nombre}
-                </strong>.
+                <strong>{usuario.nombre}</strong>.
               </p>
 
               <p className="text-secondary">
-                Ya podés iniciar sesión y
-                empezar a usar MiniLoop.
+                {plan
+                  ? "Iniciá sesión para continuar con la contratación de tu plan."
+                  : "Ya podés iniciar sesión y empezar a usar MiniLoop."}
               </p>
 
               <button
@@ -218,9 +217,7 @@ return (
                   ui-button--primary
                   ui-button--full
                 "
-                onClick={() =>
-                  navigate("/login")
-                }
+                onClick={() => navigate(rutaLogin)}
               >
                 Iniciar sesión
               </button>
@@ -230,16 +227,13 @@ return (
 
         </Card>
 
-
         <p className="auth-help">
           Simple, rápido y cerca de vos.
         </p>
 
       </section>
-
     </PageContainer>
   );
 }
-
 
 export default RegisterPage;

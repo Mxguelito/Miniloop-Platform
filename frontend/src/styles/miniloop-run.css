@@ -1,225 +1,484 @@
-/* =========================
-   MINILOOP RUN
-========================= */
+
+/* =========================================
+   MINILOOP RUN — NEON CITY
+========================================= */
 
 .miniloop-run {
+  --run-purple: #9470ff;
+  --run-blue: #568bff;
+  --run-text: #f5f1ff;
+  --run-muted: #a69abf;
+
   position: relative;
 
-  width: min(1180px, calc(100% - 48px));
-  margin: -20px auto 20px;
+  width: 100%;
+  margin: 0 auto;
 
-  color: #21183f;
+  color: var(--run-text);
 }
 
 
-/* =========================
+/* =========================================
+   INTEGRACIÓN CON LANDING PREMIUM
+========================================= */
+
+.mlp .mlp-game__surface {
+  position: relative;
+  isolation: isolate;
+
+  padding: 35px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(174, 137, 255, 0.24);
+  border-radius: 26px;
+
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(108, 57, 255, 0.16),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #151021,
+      #0b0914 75%
+    );
+
+  color: #f5f1ff;
+
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.mlp .mlp-game__surface::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15%;
+  right: 15%;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b59aff,
+    transparent
+  );
+
+  box-shadow: 0 0 25px #8a58ff;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
    HEADER
-========================= */
+========================================= */
 
 .miniloop-run__header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
 
-  gap: 32px;
-  margin-bottom: 18px;
+  gap: 24px;
+  margin-bottom: 26px;
 }
 
 .miniloop-run__eyebrow {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 
-  margin-bottom: 5px;
+  margin-bottom: 12px;
+  padding: 7px 12px;
 
-  color: #5b4cff;
+  border: 1px solid rgba(158, 116, 255, 0.22);
+  border-radius: 100px;
 
-  font-size: 0.72rem;
-  font-weight: 900;
+  background: rgba(140, 91, 255, 0.08);
 
-  letter-spacing: 0.16em;
+  color: #bba2ff;
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
 }
 
-.miniloop-run__title {
+.miniloop-run__eyebrow::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: #b79aff;
+
+  box-shadow: 0 0 12px #a47aff;
+}
+
+.miniloop-run .miniloop-run__title,
+.mlp .miniloop-run .miniloop-run__title {
   margin: 0;
 
-  color: #21183f;
+  color: #f5f1ff;
 
-  font-size: 2rem;
-  font-weight: 900;
-
-  letter-spacing: -0.04em;
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -1.7px;
 }
 
-.miniloop-run__description {
-  margin: 5px 0 0;
+.miniloop-run__title::after {
+  content: "NEON CITY";
 
-  color: #777187;
+  display: inline-block;
+  vertical-align: middle;
 
-  font-size: 0.95rem;
+  margin-left: 14px;
+  padding: 6px 9px;
+
+  border: 1px solid rgba(166, 123, 255, 0.24);
+  border-radius: 6px;
+
+  background: rgba(140, 91, 255, 0.1);
+
+  color: #bba2ff;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.miniloop-run .miniloop-run__description {
+  margin-top: 10px;
+
+  color: var(--run-muted);
+
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 
-/* =========================
-   COUNTER
-========================= */
+/* =========================================
+   CONTADOR
+========================================= */
 
 .miniloop-run__counter {
   flex-shrink: 0;
 
-  padding: 10px 17px;
+  padding: 15px 20px;
 
-  border: 2px solid rgba(91, 76, 255, 0.13);
-  border-radius: 14px;
+  border: 1px solid rgba(181, 148, 255, 0.3);
+  border-radius: 13px;
 
-  background: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(112, 70, 211, 0.2),
+    rgba(29, 20, 49, 0.85)
+  );
 
-  color: #21183f;
+  color: #e3d6ff;
 
-  font-size: 0.95rem;
-  font-weight: 900;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 4px 0 rgba(91, 76, 255, 0.11);
+    0 0 24px rgba(137, 83, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 
-/* =========================
-   CONTENEDOR DEL JUEGO
-========================= */
+/* =========================================
+   ESCENARIO NOCTURNO
+========================================= */
 
 .miniloop-run__game {
   position: relative;
+  isolation: isolate;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  min-height: 150px;
+  min-height: 290px;
 
   overflow: hidden;
 
-  border-top: 2px solid rgba(91, 76, 255, 0.12);
-  border-bottom: 2px solid rgba(91, 76, 255, 0.12);
+  border: 1px solid rgba(164, 127, 255, 0.19);
+  border-radius: 18px;
 
   background:
     radial-gradient(
-      circle at 18% 30%,
-      rgba(77, 166, 255, 0.1),
-      transparent 24%
+      ellipse at 15% 65%,
+      rgba(65, 102, 255, 0.2),
+      transparent 32%
     ),
     radial-gradient(
-      circle at 82% 30%,
-      rgba(117, 87, 246, 0.1),
-      transparent 24%
+      ellipse at 85% 65%,
+      rgba(153, 65, 255, 0.24),
+      transparent 32%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.45),
-      rgba(243, 240, 255, 0.55)
+      #090814,
+      #16102b 70%,
+      #100c20
     );
 }
 
 
-/* =========================
+/* ESTRELLAS DIGITALES */
+
+.miniloop-run__game::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(198, 176, 255, 0.65) 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle,
+      rgba(100, 150, 255, 0.45) 1px,
+      transparent 1.5px
+    );
+
+  background-size:
+    97px 73px,
+    143px 109px;
+
+  background-position:
+    17px 12px,
+    45px 32px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    black,
+    transparent 85%
+  );
+
+  opacity: 0.65;
+
+  pointer-events: none;
+}
+
+
+/* CUADRÍCULA FUTURISTA */
+
+.miniloop-run__game::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: -25%;
+  right: -25%;
+  bottom: -65%;
+
+  height: 120%;
+
+  background-image:
+    linear-gradient(
+      rgba(150, 101, 255, 0.13) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(150, 101, 255, 0.13) 1px,
+      transparent 1px
+    );
+
+  background-size: 45px 45px;
+
+  transform:
+    perspective(240px)
+    rotateX(48deg);
+
+  mask-image: linear-gradient(
+    transparent,
+    black 35%
+  );
+
+  pointer-events: none;
+}
+
+
+/* =========================================
    PANTALLA INICIAL
-========================= */
+========================================= */
 
 .miniloop-run__start {
   position: relative;
   z-index: 5;
 
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 
   gap: 22px;
 
-  min-height: 150px;
+  min-height: 290px;
+  padding: 25px;
+
+  text-align: center;
+}
+
+.miniloop-run__start::before {
+  content: "";
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid #a887ff;
+  border-radius: 14px;
+
+  background:
+    radial-gradient(
+      circle,
+      #d5c4ff 0%,
+      #8b5aff 15%,
+      transparent 65%
+    ),
+    rgba(137, 91, 255, 0.1);
+
+  box-shadow:
+    0 0 30px rgba(137, 91, 255, 0.3),
+    inset 0 0 15px rgba(137, 91, 255, 0.2);
+
+  transform: rotate(45deg);
+
+  animation: run-energy-pulse 3s ease-in-out infinite;
 }
 
 .miniloop-run__start p {
-  margin: 0;
+  color: #e1d5ff;
 
-  color: #777187;
-
-  font-size: 0.9rem;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
 }
 
 
-/* =========================
-   BOTÓN JUGAR
-========================= */
+/* =========================================
+   BOTONES
+========================================= */
 
-.miniloop-run__play {
-  min-width: 150px;
-  min-height: 48px;
+.miniloop-run__play,
+.miniloop-run__restart {
+  min-height: 46px;
 
-  padding: 0 22px;
+  padding: 12px 24px;
 
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: 15px;
+  border: 1px solid rgba(205, 180, 255, 0.45);
+  border-radius: 10px;
 
-  background:
-    linear-gradient(
-      145deg,
-      #7259ff 0%,
-      #5941e8 55%,
-      #4630c7 100%
-    );
+  background: linear-gradient(
+    135deg,
+    #9873ff,
+    #6240dc
+  );
 
-  color: #ffffff;
+  color: #fff;
 
   font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
 
   cursor: pointer;
 
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.12),
-    0 5px 0 #34249b;
+    0 0 30px rgba(119, 72, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 
-.miniloop-run__play:hover {
+.miniloop-run__play {
+  min-width: 170px;
+}
+
+.miniloop-run__play:hover,
+.miniloop-run__restart:hover {
   transform: translateY(-3px);
 
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.12),
-    0 8px 0 #34249b;
+    0 0 35px rgba(142, 95, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-.miniloop-run__play:active {
-  transform: translateY(4px);
+.miniloop-run__play:active,
+.miniloop-run__restart:active {
+  transform: scale(0.97);
+}
 
-  box-shadow:
-    0 1px 0 #34249b;
+.miniloop-run button:focus-visible {
+  outline: 2px solid #d3bfff;
+  outline-offset: 5px;
 }
 
 
-/* =========================
+/* =========================================
    MUNDO DEL JUEGO
-========================= */
+========================================= */
 
 .miniloop-run__world {
   position: relative;
 
   width: 100%;
-  height: 190px;
+  height: 290px;
 
   overflow: hidden;
 }
 
 
-/* =========================
-   CALLE
-========================= */
+/* HORIZONTE DE ENERGÍA */
+
+.miniloop-run__world::before {
+  content: "";
+
+  position: absolute;
+
+  left: 5%;
+  right: 5%;
+  bottom: 96px;
+
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6e66ff 15%,
+    #c0a4ff 50%,
+    #a15aff 85%,
+    transparent
+  );
+
+  box-shadow:
+    0 0 12px #9b6aff,
+    0 0 35px #6844ff;
+
+  opacity: 0.8;
+}
+
+
+/* =========================================
+   CARRETERA NEÓN
+========================================= */
 
 .miniloop-run__road {
   position: absolute;
@@ -227,34 +486,54 @@
 
   left: 4%;
   right: 4%;
-  bottom: 25px;
+  bottom: 28px;
 
-  height: 52px;
+  height: 65px;
 
   overflow: hidden;
 
-  border:
-    2px solid
-    rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(166, 130, 255, 0.6);
+  border-radius: 15px;
 
-  border-radius: 999px;
-
-  background:
-    linear-gradient(
-      180deg,
-      #625a83 0%,
-      #47405f 55%,
-      #363149 100%
-    );
+  background: linear-gradient(
+    180deg,
+    #2d2544,
+    #19152b 50%,
+    #100e1d
+  );
 
   box-shadow:
-    inset 0 4px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.12),
-    0 6px 0 rgba(50, 39, 100, 0.12);
+    0 0 20px rgba(118, 72, 255, 0.2),
+    0 8px 0 #0a0814,
+    0 10px 22px rgba(0, 0, 0, 0.45),
+    inset 0 1px 5px rgba(190, 159, 255, 0.15);
 }
 
 
-/* línea discontinua de la calle */
+/* BORDES ELÉCTRICOS */
+
+.miniloop-run__road::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  top: 5px;
+  bottom: 5px;
+
+  border-top: 1px solid #a27aff;
+  border-bottom: 1px solid #668bff;
+
+  box-shadow:
+    0 -3px 12px rgba(164, 113, 255, 0.45),
+    0 3px 12px rgba(92, 122, 255, 0.3);
+
+  opacity: 0.8;
+}
+
+
+/* LÍNEA CENTRAL */
 
 .miniloop-run__road::after {
   content: "";
@@ -265,36 +544,58 @@
   right: 3%;
   top: 50%;
 
-  height: 3px;
+  height: 2px;
 
   transform: translateY(-50%);
 
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.75) 0 28px,
-      transparent 28px 48px
-    );
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(193, 173, 255, 0.65) 0 28px,
+    transparent 28px 52px
+  );
+
+  filter: drop-shadow(0 0 4px #9b76ff);
 }
 
 
-/* =========================
-   JUGADOR
-========================= */
+/* =========================================
+   REPARTIDOR
+========================================= */
 
 .miniloop-run__player {
   position: absolute;
   z-index: 6;
 
-  bottom: 36px;
+  bottom: 40px;
 
-  width: 92px;
+  width: 105px;
 
   transform: translateX(-50%);
 
-  transition: left 0.08s linear;
+  transition: left 80ms linear;
 
   pointer-events: none;
+}
+
+.miniloop-run__player::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: 8%;
+  right: 8%;
+  bottom: 4px;
+
+  height: 15px;
+
+  border-radius: 50%;
+
+  background: #8c57ff;
+
+  filter: blur(12px);
+
+  opacity: 0.85;
 }
 
 .miniloop-run__player-image {
@@ -306,402 +607,60 @@
   object-fit: contain;
 
   filter:
-    drop-shadow(
-      0 8px 7px
-      rgba(34, 25, 85, 0.22)
-    );
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 8px rgba(134, 91, 255, 0.25));
 }
 
 
-/* =========================
-   EDIFICIO
-========================= */
+/* =========================================
+   EDIFICIOS
+========================================= */
 
-.miniloop-run__building {
-  position: absolute;
-  z-index: 3;
-
-  left: 4%;
-  bottom: 76px;
-
-  font-size: 3.7rem;
-
-  filter:
-    drop-shadow(
-      0 8px 6px
-      rgba(34, 25, 85, 0.14)
-    );
-}
-
-
-/* =========================
-   COMERCIO
-========================= */
-
+.miniloop-run__building,
 .miniloop-run__shop {
   position: absolute;
   z-index: 3;
 
-  right: 4%;
-  bottom: 76px;
+  bottom: 87px;
 
-  font-size: 3.7rem;
-
-  filter:
-    drop-shadow(
-      0 8px 6px
-      rgba(34, 25, 85, 0.14)
-    );
+  pointer-events: none;
 }
-
-
-/* =========================
-   PAQUETES
-========================= */
-
-.miniloop-run__package {
-  position: absolute;
-  z-index: 5;
-
-  bottom: 79px;
-
-  font-size: 1.9rem;
-
-  filter:
-    drop-shadow(
-      0 5px 4px
-      rgba(34, 25, 85, 0.18)
-    );
-
-  animation:
-    miniloop-package-float
-    1.8s ease-in-out
-    infinite;
-}
-
-.miniloop-run__package--1 {
-  left: 34%;
-}
-
-.miniloop-run__package--2 {
-  left: 57%;
-
-  animation-delay: 0.25s;
-}
-
-.miniloop-run__package--3 {
-  left: 77%;
-
-  animation-delay: 0.5s;
-}
-
-
-/* =========================
-   ANIMACIÓN PAQUETES
-========================= */
-
-@keyframes miniloop-package-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 760px) {
-
-  .miniloop-run {
-    width: min(100% - 32px, 1180px);
-
-    margin-top: 20px;
-    margin-bottom: 20px;
-  }
-
-  .miniloop-run__header {
-    align-items: flex-start;
-    flex-direction: column;
-
-    gap: 14px;
-  }
-
-  .miniloop-run__start {
-    flex-direction: column;
-
-    gap: 14px;
-  }
-
-  .miniloop-run__world {
-    height: 170px;
-  }
-
-  .miniloop-run__building,
-  .miniloop-run__shop {
-    font-size: 3rem;
-  }
-
-  .miniloop-run__player {
-    font-size: 2.5rem;
-  }
-
-  .miniloop-run__package {
-    font-size: 1.6rem;
-  }
-}
-
-/* =========================
-   VICTORIA
-========================= */
-
-.miniloop-run__victory {
-  position: absolute;
-  z-index: 20;
-
-  inset: 18px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 18px;
-
-  padding: 20px 26px;
-
-  border:
-    2px solid rgba(91, 76, 255, 0.18);
-
-  border-radius: 22px;
-
-  background:
-    rgba(255, 255, 255, 0.94);
-
-  backdrop-filter: blur(10px);
-
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 8px 0 rgba(91, 76, 255, 0.08),
-    0 20px 35px rgba(45, 34, 100, 0.12);
-
-  animation:
-    miniloop-victory-in
-    0.3s ease-out;
-}
-
-.miniloop-run__victory-check {
-  display: grid;
-  place-items: center;
-
-  width: 54px;
-  height: 54px;
-
-  flex-shrink: 0;
-
-  border-radius: 50%;
-
-  background:
-    linear-gradient(
-      145deg,
-      #68d391,
-      #32ad69
-    );
-
-  color: #ffffff;
-
-  font-size: 1.6rem;
-  font-weight: 900;
-
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 5px 0 rgba(31, 126, 75, 0.25);
-}
-
-.miniloop-run__victory strong {
-  display: block;
-
-  color: #21183f;
-
-  font-size: 1.2rem;
-  font-weight: 900;
-}
-
-.miniloop-run__victory p {
-  margin: 4px 0 0;
-
-  color: #777187;
-
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.miniloop-run__restart {
-  min-height: 44px;
-
-  margin-left: 14px;
-  padding: 0 18px;
-
-  border:
-    2px solid rgba(255, 255, 255, 0.4);
-
-  border-radius: 14px;
-
-  background:
-    linear-gradient(
-      145deg,
-      #7259ff,
-      #5941e8 55%,
-      #4630c7
-    );
-
-  color: #ffffff;
-
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 900;
-
-  cursor: pointer;
-
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.3),
-    0 4px 0 #34249b;
-
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.miniloop-run__restart:hover {
-  transform: translateY(-2px);
-
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.3),
-    0 6px 0 #34249b;
-}
-
-.miniloop-run__restart:active {
-  transform: translateY(3px);
-
-  box-shadow:
-    0 1px 0 #34249b;
-}
-
-@keyframes miniloop-victory-in {
-  from {
-    opacity: 0;
-
-    transform:
-      translateY(8px)
-      scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-
-    transform:
-      translateY(0)
-      scale(1);
-  }
-}
-
-
-/* =========================
-   VICTORIA - MOBILE
-========================= */
-
-@media (max-width: 760px) {
-
-  .miniloop-run__world {
-    height: 210px;
-  }
-
-  .miniloop-run__victory {
-    inset: 12px;
-
-    flex-direction: column;
-    justify-content: center;
-
-    gap: 8px;
-
-    padding: 14px 16px;
-
-    text-align: center;
-
-    border-radius: 20px;
-  }
-
-  .miniloop-run__victory-check {
-    width: 46px;
-    height: 46px;
-
-    font-size: 1.35rem;
-  }
-
-  .miniloop-run__victory strong {
-    font-size: 1.05rem;
-  }
-
-  .miniloop-run__victory p {
-    margin-top: 2px;
-
-    font-size: 0.78rem;
-  }
-
-  .miniloop-run__restart {
-    width: min(210px, 100%);
-
-    min-height: 42px;
-
-    margin: 4px 0 0;
-    padding: 0 14px;
-
-    font-size: 0.72rem;
-  }
-}
-
-/* =========================
-   ASSETS 3D
-========================= */
 
 .miniloop-run__building {
   left: 1%;
-  bottom: 65px;
-
-  width: 145px;
-
-  font-size: initial;
+  width: 155px;
 }
-
-.miniloop-run__building-image {
-  display: block;
-
-  width: 100%;
-  height: auto;
-
-  object-fit: contain;
-
-  filter:
-    drop-shadow(
-      0 10px 10px
-      rgba(54, 36, 160, 0.18)
-    );
-}
-
 
 .miniloop-run__shop {
   right: 1%;
-  bottom: 65px;
-
-  width: 155px;
-
-  font-size: initial;
+  width: 165px;
 }
 
+.miniloop-run__building::before,
+.miniloop-run__shop::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: 5%;
+  right: 5%;
+  bottom: 0;
+
+  height: 65%;
+
+  border-radius: 50%;
+
+  background: rgba(100, 77, 255, 0.3);
+
+  filter: blur(28px);
+}
+
+.miniloop-run__shop::before {
+  background: rgba(168, 75, 255, 0.35);
+}
+
+.miniloop-run__building-image,
 .miniloop-run__shop-image {
   display: block;
 
@@ -711,19 +670,77 @@
   object-fit: contain;
 
   filter:
-    drop-shadow(
-      0 10px 10px
-      rgba(54, 36, 160, 0.18)
-    );
+    drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35))
+    drop-shadow(0 0 10px rgba(110, 77, 255, 0.2));
 }
 
 
-/* PAQUETES */
+/* =========================================
+   PAQUETES DE ENERGÍA
+========================================= */
 
 .miniloop-run__package {
-  width: 48px;
+  position: absolute;
+  z-index: 5;
 
-  font-size: initial;
+  bottom: 105px;
+
+  width: 46px;
+
+  animation: run-package-float 2.5s ease-in-out infinite;
+}
+
+.miniloop-run__package--1 {
+  left: 34%;
+}
+
+.miniloop-run__package--2 {
+  left: 57%;
+  animation-delay: -0.7s;
+}
+
+.miniloop-run__package--3 {
+  left: 77%;
+  animation-delay: -1.4s;
+}
+
+.miniloop-run__package::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: -15px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(255, 188, 87, 0.23),
+    rgba(146, 88, 255, 0.18) 45%,
+    transparent 70%
+  );
+
+  filter: blur(5px);
+}
+
+.miniloop-run__package::after {
+  content: "";
+
+  position: absolute;
+
+  left: -4px;
+  right: -4px;
+  bottom: -9px;
+
+  height: 11px;
+
+  border: 1px solid rgba(191, 153, 255, 0.65);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 12px rgba(164, 104, 255, 0.6),
+    inset 0 0 10px rgba(164, 104, 255, 0.2);
 }
 
 .miniloop-run__package-image {
@@ -735,8 +752,276 @@
   object-fit: contain;
 
   filter:
-    drop-shadow(
-      0 6px 6px
-      rgba(54, 36, 160, 0.22)
-    );
+    drop-shadow(0 5px 7px rgba(0, 0, 0, 0.4))
+    drop-shadow(0 0 7px rgba(182, 121, 255, 0.3));
+}
+
+
+/* =========================================
+   PANTALLA DE VICTORIA
+========================================= */
+
+.miniloop-run__victory {
+  position: absolute;
+  z-index: 20;
+
+  inset: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 22px;
+  padding: 25px;
+
+  border: 1px solid rgba(177, 144, 255, 0.4);
+  border-radius: 16px;
+
+  background:
+    radial-gradient(
+      ellipse at 30% 50%,
+      rgba(100, 58, 211, 0.2),
+      transparent 60%
+    ),
+    rgba(15, 11, 28, 0.92);
+
+  backdrop-filter: blur(15px);
+
+  box-shadow:
+    0 0 35px rgba(122, 76, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  animation: run-victory-in 400ms ease both;
+}
+
+.miniloop-run__victory-check {
+  display: grid;
+  place-items: center;
+
+  width: 60px;
+  height: 60px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(116, 233, 188, 0.5);
+  border-radius: 18px;
+
+  background: rgba(62, 186, 142, 0.12);
+
+  color: #8aefc2;
+
+  font-size: 27px;
+  font-weight: 600;
+
+  box-shadow:
+    0 0 25px rgba(66, 213, 157, 0.15),
+    inset 0 0 20px rgba(66, 213, 157, 0.08);
+}
+
+.miniloop-run__victory strong {
+  display: block;
+
+  color: #f5efff;
+
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+
+.miniloop-run__victory p {
+  margin-top: 7px;
+
+  color: #b1a4c9;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.miniloop-run__restart {
+  margin-left: 10px;
+}
+
+
+/* =========================================
+   ANIMACIONES
+========================================= */
+
+@keyframes run-package-float {
+  0%, 100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -9px);
+  }
+}
+
+@keyframes run-energy-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    box-shadow: 0 0 20px rgba(137, 91, 255, 0.2);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 40px rgba(137, 91, 255, 0.5);
+  }
+}
+
+@keyframes run-victory-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+
+  .mlp .mlp-game__surface {
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .miniloop-run__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .miniloop-run__counter {
+    padding: 10px 15px;
+    font-size: 13px;
+  }
+
+  .miniloop-run__game {
+    min-height: 240px;
+  }
+
+  .miniloop-run__world,
+  .miniloop-run__start {
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .miniloop-run__building {
+    width: 90px;
+    bottom: 75px;
+  }
+
+  .miniloop-run__shop {
+    width: 95px;
+    bottom: 75px;
+  }
+
+  .miniloop-run__player {
+    width: 70px;
+    bottom: 34px;
+  }
+
+  .miniloop-run__package {
+    width: 32px;
+    bottom: 94px;
+  }
+
+  .miniloop-run__road {
+    height: 48px;
+    bottom: 28px;
+  }
+
+  .miniloop-run__world::before {
+    bottom: 79px;
+  }
+
+  .miniloop-run__victory {
+    inset: 10px;
+
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 15px;
+
+    text-align: center;
+  }
+
+  .miniloop-run__victory-check {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 12px;
+
+    font-size: 21px;
+  }
+
+  .miniloop-run__victory strong {
+    font-size: 19px;
+  }
+
+  .miniloop-run__restart {
+    margin-left: 0;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .mlp .mlp-game__surface {
+    padding: 15px;
+  }
+
+  .miniloop-run .miniloop-run__title,
+  .mlp .miniloop-run .miniloop-run__title {
+    font-size: 29px;
+  }
+
+  .miniloop-run__title::after {
+    display: table;
+    margin: 9px 0 0;
+  }
+
+  .miniloop-run__building {
+    width: 65px;
+  }
+
+  .miniloop-run__shop {
+    width: 70px;
+  }
+
+  .miniloop-run__player {
+    width: 58px;
+  }
+
+  .miniloop-run__package {
+    width: 27px;
+  }
+
+}
+
+
+/* =========================================
+   ACCESIBILIDAD
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .miniloop-run *,
+  .miniloop-run *::before,
+  .miniloop-run *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .miniloop-run__package {
+    transform: translateX(-50%);
+  }
+
 }

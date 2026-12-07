@@ -39,7 +39,7 @@ import ActivarDeliveryPage from "./pages/delivery/ActivarDeliveryPage";
 import DeliveryAdminPage from "./pages/admin/DeliveryAdminPage";
 import SuperAdminRoute from "./components/SuperAdminRoute";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-
+import ConsorciosLandingPage from "./pages/ConsorciosLandingPage";
 
 function App() {
   return (
@@ -47,6 +47,11 @@ function App() {
       <Routes>
         {/* Públicas */}
         <Route path="/" element={<LandingPage />} />
+
+        <Route
+  path="/soluciones/consorcios"
+  element={<ConsorciosLandingPage />}
+/>
 
         <Route path="/login" element={<LoginPage />} />
 

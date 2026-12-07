@@ -1512,3 +1512,441 @@
 .landing-feature-card__available .landing-feature-card__link {
   margin-top: 0;
 }
+
+/* ========================================
+   MINILOOP - COMMERCIAL HOME
+======================================== */
+
+.landing-page--commercial a {
+  text-decoration: none;
+}
+
+.landing-page--commercial a:focus-visible {
+  outline: 3px solid #9275f5;
+  outline-offset: 5px;
+  border-radius: 8px;
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+.landing-navbar__navigation {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.landing-navbar__navigation a {
+  color: #514766;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.landing-navbar__navigation a:hover {
+  color: #6243e8;
+}
+
+.landing-page--commercial .landing-navbar__actions a,
+.landing-page--commercial .landing-hero__primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+/* ========================================
+   HERO
+======================================== */
+
+.landing-page--commercial .landing-hero {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.landing-page--commercial .landing-hero__content {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.landing-page--commercial .landing-hero h1 {
+  max-width: 100%;
+
+  font-size: clamp(2.8rem, 5vw, 4.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+.landing-page--commercial .landing-hero h1 span {
+  display: block;
+}
+
+.landing-page--commercial .landing-hero__description {
+  max-width: 460px;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.8;
+}
+
+.landing-page--commercial .landing-hero__visual {
+  min-width: 0;
+  width: 100%;
+}
+
+.landing-page--commercial .landing-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.landing-page--commercial .landing-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* ========================================
+   COMMERCIAL BANNER
+======================================== */
+
+.landing-business-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  width: 100%;
+  max-width: 1120px;
+
+  margin: 0 auto 3rem;
+  padding: 1.75rem;
+
+  background: linear-gradient(
+    135deg,
+    #f5f0ff,
+    #e9e1ff
+  );
+
+  border: 1px solid #d9caff;
+  border-radius: 24px;
+
+  box-shadow:
+    0 5px 0 rgba(104, 73, 210, 0.06),
+    0 16px 40px rgba(104, 73, 210, 0.08);
+}
+
+.landing-business-banner__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 64px;
+  height: 64px;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    145deg,
+    #9470f4,
+    #6243d5
+  );
+
+  border-radius: 19px;
+
+  box-shadow: 0 6px 15px rgba(98, 67, 213, 0.2);
+}
+
+.landing-business-banner__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.landing-business-banner__content span {
+  display: block;
+  margin-bottom: 0.45rem;
+
+  color: #7250d7;
+
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.landing-business-banner__content h2 {
+  margin: 0 0 0.45rem;
+
+  color: #251c3c;
+
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.landing-business-banner__content p {
+  margin: 0;
+
+  color: #6e6383;
+
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.landing-business-banner__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+
+  padding: 0.95rem 1.25rem;
+
+  background: #6543d9;
+  color: #ffffff;
+
+  border: 1px solid #795ae7;
+  border-radius: 13px;
+
+  font-size: 0.9rem;
+  font-weight: 750;
+
+  box-shadow: 0 4px 0 #4d30b0;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.landing-business-banner__link:hover {
+  background: #7653e7;
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   SOLUTIONS
+======================================== */
+
+.landing-page--commercial .landing-features {
+  scroll-margin-top: 2rem;
+}
+
+.landing-page--commercial .landing-features__grid {
+  align-items: stretch;
+}
+
+.landing-page--commercial .landing-feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.landing-page--commercial .landing-feature-card__visual {
+  width: 100%;
+}
+
+.landing-page--commercial .landing-feature-card h3 {
+  width: 100%;
+  text-align: center;
+}
+
+.landing-page--commercial .landing-feature-card p {
+  flex: 1;
+}
+
+.landing-feature-card--commercial {
+  position: relative;
+
+  border: 1px solid #bca6ff !important;
+
+  background: linear-gradient(
+    155deg,
+    #ffffff,
+    #eee8ff
+  ) !important;
+}
+
+.landing-feature-card__commercial-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  width: 100%;
+
+  margin-top: 1rem;
+  padding: 0.9rem 0.65rem;
+
+  background: linear-gradient(
+    135deg,
+    #8158ef,
+    #5735cf
+  );
+
+  color: #ffffff;
+
+  border-radius: 12px;
+
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-align: center;
+
+  box-shadow: 0 4px 0 #4930ac;
+
+  transition: transform 0.2s ease;
+}
+
+.landing-feature-card__commercial-link:hover {
+  transform: translateY(-3px);
+}
+
+.landing-feature-card__commercial-link svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.landing-footer__navigation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.landing-footer__navigation a {
+  color: #726682;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.landing-footer__navigation a:hover {
+  color: #6243e8;
+}
+
+.landing-page--commercial .landing-cta__actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 900px) {
+
+  .landing-navbar__navigation {
+    display: none;
+  }
+
+  .landing-business-banner {
+    flex-wrap: wrap;
+  }
+
+  .landing-business-banner__link {
+    width: 100%;
+  }
+
+  .landing-footer__navigation {
+    justify-content: center;
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .landing-page--commercial .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 3rem;
+  }
+
+  .landing-page--commercial .landing-hero__content {
+    text-align: center;
+  }
+
+  .landing-page--commercial .landing-hero h1 {
+    font-size: clamp(2.6rem, 10vw, 3.6rem);
+  }
+
+  .landing-page--commercial .landing-hero__description {
+    margin-inline: auto;
+  }
+
+  .landing-page--commercial .landing-hero__actions {
+    justify-content: center;
+  }
+
+  .landing-page--commercial .landing-hero__image {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  .landing-business-banner {
+    padding: 1.25rem;
+    gap: 1rem;
+    border-radius: 20px;
+  }
+
+  .landing-business-banner__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .landing-business-banner__icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .landing-business-banner__content h2 {
+    font-size: 1rem;
+  }
+
+  .landing-business-banner__content p {
+    font-size: 0.8rem;
+  }
+
+  .landing-footer__navigation {
+    width: 100%;
+  }
+
+}
+
+@media (max-width: 380px) {
+
+  .landing-page--commercial .landing-navbar__content {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .landing-business-banner__icon {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .landing-business-banner__link,
+  .landing-feature-card__commercial-link,
+  .landing-navbar__navigation a {
+    transition: none;
+  }
+
+  .landing-business-banner__link:hover,
+  .landing-feature-card__commercial-link:hover {
+    transform: none;
+  }
+
+}

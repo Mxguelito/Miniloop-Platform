@@ -1,8 +1,16 @@
+
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 
 import { loginUsuario } from "../services/api";
+import { obtenerRutaConPlan } from "../utils/plan";
+
 import FormField from "../components/ui/FormField";
 import Card from "../components/ui/Card";
 import PageContainer from "../components/ui/PageContainer";
@@ -10,34 +18,26 @@ import BrandHeader from "../components/ui/BrandHeader";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const [email, setEmail] =
-    useState("");
+  const plan = searchParams.get("plan");
 
-  const [password, setPassword] =
-    useState("");
-  
-  const [error, setError] =
-    useState("");
-
-  const [cargando, setCargando] =
-    useState(false);
-
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
 
   // =========================
   // INICIAR SESIÓN
   // =========================
 
-  const ingresar = async (
-    event?: FormEvent
-  ) => {
+  const ingresar = async (event?: FormEvent) => {
     event?.preventDefault();
 
     try {
       setError("");
 
-      const emailLimpio =
-        email.trim();
+      const emailLimpio = email.trim();
 
       if (!emailLimpio || !password) {
         setError(
@@ -48,11 +48,10 @@ function LoginPage() {
 
       setCargando(true);
 
-      const respuesta =
-        await loginUsuario({
-          email: emailLimpio,
-          password,
-        });
+      const respuesta = await loginUsuario({
+        email: emailLimpio,
+        password,
+      });
 
       localStorage.setItem(
         "access_token",
@@ -61,118 +60,111 @@ function LoginPage() {
 
       localStorage.setItem(
         "usuario",
-        JSON.stringify(
-          respuesta.usuario
-        )
+        JSON.stringify(respuesta.usuario)
       );
 
-      navigate("/app");
+      // CONTRATACIÓN DE CONSORCIO
 
-    } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError(
-          "No se pudo iniciar sesión."
+      if (plan) {
+        navigate(
+          obtenerRutaConPlan(
+            "/consorcios/nuevo",
+            plan
+          ),
+          { replace: true }
         );
+
+        return;
       }
 
+      // INGRESO NORMAL
+
+      navigate("/app", { replace: true });
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo iniciar sesión."
+      );
     } finally {
       setCargando(false);
     }
   };
-
 
   // =========================
   // VISTA
   // =========================
 
   return (
-  <PageContainer>
+    <PageContainer>
+      <section className="auth-page">
 
-    <section className="auth-page">
+        <div className="auth-back">
+          <Link
+            className="back-link"
+            to={
+              plan
+                ? "/soluciones/consorcios#planes"
+                : "/"
+            }
+          >
+            {plan
+              ? "← Volver a los planes"
+              : "← Volver al inicio"}
+          </Link>
+        </div>
 
-      {/* VOLVER A LANDING */}
-
-      <div className="auth-back">
-        <Link
-          className="back-link"
-          to="/"
-        >
-          ← Volver al inicio
-        </Link>
-      </div>
-
-
-      {/* MARCA */}
-
-      <BrandHeader />
-
-
-        {/* LOGIN */}
+        <BrandHeader />
 
         <Card className="auth-card">
 
           <div className="auth-card__header">
 
-            <h1>
-              Iniciar sesión
-            </h1>
+            <h1>Iniciar sesión</h1>
 
             <p>
-              Ingresá a MiniLoop y encontrá
-              todo lo que necesitás cerca tuyo.
+              {plan
+                ? "Ingresá a tu cuenta para continuar con la contratación de MiniLoop Consorcios."
+                : "Ingresá a MiniLoop y encontrá todo lo que necesitás cerca tuyo."}
             </p>
 
           </div>
-
 
           <form
             className="auth-form"
             onSubmit={ingresar}
           >
 
-            {/* EMAIL */}
+            <FormField
+              label="Correo electrónico"
+              type="email"
+              placeholder="nombre@correo.com"
+              value={email}
+              onChange={(e) =>
+                setEmail(e.target.value)
+              }
+              autoComplete="email"
+              disabled={cargando}
+            />
 
-<FormField
-  label="Correo electrónico"
-  type="email"
-  placeholder="nombre@correo.com"
-  value={email}
-  onChange={(e) =>
-    setEmail(e.target.value)
-  }
-  autoComplete="email"
-  disabled={cargando}
-/>
-
-
-{/* PASSWORD */}
-
-<FormField
-  label="Contraseña"
-  type="password"
-  placeholder="Ingresá tu contraseña"
-  value={password}
-  onChange={(e) =>
-    setPassword(e.target.value)
-  }
-  autoComplete="current-password"
-  disabled={cargando}
-/>
-
-
-            {/* ERROR */}
+            <FormField
+              label="Contraseña"
+              type="password"
+              placeholder="Ingresá tu contraseña"
+              value={password}
+              onChange={(e) =>
+                setPassword(e.target.value)
+              }
+              autoComplete="current-password"
+              disabled={cargando}
+            />
 
             {error && (
               <div className="error-message">
                 {error}
               </div>
             )}
-
-
-            {/* BOTÓN */}
 
             <button
               className="
@@ -190,16 +182,15 @@ function LoginPage() {
 
           </form>
 
-
-          {/* REGISTRO */}
-
           <div className="auth-footer">
 
             <span>
               ¿Todavía no tenés una cuenta?
             </span>
 
-            <Link to="/registro">
+            <Link
+              to={obtenerRutaConPlan("/registro", plan)}
+            >
               Crear cuenta
             </Link>
 
@@ -207,16 +198,13 @@ function LoginPage() {
 
         </Card>
 
-
         <p className="auth-help">
-          Tus comercios de siempre, más cerca.
+          Simple, rápido y cerca de vos.
         </p>
 
       </section>
-
     </PageContainer>
   );
 }
-
 
 export default LoginPage;

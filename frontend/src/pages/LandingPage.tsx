@@ -1,370 +1,717 @@
-import { useNavigate } from "react-router-dom";
 
-import Card from "../components/ui/Card";
-import PageContainer from "../components/ui/PageContainer";
-import miniloopHero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
+import { Link } from "react-router-dom";
+
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Store,
+  Truck,
+  ShieldCheck,
+  Wallet,
+  TrendingUp,
+  LayoutDashboard,
+  ReceiptText,
+  Users,
+  Bell,
+  CheckCircle2,
+  ChevronRight,
+  Layers3,
+  Sparkles,
+} from "lucide-react";
 
 import MiniLoopRun from "../components/minigame/MiniLoopRun";
 
+import hero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
 import consorcio3d from "../assets/landing/landing-consorcio-3d.webp";
 import comercio3d from "../assets/landing/landing-comercio-3d.webp";
 import delivery3d from "../assets/landing/landing-delivery-3d.webp";
+import ecosystem3d from "../assets/landing/miniloop-ecosystem-3d.webp";
+import infinity3d from "../assets/landing/miniloop-infinity-3d.webp";
 
-import miniloopEcosystem3d from "../assets/landing/miniloop-ecosystem-3d.webp";
-import miniloopInfinity3d from "../assets/landing/miniloop-infinity-3d.webp";
+import "../styles/components/landing-premium.css";
 
+const movements = [
+  {
+    name: "Expensas",
+    description: "Recaudación mensual",
+    amount: "+ $25.000",
+    type: "income",
+  },
+  {
+    name: "Mantenimiento",
+    description: "Servicios del edificio",
+    amount: "- $8.500",
+    type: "expense",
+  },
+  {
+    name: "Otros ingresos",
+    description: "Ingresos registrados",
+    amount: "+ $12.000",
+    type: "income",
+  },
+];
 
+const solutions = [
+  {
+    title: "Consorcios",
+    description:
+      "Administrá expensas, ingresos, gastos y comunicados. Construí una comunidad más organizada y transparente.",
+    image: consorcio3d,
+    icon: Building2,
+    type: "consortium",
+    label: "Conocer Consorcios",
+    href: "/soluciones/consorcios",
+  },
+  {
+    title: "Comercios",
+    description:
+      "Descubrí comercios cercanos, encontrá tus productos favoritos y realizá tus pedidos desde un solo lugar.",
+    image: comercio3d,
+    icon: Store,
+    type: "commerce",
+    label: "Explorar comercios",
+    href: "/registro",
+  },
+  {
+    title: "Delivery",
+    description:
+      "Una nueva forma de conectar comercios, personas y entregas dentro de tu barrio.",
+    image: delivery3d,
+    icon: Truck,
+    type: "delivery",
+    label: "Próximamente",
+    href: null,
+  },
+];
 
-function LandingPage() {
-  const navigate = useNavigate();
+function Brand() {
+  return (
+    <Link to="/" className="mlp-brand">
+      <img src={infinity3d} alt="" />
+      <span>miniloop<span>.</span></span>
+    </Link>
+  );
+}
+
+function EnergyBeam() {
+  return (
+    <div className="mlp-energy" aria-hidden="true">
+      <div className="mlp-energy__ambient" />
+      <div className="mlp-energy__beam" />
+      <div className="mlp-energy__core" />
+      <div className="mlp-energy__impact" />
+      <div className="mlp-energy__orbit mlp-energy__orbit--one" />
+      <div className="mlp-energy__orbit mlp-energy__orbit--two" />
+
+      {Array.from({ length: 18 }, (_, index) => (
+        <span
+          key={index}
+          className="mlp-energy__particle"
+          style={{
+            left: `${30 + ((index * 17) % 40)}%`,
+            top: `${(index * 23) % 85}%`,
+            animationDelay: `${index * 0.37}s`,
+            animationDuration: `${3 + (index % 4)}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function DashboardPreview() {
+  const bars = [24, 43, 31, 65, 48, 85, 68, 94];
 
   return (
-    <main className="landing-page">
+    <div className="mlp-showcase">
 
-      {/* =========================
-          NAVBAR
-      ========================= */}
+      <EnergyBeam />
 
-      <header className="landing-navbar">
+      <div className="mlp-floating mlp-floating--security">
+        <div className="mlp-floating__icon">
+          <ShieldCheck size={21} />
+        </div>
+        <div>
+          <strong>Transparencia</strong>
+          <span>Información compartida</span>
+        </div>
+      </div>
 
-        <div className="landing-navbar__content">
+      <div className="mlp-preview">
 
-          <button
-            className="landing-logo"
-            onClick={() => navigate("/")}
-          >
-            MINILOOP
-          </button>
-
-          <nav className="landing-navbar__actions">
-
-            <button
-              className="landing-login"
-              onClick={() => navigate("/login")}
-            >
-              Iniciar sesión
-            </button>
-
-            <button
-              className="ui-button ui-button--primary"
-              onClick={() => navigate("/registro")}
-            >
-              Crear cuenta
-            </button>
-
-          </nav>
-
+        <div className="mlp-preview__browser">
+          <div className="mlp-preview__dots">
+            <span />
+            <span />
+            <span />
+          </div>
+          <span>MiniLoop / Consorcios</span>
+          <ShieldCheck size={13} />
         </div>
 
-      </header>
+        <div className="mlp-preview__body">
 
+          <aside className="mlp-preview__sidebar" aria-hidden="true">
+            <img src={infinity3d} alt="" />
 
-      {/* =========================
-          HERO
-      ========================= */}
-
-      <PageContainer>
-
-        <section className="landing-hero">
-
-          <div className="landing-hero__content">
-
-            <span className="landing-eyebrow">
-              TU BARRIO, CONECTADO
+            <span className="mlp-preview__nav-active">
+              <LayoutDashboard size={18} />
             </span>
 
-            <h1>
-              Tu día a día,
-              <span> más simple.</span>
-            </h1>
+            <span><Wallet size={18} /></span>
+            <span><ReceiptText size={18} /></span>
+            <span><Users size={18} /></span>
+            <span><Bell size={18} /></span>
+          </aside>
 
-            <p className="landing-hero__description">
-              Comprá en comercios cercanos,
-              administrá tu comunidad y resolvé
-              lo que necesitás desde un solo lugar.
-            </p>
+          <div className="mlp-preview__content">
 
-            <div className="landing-hero__actions">
+            <div className="mlp-preview__heading">
+              <div>
+                <small>ADMINISTRACIÓN</small>
+                <h2>Resumen económico</h2>
+              </div>
+              <span className="mlp-preview__demo">Demo</span>
+            </div>
 
-              <button
-                className="ui-button ui-button--primary landing-hero__primary"
-                onClick={() => navigate("/registro")}
-              >
-                Empezar ahora
-              </button>
+            <div className="mlp-preview__metrics">
 
-              <button
-                className="landing-hero__secondary"
-                onClick={() => navigate("/login")}
-              >
-                Ya tengo una cuenta →
-              </button>
+              <div className="mlp-metric">
+                <span>Ingresos</span>
+                <strong>$216.500</strong>
+                <small className="mlp-positive">
+                  <TrendingUp size={12} />
+                  Ingresos registrados
+                </small>
+              </div>
+
+              <div className="mlp-metric">
+                <span>Gastos</span>
+                <strong>$40.000</strong>
+                <small>Movimientos del período</small>
+              </div>
+
+              <div className="mlp-metric mlp-metric--balance">
+                <span>Saldo disponible</span>
+                <strong>$176.500</strong>
+                <small>Balance económico</small>
+              </div>
 
             </div>
 
-            <p className="landing-hero__note">
+            <div className="mlp-preview__charts">
+
+              <div className="mlp-chart">
+                <div className="mlp-chart__heading">
+                  <strong>Evolución económica</strong>
+                  <TrendingUp size={15} />
+                </div>
+
+                <div className="mlp-chart__bars" aria-hidden="true">
+                  {bars.map((height, index) => (
+                    <div className="mlp-chart__group" key={index}>
+                      <span style={{ height: `${height}%` }} />
+                      <span style={{ height: `${height * 0.42}%` }} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mlp-chart__legend">
+                  <span>Ingresos</span>
+                  <span>Gastos</span>
+                </div>
+              </div>
+
+              <div className="mlp-chart mlp-chart--collection">
+                <strong>Recaudación</strong>
+
+                <div className="mlp-ring">
+                  <div>
+                    <strong>26%</strong>
+                    <span>Recaudado</span>
+                  </div>
+                </div>
+
+                <small>Seguimiento mensual</small>
+              </div>
+
+            </div>
+
+            <div className="mlp-preview__movements">
+
+              <div className="mlp-chart__heading">
+                <strong>Últimos movimientos</strong>
+                <ChevronRight size={15} />
+              </div>
+
+              {movements.map((movement) => (
+                <div className="mlp-movement" key={movement.name}>
+                  <div className="mlp-movement__icon">
+                    <ReceiptText size={14} />
+                  </div>
+
+                  <div className="mlp-movement__description">
+                    <strong>{movement.name}</strong>
+                    <small>{movement.description}</small>
+                  </div>
+
+                  <span
+                    className={
+                      movement.type === "income"
+                        ? "mlp-positive"
+                        : "mlp-negative"
+                    }
+                  >
+                    {movement.amount}
+                  </span>
+                </div>
+              ))}
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div className="mlp-floating mlp-floating--community">
+        <div className="mlp-floating__icon">
+          <Users size={20} />
+        </div>
+        <div>
+          <strong>Comunidad conectada</strong>
+          <span>Todo en un solo lugar</span>
+        </div>
+      </div>
+
+      <p className="mlp-showcase__caption">
+        Vista ilustrativa · Datos de demostración
+      </p>
+
+    </div>
+  );
+}
+
+function LandingPage() {
+  return (
+    <main className="mlp" id="inicio">
+
+      {/* NAVBAR */}
+
+      <header className="mlp-navbar">
+        <div className="mlp-container mlp-navbar__inner">
+
+          <Brand />
+
+          <nav className="mlp-navbar__links" aria-label="Navegación principal">
+            <a href="#soluciones">Soluciones</a>
+            <a href="#consorcios">Consorcios</a>
+            <a href="#nosotros">Nosotros</a>
+          </nav>
+
+          <div className="mlp-navbar__actions">
+            <Link to="/login" className="mlp-login">
+              Iniciar sesión
+            </Link>
+
+            <Link to="/registro" className="mlp-button mlp-button--small">
+              Crear cuenta
+              <ArrowUpRight size={15} />
+            </Link>
+          </div>
+
+        </div>
+      </header>
+
+      {/* HERO */}
+
+      <section className="mlp-hero">
+
+        <div className="mlp-hero__grid-background" aria-hidden="true" />
+
+        <div className="mlp-container mlp-hero__inner">
+
+          <div className="mlp-hero__content">
+
+            <div className="mlp-eyebrow">
+              <span className="mlp-live-dot" />
+              TU BARRIO, CONECTADO
+            </div>
+
+            <h1>
+              Tu mundo.
+              <br />
+              Más cerca.
+              <br />
+              <span>Más simple.</span>
+            </h1>
+
+            <p className="mlp-hero__description">
+              Una plataforma que conecta personas, comercios
+              y comunidades para transformar la forma
+              en que vivimos nuestro día a día.
+            </p>
+
+            <div className="mlp-hero__actions">
+
+              <Link to="/registro" className="mlp-button">
+                Empezar ahora
+                <ArrowRight size={18} />
+              </Link>
+
+              <a href="#soluciones" className="mlp-button mlp-button--outline">
+                Explorar soluciones
+              </a>
+
+            </div>
+
+            <div className="mlp-hero__trust">
+              <CheckCircle2 size={16} />
               Simple. Cercano. Todo conectado.
-            </p>
+            </div>
 
           </div>
 
+          <DashboardPreview />
 
-   {/* VISUAL 3D */}
-<div className="landing-hero__visual">
-  <img
-    src={miniloopHero3d}
-    alt="Ecosistema MiniLoop"
-    className="landing-hero__image"
-    loading="eager"
-    fetchPriority="high"
-    decoding="async"
-  />
-</div>
+        </div>
 
-        </section>
-        {/* =========================
-    MINI JUEGO
-========================= */}
-<MiniLoopRun />
+      </section>
 
+      {/* CAPACIDADES */}
 
-        {/* =========================
-            ECOSISTEMA
-        ========================= */}
-
-        <section className="landing-features">
-
-          <div className="landing-section-header">
-
-            <span className="landing-eyebrow">
-              TODO EN UN SOLO LUGAR
-            </span>
-
-            <h2>
-              Lo que necesitás,
-              cerca tuyo.
-            </h2>
-
-            <p>
-              MiniLoop conecta las cosas que forman
-              parte de tu día a día.
-            </p>
-
-          </div>
-
-
-          <div className="landing-features__grid">
-
-            <Card className="landing-feature-card">
-
-             <div className="landing-feature-card__visual">
-  <img
-    src={consorcio3d}
-    alt=""
-    className="landing-feature-card__image"
-    aria-hidden="true"
-  />
-</div>
-
-              <h3>
-                Consorcios
-              </h3>
-
-              <p>
-                Administrá información, avisos,
-                gastos y servicios de tu comunidad
-                de manera simple.
-              </p>
-
-              <span className="landing-feature-card__status">
-                Próximamente
-              </span>
-
-            </Card>
-
-
-            <Card className="landing-feature-card landing-feature-card--featured">
-
-             <div className="landing-feature-card__visual">
-  <img
-    src={comercio3d}
-    alt=""
-    className="landing-feature-card__image"
-    aria-hidden="true"
-  />
-</div>
-
-              <h3>
-                Comercios
-              </h3>
-
-              <p>
-                Encontrá comercios de tu barrio,
-                elegí productos y hacé tus pedidos
-                en pocos pasos.
-              </p>
-
-             <div className="landing-feature-card__available">
-  <span className="landing-feature-card__available-dot" />
-
-  <button
-    className="landing-feature-card__link"
-    onClick={() => navigate("/registro")}
-  >
-      COMPRAR →
-  </button>
-</div>
-
-            </Card>
-
-
-            <Card className="landing-feature-card">
-
-          <div className="landing-feature-card__visual">
-  <img
-    src={delivery3d}
-    alt=""
-    className="landing-feature-card__image"
-    aria-hidden="true"
-  />
-</div>
-
-              <h3>
-                Delivery
-              </h3>
-
-              <p>
-                Recibí tus compras de forma simple
-                y seguí cada pedido desde MiniLoop.
-              </p>
-
-              <span className="landing-feature-card__status">
-                Próximamente
-              </span>
-
-            </Card>
-
-          </div>
-
-        </section>
-
-
-       {/* =========================
-    CONCEPTO
-========================= */}
-<section className="landing-concept">
-
-  <div className="landing-concept__visual">
-    <img
-      src={miniloopEcosystem3d}
-      alt=""
-      className="landing-concept__image"
-      aria-hidden="true"
-    />
-  </div>
-
-  <div className="landing-concept__content">
-    <span className="landing-eyebrow">
-      HECHO PARA LO COTIDIANO
-    </span>
-
-    <h2>
-      Menos complicaciones.
-      <br />
-      Más soluciones.
-    </h2>
-
-    <p>
-      MiniLoop conecta personas,
-      comercios y comunidades para hacer
-      más simples esas tareas que forman
-      parte de todos los días.
-    </p>
-  </div>
-
-</section>
-
-
-        {/* =========================
-            CTA FINAL
-        ========================= */}
-
-        <section className="landing-cta">
+      <section className="mlp-capabilities">
+        <div className="mlp-container mlp-capabilities__inner">
 
           <div>
+            <ShieldCheck />
+            <span>Transparencia económica</span>
+          </div>
 
-            <span className="landing-cta__eyebrow">
-              EMPEZÁ HOY
-            </span>
+          <div>
+            <Layers3 />
+            <span>Plataforma integrada</span>
+          </div>
+
+          <div>
+            <Users />
+            <span>Comunidades conectadas</span>
+          </div>
+
+        </div>
+      </section>
+
+      {/* SOLUCIONES */}
+
+      <section id="soluciones" className="mlp-section">
+
+        <div className="mlp-container">
+
+          <div className="mlp-section__heading">
+            <span className="mlp-kicker">EL ECOSISTEMA MINILOOP</span>
 
             <h2>
-              Todo empieza cerca.
+              Una plataforma.
+              <br />
+              <span>Un mundo de posibilidades.</span>
             </h2>
 
             <p>
-              Sumate a MiniLoop y empezá a
-              conectar con tu barrio.
+              Soluciones diseñadas para las necesidades reales
+              de tu comunidad.
+            </p>
+          </div>
+
+          <div className="mlp-solutions">
+
+            {solutions.map((solution) => {
+              const Icon = solution.icon;
+
+              return (
+                <article
+                  className={`mlp-solution mlp-solution--${solution.type}`}
+                  key={solution.title}
+                >
+
+                  <div className="mlp-solution__visual">
+
+                    <div className="mlp-solution__glow" />
+
+                    <div className="mlp-solution__icon">
+                      <Icon size={22} />
+                    </div>
+
+                    <img
+                      src={solution.image}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+
+                  </div>
+
+                  <div className="mlp-solution__content">
+                    <h3>{solution.title}</h3>
+
+                    <p>{solution.description}</p>
+
+                    {solution.href === "#consorcios" ? (
+                      <a href={solution.href} className="mlp-text-link">
+                        {solution.label}
+                        <ArrowRight size={17} />
+                      </a>
+                    ) : solution.href ? (
+                      <Link to={solution.href} className="mlp-text-link">
+                        {solution.label}
+                        <ArrowRight size={17} />
+                      </Link>
+                    ) : (
+                      <span className="mlp-coming-soon">
+                        {solution.label}
+                      </span>
+                    )}
+                  </div>
+
+                </article>
+              );
+            })}
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* CONSORCIOS */}
+
+      <section id="consorcios" className="mlp-section mlp-consortium">
+
+        <div className="mlp-container mlp-consortium__inner">
+
+          <div className="mlp-consortium__visual">
+
+            <div className="mlp-consortium__orbit" />
+
+            <img
+              src={consorcio3d}
+              alt="Edificio del ecosistema MiniLoop"
+              loading="lazy"
+              decoding="async"
+            />
+
+            <div className="mlp-consortium__tag">
+              <ShieldCheck size={20} />
+              Administración transparente
+            </div>
+
+          </div>
+
+          <div className="mlp-consortium__content">
+
+            <span className="mlp-kicker">
+              MINILOOP CONSORCIOS
+            </span>
+
+            <h2>
+              Tu comunidad.
+              <br />
+              <span>En mejores manos.</span>
+            </h2>
+
+            <p>
+              Centralizá la administración de tu consorcio
+              y brindá a los vecinos acceso a la información
+              que realmente importa.
             </p>
 
+            <div className="mlp-benefits">
+
+              <div>
+                <Wallet />
+                <span>
+                  <strong>Control económico</strong>
+                  <small>Ingresos, gastos y balances.</small>
+                </span>
+              </div>
+
+              <div>
+                <ReceiptText />
+                <span>
+                  <strong>Gestión de expensas</strong>
+                  <small>Liquidaciones y seguimiento de pagos.</small>
+                </span>
+              </div>
+
+              <div>
+                <ShieldCheck />
+                <span>
+                  <strong>Transparencia para todos</strong>
+                  <small>Comprobantes e información compartida.</small>
+                </span>
+              </div>
+
+              <div>
+                <Bell />
+                <span>
+                  <strong>Comunicación centralizada</strong>
+                  <small>Comunicados para toda la comunidad.</small>
+                </span>
+              </div>
+
+            </div>
+
+           <Link to="/soluciones/consorcios" className="mlp-button">
+  Empezar con MiniLoop
+  <ArrowRight size={18} />
+</Link>
+
           </div>
 
+        </div>
 
-          <div className="landing-cta__actions">
+      </section>
 
-            <button
-              className="landing-cta__primary"
-              onClick={() => navigate("/registro")}
-            >
-              Crear mi cuenta
-            </button>
+      {/* CONCEPTO */}
 
-            <button
-              className="landing-cta__login"
-              onClick={() => navigate("/login")}
-            >
-              Iniciar sesión
-            </button>
+      <section id="nosotros" className="mlp-section">
+
+        <div className="mlp-container mlp-ecosystem">
+
+          <div className="mlp-ecosystem__content">
+
+            <span className="mlp-kicker">
+              DISEÑADO PARA CONECTAR
+            </span>
+
+            <h2>
+              Menos complicaciones.
+              <br />
+              <span>Más conexiones.</span>
+            </h2>
+
+            <p>
+              Creemos en la tecnología que acerca a las personas,
+              simplifica las tareas cotidianas y fortalece
+              las comunidades.
+            </p>
+
+            <img
+              className="mlp-ecosystem__brand"
+              src={infinity3d}
+              alt=""
+              loading="lazy"
+            />
 
           </div>
 
-        </section>
+          <img
+            className="mlp-ecosystem__image"
+            src={ecosystem3d}
+            alt="Personas, comercios y comunidades conectados"
+            loading="lazy"
+            decoding="async"
+          />
 
-      </PageContainer>
+        </div>
 
+      </section>
 
-     {/* =========================
-    FOOTER
-========================= */}
-<footer className="landing-footer">
-  <div className="landing-footer__content">
+      {/* MINIJUEGO */}
 
-    <div className="landing-footer__brand">
-      <img
-        src={miniloopInfinity3d}
-        alt=""
-        className="landing-footer__logo"
-        aria-hidden="true"
-      />
+      <section className="mlp-section mlp-game">
 
-      <div className="landing-footer__brand-text">
-        <strong>MINILOOP</strong>
+        <div className="mlp-container">
 
-        <p>
-          Tu barrio, conectado.
-        </p>
-      </div>
-    </div>
+          <div className="mlp-game__surface">
 
-    <span className="landing-footer__copyright">
-      © 2026 MiniLoop
-    </span>
+            <MiniLoopRun />
 
-  </div>
-</footer>
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* CTA FINAL */}
+
+      <section className="mlp-section mlp-final">
+
+        <div className="mlp-container mlp-final__inner">
+
+          <div className="mlp-final__glow" />
+
+          <img
+            src={hero3d}
+            className="mlp-final__image"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+
+          <div className="mlp-final__content">
+
+            <div className="mlp-eyebrow">
+              <Sparkles size={15} />
+              EL FUTURO EMPIEZA CERCA
+            </div>
+
+            <h2>
+              Todo empieza
+              <br />
+              con una conexión.
+            </h2>
+
+            <p>
+              Sumate a MiniLoop y descubrí una nueva
+              forma de vivir tu barrio.
+            </p>
+
+            <div className="mlp-hero__actions">
+
+              <Link to="/registro" className="mlp-button">
+                Crear mi cuenta
+                <ArrowRight size={18} />
+              </Link>
+
+              <Link to="/login" className="mlp-button mlp-button--outline">
+                Iniciar sesión
+              </Link>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* FOOTER */}
+
+      <footer className="mlp-footer">
+
+        <div className="mlp-container mlp-footer__inner">
+
+          <div>
+            <Brand />
+            <p>Tu barrio, conectado.</p>
+          </div>
+
+          <nav aria-label="Navegación del pie de página">
+            <a href="#soluciones">Soluciones</a>
+            <a href="#consorcios">Consorcios</a>
+            <Link to="/login">Mi cuenta</Link>
+          </nav>
+
+          <small>
+            © {new Date().getFullYear()} MiniLoop
+          </small>
+
+        </div>
+
+      </footer>
 
     </main>
   );
 }
-
 
 export default LandingPage;

@@ -29,6 +29,8 @@ import models.comprobante_gasto
 import models.ingreso
 import models.expensa
 import models.liquidacion
+import models.plan
+import models.suscripcion
 
 
 # =========================================================

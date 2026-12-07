@@ -3943,6 +3943,60 @@ export async function descargarInformeEconomico(
 }
 
 
+// =========================
+// PLANES COMERCIALES
+// =========================
+
+export interface Plan {
+  id: number;
+  codigo: string;
+  nombre: string;
+  precio_mensual: string;
+  moneda: string;
+  limite_unidades: number;
+  activo: boolean;
+}
+
+export async function listarPlanes(): Promise<Plan[]> {
+  const response = await fetch(`${API_URL}/planes`);
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "No se pudieron obtener los planes"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+export async function obtenerPlan(
+  codigo: string
+): Promise<Plan> {
+  const response = await fetch(
+    `${API_URL}/planes/${encodeURIComponent(codigo)}`
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "No se pudo obtener el plan"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+
+
 
 
 
