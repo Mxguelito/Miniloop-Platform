@@ -30,17 +30,20 @@ class ConsorcioRepository:
     # CREAR CONSORCIO
     # =========================
 
+
     def crear(
         self,
         nombre: str,
         direccion: str,
-        usuario_id: int
+        usuario_id: int,
+        estado: str = "ACTIVO",
+        confirmar: bool = True
     ) -> Consorcio:
 
         consorcio = Consorcio(
             nombre=nombre,
             direccion=direccion,
-            estado="ACTIVO"
+            estado=estado
         )
 
         self.db.add(consorcio)
@@ -54,10 +57,14 @@ class ConsorcioRepository:
 
         self.db.add(relacion)
 
-        self.db.commit()
-        self.db.refresh(consorcio)
+        if confirmar:
+            self.db.commit()
+            self.db.refresh(consorcio)
+        else:
+            self.db.flush()
 
         return consorcio
+
 
         # =========================
     # CONSORCIOS DEL USUARIO

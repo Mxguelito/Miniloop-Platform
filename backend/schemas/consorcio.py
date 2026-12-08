@@ -1,9 +1,15 @@
-from pydantic import BaseModel
+
+from pydantic import BaseModel, Field
 
 
 class ConsorcioCreate(BaseModel):
     nombre: str
     direccion: str
+    plan_codigo: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=30
+    )
 
 
 class ConsorcioResponse(BaseModel):

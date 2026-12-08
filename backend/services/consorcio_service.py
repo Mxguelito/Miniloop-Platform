@@ -7,16 +7,22 @@ from repositories.unidad_repository import UnidadRepository
 from schemas.consorcio import ConsorcioCreate
 from fastapi import HTTPException, status
 
+from services.plan_service import PlanService
+from repositories.suscripcion_repository import SuscripcionRepository
+
 class ConsorcioService:
 
     def __init__(self, db: Session):
         self.db = db
         self.repository = ConsorcioRepository(db)
         self.unidad_repository = UnidadRepository(db)
+        self.plan_service = PlanService(db)
+        self.suscripcion_repository = SuscripcionRepository(db)
 
     # =========================
     # CREAR CONSORCIO
     # =========================
+
 
     def crear(
         self,
@@ -24,11 +30,47 @@ class ConsorcioService:
         usuario: Usuario
     ) -> Consorcio:
 
-        return self.repository.crear(
-            nombre=data.nombre,
-            direccion=data.direccion,
-            usuario_id=usuario.id
+        # Compatibilidad temporal con el flujo anterior
+        if data.plan_codigo is None:
+            return self.repository.crear(
+                nombre=data.nombre,
+                direccion=data.direccion,
+                usuario_id=usuario.id
+            )
+
+        # Validar el plan comercial
+        plan = self.plan_service.obtener(
+            data.plan_codigo
         )
+
+        try:
+
+            # Crear consorcio pendiente de pago
+            consorcio = self.repository.crear(
+                nombre=data.nombre,
+                direccion=data.direccion,
+                usuario_id=usuario.id,
+                estado="PENDIENTE_PAGO",
+                confirmar=False
+            )
+
+            # Crear suscripcion pendiente
+            self.suscripcion_repository.crear_pendiente(
+                consorcio_id=consorcio.id,
+                plan=plan
+            )
+
+            # Confirmar toda la transaccion
+            self.db.commit()
+
+        except Exception:
+            self.db.rollback()
+            raise
+
+        self.db.refresh(consorcio)
+
+        return consorcio
+
 
         # =========================
     # MIS CONSORCIOS
@@ -157,7 +199,7 @@ class ConsorcioService:
         usuario_id=usuario_id,
         unidad_id=unidad_id
      )
- 
+
      if not relacion:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -1,3 +1,4 @@
+from sqlalchemy import func, select
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -67,3 +68,18 @@ class UnidadRepository:
             )
             .first()
         )
+        # =========================
+    # CONTAR UNIDADES
+    # =========================
+
+    def contar_por_consorcio(
+        self,
+        consorcio_id: int
+    ) -> int:
+
+        consulta = (
+            select(func.count(Unidad.id))
+            .where(Unidad.consorcio_id == consorcio_id)
+        )
+
+        return self.db.execute(consulta).scalar_one()

@@ -23,6 +23,7 @@ def escenario():
 
     service.unidad_repository = MagicMock()
     service.consorcio_repository = MagicMock()
+    service.suscripcion_service = MagicMock()
 
     usuario = MagicMock()
     usuario.id = 1
@@ -343,3 +344,46 @@ def test_normalizar_identificador():
     )
 
     assert data.identificador == "1° A"
+
+def test_no_crear_unidad_sin_suscripcion(escenario):
+
+    service, usuario, _ = escenario
+
+    service.suscripcion_service.validar_capacidad.side_effect = (
+        HTTPException(
+            status_code=402,
+            detail="Suscripción requerida"
+        )
+    )
+
+    data = UnidadCreate(identificador="1° A")
+
+    with pytest.raises(HTTPException) as error:
+        service.crear(10, data, usuario)
+
+    assert error.value.status_code == 402
+
+    service.suscripcion_service.validar_capacidad.assert_called_once_with(10)
+    service.unidad_repository.crear.assert_not_called()
+
+
+def test_no_crear_unidad_con_limite_alcanzado(escenario):
+
+    service, usuario, _ = escenario
+
+    service.suscripcion_service.validar_capacidad.side_effect = (
+        HTTPException(
+            status_code=409,
+            detail="Límite de unidades alcanzado"
+        )
+    )
+
+    data = UnidadCreate(identificador="1° A")
+
+    with pytest.raises(HTTPException) as error:
+        service.crear(10, data, usuario)
+
+    assert error.value.status_code == 409
+
+    service.suscripcion_service.validar_capacidad.assert_called_once_with(10)
+    service.unidad_repository.crear.assert_not_called()

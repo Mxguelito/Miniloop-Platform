@@ -1,7 +1,17 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 
-import { crearConsorcio } from "../../services/api";
+import { useEffect, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+
+import {
+  crearConsorcio,
+  obtenerPlan,
+} from "../../services/api";
+
+import type { Plan } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
@@ -9,22 +19,86 @@ import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/FormField";
 
-
 function CrearConsorcioPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const planCodigo = searchParams.get("plan");
 
   const [nombre, setNombre] = useState("");
   const [direccion, setDireccion] = useState("");
 
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [cargandoPlan, setCargandoPlan] = useState(
+    Boolean(planCodigo)
+  );
+  const [errorPlan, setErrorPlan] = useState("");
+
   const [error, setError] = useState("");
   const [creando, setCreando] = useState(false);
 
+  // =========================
+  // OBTENER PLAN SELECCIONADO
+  // =========================
+
+  useEffect(() => {
+    let vigente = true;
+
+    setPlan(null);
+    setErrorPlan("");
+
+    if (!planCodigo) {
+      setCargandoPlan(false);
+      return;
+    }
+
+    setCargandoPlan(true);
+
+    obtenerPlan(planCodigo)
+      .then((resultado) => {
+        if (vigente) {
+          setPlan(resultado);
+        }
+      })
+      .catch((err) => {
+        if (vigente) {
+          setErrorPlan(
+            err instanceof Error
+              ? err.message
+              : "No se pudo obtener el plan."
+          );
+        }
+      })
+      .finally(() => {
+        if (vigente) {
+          setCargandoPlan(false);
+        }
+      });
+
+    return () => {
+      vigente = false;
+    };
+  }, [planCodigo]);
+
+  // =========================
+  // FORMATEAR PRECIO
+  // =========================
+
+  const formatearPrecio = (plan: Plan) => {
+    return new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: plan.moneda,
+      maximumFractionDigits: 0,
+    }).format(Number(plan.precio_mensual));
+  };
 
   // =========================
   // CREAR CONSORCIO
   // =========================
 
   const guardarConsorcio = async () => {
+    if (creando) return;
+
     try {
       setError("");
 
@@ -38,25 +112,44 @@ function CrearConsorcioPage() {
         return;
       }
 
+      if (
+        planCodigo &&
+        (
+          !plan ||
+          !plan.activo ||
+          cargandoPlan ||
+          errorPlan ||
+          plan.codigo !== planCodigo.trim().toLowerCase()
+        )
+      ) {
+        setError("El plan seleccionado no está disponible.");
+        return;
+      }
+
       setCreando(true);
 
       await crearConsorcio({
         nombre: nombreLimpio,
         direccion: direccionLimpia,
+        ...(planCodigo && plan
+          ? { plan_codigo: plan.codigo }
+          : {}),
       });
 
-      navigate("/app");
+      navigate("/consorcios", {
+        replace: true,
+      });
 
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo crear el consorcio."
+      );
     } finally {
       setCreando(false);
     }
   };
-
 
   // =========================
   // VISTA
@@ -69,33 +162,96 @@ function CrearConsorcioPage() {
 
         <Link
           className="back-link"
-          to="/app"
+          to={
+            planCodigo
+              ? "/soluciones/consorcios#planes"
+              : "/app"
+          }
         >
-          ← Volver al inicio
+          {planCodigo
+            ? "← Volver a los planes"
+            : "← Volver al inicio"}
         </Link>
 
-
         <PageHeader
-          title="Crear consorcio"
-          description="Creá el espacio de tu comunidad en MiniLoop."
+          title={
+            planCodigo
+              ? "Configurá tu consorcio"
+              : "Crear consorcio"
+          }
+          description={
+            planCodigo
+              ? "Estás a un paso de preparar tu suscripción a MiniLoop."
+              : "Creá el espacio de tu comunidad en MiniLoop."
+          }
         />
 
+        {/* PLAN SELECCIONADO */}
+
+        {planCodigo && (
+          <Card className="consortium-form-card">
+
+            <div className="consortium-form-card__header">
+
+              <h2>Tu plan seleccionado</h2>
+
+              {cargandoPlan && (
+                <p>Cargando información del plan...</p>
+              )}
+
+              {errorPlan && (
+                <div className="error-message">
+                  {errorPlan}
+                </div>
+              )}
+
+              {!cargandoPlan && !errorPlan && plan && (
+                <>
+
+                  <p>MiniLoop {plan.nombre}</p>
+
+                  <h2>
+                    {formatearPrecio(plan)} / mes
+                  </h2>
+
+                  <p>
+                    Hasta {plan.limite_unidades} unidades
+                    por consorcio.
+                  </p>
+
+                  <p>
+                    Moneda: {plan.moneda}
+                  </p>
+
+                </>
+              )}
+
+              <Link
+                className="back-link"
+                to="/soluciones/consorcios#planes"
+              >
+                Cambiar plan
+              </Link>
+
+            </div>
+
+          </Card>
+        )}
+
+        {/* DATOS DEL CONSORCIO */}
 
         <Card className="consortium-form-card">
 
           <div className="consortium-form-card__header">
 
-            <h2>
-              Datos del consorcio
-            </h2>
+            <h2>Datos del consorcio</h2>
 
             <p>
-              Solo necesitamos la información
-              básica para empezar.
+              Solo necesitamos la información básica
+              para empezar.
             </p>
 
           </div>
-
 
           <div className="consortium-form">
 
@@ -109,7 +265,6 @@ function CrearConsorcioPage() {
               disabled={creando}
             />
 
-
             <FormField
               label="Dirección"
               placeholder="Ej: Av. Corrientes 1234"
@@ -120,13 +275,11 @@ function CrearConsorcioPage() {
               disabled={creando}
             />
 
-
             {error && (
               <div className="error-message">
                 {error}
               </div>
             )}
-
 
             <div className="consortium-form__actions">
 
@@ -134,20 +287,37 @@ function CrearConsorcioPage() {
                 variant="secondary"
                 disabled={creando}
                 onClick={() =>
-                  navigate("/app")
+                  navigate(
+                    planCodigo
+                      ? "/soluciones/consorcios#planes"
+                      : "/app"
+                  )
                 }
               >
                 Cancelar
               </Button>
 
-
               <Button
-                disabled={creando}
+                disabled={
+                  creando ||
+                  Boolean(
+                    planCodigo &&
+                    (
+                      cargandoPlan ||
+                      errorPlan ||
+                      !plan ||
+                      !plan.activo ||
+                      plan.codigo !== planCodigo.trim().toLowerCase()
+                    )
+                  )
+                }
                 onClick={guardarConsorcio}
               >
                 {creando
                   ? "Creando..."
-                  : "Crear consorcio"}
+                  : planCodigo
+                    ? "Preparar suscripción"
+                    : "Crear consorcio"}
               </Button>
 
             </div>
@@ -161,6 +331,5 @@ function CrearConsorcioPage() {
     </PageContainer>
   );
 }
-
 
 export default CrearConsorcioPage;

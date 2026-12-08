@@ -1,4 +1,5 @@
 
+from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -55,3 +56,30 @@ class SuscripcionRepository:
         return self.db.execute(
             consulta
         ).scalar_one_or_none()
+
+
+    # =========================
+    # OBTENER SUSCRIPCION VIGENTE
+    # =========================
+
+    def obtener_vigente(
+        self,
+        consorcio_id: int
+    ) -> Suscripcion | None:
+
+        ahora = datetime.now(timezone.utc)
+
+        consulta = (
+            select(Suscripcion)
+            .where(
+                Suscripcion.consorcio_id == consorcio_id,
+                Suscripcion.estado == "ACTIVA",
+                Suscripcion.fecha_inicio <= ahora,
+                Suscripcion.fecha_vencimiento > ahora
+            )
+        )
+
+        return self.db.execute(
+            consulta
+        ).scalar_one_or_none()
+

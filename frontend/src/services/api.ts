@@ -769,6 +769,7 @@ export interface Consorcio {
 export interface ConsorcioCreate {
   nombre: string;
   direccion: string;
+  plan_codigo?: string;
 }
 
 
