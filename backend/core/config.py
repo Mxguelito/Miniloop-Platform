@@ -25,6 +25,11 @@ class Configuracion:
                     instancia.algorithm = "HS256"
                     instancia.access_token_expire_minutes = 60
 
+                    # Mercado Pago
+                    instancia.mercado_pago_access_token = os.getenv(
+                        "MERCADO_PAGO_ACCESS_TOKEN", ""
+                    )
+
                     cls._instancia = instancia
 
         return cls._instancia

@@ -1,0 +1,77 @@
+
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from core.config import obtener_configuracion
+
+
+class MercadoPagoError(Exception):
+    pass
+
+
+class MercadoPagoClient:
+
+    BASE_URL = "https://api.mercadopago.com"
+    TIMEOUT = 15
+
+    def __init__(self):
+        configuracion = obtener_configuracion()
+        self.access_token = configuracion.mercado_pago_access_token
+
+        if not self.access_token:
+            raise MercadoPagoError(
+                "Mercado Pago no está configurado"
+            )
+
+    def _solicitud(
+        self,
+        metodo: str,
+        endpoint: str,
+        datos: dict | None = None,
+    ) -> dict:
+
+        contenido = (
+            json.dumps(datos).encode("utf-8")
+            if datos is not None
+            else None
+        )
+
+        solicitud = Request(
+            url=f"{self.BASE_URL}{endpoint}",
+            data=contenido,
+            headers={
+                "Authorization": f"Bearer {self.access_token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            method=metodo,
+        )
+
+        try:
+            with urlopen(
+                solicitud,
+                timeout=self.TIMEOUT,
+            ) as respuesta:
+                return json.load(respuesta)
+
+        except HTTPError as error:
+            raise MercadoPagoError(
+                f"Mercado Pago respondió con HTTP {error.code}"
+            ) from None
+
+        except (URLError, TimeoutError):
+            raise MercadoPagoError(
+                "No se pudo establecer comunicación con Mercado Pago"
+            ) from None
+
+        except (ValueError, UnicodeError):
+            raise MercadoPagoError(
+                "Mercado Pago devolvió una respuesta inválida"
+            ) from None
+
+    def obtener_usuario(self) -> dict:
+        return self._solicitud(
+            metodo="GET",
+            endpoint="/users/me",
+        )
