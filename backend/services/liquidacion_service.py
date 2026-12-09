@@ -22,6 +22,8 @@ from repositories.expensa_repository import (
 
 from schemas.liquidacion import LiquidacionCreate
 
+from services.suscripcion_service import SuscripcionService
+
 
 class LiquidacionService:
 
@@ -44,6 +46,8 @@ class LiquidacionService:
         self.expensa_repository = (
             ExpensaRepository(db)
         )
+
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # GENERAR LIQUIDACIÓN
@@ -77,6 +81,10 @@ class LiquidacionService:
                     "liquidaciones"
                 )
             )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. EVITAR DUPLICADOS
@@ -244,6 +252,9 @@ class LiquidacionService:
                     "liquidaciones de este consorcio"
                 )
             )
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. OBTENER LIQUIDACIONES
@@ -255,6 +266,7 @@ class LiquidacionService:
                 consorcio_id
             )
         )
+
 
     # =========================
     # OBTENER DETALLE
@@ -288,6 +300,9 @@ class LiquidacionService:
                     "liquidaciones de este consorcio"
                 )
             )
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. BUSCAR LIQUIDACIÓN

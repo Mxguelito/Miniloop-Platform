@@ -17,12 +17,16 @@ from schemas.ingreso import (
     IngresosListadoResponse,
 )
 
+from services.suscripcion_service import SuscripcionService
+
 
 class IngresoService:
 
     def __init__(self, db: Session):
+
         self.ingreso_repository = IngresoRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # REGISTRAR INGRESO
@@ -50,6 +54,11 @@ class IngresoService:
                     "ingresos en este consorcio"
                 )
             )
+
+        # Validar suscripcion comercial
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         return self.ingreso_repository.crear(
             consorcio_id=consorcio_id,
@@ -84,7 +93,13 @@ class IngresoService:
                 detail="No pertenecés a este consorcio"
             )
 
-        # 2. Verificar rol
+        # 2. Validar suscripcion comercial
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
+
+        # 3. Verificar rol
 
         es_administrador = (
             self.consorcio_repository.es_administrador(
@@ -93,7 +108,7 @@ class IngresoService:
             )
         )
 
-        # 3. Obtener ingresos
+        # 4. Obtener ingresos
 
         ingresos = (
             self.ingreso_repository
@@ -105,7 +120,7 @@ class IngresoService:
             Decimal("0.00")
         )
 
-        # 4. Vista detallada del administrador
+        # 5. Vista detallada del administrador
 
         if es_administrador:
 
@@ -118,7 +133,7 @@ class IngresoService:
                 ]
             )
 
-        # 5. Vista agrupada del vecino
+        # 6. Vista agrupada del vecino
 
         total_expensas = sum(
             (

@@ -30,12 +30,11 @@ class ConsorcioService:
         usuario: Usuario
     ) -> Consorcio:
 
-        # Compatibilidad temporal con el flujo anterior
+        # Exigir un plan comercial para crear un consorcio
         if data.plan_codigo is None:
-            return self.repository.crear(
-                nombre=data.nombre,
-                direccion=data.direccion,
-                usuario_id=usuario.id
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Debés seleccionar un plan para crear un consorcio."
             )
 
         # Validar el plan comercial

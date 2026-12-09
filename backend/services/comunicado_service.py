@@ -2,9 +2,13 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from models.usuario import Usuario
+
 from repositories.comunicado_repository import ComunicadoRepository
 from repositories.consorcio_repository import ConsorcioRepository
+
 from schemas.comunicado import ComunicadoCreate
+
+from services.suscripcion_service import SuscripcionService
 
 
 class ComunicadoService:
@@ -13,6 +17,7 @@ class ComunicadoService:
         self.db = db
         self.repository = ComunicadoRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # PUBLICAR COMUNICADO
@@ -34,6 +39,11 @@ class ComunicadoService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Solo un administrador puede publicar comunicados"
             )
+
+        # Validar suscripción
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         return self.repository.crear(
             consorcio_id=consorcio_id,
@@ -61,6 +71,11 @@ class ComunicadoService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No pertenecés a este consorcio"
             )
+
+        # Validar suscripción
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         return self.repository.listar_por_consorcio(
             consorcio_id

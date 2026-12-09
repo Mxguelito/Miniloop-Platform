@@ -13,6 +13,7 @@ from repositories.unidad_repository import UnidadRepository
 from repositories.expensa_repository import ExpensaRepository
 
 from schemas.expensa import ExpensaCreate
+from services.suscripcion_service import SuscripcionService
 
 
 class ExpensaService:
@@ -24,6 +25,7 @@ class ExpensaService:
         self.unidad_repository = UnidadRepository(db)
         self.expensa_repository = ExpensaRepository(db)
         self.ingreso_repository = IngresoRepository(db)
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # CREAR EXPENSA MANUAL
@@ -56,6 +58,19 @@ class ExpensaService:
                     "crear expensas"
                 )
             )
+
+        if not es_administrador:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para "
+                    "crear expensas"
+                )
+            )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. BUSCAR UNIDAD
@@ -153,6 +168,19 @@ class ExpensaService:
             )
 
 
+        if not es_administrador:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para "
+                    "consultar expensas"
+                )
+            )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
+
         # =========================
         # 2. LISTAR EXPENSAS
         # =========================
@@ -197,6 +225,19 @@ class ExpensaService:
                     "registrar pagos"
                 )
             )
+
+        if not es_administrador:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para "
+                    "registrar pagos"
+                )
+            )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. BUSCAR EXPENSA
@@ -454,6 +495,18 @@ class ExpensaService:
                     "No pertenecés a este consorcio"
                 )
             )
+
+        if not es_miembro:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No pertenecés a este consorcio"
+                )
+            )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         # =========================
         # 2. OBTENER UNIDAD ASIGNADA

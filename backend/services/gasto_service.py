@@ -1,20 +1,16 @@
+
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from models.gasto import Gasto
 from models.usuario import Usuario
 
-from repositories.consorcio_repository import (
-    ConsorcioRepository
-)
-from repositories.gasto_repository import (
-    GastoRepository
-)
-from repositories.comprobante_gasto_repository import (
-    ComprobanteGastoRepository
-)
+from repositories.consorcio_repository import ConsorcioRepository
+from repositories.gasto_repository import GastoRepository
+from repositories.comprobante_gasto_repository import ComprobanteGastoRepository
 
 from schemas.gasto import GastoCreate, GastoResponse
+from services.suscripcion_service import SuscripcionService
 
 
 class GastoService:
@@ -22,14 +18,9 @@ class GastoService:
     def __init__(self, db: Session):
 
         self.gasto_repository = GastoRepository(db)
-
-        self.consorcio_repository = (
-            ConsorcioRepository(db)
-        )
-
-        self.comprobante_repository = (
-            ComprobanteGastoRepository(db)
-        )
+        self.consorcio_repository = ConsorcioRepository(db)
+        self.comprobante_repository = ComprobanteGastoRepository(db)
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # REGISTRAR GASTO
@@ -58,6 +49,11 @@ class GastoService:
                     "gastos en este consorcio"
                 )
             )
+
+        # Validar suscripcion comercial
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         return self.gasto_repository.crear(
             consorcio_id=consorcio_id,
@@ -89,6 +85,11 @@ class GastoService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No pertenecés a este consorcio"
             )
+
+        # Validar suscripcion comercial
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         gastos = (
             self.gasto_repository.listar_por_consorcio(

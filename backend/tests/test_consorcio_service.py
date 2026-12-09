@@ -73,9 +73,20 @@ def test_crear_consorcio(escenario):
 
     service, usuario, consorcio = escenario
 
+    service.plan_service = MagicMock()
+    service.suscripcion_repository = MagicMock()
+
+    plan = MagicMock()
+    plan.codigo = "professional"
+
+    service.plan_service.obtener.return_value = plan
+
+    consorcio.estado = "PENDIENTE_PAGO"
+
     data = ConsorcioCreate(
         nombre="Consorcio Central",
-        direccion="Manzana 5"
+        direccion="Manzana 5",
+        plan_codigo="professional"
     )
 
     resultado = service.crear(
@@ -84,12 +95,49 @@ def test_crear_consorcio(escenario):
     )
 
     assert resultado == consorcio
+    assert resultado.estado == "PENDIENTE_PAGO"
+
+    service.plan_service.obtener.assert_called_once_with(
+        "professional"
+    )
 
     service.repository.crear.assert_called_once_with(
         nombre="Consorcio Central",
         direccion="Manzana 5",
-        usuario_id=1
+        usuario_id=1,
+        estado="PENDIENTE_PAGO",
+        confirmar=False
     )
+
+    service.suscripcion_repository.crear_pendiente.assert_called_once_with(
+        consorcio_id=10,
+        plan=plan
+    )
+
+    service.db.commit.assert_called_once()
+    service.db.refresh.assert_called_once_with(consorcio)
+
+
+def test_rechazar_consorcio_sin_plan(escenario):
+
+    service, usuario, _ = escenario
+
+    data = ConsorcioCreate(
+        nombre="Consorcio Central",
+        direccion="Manzana 5"
+    )
+
+    with pytest.raises(HTTPException) as error:
+
+        service.crear(
+            data,
+            usuario
+        )
+
+    assert error.value.status_code == 400
+
+    service.repository.crear.assert_not_called()
+    service.db.commit.assert_not_called()
 
 
 # =========================

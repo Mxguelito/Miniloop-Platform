@@ -10,6 +10,7 @@ from repositories.consorcio_repository import ConsorcioRepository
 from repositories.gasto_repository import GastoRepository
 from repositories.ingreso_repository import IngresoRepository
 from repositories.expensa_repository import ExpensaRepository
+from services.suscripcion_service import SuscripcionService
 
 from schemas.resumen_economico import (
     ResumenEconomicoResponse,
@@ -25,6 +26,7 @@ class ResumenEconomicoService:
         self.gasto_repository = GastoRepository(db)
         self.ingreso_repository = IngresoRepository(db)
         self.expensa_repository = ExpensaRepository(db)
+        self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # OBTENER RESUMEN ECONÓMICO
@@ -53,6 +55,10 @@ class ResumenEconomicoService:
                     "el resumen económico"
                 )
             )
+
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
 
         hoy = date.today()
 
