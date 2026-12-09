@@ -13,15 +13,18 @@ from repositories.invitacion_consorcio_repository import (
     InvitacionConsorcioRepository,
 )
 
+from services.suscripcion_service import SuscripcionService
+
 
 class InvitacionConsorcioService:
 
     def __init__(self, db: Session):
 
-        self.db = db
+     self.db = db
 
-        self.repository = InvitacionConsorcioRepository(db)
-        self.consorcio_repository = ConsorcioRepository(db)
+     self.repository = InvitacionConsorcioRepository(db)
+     self.consorcio_repository = ConsorcioRepository(db)
+     self.suscripcion_service = SuscripcionService(db)
 
     # =========================
     # GENERAR CODIGO
@@ -65,6 +68,10 @@ class InvitacionConsorcioService:
                     "invitaciones en este consorcio"
                 )
             )
+
+        self.suscripcion_service.validar_acceso(
+         consorcio_id
+)
 
         codigo = self._generar_codigo()
 
@@ -126,6 +133,10 @@ class InvitacionConsorcioService:
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Ya pertenecés a este consorcio"
                 )
+
+            self.suscripcion_service.validar_acceso(
+                 invitacion.consorcio_id
+                 )
 
             # Agregar miembro sin confirmar transaccion
 

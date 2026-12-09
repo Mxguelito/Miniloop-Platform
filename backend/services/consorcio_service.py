@@ -8,6 +8,7 @@ from schemas.consorcio import ConsorcioCreate
 from fastapi import HTTPException, status
 
 from services.plan_service import PlanService
+from services.suscripcion_service import SuscripcionService
 from repositories.suscripcion_repository import SuscripcionRepository
 
 class ConsorcioService:
@@ -17,6 +18,7 @@ class ConsorcioService:
         self.repository = ConsorcioRepository(db)
         self.unidad_repository = UnidadRepository(db)
         self.plan_service = PlanService(db)
+        self.suscripcion_service = SuscripcionService(db)
         self.suscripcion_repository = SuscripcionRepository(db)
 
     # =========================
@@ -135,6 +137,10 @@ class ConsorcioService:
                 detail="Consorcio no encontrado"
             )
 
+        self.suscripcion_service.validar_acceso(
+            consorcio_id
+        )
+
         resultados = self.repository.listar_miembros(
             consorcio_id
         )
@@ -170,6 +176,9 @@ class ConsorcioService:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="No tenés permisos para asignar unidades"
         )
+     self.suscripcion_service.validar_acceso(
+         consorcio_id
+     )
 
     # 2. Verificar que la unidad pertenezca al consorcio
      unidades = (
