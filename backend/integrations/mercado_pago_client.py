@@ -75,3 +75,43 @@ class MercadoPagoClient:
             metodo="GET",
             endpoint="/users/me",
         )
+
+
+    def crear_suscripcion(
+        self,
+        motivo: str,
+        referencia_externa: str,
+        email_pagador: str,
+        monto: float,
+        url_retorno: str,
+    ) -> dict:
+
+        datos = {
+            "reason": motivo,
+            "external_reference": referencia_externa,
+            "payer_email": email_pagador,
+            "auto_recurring": {
+                "frequency": 1,
+                "frequency_type": "months",
+                "transaction_amount": monto,
+                "currency_id": "ARS",
+            },
+            "back_url": url_retorno,
+            "status": "pending",
+        }
+
+        return self._solicitud(
+            metodo="POST",
+            endpoint="/preapproval",
+            datos=datos,
+        )
+
+    def obtener_suscripcion(
+        self,
+        suscripcion_id: str,
+    ) -> dict:
+
+        return self._solicitud(
+            metodo="GET",
+            endpoint=f"/preapproval/{suscripcion_id}",
+        )
