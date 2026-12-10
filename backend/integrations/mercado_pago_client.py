@@ -126,3 +126,19 @@ class MercadoPagoClient:
             metodo="GET",
             endpoint=f"/authorized_payments/{cobro_id}",
         )
+
+
+    def obtener_pago(
+        self,
+        pago_id: str,
+    ) -> dict:
+
+        if not pago_id.isascii() or not pago_id.isdecimal():
+            raise MercadoPagoError(
+                "Identificador de pago inválido."
+            )
+
+        return self._solicitud(
+            metodo="GET",
+            endpoint=f"/v1/payments/{pago_id}",
+        )
