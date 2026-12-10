@@ -106,6 +106,7 @@ class Suscripcion(Base):
     )
 
 
+
     mercado_pago_id: Mapped[str | None] = mapped_column(
         String(150),
         unique=True,
