@@ -31,7 +31,7 @@ import models.expensa
 import models.liquidacion
 import models.plan
 import models.suscripcion
-
+import models.cobro_suscripcion
 
 # =========================================================
 # CONFIGURACIÓN DE ALEMBIC

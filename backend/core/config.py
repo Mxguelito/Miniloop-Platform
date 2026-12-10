@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from threading import Lock
@@ -28,6 +27,14 @@ class Configuracion:
                     # Mercado Pago
                     instancia.mercado_pago_access_token = os.getenv(
                         "MERCADO_PAGO_ACCESS_TOKEN", ""
+                    )
+
+                    instancia.mercado_pago_back_url = os.getenv(
+                        "MERCADO_PAGO_BACK_URL", ""
+                    )
+
+                    instancia.mercado_pago_webhook_secret = os.getenv(
+                        "MERCADO_PAGO_WEBHOOK_SECRET", ""
                     )
 
                     cls._instancia = instancia

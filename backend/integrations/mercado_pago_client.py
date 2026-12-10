@@ -115,3 +115,14 @@ class MercadoPagoClient:
             metodo="GET",
             endpoint=f"/preapproval/{suscripcion_id}",
         )
+
+
+    def obtener_cobro_suscripcion(
+        self,
+        cobro_id: str,
+    ) -> dict:
+
+        return self._solicitud(
+            metodo="GET",
+            endpoint=f"/authorized_payments/{cobro_id}",
+        )

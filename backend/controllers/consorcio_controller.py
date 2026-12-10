@@ -10,6 +10,7 @@ from schemas.consorcio import (
     MiembroConsorcioResponse,
 )
 from services.consorcio_service import ConsorcioService
+from services.suscripcion_service import SuscripcionService
 
 
 router = APIRouter(
@@ -108,4 +109,24 @@ def obtener_consorcio(
     return service.obtener_del_usuario(
         consorcio_id,
         usuario
+    )
+
+# =========================
+# INICIAR CHECKOUT
+# =========================
+
+@router.post(
+    "/{consorcio_id}/suscripcion/checkout",
+    status_code=status.HTTP_200_OK,
+)
+def iniciar_checkout(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+
+    return service.iniciar_checkout(
+        consorcio_id=consorcio_id,
+        usuario=usuario,
     )

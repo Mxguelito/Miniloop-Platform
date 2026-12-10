@@ -3999,6 +3999,50 @@ export async function obtenerPlan(
 
 
 
+// =========================
+// SUSCRIPCIONES
+// =========================
+
+export interface CheckoutSuscripcion {
+  url_checkout: string;
+}
+
+export async function iniciarCheckoutSuscripcion(
+  consorcioId: number
+): Promise<CheckoutSuscripcion> {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Tenés que iniciar sesión");
+  }
+
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion/checkout`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "No se pudo iniciar la contratación"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+
+
+
 
 
 

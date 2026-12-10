@@ -83,3 +83,24 @@ class SuscripcionRepository:
             consulta
         ).scalar_one_or_none()
 
+
+        # =========================
+    # BUSCAR POR ID DE MERCADO PAGO
+    # =========================
+
+    def obtener_por_mercado_pago_id(
+        self,
+        mercado_pago_id: str,
+    ) -> Suscripcion | None:
+
+        consulta = (
+            select(Suscripcion)
+            .where(
+                Suscripcion.mercado_pago_id == mercado_pago_id
+            )
+        )
+
+        return self.db.execute(
+            consulta
+        ).scalar_one_or_none()
+

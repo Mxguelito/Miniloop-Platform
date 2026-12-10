@@ -19,11 +19,12 @@ import {
   CircleMinus,
   MapPin,
   ShieldCheck,
+  CreditCard,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
-import { obtenerConsorcio } from "../../services/api";
+import { obtenerConsorcio, iniciarCheckoutSuscripcion,} from "../../services/api";
 import type { Consorcio } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
@@ -47,6 +48,50 @@ function ConsorcioDetallePage() {
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+
+  const [contratando, setContratando] = useState(false);
+const [errorCheckout, setErrorCheckout] = useState("");
+
+const contratarSuscripcion = async () => {
+  if (
+    !consorcio ||
+    consorcio.rol !== "ADMINISTRADOR" ||
+    contratando
+  ) {
+    return;
+  }
+
+  try {
+    setContratando(true);
+    setErrorCheckout("");
+
+    const resultado = await iniciarCheckoutSuscripcion(
+      consorcio.id
+    );
+
+    const url = new URL(resultado.url_checkout);
+
+    if (
+      url.protocol !== "https:" ||
+      ![
+        "www.mercadopago.com.ar",
+        "mercadopago.com.ar",
+      ].includes(url.hostname)
+    ) {
+      throw new Error("El enlace de contratación no es válido.");
+    }
+
+    window.location.assign(url.href);
+  } catch (err) {
+    setErrorCheckout(
+      err instanceof Error
+        ? err.message
+        : "No se pudo iniciar la contratación."
+    );
+
+    setContratando(false);
+  }
+};
 
   useEffect(() => {
     const cargarConsorcio = async () => {
@@ -291,6 +336,50 @@ function ConsorcioDetallePage() {
           </div>
 
         </header>
+
+        {esAdministrador && (
+  <section className="consortium-hub__section">
+    <h2>Suscripción</h2>
+
+    <div className="consortium-hub__grid">
+      <button
+        type="button"
+        className="consortium-hub__option"
+        onClick={contratarSuscripcion}
+        disabled={contratando}
+      >
+        <span
+          className="consortium-hub__icon"
+          aria-hidden="true"
+        >
+          <CreditCard size={23} strokeWidth={2} />
+        </span>
+
+        <div className="consortium-hub__option-content">
+          <strong>
+            {contratando
+              ? "Conectando..."
+              : "Contratar suscripción"}
+          </strong>
+
+          <span>Pago seguro con Mercado Pago</span>
+        </div>
+
+        <ChevronRight
+          className="consortium-hub__arrow"
+          size={17}
+          aria-hidden="true"
+        />
+      </button>
+    </div>
+
+    {errorCheckout && (
+      <div className="error-message" role="alert">
+        {errorCheckout}
+      </div>
+    )}
+  </section>
+)}
 
         <section className="
           consortium-hub__section

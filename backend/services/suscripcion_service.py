@@ -1,11 +1,21 @@
 
+from uuid import uuid4
+from urllib.parse import urlparse
+
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from core.config import obtener_configuracion
+from integrations.mercado_pago_client import (
+    MercadoPagoClient,
+    MercadoPagoError,
+)
 from models.consorcio import Consorcio
 from models.plan import Plan
 from models.suscripcion import Suscripcion
+from models.usuario import Usuario
+from repositories.consorcio_repository import ConsorcioRepository
 from repositories.suscripcion_repository import SuscripcionRepository
 from repositories.unidad_repository import UnidadRepository
 
@@ -16,6 +26,164 @@ class SuscripcionService:
         self.db = db
         self.repository = SuscripcionRepository(db)
         self.unidad_repository = UnidadRepository(db)
+        self.consorcio_repository = ConsorcioRepository(db)
+
+    # =========================
+    # INICIAR CHECKOUT
+    # =========================
+
+    def iniciar_checkout(
+        self,
+        consorcio_id: int,
+        usuario: Usuario,
+    ) -> dict:
+
+        if not self.consorcio_repository.es_administrador(
+            consorcio_id,
+            usuario.id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="No tenés permisos para contratar el plan.",
+            )
+
+        try:
+            # Evitar contrataciones simultáneas.
+            consulta = (
+                select(Consorcio.id)
+                .where(Consorcio.id == consorcio_id)
+                .with_for_update()
+            )
+
+            self.db.execute(consulta).scalar_one()
+
+            suscripcion = self.repository.obtener_ultima(
+                consorcio_id
+            )
+
+            if suscripcion is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="No se encontró una suscripción.",
+                )
+
+            if suscripcion.estado != "PENDIENTE":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="La suscripción no está pendiente.",
+                )
+
+            # Reutilizar un checkout previamente generado.
+            if suscripcion.mercado_pago_id:
+                if not suscripcion.url_checkout:
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="La suscripción requiere revisión.",
+                    )
+
+                resultado = {
+                    "suscripcion_id": suscripcion.id,
+                    "estado": suscripcion.estado,
+                    "url_checkout": suscripcion.url_checkout,
+                }
+
+                self.db.commit()
+
+                return resultado
+
+            plan = self.db.get(
+                Plan,
+                suscripcion.plan_id,
+            )
+
+            if plan is None or not plan.activo:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="El plan no está disponible.",
+                )
+
+            if suscripcion.moneda != "ARS":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="La moneda no está admitida.",
+                )
+
+            configuracion = obtener_configuracion()
+
+            if not configuracion.mercado_pago_back_url:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="El servicio de pagos no está configurado.",
+                )
+
+            referencia = (
+                suscripcion.referencia_externa
+                or f"miniloop-{uuid4()}"
+            )
+
+            cliente = MercadoPagoClient()
+
+            respuesta = cliente.crear_suscripcion(
+                motivo=f"MiniLoop Consorcios - {plan.nombre}",
+                referencia_externa=referencia,
+                email_pagador=usuario.email,
+                monto=float(suscripcion.precio_contratado),
+                url_retorno=configuracion.mercado_pago_back_url,
+            )
+
+            mercado_pago_id = respuesta.get("id")
+            url_checkout = respuesta.get("init_point")
+
+            if (
+                not isinstance(mercado_pago_id, str)
+                or not mercado_pago_id
+                or len(mercado_pago_id) > 150
+                or not isinstance(url_checkout, str)
+                or len(url_checkout) > 2048
+                or respuesta.get("status") != "pending"
+            ):
+                raise MercadoPagoError(
+                    "Respuesta de suscripción inválida."
+                )
+
+            url = urlparse(url_checkout)
+
+            if (
+                url.scheme != "https"
+                or url.netloc not in {
+                    "www.mercadopago.com.ar",
+                    "mercadopago.com.ar",
+                }
+            ):
+                raise MercadoPagoError(
+                    "URL de checkout inválida."
+                )
+
+            suscripcion.referencia_externa = referencia
+            suscripcion.mercado_pago_id = mercado_pago_id
+            suscripcion.url_checkout = url_checkout
+
+            resultado = {
+                "suscripcion_id": suscripcion.id,
+                "estado": suscripcion.estado,
+                "url_checkout": suscripcion.url_checkout,
+            }
+
+            self.db.commit()
+
+            return resultado
+
+        except MercadoPagoError:
+            self.db.rollback()
+
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="No se pudo iniciar el pago con Mercado Pago.",
+            ) from None
+
+        except Exception:
+            self.db.rollback()
+            raise
 
     # =========================
     # VALIDAR SUSCRIPCION VIGENTE
@@ -23,7 +191,7 @@ class SuscripcionService:
 
     def validar_acceso(
         self,
-        consorcio_id: int
+        consorcio_id: int,
     ) -> Suscripcion:
 
         suscripcion = self.repository.obtener_vigente(
@@ -36,7 +204,7 @@ class SuscripcionService:
                 detail=(
                     "El consorcio necesita una "
                     "suscripción activa y vigente."
-                )
+                ),
             )
 
         return suscripcion
@@ -47,10 +215,9 @@ class SuscripcionService:
 
     def validar_capacidad(
         self,
-        consorcio_id: int
+        consorcio_id: int,
     ) -> None:
 
-        # Bloquear el consorcio durante la operación
         consulta = (
             select(Consorcio.id)
             .where(Consorcio.id == consorcio_id)
@@ -65,13 +232,13 @@ class SuscripcionService:
 
         plan = self.db.get(
             Plan,
-            suscripcion.plan_id
+            suscripcion.plan_id,
         )
 
         if plan is None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="No se encontró el plan contratado."
+                detail="No se encontró el plan contratado.",
             )
 
         cantidad = (
@@ -88,5 +255,5 @@ class SuscripcionService:
                     f"{plan.limite_unidades} unidades "
                     f"del plan {plan.nombre}. "
                     "Ampliá tu plan para continuar."
-                )
+                ),
             )
