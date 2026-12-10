@@ -104,3 +104,16 @@ class Suscripcion(Base):
         unique=True,
         nullable=True
     )
+
+
+    mercado_pago_id: Mapped[str | None] = mapped_column(
+        String(150),
+        unique=True,
+        nullable=True
+    )
+
+
+    url_checkout: Mapped[str | None] = mapped_column(
+        String(2048),
+        nullable=True
+    )
