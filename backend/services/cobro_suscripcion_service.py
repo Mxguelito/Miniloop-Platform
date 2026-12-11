@@ -17,13 +17,18 @@ from repositories.suscripcion_repository import (
     SuscripcionRepository,
 )
 
+from repositories.consorcio_repository import (
+    ConsorcioRepository,
+)
+
 
 class CobroSuscripcionService:
 
     def __init__(self, db: Session):
-        self.db = db
-        self.repository = CobroSuscripcionRepository(db)
-        self.suscripcion_repository = SuscripcionRepository(db)
+     self.db = db
+     self.repository = CobroSuscripcionRepository(db)
+     self.suscripcion_repository = SuscripcionRepository(db)
+     self.consorcio_repository = ConsorcioRepository(db)
 
     # =========================
     # VALIDAR IDENTIFICADOR
@@ -168,6 +173,29 @@ class CobroSuscripcionService:
             )
 
             suscripcion.estado = "ACTIVA"
+
+
+
+        # =========================
+    # ACTIVAR CONSORCIO
+    # =========================
+
+    def _activar_consorcio(self, suscripcion) -> None:
+
+        if suscripcion.estado != "ACTIVA":
+            return
+
+        consorcio = self.consorcio_repository.buscar_por_id(
+            suscripcion.consorcio_id
+        )
+
+        if consorcio is None:
+            raise MercadoPagoError(
+                "No se encontró el consorcio."
+            )
+
+        if consorcio.estado == "PENDIENTE_PAGO":
+            consorcio.estado = "ACTIVO"
 
 
 
@@ -356,6 +384,8 @@ class CobroSuscripcionService:
                 suscripcion,
                 fecha_aprobacion,
             )
+
+            self._activar_consorcio(suscripcion)
 
             self.db.commit()
 

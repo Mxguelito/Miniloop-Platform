@@ -13,6 +13,7 @@ from services.cobro_suscripcion_service import (
 )
 
 
+
 @pytest.fixture
 def contexto(monkeypatch):
 
@@ -30,9 +31,16 @@ def contexto(monkeypatch):
 
     servicio.repository = Mock()
     servicio.suscripcion_repository = Mock()
+    servicio.consorcio_repository = Mock()
+
+    consorcio = SimpleNamespace(
+        id=1,
+        estado="PENDIENTE_PAGO",
+    )
 
     suscripcion = SimpleNamespace(
         id=1,
+        consorcio_id=1,
         estado="PENDIENTE",
         mercado_pago_id="suscripcion-123",
         referencia_externa="miniloop-123",
@@ -70,6 +78,9 @@ def contexto(monkeypatch):
     servicio.suscripcion_repository \
         .obtener_por_mercado_pago_id.return_value = suscripcion
 
+    servicio.consorcio_repository \
+        .buscar_por_id.return_value = consorcio
+
     servicio.repository \
         .obtener_por_mercado_pago_id.return_value = None
 
@@ -80,6 +91,7 @@ def contexto(monkeypatch):
         db=db,
         cliente=cliente,
         servicio=servicio,
+        consorcio=consorcio,
         suscripcion=suscripcion,
         factura=factura,
         pago=pago,
@@ -582,3 +594,68 @@ def test_no_renovar_con_pago_duplicado(contexto):
     )
 
     contexto.servicio.repository.crear.assert_not_called()
+
+
+
+
+# =========================
+# ACTIVACION DEL CONSORCIO
+# =========================
+
+
+def test_activar_consorcio_con_primer_pago(contexto):
+
+    assert contexto.consorcio.estado == "PENDIENTE_PAGO"
+    assert contexto.suscripcion.estado == "PENDIENTE"
+
+    contexto.servicio.procesar("1001")
+
+    assert contexto.consorcio.estado == "ACTIVO"
+    assert contexto.suscripcion.estado == "ACTIVA"
+
+    contexto.servicio.consorcio_repository \
+        .buscar_por_id.assert_called_once_with(1)
+
+    contexto.db.commit.assert_called_once()
+    contexto.db.rollback.assert_not_called()
+
+
+def test_no_activar_consorcio_con_pago_rechazado(contexto):
+
+    contexto.factura["payment"]["status"] = "rejected"
+
+    resultado = contexto.servicio.procesar("1001")
+
+    assert resultado is None
+    assert contexto.consorcio.estado == "PENDIENTE_PAGO"
+    assert contexto.suscripcion.estado == "PENDIENTE"
+
+    contexto.servicio.consorcio_repository \
+        .buscar_por_id.assert_not_called()
+
+    contexto.db.commit.assert_not_called()
+
+
+def test_no_activar_consorcio_con_suscripcion_cancelada(contexto):
+
+    contexto.suscripcion.estado = "CANCELADA"
+
+    contexto.servicio.procesar("1001")
+
+    assert contexto.suscripcion.estado == "CANCELADA"
+    assert contexto.consorcio.estado == "PENDIENTE_PAGO"
+
+    contexto.servicio.consorcio_repository \
+        .buscar_por_id.assert_not_called()
+
+
+def test_error_si_consorcio_no_existe(contexto):
+
+    contexto.servicio.consorcio_repository \
+        .buscar_por_id.return_value = None
+
+    with pytest.raises(MercadoPagoError):
+        contexto.servicio.procesar("1001")
+
+    contexto.db.rollback.assert_called_once()
+    contexto.db.commit.assert_not_called()
