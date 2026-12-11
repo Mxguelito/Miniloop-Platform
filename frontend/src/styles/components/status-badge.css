@@ -1,3 +1,4 @@
+
 /* =========================
    STATUS BADGE
 ========================= */
@@ -16,7 +17,8 @@
   font-weight: 700;
 }
 
-.status-badge--pendiente {
+.status-badge--pendiente,
+.status-badge--pendiente_pago {
   background: var(--color-warning-soft);
   color: var(--color-warning);
 }

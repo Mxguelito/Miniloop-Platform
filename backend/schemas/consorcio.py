@@ -18,6 +18,7 @@ class ConsorcioResponse(BaseModel):
     direccion: str
     estado: str
     rol: str | None = None
+    suscripcion_vigente: bool | None = None
 
     model_config = {
         "from_attributes": True

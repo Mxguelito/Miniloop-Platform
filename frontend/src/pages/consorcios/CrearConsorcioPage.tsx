@@ -92,6 +92,7 @@ function CrearConsorcioPage() {
     }).format(Number(plan.precio_mensual));
   };
 
+
   // =========================
   // CREAR CONSORCIO
   // =========================
@@ -112,15 +113,17 @@ function CrearConsorcioPage() {
         return;
       }
 
+      if (!planCodigo) {
+        setError("Debés seleccionar un plan comercial.");
+        return;
+      }
+
       if (
-        planCodigo &&
-        (
-          !plan ||
-          !plan.activo ||
-          cargandoPlan ||
-          errorPlan ||
-          plan.codigo !== planCodigo.trim().toLowerCase()
-        )
+        !plan ||
+        !plan.activo ||
+        cargandoPlan ||
+        errorPlan ||
+        plan.codigo !== planCodigo.trim().toLowerCase()
       ) {
         setError("El plan seleccionado no está disponible.");
         return;
@@ -128,15 +131,13 @@ function CrearConsorcioPage() {
 
       setCreando(true);
 
-      await crearConsorcio({
+      const consorcio = await crearConsorcio({
         nombre: nombreLimpio,
         direccion: direccionLimpia,
-        ...(planCodigo && plan
-          ? { plan_codigo: plan.codigo }
-          : {}),
+        plan_codigo: plan.codigo,
       });
 
-      navigate("/consorcios", {
+      navigate(`/consorcios/${consorcio.id}`, {
         replace: true,
       });
 
@@ -150,6 +151,7 @@ function CrearConsorcioPage() {
       setCreando(false);
     }
   };
+
 
   // =========================
   // VISTA
@@ -185,6 +187,30 @@ function CrearConsorcioPage() {
               : "Creá el espacio de tu comunidad en MiniLoop."
           }
         />
+
+
+        {!planCodigo && (
+          <Card className="consortium-form-card">
+            <div className="consortium-form-card__header">
+
+              <h2>Seleccioná tu plan</h2>
+
+              <p>
+                Elegí el plan que mejor se adapte a tu
+                comunidad para continuar.
+              </p>
+
+              <Link
+                className="back-link"
+                to="/soluciones/consorcios#planes"
+              >
+                Ver planes disponibles →
+              </Link>
+
+            </div>
+          </Card>
+        )}
+
 
         {/* PLAN SELECCIONADO */}
 
@@ -297,28 +323,24 @@ function CrearConsorcioPage() {
                 Cancelar
               </Button>
 
+
               <Button
                 disabled={
                   creando ||
-                  Boolean(
-                    planCodigo &&
-                    (
-                      cargandoPlan ||
-                      errorPlan ||
-                      !plan ||
-                      !plan.activo ||
-                      plan.codigo !== planCodigo.trim().toLowerCase()
-                    )
-                  )
+                  !planCodigo ||
+                  cargandoPlan ||
+                  Boolean(errorPlan) ||
+                  !plan ||
+                  !plan.activo ||
+                  plan.codigo !== planCodigo.trim().toLowerCase()
                 }
                 onClick={guardarConsorcio}
               >
                 {creando
                   ? "Creando..."
-                  : planCodigo
-                    ? "Preparar suscripción"
-                    : "Crear consorcio"}
+                  : "Preparar suscripción"}
               </Button>
+
 
             </div>
 

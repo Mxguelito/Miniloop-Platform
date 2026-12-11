@@ -758,13 +758,16 @@ export async function obtenerPedidoComercio(
 // CONSORCIOS
 // =========================
 
+
 export interface Consorcio {
   id: number;
   nombre: string;
   direccion: string;
   estado: string;
   rol?: string | null;
+  suscripcion_vigente?: boolean | null;
 }
+
 
 export interface ConsorcioCreate {
   nombre: string;

@@ -85,37 +85,49 @@ class ConsorcioService:
         return self.repository.listar_por_usuario(
             usuario.id
         )
-    def obtener_del_usuario(
-    self,
-    consorcio_id: int,
-    usuario: Usuario
-         ):
 
-     consorcio = (
-        self.repository.buscar_para_usuario(
+
+    # =========================
+    # OBTENER CONSORCIO
+    # =========================
+
+    def obtener_del_usuario(
+        self,
+        consorcio_id: int,
+        usuario: Usuario
+    ):
+
+        consorcio = self.repository.buscar_para_usuario(
             consorcio_id,
             usuario.id
         )
-    )
 
-     if not consorcio:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Consorcio no encontrado"
+        if not consorcio:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Consorcio no encontrado"
+            )
+
+        rol = self.repository.obtener_rol_usuario(
+            consorcio_id,
+            usuario.id
         )
 
-     rol = self.repository.obtener_rol_usuario(
-        consorcio_id,
-        usuario.id
-      )
+        suscripcion = (
+            self.suscripcion_repository.obtener_vigente(
+                consorcio_id
+            )
+        )
 
-     return {
-        "id": consorcio.id,
-        "nombre": consorcio.nombre,
-        "direccion": consorcio.direccion,
-        "estado": consorcio.estado,
-        "rol": rol
-    }
+        return {
+            "id": consorcio.id,
+            "nombre": consorcio.nombre,
+            "direccion": consorcio.direccion,
+            "estado": consorcio.estado,
+            "rol": rol,
+            "suscripcion_vigente": suscripcion is not None
+        }
+
 
     # =========================
     # LISTAR MIEMBROS

@@ -183,6 +183,8 @@ def test_usuario_sin_consorcios(escenario):
 # CONSULTAR CONSORCIO
 # =========================
 
+
+
 @pytest.mark.parametrize(
     "rol",
     [
@@ -190,11 +192,25 @@ def test_usuario_sin_consorcios(escenario):
         "MIEMBRO"
     ]
 )
-def test_consultar_consorcio(escenario, rol):
+@pytest.mark.parametrize(
+    "suscripcion_vigente",
+    [True, False]
+)
+def test_consultar_consorcio(
+    escenario,
+    rol,
+    suscripcion_vigente
+):
 
     service, usuario, _ = escenario
 
     service.repository.obtener_rol_usuario.return_value = rol
+
+    service.suscripcion_repository = MagicMock()
+
+    service.suscripcion_repository.obtener_vigente.return_value = (
+        object() if suscripcion_vigente else None
+    )
 
     resultado = service.obtener_del_usuario(
         10,
@@ -206,13 +222,19 @@ def test_consultar_consorcio(escenario, rol):
         "nombre": "Consorcio Central",
         "direccion": "Manzana 5",
         "estado": "ACTIVO",
-        "rol": rol
+        "rol": rol,
+        "suscripcion_vigente": suscripcion_vigente
     }
 
     service.repository.buscar_para_usuario.assert_called_once_with(
-        10,
-        usuario.id
-    )
+    10,
+    usuario.id
+)
+
+    service.suscripcion_repository.obtener_vigente.assert_called_once_with(
+    10
+)
+
 
 
 # =========================

@@ -20,6 +20,7 @@ import {
   MapPin,
   ShieldCheck,
   CreditCard,
+  Lock,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -151,10 +152,17 @@ const contratarSuscripcion = async () => {
     );
   }
 
+
   const esAdministrador =
     consorcio.rol === "ADMINISTRADOR";
 
+  const suscripcionVigente =
+    consorcio.suscripcion_vigente === true;
+
   const base = `/consorcios/${consorcio.id}`;
+
+
+
 
   const comunidad: OpcionConsorcio[] = [
     {
@@ -246,6 +254,7 @@ const contratarSuscripcion = async () => {
     },
   ];
 
+
   const renderOpciones = (
     opciones: OpcionConsorcio[]
   ) => (
@@ -253,12 +262,8 @@ const contratarSuscripcion = async () => {
       {opciones.map((opcion) => {
         const Icono = opcion.icono;
 
-        return (
-          <Link
-            key={opcion.ruta}
-            className="consortium-hub__option"
-            to={`${base}/${opcion.ruta}`}
-          >
+        const contenido = (
+          <>
             <span
               className="consortium-hub__icon"
               aria-hidden="true"
@@ -271,16 +276,51 @@ const contratarSuscripcion = async () => {
               <span>{opcion.descripcion}</span>
             </div>
 
-            <ChevronRight
-              className="consortium-hub__arrow"
-              size={17}
-              aria-hidden="true"
-            />
+            {suscripcionVigente ? (
+              <ChevronRight
+                className="consortium-hub__arrow"
+                size={17}
+                aria-hidden="true"
+              />
+            ) : (
+              <Lock
+                className="consortium-hub__arrow"
+                size={17}
+                aria-hidden="true"
+              />
+            )}
+          </>
+        );
+
+        if (!suscripcionVigente) {
+          return (
+            <div
+              key={opcion.ruta}
+              className="
+                consortium-hub__option
+                consortium-hub__option--locked
+              "
+              aria-disabled="true"
+              title="Requiere una suscripción vigente"
+            >
+              {contenido}
+            </div>
+          );
+        }
+
+        return (
+          <Link
+            key={opcion.ruta}
+            className="consortium-hub__option"
+            to={`${base}/${opcion.ruta}`}
+          >
+            {contenido}
           </Link>
         );
       })}
     </div>
   );
+
 
   return (
     <PageContainer>
@@ -337,49 +377,59 @@ const contratarSuscripcion = async () => {
 
         </header>
 
-        {esAdministrador && (
-  <section className="consortium-hub__section">
-    <h2>Suscripción</h2>
 
-    <div className="consortium-hub__grid">
-      <button
-        type="button"
-        className="consortium-hub__option"
-        onClick={contratarSuscripcion}
-        disabled={contratando}
-      >
-        <span
-          className="consortium-hub__icon"
-          aria-hidden="true"
-        >
-          <CreditCard size={23} strokeWidth={2} />
-        </span>
+        {!suscripcionVigente && (
+          <section className="consortium-hub__section">
+            <h2>Suscripción</h2>
 
-        <div className="consortium-hub__option-content">
-          <strong>
-            {contratando
-              ? "Conectando..."
-              : "Contratar suscripción"}
-          </strong>
+            <div className="consortium-hub__activation">
+              <span className="consortium-hub__icon">
+                <CreditCard size={26} strokeWidth={2} />
+              </span>
 
-          <span>Pago seguro con Mercado Pago</span>
-        </div>
+              <div className="consortium-hub__activation-content">
+                <h3>Activá tu comunidad</h3>
 
-        <ChevronRight
-          className="consortium-hub__arrow"
-          size={17}
-          aria-hidden="true"
-        />
-      </button>
-    </div>
+                <p>
+                  {esAdministrador
+                    ? "Necesitás una suscripción vigente para acceder a todas las herramientas de MiniLoop."
+                    : "Tu administrador debe activar la suscripción para habilitar las herramientas de tu comunidad."}
+                </p>
 
-    {errorCheckout && (
-      <div className="error-message" role="alert">
-        {errorCheckout}
-      </div>
-    )}
-  </section>
-)}
+                {esAdministrador &&
+                  consorcio.estado === "PENDIENTE_PAGO" && (
+                    <button
+                      type="button"
+                      className="consortium-hub__activation-button"
+                      onClick={contratarSuscripcion}
+                      disabled={contratando}
+                    >
+                      {contratando
+                        ? "Conectando..."
+                        : "Contratar suscripción"}
+
+                      <ChevronRight size={18} />
+                    </button>
+                  )}
+
+                {esAdministrador &&
+                  consorcio.estado === "PENDIENTE_PAGO" && (
+                    <small>
+                      <ShieldCheck size={15} />
+                      Pago seguro con Mercado Pago
+                    </small>
+                  )}
+
+                {errorCheckout && (
+                  <div className="error-message" role="alert">
+                    {errorCheckout}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
 
         <section className="
           consortium-hub__section

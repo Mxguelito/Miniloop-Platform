@@ -13275,3 +13275,153 @@
     #96374f
   );
 }
+
+
+/* ========================================
+   CONSORTIUM HUB — LOCKED OPTIONS
+======================================== */
+
+.consortium-hub__option--locked {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.consortium-hub__option--locked:hover,
+.consortium-hub__option--locked:active {
+  transform: none;
+  opacity: 0.75;
+}
+
+
+
+/* ========================================
+   CONSORTIUM HUB — SUBSCRIPTION ACTIVATION
+======================================== */
+
+.consortium-hub__activation {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+
+  padding: 1.5rem;
+
+  border: 1px solid var(--hub-border);
+  border-radius: 20px;
+
+  background: linear-gradient(
+    145deg,
+    var(--hub-surface-top),
+    var(--hub-surface-bottom)
+  );
+
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 4px 0 #0c061d55,
+    0 6px 12px #09031d20;
+}
+
+.consortium-hub__activation > .consortium-hub__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+
+.consortium-hub__activation-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  flex: 1;
+  min-width: 0;
+  gap: 0.85rem;
+}
+
+.consortium-hub__activation-content h3 {
+  margin: 0;
+
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.consortium-hub__activation-content p {
+  margin: 0;
+
+  color: #d9cfee;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.consortium-hub__activation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+
+  border: 1px solid #ffffff30;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #329b4c,
+    #217536
+  );
+
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 1px 0 #ffffff25,
+    0 4px 0 #145326;
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.consortium-hub__activation-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.consortium-hub__activation-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.consortium-hub__activation-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.consortium-hub__activation-content small {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  color: #c4b5e5;
+  font-size: 0.75rem;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .consortium-hub__activation {
+    flex-direction: column;
+    padding: 1.15rem;
+  }
+
+  .consortium-hub__activation-content {
+    width: 100%;
+  }
+
+  .consortium-hub__activation-button {
+    width: 100%;
+  }
+}

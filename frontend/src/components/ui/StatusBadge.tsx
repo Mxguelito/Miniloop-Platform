@@ -1,8 +1,8 @@
+
 interface StatusBadgeProps {
   status: string;
   label?: string;
 }
-
 
 const STATUS_LABELS: Record<string, string> = {
   PENDIENTE: "Pedido recibido",
@@ -14,8 +14,8 @@ const STATUS_LABELS: Record<string, string> = {
   INACTIVO: "Inactivo",
   GENERADA: "Generada",
   PAGADA: "Pagada",
+  PENDIENTE_PAGO: "Pendiente de pago",
 };
-
 
 function StatusBadge({
   status,
@@ -41,6 +41,5 @@ function StatusBadge({
     </span>
   );
 }
-
 
 export default StatusBadge;
