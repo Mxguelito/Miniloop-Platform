@@ -91,6 +91,7 @@ class SuscripcionRepository:
     def obtener_por_mercado_pago_id(
         self,
         mercado_pago_id: str,
+        bloquear: bool = False,
     ) -> Suscripcion | None:
 
         consulta = (
@@ -99,6 +100,9 @@ class SuscripcionRepository:
                 Suscripcion.mercado_pago_id == mercado_pago_id
             )
         )
+
+        if bloquear:
+            consulta = consulta.with_for_update()
 
         return self.db.execute(
             consulta
