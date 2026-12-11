@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from decimal import Decimal
 
@@ -35,6 +36,12 @@ class CobroSuscripcion(Base):
     )
 
     mercado_pago_cobro_id: Mapped[str] = mapped_column(
+        String(150),
+        unique=True,
+        nullable=False,
+    )
+
+    mercado_pago_pago_id: Mapped[str] = mapped_column(
         String(150),
         unique=True,
         nullable=False,

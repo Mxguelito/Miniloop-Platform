@@ -39,6 +39,8 @@ def contexto(monkeypatch):
         precio_contratado=Decimal("120000.00"),
         moneda="ARS",
         fecha_creacion=ahora - timedelta(days=1),
+        fecha_inicio=None,
+        fecha_vencimiento=None,
     )
 
     factura = {
@@ -71,6 +73,9 @@ def contexto(monkeypatch):
     servicio.repository \
         .obtener_por_mercado_pago_id.return_value = None
 
+    servicio.repository \
+        .obtener_por_pago_id.return_value = None
+
     return SimpleNamespace(
         db=db,
         cliente=cliente,
@@ -94,6 +99,7 @@ def test_registrar_cobro_aprobado(contexto):
     assert cobro.mercado_pago_cobro_id == "1001"
     assert cobro.monto == Decimal("120000.00")
     assert cobro.moneda == "ARS"
+    assert cobro.mercado_pago_pago_id == "2001"
 
     contexto.cliente.obtener_cobro_suscripcion \
         .assert_called_once_with("1001")
@@ -124,6 +130,7 @@ def test_no_registrar_cobro_duplicado(contexto):
     existente = SimpleNamespace(
         id=10,
         suscripcion_id=1,
+        mercado_pago_pago_id="2001",
     )
 
     contexto.servicio.repository \
@@ -329,3 +336,249 @@ def test_error_commit(contexto):
         contexto.servicio.procesar("1001")
 
     contexto.db.rollback.assert_called_once()
+
+
+
+
+# =========================
+# DUPLICADOS POR PAGO EFECTIVO
+# =========================
+
+
+def test_rechazar_pago_ya_registrado(contexto):
+
+    contexto.servicio.repository \
+        .obtener_por_pago_id.return_value = SimpleNamespace(
+            id=10,
+            suscripcion_id=1,
+            mercado_pago_cobro_id="9999",
+            mercado_pago_pago_id="2001",
+        )
+
+    with pytest.raises(MercadoPagoError):
+        contexto.servicio.procesar("1001")
+
+    contexto.servicio.repository.obtener_por_pago_id \
+        .assert_called_once_with("2001")
+
+    contexto.servicio.repository.crear.assert_not_called()
+    contexto.db.commit.assert_not_called()
+    contexto.db.rollback.assert_called_once()
+
+
+def test_rechazar_factura_con_otro_pago(contexto):
+
+    contexto.servicio.repository \
+        .obtener_por_mercado_pago_id.return_value = SimpleNamespace(
+            id=10,
+            suscripcion_id=1,
+            mercado_pago_pago_id="9999",
+        )
+
+    with pytest.raises(MercadoPagoError):
+        contexto.servicio.procesar("1001")
+
+    contexto.servicio.repository.crear.assert_not_called()
+    contexto.db.commit.assert_not_called()
+    contexto.db.rollback.assert_called_once()
+
+
+
+
+# =========================
+# VENCIMIENTO MENSUAL
+# =========================
+
+
+@pytest.mark.parametrize(
+    "inicio, esperado",
+    [
+        ("2026-12-10", "2027-01-10"),
+        ("2027-01-31", "2027-02-28"),
+        ("2028-01-31", "2028-02-29"),
+        ("2027-06-15", "2027-07-15"),
+        ("2027-03-31", "2027-04-30"),
+    ],
+)
+def test_sumar_mes(inicio, esperado):
+
+    fecha = datetime.fromisoformat(inicio).replace(
+        hour=12,
+        tzinfo=timezone.utc,
+    )
+
+    vencimiento = CobroSuscripcionService._sumar_mes(
+        fecha
+    )
+
+    assert vencimiento.date().isoformat() == esperado
+    assert vencimiento.hour == fecha.hour
+    assert vencimiento.tzinfo == fecha.tzinfo
+
+
+
+# =========================
+# ACTIVACION DE SUSCRIPCION
+# =========================
+
+
+def test_activar_suscripcion_con_primer_pago(contexto):
+
+    cobro = contexto.servicio.procesar("1001")
+
+    suscripcion = contexto.suscripcion
+
+    assert suscripcion.estado == "ACTIVA"
+
+    assert suscripcion.fecha_inicio == (
+        cobro.fecha_aprobacion
+    )
+
+    assert suscripcion.fecha_vencimiento == (
+        contexto.servicio._sumar_mes(
+            cobro.fecha_aprobacion
+        )
+    )
+
+    contexto.db.commit.assert_called_once()
+    contexto.db.rollback.assert_not_called()
+
+
+def test_no_activar_suscripcion_sin_pago(contexto):
+
+    contexto.pago["status"] = "rejected"
+
+    resultado = contexto.servicio.procesar("1001")
+
+    assert resultado is None
+    assert contexto.suscripcion.estado == "PENDIENTE"
+    assert contexto.suscripcion.fecha_inicio is None
+    assert contexto.suscripcion.fecha_vencimiento is None
+
+    contexto.db.commit.assert_not_called()
+
+
+def test_no_activar_suscripcion_con_cobro_duplicado(
+    contexto,
+):
+
+    contexto.servicio.repository \
+        .obtener_por_mercado_pago_id.return_value = (
+            SimpleNamespace(
+                id=10,
+                suscripcion_id=1,
+                mercado_pago_pago_id="2001",
+            )
+        )
+
+    contexto.servicio.procesar("1001")
+
+    assert contexto.suscripcion.estado == "PENDIENTE"
+    assert contexto.suscripcion.fecha_inicio is None
+    assert contexto.suscripcion.fecha_vencimiento is None
+
+    contexto.servicio.repository.crear.assert_not_called()
+
+
+
+# =========================
+# RENOVACION DE SUSCRIPCION
+# =========================
+
+
+def test_renovar_suscripcion_activa(contexto):
+
+    suscripcion = contexto.suscripcion
+
+    ahora = datetime.fromisoformat(
+        contexto.pago["date_approved"]
+    )
+
+    suscripcion.estado = "ACTIVA"
+    suscripcion.fecha_inicio = ahora - timedelta(days=15)
+    suscripcion.fecha_vencimiento = ahora + timedelta(days=15)
+
+    inicio_anterior = suscripcion.fecha_inicio
+    vencimiento_anterior = suscripcion.fecha_vencimiento
+
+    contexto.servicio.procesar("1001")
+
+    assert suscripcion.estado == "ACTIVA"
+    assert suscripcion.fecha_inicio == inicio_anterior
+
+    assert suscripcion.fecha_vencimiento == (
+        contexto.servicio._sumar_mes(
+            vencimiento_anterior
+        )
+    )
+
+    contexto.db.commit.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "estado",
+    ["ACTIVA", "VENCIDA"],
+)
+def test_renovar_suscripcion_vencida(contexto, estado):
+
+    suscripcion = contexto.suscripcion
+
+    ahora = datetime.fromisoformat(
+        contexto.pago["date_approved"]
+    )
+
+    suscripcion.estado = estado
+    suscripcion.fecha_inicio = ahora - timedelta(days=40)
+    suscripcion.fecha_vencimiento = ahora - timedelta(days=10)
+
+    cobro = contexto.servicio.procesar("1001")
+
+    assert suscripcion.estado == "ACTIVA"
+
+    assert suscripcion.fecha_vencimiento == (
+        contexto.servicio._sumar_mes(
+            cobro.fecha_aprobacion
+        )
+    )
+
+
+def test_no_reactivar_suscripcion_cancelada(contexto):
+
+    suscripcion = contexto.suscripcion
+    suscripcion.estado = "CANCELADA"
+
+    contexto.servicio.procesar("1001")
+
+    assert suscripcion.estado == "CANCELADA"
+    assert suscripcion.fecha_inicio is None
+    assert suscripcion.fecha_vencimiento is None
+
+
+def test_no_renovar_con_pago_duplicado(contexto):
+
+    suscripcion = contexto.suscripcion
+
+    ahora = datetime.now(timezone.utc)
+
+    suscripcion.estado = "ACTIVA"
+    suscripcion.fecha_inicio = ahora - timedelta(days=10)
+    suscripcion.fecha_vencimiento = ahora + timedelta(days=20)
+
+    vencimiento_anterior = suscripcion.fecha_vencimiento
+
+    contexto.servicio.repository \
+        .obtener_por_mercado_pago_id.return_value = (
+            SimpleNamespace(
+                id=10,
+                suscripcion_id=1,
+                mercado_pago_pago_id="2001",
+            )
+        )
+
+    contexto.servicio.procesar("1001")
+
+    assert suscripcion.fecha_vencimiento == (
+        vencimiento_anterior
+    )
+
+    contexto.servicio.repository.crear.assert_not_called()

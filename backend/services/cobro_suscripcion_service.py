@@ -1,6 +1,7 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+from calendar import monthrange
 
 from sqlalchemy.orm import Session
 
@@ -96,6 +97,80 @@ class CobroSuscripcionService:
             raise MercadoPagoError(
                 "Fecha de aprobación inválida."
             ) from None
+
+
+
+
+
+    # =========================
+    # CALCULAR VENCIMIENTO
+    # =========================
+
+    @staticmethod
+    def _sumar_mes(fecha: datetime) -> datetime:
+
+        anio = fecha.year
+        mes = fecha.month + 1
+
+        if mes == 13:
+            mes = 1
+            anio += 1
+
+        ultimo_dia = monthrange(anio, mes)[1]
+
+        return fecha.replace(
+            year=anio,
+            month=mes,
+            day=min(fecha.day, ultimo_dia),
+        )
+
+
+    # =========================
+    # ACTIVAR Y RENOVAR SUSCRIPCION
+    # =========================
+
+    def _activar_suscripcion(
+        self,
+        suscripcion,
+        fecha_aprobacion: datetime,
+    ) -> None:
+
+        if suscripcion.estado == "CANCELADA":
+            return
+
+        if suscripcion.estado == "PENDIENTE":
+
+            suscripcion.fecha_inicio = fecha_aprobacion
+
+            suscripcion.fecha_vencimiento = (
+                self._sumar_mes(fecha_aprobacion)
+            )
+
+            suscripcion.estado = "ACTIVA"
+
+            return
+
+        if suscripcion.estado in ("ACTIVA", "VENCIDA"):
+
+            fecha_base = fecha_aprobacion
+
+            if suscripcion.fecha_vencimiento is not None:
+                fecha_base = max(
+                    fecha_aprobacion,
+                    suscripcion.fecha_vencimiento,
+                )
+
+            if suscripcion.fecha_inicio is None:
+                suscripcion.fecha_inicio = fecha_aprobacion
+
+            suscripcion.fecha_vencimiento = (
+                self._sumar_mes(fecha_base)
+            )
+
+            suscripcion.estado = "ACTIVA"
+
+
+
 
     # =========================
     # PROCESAR COBRO
@@ -229,7 +304,8 @@ class CobroSuscripcionService:
                     "El pago es anterior a la suscripción."
                 )
 
-            # Evitar registrar dos veces el mismo cobro.
+
+            # Verificar duplicados por factura recurrente.
             existente = (
                 self.repository.obtener_por_mercado_pago_id(
                     cobro_id
@@ -243,19 +319,43 @@ class CobroSuscripcionService:
                         "El cobro pertenece a otra suscripción."
                     )
 
+                if existente.mercado_pago_pago_id != pago_id:
+                    raise MercadoPagoError(
+                        "El cobro tiene otro pago asociado."
+                    )
+
                 self.db.commit()
 
                 return existente
 
+            # Verificar duplicados por pago efectivo.
+            pago_existente = (
+                self.repository.obtener_por_pago_id(
+                    pago_id
+                )
+            )
+
+            if pago_existente is not None:
+                raise MercadoPagoError(
+                    "El pago ya está asociado a otro cobro."
+                )
+
+            # Registrar el cobro verificado.
             cobro = CobroSuscripcion(
                 suscripcion_id=suscripcion.id,
                 mercado_pago_cobro_id=cobro_id,
+                mercado_pago_pago_id=pago_id,
                 monto=monto,
                 moneda=moneda,
                 fecha_aprobacion=fecha_aprobacion,
             )
 
             self.repository.crear(cobro)
+
+            self._activar_suscripcion(
+                suscripcion,
+                fecha_aprobacion,
+            )
 
             self.db.commit()
 
