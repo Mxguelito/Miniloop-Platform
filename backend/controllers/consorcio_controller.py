@@ -176,3 +176,23 @@ def listar_cobros_suscripcion(
         consorcio_id=consorcio_id,
         usuario=usuario,
     )
+
+# =========================
+# CANCELAR RENOVACION AUTOMATICA
+# =========================
+
+@router.post(
+    "/{consorcio_id}/suscripcion/cancelar-renovacion",
+    status_code=status.HTTP_200_OK,
+)
+def cancelar_renovacion(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+
+    return service.cancelar_renovacion(
+        consorcio_id=consorcio_id,
+        usuario=usuario,
+    )

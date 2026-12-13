@@ -142,3 +142,17 @@ class MercadoPagoClient:
             metodo="GET",
             endpoint=f"/v1/payments/{pago_id}",
         )
+
+
+    def cancelar_suscripcion(
+        self,
+        suscripcion_id: str,
+    ) -> dict:
+
+        return self._solicitud(
+            metodo="PUT",
+            endpoint=f"/preapproval/{suscripcion_id}",
+            datos={
+                "status": "cancelled",
+            },
+        )

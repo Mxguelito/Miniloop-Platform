@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -117,4 +118,10 @@ class Suscripcion(Base):
     url_checkout: Mapped[str | None] = mapped_column(
         String(2048),
         nullable=True
+    )
+    renovacion_automatica: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
     )

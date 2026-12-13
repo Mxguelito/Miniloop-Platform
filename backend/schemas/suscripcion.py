@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
+
 class SuscripcionResponse(BaseModel):
     id: int
     consorcio_id: int
@@ -16,6 +17,7 @@ class SuscripcionResponse(BaseModel):
     fecha_inicio: datetime | None
     fecha_vencimiento: datetime | None
     vigente: bool
+    renovacion_automatica: bool
 
 
 class CobroSuscripcionResponse(BaseModel):

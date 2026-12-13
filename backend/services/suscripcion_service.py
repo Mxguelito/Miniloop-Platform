@@ -104,6 +104,7 @@ class SuscripcionService:
             fecha_inicio=suscripcion.fecha_inicio,
             fecha_vencimiento=suscripcion.fecha_vencimiento,
             vigente=vigente,
+            renovacion_automatica=suscripcion.renovacion_automatica,
         )
 
 
@@ -142,6 +143,107 @@ class SuscripcionService:
             )
             for cobro in cobros
         ]
+
+
+        # =========================
+    # CANCELAR RENOVACION AUTOMATICA
+    # =========================
+
+    def cancelar_renovacion(
+        self,
+        consorcio_id: int,
+        usuario: Usuario,
+    ) -> dict:
+
+        if not self.consorcio_repository.es_administrador(
+            consorcio_id,
+            usuario.id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para cancelar "
+                    "la renovación."
+                ),
+            )
+
+        try:
+
+            consulta = (
+                select(Consorcio.id)
+                .where(Consorcio.id == consorcio_id)
+                .with_for_update()
+            )
+
+            self.db.execute(consulta).scalar_one()
+
+            suscripcion = self.repository.obtener_ultima(
+                consorcio_id
+            )
+
+            if suscripcion is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="No se encontró una suscripción.",
+                )
+
+            if suscripcion.estado != "ACTIVA":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="La suscripción no está activa.",
+                )
+
+            if suscripcion.renovacion_automatica:
+
+                if not suscripcion.mercado_pago_id:
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail=(
+                            "La suscripción no está vinculada "
+                            "con Mercado Pago."
+                        ),
+                    )
+
+                cliente = MercadoPagoClient()
+
+                respuesta = cliente.cancelar_suscripcion(
+                    suscripcion.mercado_pago_id
+                )
+
+                if respuesta.get("status") != "cancelled":
+                    raise MercadoPagoError(
+                        "No se confirmó la cancelación."
+                    )
+
+                suscripcion.renovacion_automatica = False
+
+            resultado = {
+                "suscripcion_id": suscripcion.id,
+                "estado": suscripcion.estado,
+                "renovacion_automatica": False,
+                "fecha_vencimiento": (
+                    suscripcion.fecha_vencimiento
+                ),
+            }
+
+            self.db.commit()
+
+            return resultado
+
+        except MercadoPagoError:
+            self.db.rollback()
+
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=(
+                    "No se pudo cancelar la renovación "
+                    "con Mercado Pago."
+                ),
+            ) from None
+
+        except Exception:
+            self.db.rollback()
+            raise
 
     # =========================
     # INICIAR CHECKOUT
