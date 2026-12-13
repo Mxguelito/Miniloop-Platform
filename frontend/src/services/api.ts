@@ -4062,6 +4062,7 @@ export interface Suscripcion {
   fecha_inicio: string | null;
   fecha_vencimiento: string | null;
   vigente: boolean;
+  renovacion_automatica: boolean;
 }
 
 export async function obtenerSuscripcion(
@@ -4132,6 +4133,50 @@ export async function listarCobrosSuscripcion(
       obtenerMensajeError(
         error,
         "Error al consultar el historial de cobros"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+// =========================
+// CANCELAR RENOVACION AUTOMATICA
+// =========================
+
+export interface CancelarRenovacionResponse {
+  suscripcion_id: number;
+  estado: string;
+  renovacion_automatica: boolean;
+  fecha_vencimiento: string | null;
+}
+
+export async function cancelarRenovacionSuscripcion(
+  consorcioId: number
+): Promise<CancelarRenovacionResponse> {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Tenés que iniciar sesión");
+  }
+
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion/cancelar-renovacion`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "No se pudo cancelar la renovación automática."
       )
     );
   }

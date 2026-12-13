@@ -16,6 +16,7 @@ import {
   obtenerSuscripcion,
   listarCobrosSuscripcion,
   iniciarCheckoutSuscripcion,
+  cancelarRenovacionSuscripcion,
 } from "../../services/api";
 
 import type {
@@ -71,6 +72,9 @@ function MiSuscripcionPage() {
 
   const [contratando, setContratando] = useState(false);
   const [errorCheckout, setErrorCheckout] = useState("");
+  const [cancelando, setCancelando] = useState(false);
+  const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
+  const [errorCancelacion, setErrorCancelacion] = useState("");
 
   // =========================
   // CARGAR INFORMACION
@@ -170,6 +174,49 @@ function MiSuscripcionPage() {
       setContratando(false);
     }
   };
+
+  // =========================
+// CANCELAR RENOVACION
+// =========================
+
+const cancelarRenovacion = async () => {
+  if (
+    !suscripcion ||
+    !suscripcion.vigente ||
+    !suscripcion.renovacion_automatica ||
+    cancelando
+  ) {
+    return;
+  }
+
+  try {
+    setCancelando(true);
+    setErrorCancelacion("");
+
+    await cancelarRenovacionSuscripcion(
+      suscripcion.consorcio_id
+    );
+
+    setSuscripcion((actual) =>
+      actual
+        ? {
+            ...actual,
+            renovacion_automatica: false,
+          }
+        : actual
+    );
+
+    setConfirmarCancelacion(false);
+  } catch (err) {
+    setErrorCancelacion(
+      err instanceof Error
+        ? err.message
+        : "No se pudo cancelar la renovación automática."
+    );
+  } finally {
+    setCancelando(false);
+  }
+};
 
   // =========================
   // VISTA
@@ -309,6 +356,90 @@ function MiSuscripcionPage() {
                     : "Tu suscripción no está vigente."}
                 </span>
               </div>
+
+              {/* RENOVACION AUTOMATICA */}
+
+{suscripcion.vigente && (
+  <div className="subscription-hub__renewal">
+
+    <h3>Renovación automática</h3>
+
+    <p>
+      {suscripcion.renovacion_automatica
+        ? "Tu suscripción se renovará automáticamente."
+        : `Tu suscripción finalizará el ${formatearFecha(
+            suscripcion.fecha_vencimiento
+          )}.`}
+    </p>
+
+    {suscripcion.renovacion_automatica &&
+      !confirmarCancelacion && (
+        <button
+          type="button"
+          className="subscription-hub__cancel-button"
+          onClick={() => {
+            setErrorCancelacion("");
+            setConfirmarCancelacion(true);
+          }}
+        >
+          Cancelar renovación automática
+        </button>
+      )}
+
+    {confirmarCancelacion && (
+      <div className="subscription-hub__confirmation">
+
+        <h3>¿Querés cancelar la renovación?</h3>
+
+        <p>
+          Podrás seguir utilizando MiniLoop hasta el
+          {` ${formatearFecha(
+            suscripcion.fecha_vencimiento
+          )}`}.
+          No se realizarán nuevas renovaciones automáticas.
+        </p>
+
+        <div className="subscription-hub__confirmation-actions">
+
+          <button
+            type="button"
+            className="subscription-hub__cancel-button"
+            onClick={cancelarRenovacion}
+            disabled={cancelando}
+          >
+            {cancelando
+              ? "Cancelando..."
+              : "Confirmar cancelación"}
+          </button>
+
+          <button
+            type="button"
+            className="finance-hub__back"
+            disabled={cancelando}
+            onClick={() => {
+              setConfirmarCancelacion(false);
+              setErrorCancelacion("");
+            }}
+          >
+            Volver
+          </button>
+
+        </div>
+
+      </div>
+    )}
+
+    {errorCancelacion && (
+      <div
+        className="finance-hub__error"
+        role="alert"
+      >
+        {errorCancelacion}
+      </div>
+    )}
+
+  </div>
+)}
 
               {/* PAGO PENDIENTE */}
 
