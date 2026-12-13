@@ -58,6 +58,32 @@ class SuscripcionRepository:
         ).scalar_one_or_none()
 
 
+        # =========================
+    # OBTENER SUSCRIPCION ACTIVA VENCIDA
+    # =========================
+
+    def obtener_activa_vencida(
+        self,
+        consorcio_id: int,
+    ) -> Suscripcion | None:
+
+        ahora = datetime.now(timezone.utc)
+
+        consulta = (
+            select(Suscripcion)
+            .where(
+                Suscripcion.consorcio_id == consorcio_id,
+                Suscripcion.estado == "ACTIVA",
+                Suscripcion.fecha_vencimiento <= ahora,
+            )
+            .with_for_update()
+        )
+
+        return self.db.execute(
+            consulta
+        ).scalar_one_or_none()
+
+
     # =========================
     # OBTENER SUSCRIPCION VIGENTE
     # =========================

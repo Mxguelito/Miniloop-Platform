@@ -245,6 +245,33 @@ class SuscripcionService:
             self.db.rollback()
             raise
 
+
+
+        # =========================
+    # GESTIONAR VENCIMIENTO
+    # =========================
+
+    def _gestionar_vencimiento(
+        self,
+        consorcio_id: int,
+    ) -> None:
+
+        suscripcion = (
+            self.repository.obtener_activa_vencida(
+                consorcio_id
+            )
+        )
+
+        if suscripcion is None:
+            return
+
+        if suscripcion.renovacion_automatica:
+            return
+
+        suscripcion.estado = "VENCIDA"
+
+        self.db.flush()
+
     # =========================
     # INICIAR CHECKOUT
     # =========================
@@ -273,6 +300,7 @@ class SuscripcionService:
             )
 
             self.db.execute(consulta).scalar_one()
+            self._gestionar_vencimiento(consorcio_id)
 
             suscripcion = self.repository.obtener_ultima(
                 consorcio_id
@@ -282,6 +310,27 @@ class SuscripcionService:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="No se encontró una suscripción.",
+                )
+
+                        # Permitir una nueva contratación.
+            if (
+                suscripcion.estado == "VENCIDA"
+                and not suscripcion.renovacion_automatica
+            ):
+                plan_anterior = self.db.get(
+                    Plan,
+                    suscripcion.plan_id,
+                )
+
+                if plan_anterior is None or not plan_anterior.activo:
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="El plan no está disponible.",
+                    )
+
+                suscripcion = self.repository.crear_pendiente(
+                    consorcio_id=consorcio_id,
+                    plan=plan_anterior,
                 )
 
             if suscripcion.estado != "PENDIENTE":

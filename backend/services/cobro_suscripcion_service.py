@@ -155,6 +155,12 @@ class CobroSuscripcionService:
 
             return
 
+        if (
+         suscripcion.estado == "VENCIDA"
+         and not suscripcion.renovacion_automatica
+         ):
+         return
+
         if suscripcion.estado in ("ACTIVA", "VENCIDA"):
 
             fecha_base = fecha_aprobacion

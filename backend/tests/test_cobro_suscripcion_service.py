@@ -49,6 +49,7 @@ def contexto(monkeypatch):
         fecha_creacion=ahora - timedelta(days=1),
         fecha_inicio=None,
         fecha_vencimiento=None,
+        renovacion_automatica=True,
     )
 
     factura = {
@@ -659,3 +660,25 @@ def test_error_si_consorcio_no_existe(contexto):
 
     contexto.db.rollback.assert_called_once()
     contexto.db.commit.assert_not_called()
+
+
+
+def test_no_reactivar_suscripcion_vencida_sin_renovacion(contexto):
+    suscripcion = contexto.suscripcion
+
+    ahora = datetime.fromisoformat(
+        contexto.pago["date_approved"]
+    )
+
+    suscripcion.estado = "VENCIDA"
+    suscripcion.renovacion_automatica = False
+    suscripcion.fecha_inicio = ahora - timedelta(days=40)
+    suscripcion.fecha_vencimiento = ahora - timedelta(days=10)
+
+    vencimiento_original = suscripcion.fecha_vencimiento
+
+    contexto.servicio.procesar("1001")
+
+    assert suscripcion.estado == "VENCIDA"
+    assert suscripcion.renovacion_automatica is False
+    assert suscripcion.fecha_vencimiento == vencimiento_original
