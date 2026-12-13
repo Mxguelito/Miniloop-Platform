@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -7,91 +6,137 @@ import {
 } from "react-router-dom";
 
 import {
+  ArrowLeft,
+  ArrowRight,
+  Building,
+  Building2,
+  Landmark,
+  Check,
+  CheckCircle2,
+  ShieldCheck,
+  MapPin,
+  Sparkles,
+  CreditCard,
+  Loader2,
+  Layers,
+} from "lucide-react";
+
+import {
   crearConsorcio,
-  obtenerPlan,
+  listarPlanes,
+  type Plan,
 } from "../../services/api";
 
-import type { Plan } from "../../services/api";
-
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
-import FormField from "../../components/ui/FormField";
+
+const presentacionPlanes = {
+  essential: {
+    icon: Building,
+    descripcion: "El comienzo de una comunidad organizada.",
+  },
+  professional: {
+    icon: Building2,
+    descripcion: "Más espacio para una comunidad que crece.",
+  },
+  business: {
+    icon: Landmark,
+    descripcion: "Una solución para grandes comunidades.",
+  },
+};
+
+const beneficios = [
+  "Gestión integral de expensas",
+  "Transparencia económica",
+  "Control de ingresos y gastos",
+  "Comunicados y gestión de miembros",
+  "Comprobantes y reportes PDF",
+];
+
+function formatearPrecio(plan: Plan) {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: plan.moneda,
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+  }).format(Number(plan.precio_mensual));
+}
 
 function CrearConsorcioPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+
+  const [searchParams, setSearchParams] =
+    useSearchParams();
 
   const planCodigo = searchParams.get("plan");
+
+  const [planes, setPlanes] = useState<Plan[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [errorPlanes, setErrorPlanes] = useState("");
 
   const [nombre, setNombre] = useState("");
   const [direccion, setDireccion] = useState("");
 
-  const [plan, setPlan] = useState<Plan | null>(null);
-  const [cargandoPlan, setCargandoPlan] = useState(
-    Boolean(planCodigo)
-  );
-  const [errorPlan, setErrorPlan] = useState("");
-
   const [error, setError] = useState("");
   const [creando, setCreando] = useState(false);
 
+  const planSeleccionado = planes.find(
+    (plan) => plan.codigo === planCodigo
+  );
+
   // =========================
-  // OBTENER PLAN SELECCIONADO
+  // CARGAR PLANES
   // =========================
 
   useEffect(() => {
     let vigente = true;
 
-    setPlan(null);
-    setErrorPlan("");
-
-    if (!planCodigo) {
-      setCargandoPlan(false);
-      return;
-    }
-
-    setCargandoPlan(true);
-
-    obtenerPlan(planCodigo)
-      .then((resultado) => {
+    listarPlanes()
+      .then((data) => {
         if (vigente) {
-          setPlan(resultado);
+          setPlanes(
+            data
+              .filter((plan) => plan.activo)
+              .sort(
+                (a, b) =>
+                  a.limite_unidades - b.limite_unidades
+              )
+          );
         }
       })
       .catch((err) => {
         if (vigente) {
-          setErrorPlan(
+          setErrorPlanes(
             err instanceof Error
               ? err.message
-              : "No se pudo obtener el plan."
+              : "No pudimos cargar los planes."
           );
         }
       })
       .finally(() => {
         if (vigente) {
-          setCargandoPlan(false);
+          setCargando(false);
         }
       });
 
     return () => {
       vigente = false;
     };
-  }, [planCodigo]);
+  }, []);
 
   // =========================
-  // FORMATEAR PRECIO
+  // SELECCIONAR PLAN
   // =========================
 
-  const formatearPrecio = (plan: Plan) => {
-    return new Intl.NumberFormat("es-AR", {
-      style: "currency",
-      currency: plan.moneda,
-      maximumFractionDigits: 0,
-    }).format(Number(plan.precio_mensual));
+  const seleccionarPlan = (codigo: string) => {
+    if (creando) return;
+
+    setError("");
+
+    setSearchParams(
+      { plan: codigo },
+      { replace: true }
+    );
   };
-
 
   // =========================
   // CREAR CONSORCIO
@@ -100,47 +145,30 @@ function CrearConsorcioPage() {
   const guardarConsorcio = async () => {
     if (creando) return;
 
+    setError("");
+
+    if (!planSeleccionado) {
+      setError("Seleccioná un plan para continuar.");
+      return;
+    }
+
+    if (!nombre.trim() || !direccion.trim()) {
+      setError("Completá los datos de tu comunidad.");
+      return;
+    }
+
     try {
-      setError("");
-
-      const nombreLimpio = nombre.trim();
-      const direccionLimpia = direccion.trim();
-
-      if (!nombreLimpio || !direccionLimpia) {
-        setError(
-          "Completá todos los campos para crear el consorcio."
-        );
-        return;
-      }
-
-      if (!planCodigo) {
-        setError("Debés seleccionar un plan comercial.");
-        return;
-      }
-
-      if (
-        !plan ||
-        !plan.activo ||
-        cargandoPlan ||
-        errorPlan ||
-        plan.codigo !== planCodigo.trim().toLowerCase()
-      ) {
-        setError("El plan seleccionado no está disponible.");
-        return;
-      }
-
       setCreando(true);
 
       const consorcio = await crearConsorcio({
-        nombre: nombreLimpio,
-        direccion: direccionLimpia,
-        plan_codigo: plan.codigo,
+        nombre: nombre.trim(),
+        direccion: direccion.trim(),
+        plan_codigo: planSeleccionado.codigo,
       });
 
       navigate(`/consorcios/${consorcio.id}`, {
         replace: true,
       });
-
     } catch (err) {
       setError(
         err instanceof Error
@@ -152,204 +180,364 @@ function CrearConsorcioPage() {
     }
   };
 
-
-  // =========================
-  // VISTA
-  // =========================
-
   return (
     <PageContainer>
+      <section className="ml-onboarding">
 
-      <section className="consortium-create-page">
+        {/* NAVEGACIÓN */}
 
-        <Link
-          className="back-link"
-          to={
-            planCodigo
-              ? "/soluciones/consorcios#planes"
-              : "/app"
-          }
-        >
-          {planCodigo
-            ? "← Volver a los planes"
-            : "← Volver al inicio"}
-        </Link>
+        <nav className="ml-onboarding__nav">
+          <Link
+            to="/consorcios"
+            className="ml-onboarding__back"
+          >
+            <ArrowLeft size={18} />
+            Mis consorcios
+          </Link>
 
-        <PageHeader
-          title={
-            planCodigo
-              ? "Configurá tu consorcio"
-              : "Crear consorcio"
-          }
-          description={
-            planCodigo
-              ? "Estás a un paso de preparar tu suscripción a MiniLoop."
-              : "Creá el espacio de tu comunidad en MiniLoop."
-          }
-        />
+          <span className="ml-onboarding__brand">
+            MINILOOP
+          </span>
+        </nav>
 
+        {/* PRESENTACIÓN */}
 
-        {!planCodigo && (
-          <Card className="consortium-form-card">
-            <div className="consortium-form-card__header">
+        <header className="ml-onboarding__hero">
+          <div className="ml-onboarding__eyebrow">
+            <Sparkles size={16} />
+            UNA NUEVA FORMA DE VIVIR EN COMUNIDAD
+          </div>
 
-              <h2>Seleccioná tu plan</h2>
+          <h1>
+            Tu comunidad.
+            <br />
+            <span>Un nuevo comienzo.</span>
+          </h1>
 
+          <p>
+            Organizá, conectá y administrá tu consorcio
+            desde un único lugar.
+          </p>
+
+          <div className="ml-onboarding__steps">
+            <span className="is-current">
+              <span>1</span>
+              Configuración
+            </span>
+
+            <i />
+
+            <span>
+              <span>2</span>
+              Suscripción
+            </span>
+
+            <i />
+
+            <span>
+              <span>3</span>
+              Activación
+            </span>
+          </div>
+        </header>
+
+        {/* PLANES */}
+
+        <section className="ml-onboarding__section">
+          <div className="ml-onboarding__heading">
+            <span className="ml-onboarding__number">
+              01
+            </span>
+
+            <div>
+              <h2>Elegí tu plan</h2>
               <p>
-                Elegí el plan que mejor se adapte a tu
-                comunidad para continuar.
+                Las mismas herramientas.
+                La capacidad que tu comunidad necesita.
               </p>
-
-              <Link
-                className="back-link"
-                to="/soluciones/consorcios#planes"
-              >
-                Ver planes disponibles →
-              </Link>
-
             </div>
-          </Card>
-        )}
+          </div>
 
+          {cargando && (
+            <div className="ml-onboarding__loading">
+              <Loader2 size={22} />
+              Cargando planes disponibles...
+            </div>
+          )}
 
-        {/* PLAN SELECCIONADO */}
+          {errorPlanes && (
+            <div className="ml-onboarding__error">
+              {errorPlanes}
+            </div>
+          )}
 
-        {planCodigo && (
-          <Card className="consortium-form-card">
+          {!cargando &&
+            !errorPlanes &&
+            planes.length === 0 && (
+              <p>No hay planes disponibles actualmente.</p>
+            )}
 
-            <div className="consortium-form-card__header">
+          <div className="ml-onboarding__plans">
+            {planes.map((plan) => {
+              const presentacion =
+                presentacionPlanes[
+                  plan.codigo as keyof typeof presentacionPlanes
+                ];
 
-              <h2>Tu plan seleccionado</h2>
+              const Icon =
+                presentacion?.icon ?? Building2;
 
-              {cargandoPlan && (
-                <p>Cargando información del plan...</p>
-              )}
+              const seleccionado =
+                plan.codigo === planCodigo;
 
-              {errorPlan && (
-                <div className="error-message">
-                  {errorPlan}
+              return (
+                <button
+                  type="button"
+                  key={plan.id}
+                  disabled={creando}
+                  aria-pressed={seleccionado}
+                  onClick={() =>
+                    seleccionarPlan(plan.codigo)
+                  }
+                  className={`ml-plan ${
+                    seleccionado ? "ml-plan--selected" : ""
+                  }`}
+                >
+                  <div className="ml-plan__top">
+                    <div className="ml-plan__icon">
+                      <Icon size={27} />
+                    </div>
+
+                    <span className="ml-plan__radio">
+                      {seleccionado && <Check size={15} />}
+                    </span>
+                  </div>
+
+                  <h3>{plan.nombre}</h3>
+
+                  <p className="ml-plan__description">
+                    {presentacion?.descripcion ??
+                      "Administrá tu comunidad con MiniLoop."}
+                  </p>
+
+                  <div className="ml-plan__price">
+                    <strong>
+                      {formatearPrecio(plan)}
+                    </strong>
+
+                    <span>{plan.moneda} / mes</span>
+                  </div>
+
+                  <div className="ml-plan__capacity">
+                    <Layers size={17} />
+                    Hasta {plan.limite_unidades} unidades
+                  </div>
+
+                  <div className="ml-plan__action">
+                    {seleccionado ? (
+                      <>
+                        <CheckCircle2 size={18} />
+                        Plan seleccionado
+                      </>
+                    ) : (
+                      <>
+                        Seleccionar plan
+                        <ArrowRight size={17} />
+                      </>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* DATOS Y RESUMEN */}
+
+        <div className="ml-onboarding__checkout">
+
+          <section className="ml-onboarding__panel">
+            <div className="ml-onboarding__heading">
+              <span className="ml-onboarding__number">
+                02
+              </span>
+
+              <div>
+                <h2>Tu comunidad</h2>
+                <p>
+                  Contanos dónde empieza esta historia.
+                </p>
+              </div>
+            </div>
+
+            <form
+              className="ml-onboarding__form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void guardarConsorcio();
+              }}
+            >
+              <label>
+                Nombre del consorcio
+
+                <div className="ml-onboarding__input">
+                  <Building2 size={20} />
+
+                  <input
+                    required
+                    value={nombre}
+                    disabled={creando}
+                    placeholder="Ej: Consorcio Las Palmeras"
+                    onChange={(e) =>
+                      setNombre(e.target.value)
+                    }
+                  />
+                </div>
+              </label>
+
+              <label>
+                Dirección
+
+                <div className="ml-onboarding__input">
+                  <MapPin size={20} />
+
+                  <input
+                    required
+                    value={direccion}
+                    disabled={creando}
+                    placeholder="Ej: Av. Corrientes 1234"
+                    onChange={(e) =>
+                      setDireccion(e.target.value)
+                    }
+                  />
+                </div>
+              </label>
+
+              <div className="ml-onboarding__benefits">
+                <h3>
+                  Todo lo que tu comunidad necesita
+                </h3>
+
+                {beneficios.map((beneficio) => (
+                  <div key={beneficio}>
+                    <CheckCircle2 size={18} />
+                    <span>{beneficio}</span>
+                  </div>
+                ))}
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="ml-onboarding__error"
+                >
+                  {error}
                 </div>
               )}
 
-              {!cargandoPlan && !errorPlan && plan && (
-                <>
-
-                  <p>MiniLoop {plan.nombre}</p>
-
-                  <h2>
-                    {formatearPrecio(plan)} / mes
-                  </h2>
-
-                  <p>
-                    Hasta {plan.limite_unidades} unidades
-                    por consorcio.
-                  </p>
-
-                  <p>
-                    Moneda: {plan.moneda}
-                  </p>
-
-                </>
-              )}
-
-              <Link
-                className="back-link"
-                to="/soluciones/consorcios#planes"
+              <button
+                type="submit"
+                className="ml-onboarding__submit"
+                disabled={
+                  creando ||
+                  cargando ||
+                  !planSeleccionado ||
+                  !nombre.trim() ||
+                  !direccion.trim()
+                }
               >
-                Cambiar plan
-              </Link>
+                {creando ? (
+                  <>
+                    <Loader2 size={20} />
+                    Preparando tu comunidad...
+                  </>
+                ) : (
+                  <>
+                    Continuar con la suscripción
+                    <ArrowRight size={20} />
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
 
+          {/* RESUMEN COMERCIAL */}
+
+          <aside className="ml-onboarding__summary">
+            <div className="ml-summary__icon">
+              <CreditCard size={26} />
             </div>
 
-          </Card>
-        )}
+            <span className="ml-summary__eyebrow">
+              TU SUSCRIPCIÓN
+            </span>
 
-        {/* DATOS DEL CONSORCIO */}
+            <h2>Resumen del plan</h2>
 
-        <Card className="consortium-form-card">
+            {planSeleccionado ? (
+              <>
+                <div className="ml-summary__line">
+                  <span>Plan</span>
+                  <strong>
+                    {planSeleccionado.nombre}
+                  </strong>
+                </div>
 
-          <div className="consortium-form-card__header">
+                <div className="ml-summary__line">
+                  <span>Capacidad</span>
+                  <strong>
+                    {planSeleccionado.limite_unidades} unidades
+                  </strong>
+                </div>
 
-            <h2>Datos del consorcio</h2>
+                <div className="ml-summary__line">
+                  <span>Facturación</span>
+                  <strong>Mensual</strong>
+                </div>
 
-            <p>
-              Solo necesitamos la información básica
-              para empezar.
-            </p>
+                <div className="ml-summary__total">
+                  <span>Total mensual</span>
 
-          </div>
+                  <strong>
+                    {formatearPrecio(planSeleccionado)}
+                  </strong>
 
-          <div className="consortium-form">
-
-            <FormField
-              label="Nombre"
-              placeholder="Ej: Consorcio Las Palmeras"
-              value={nombre}
-              onChange={(e) =>
-                setNombre(e.target.value)
-              }
-              disabled={creando}
-            />
-
-            <FormField
-              label="Dirección"
-              placeholder="Ej: Av. Corrientes 1234"
-              value={direccion}
-              onChange={(e) =>
-                setDireccion(e.target.value)
-              }
-              disabled={creando}
-            />
-
-            {error && (
-              <div className="error-message">
-                {error}
+                  <small>
+                    {planSeleccionado.moneda} / mes por consorcio
+                  </small>
+                </div>
+              </>
+            ) : (
+              <div className="ml-summary__empty">
+                Seleccioná un plan para conocer el
+                importe de tu suscripción.
               </div>
             )}
 
-            <div className="consortium-form__actions">
+            <div className="ml-summary__security">
+              <ShieldCheck size={23} />
 
-              <Button
-                variant="secondary"
-                disabled={creando}
-                onClick={() =>
-                  navigate(
-                    planCodigo
-                      ? "/soluciones/consorcios#planes"
-                      : "/app"
-                  )
-                }
-              >
-                Cancelar
-              </Button>
+              <div>
+                <strong>Contratación segura</strong>
 
-
-              <Button
-                disabled={
-                  creando ||
-                  !planCodigo ||
-                  cargandoPlan ||
-                  Boolean(errorPlan) ||
-                  !plan ||
-                  !plan.activo ||
-                  plan.codigo !== planCodigo.trim().toLowerCase()
-                }
-                onClick={guardarConsorcio}
-              >
-                {creando
-                  ? "Creando..."
-                  : "Preparar suscripción"}
-              </Button>
-
-
+                <p>
+                  En el siguiente paso podrás continuar
+                  con Mercado Pago.
+                </p>
+              </div>
             </div>
 
-          </div>
+            <p className="ml-summary__note">
+              Todavía no se realizará ningún cobro.
+            </p>
+          </aside>
+        </div>
 
-        </Card>
-
+        <footer className="ml-onboarding__footer">
+          <Sparkles size={16} />
+          MiniLoop · Comunidades que crecen juntas.
+        </footer>
       </section>
-
     </PageContainer>
   );
 }

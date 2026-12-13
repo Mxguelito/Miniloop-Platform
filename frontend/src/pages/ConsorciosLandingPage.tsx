@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listarPlanes, type Plan } from "../services/api";
+import { obtenerRutaConPlan } from "../utils/plan";
 import { Link } from "react-router-dom";
 
 import {
@@ -541,7 +542,12 @@ function ConsorciosLandingPage() {
                 </div>
 
                 <Link
-                  to={`/registro?plan=${plan.id}`}
+                  to={obtenerRutaConPlan(
+  localStorage.getItem("access_token")
+    ? "/consorcios/nuevo"
+    : "/registro",
+  plan.id
+)}
                   className={`cl-button cl-plan__button ${
                     plan.featured
                       ? "cl-button--primary"
