@@ -1,0 +1,440 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  CreditCard,
+  ReceiptText,
+  ShieldCheck,
+  CalendarDays,
+  Building2,
+  ChevronRight,
+  Wallet,
+} from "lucide-react";
+
+import {
+  obtenerSuscripcion,
+  listarCobrosSuscripcion,
+  iniciarCheckoutSuscripcion,
+} from "../../services/api";
+
+import type {
+  Suscripcion,
+  CobroSuscripcion,
+} from "../../services/api";
+
+import PageContainer from "../../components/ui/PageContainer";
+import LoadingState from "../../components/ui/LoadingState";
+import StatusBadge from "../../components/ui/StatusBadge";
+
+// =========================
+// FORMATEADORES
+// =========================
+
+function formatearDinero(
+  monto: string | number,
+  moneda: string
+) {
+  return Number(monto).toLocaleString("es-AR", {
+    style: "currency",
+    currency: moneda,
+  });
+}
+
+function formatearFecha(fecha: string | null) {
+  if (!fecha) {
+    return "Sin definir";
+  }
+
+  return new Date(fecha).toLocaleDateString("es-AR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+// =========================
+// MI SUSCRIPCION
+// =========================
+
+function MiSuscripcionPage() {
+  const { id } = useParams();
+
+  const [suscripcion, setSuscripcion] =
+    useState<Suscripcion | null>(null);
+
+  const [cobros, setCobros] =
+    useState<CobroSuscripcion[]>([]);
+
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  const [contratando, setContratando] = useState(false);
+  const [errorCheckout, setErrorCheckout] = useState("");
+
+  // =========================
+  // CARGAR INFORMACION
+  // =========================
+
+  useEffect(() => {
+    let activo = true;
+
+    const cargarDatos = async () => {
+      try {
+        setCargando(true);
+        setError("");
+        setSuscripcion(null);
+        setCobros([]);
+
+        const consorcioId = Number(id);
+
+        if (!Number.isInteger(consorcioId) || consorcioId <= 0) {
+          throw new Error("Consorcio inválido");
+        }
+
+        const [datosSuscripcion, historial] =
+          await Promise.all([
+            obtenerSuscripcion(consorcioId),
+            listarCobrosSuscripcion(consorcioId),
+          ]);
+
+        if (activo) {
+          setSuscripcion(datosSuscripcion);
+          setCobros(historial);
+        }
+      } catch (err) {
+        if (activo) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "No se pudo cargar la suscripción"
+          );
+        }
+      } finally {
+        if (activo) {
+          setCargando(false);
+        }
+      }
+    };
+
+    cargarDatos();
+
+    return () => {
+      activo = false;
+    };
+  }, [id]);
+
+  // =========================
+  // CONTINUAR CONTRATACION
+  // =========================
+
+  const continuarPago = async () => {
+    if (
+      !suscripcion ||
+      suscripcion.estado !== "PENDIENTE" ||
+      contratando
+    ) {
+      return;
+    }
+
+    try {
+      setContratando(true);
+      setErrorCheckout("");
+
+      const resultado = await iniciarCheckoutSuscripcion(
+        suscripcion.consorcio_id
+      );
+
+      const url = new URL(resultado.url_checkout);
+
+      if (
+        url.protocol !== "https:" ||
+        ![
+          "www.mercadopago.com.ar",
+          "mercadopago.com.ar",
+        ].includes(url.hostname)
+      ) {
+        throw new Error(
+          "El enlace de contratación no es válido."
+        );
+      }
+
+      window.location.assign(url.href);
+    } catch (err) {
+      setErrorCheckout(
+        err instanceof Error
+          ? err.message
+          : "No se pudo continuar el pago."
+      );
+
+      setContratando(false);
+    }
+  };
+
+  // =========================
+  // VISTA
+  // =========================
+
+  return (
+    <PageContainer>
+      <section className="finance-hub subscription-hub">
+
+        {/* NAVEGACION */}
+
+        <nav className="finance-hub__nav">
+          <Link
+            className="finance-hub__back"
+            to={`/consorcios/${id}`}
+          >
+            <ArrowLeft size={18} />
+            Mi consorcio
+          </Link>
+
+          <span className="finance-hub__brand">
+            MINILOOP
+          </span>
+        </nav>
+
+        {/* ENCABEZADO */}
+
+        <header className="finance-hub__header">
+          <div className="finance-hub__header-icon">
+            <CreditCard size={28} />
+          </div>
+
+          <div>
+            <h1>Mi suscripción</h1>
+            <p>
+              Gestioná tu contratación de MiniLoop.
+            </p>
+          </div>
+        </header>
+
+        {/* ESTADOS */}
+
+        {cargando && (
+          <LoadingState
+            message="Cargando suscripción..."
+          />
+        )}
+
+        {error && (
+          <div
+            className="finance-hub__error"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
+        {!cargando && !error && suscripcion && (
+          <>
+
+            {/* PLAN CONTRATADO */}
+
+            <article className="finance-hub__panel subscription-hub__plan">
+
+              <div className="subscription-hub__plan-header">
+                <span>PLAN CONTRATADO</span>
+
+                <StatusBadge
+                  status={
+                    suscripcion.estado === "ACTIVA" &&
+                    !suscripcion.vigente
+                      ? "VENCIDA"
+                      : suscripcion.estado
+                  }
+                />
+              </div>
+
+              <h2>{suscripcion.plan_nombre}</h2>
+
+              <div className="subscription-hub__price">
+                <strong>
+                  {formatearDinero(
+                    suscripcion.precio_contratado,
+                    suscripcion.moneda
+                  )}
+                </strong>
+
+                <span>/ mes</span>
+              </div>
+
+              <div className="subscription-hub__details">
+
+                <div>
+                  <Building2 size={20} />
+
+                  <span>Límite del plan</span>
+
+                  <strong>
+                    {suscripcion.limite_unidades} unidades
+                  </strong>
+                </div>
+
+                <div>
+                  <CalendarDays size={20} />
+
+                  <span>Fecha de inicio</span>
+
+                  <strong>
+                    {formatearFecha(
+                      suscripcion.fecha_inicio
+                    )}
+                  </strong>
+                </div>
+
+                <div>
+                  <CalendarDays size={20} />
+
+                  <span>Vencimiento</span>
+
+                  <strong>
+                    {formatearFecha(
+                      suscripcion.fecha_vencimiento
+                    )}
+                  </strong>
+                </div>
+
+              </div>
+
+              {/* VIGENCIA */}
+
+              <div className="subscription-hub__status">
+                <ShieldCheck size={20} />
+
+                <span>
+                  {suscripcion.vigente
+                    ? "Tu suscripción está vigente."
+                    : "Tu suscripción no está vigente."}
+                </span>
+              </div>
+
+              {/* PAGO PENDIENTE */}
+
+              {suscripcion.estado === "PENDIENTE" && (
+                <div className="subscription-hub__checkout">
+
+                  <button
+                    type="button"
+                    className="consortium-hub__activation-button"
+                    onClick={continuarPago}
+                    disabled={contratando}
+                  >
+                    {contratando
+                      ? "Conectando..."
+                      : "Continuar con el pago"}
+
+                    <ChevronRight size={18} />
+                  </button>
+
+                  <small>
+                    Pago seguro con Mercado Pago
+                  </small>
+
+                </div>
+              )}
+
+              {errorCheckout && (
+                <div
+                  className="finance-hub__error"
+                  role="alert"
+                >
+                  {errorCheckout}
+                </div>
+              )}
+
+            </article>
+
+            {/* HISTORIAL DE COBROS */}
+
+            <div className="income-hub__list-header">
+
+              <div>
+                <h2>Historial de cobros</h2>
+
+                <p>
+                  Consultá los pagos de tu suscripción.
+                </p>
+              </div>
+
+              <span className="income-hub__count">
+                {cobros.length} pagos
+              </span>
+
+            </div>
+
+            {/* HISTORIAL VACIO */}
+
+            {cobros.length === 0 && (
+              <article className="finance-hub__panel income-hub__empty">
+
+                <div className="income-hub__movement-icon">
+                  <Wallet size={25} />
+                </div>
+
+                <h3>Todavía no hay cobros</h3>
+
+                <p>
+                  Los pagos aprobados aparecerán
+                  en esta sección.
+                </p>
+
+              </article>
+            )}
+
+            {/* LISTADO DE COBROS */}
+
+            {cobros.length > 0 && (
+              <article className="income-hub__group">
+
+                <div className="income-hub__movements">
+
+                  {cobros.map((cobro) => (
+                    <div
+                      key={cobro.id}
+                      className="income-hub__movement"
+                    >
+
+                      <div className="income-hub__movement-icon">
+                        <ReceiptText size={22} />
+                      </div>
+
+                      <div className="income-hub__movement-info">
+                        <h3>Pago de suscripción</h3>
+
+                        <span>
+                          {formatearFecha(
+                            cobro.fecha_aprobacion
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="subscription-hub__payment">
+                        <strong className="income-hub__amount">
+                          {formatearDinero(
+                            cobro.monto,
+                            cobro.moneda
+                          )}
+                        </strong>
+
+                        <small>Aprobado</small>
+                      </div>
+
+                    </div>
+                  ))}
+
+                </div>
+
+              </article>
+            )}
+
+          </>
+        )}
+
+      </section>
+    </PageContainer>
+  );
+}
+
+export default MiSuscripcionPage;

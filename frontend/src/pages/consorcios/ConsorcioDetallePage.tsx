@@ -377,6 +377,42 @@ const contratarSuscripcion = async () => {
 
         </header>
 
+        {/* =========================
+    MI SUSCRIPCION
+========================= */}
+
+{esAdministrador && (
+  <section className="consortium-hub__section">
+    <h2>Mi suscripción</h2>
+
+    <div className="consortium-hub__grid">
+      <Link
+        className="consortium-hub__option"
+        to={`${base}/suscripcion`}
+      >
+        <span
+          className="consortium-hub__icon"
+          aria-hidden="true"
+        >
+          <CreditCard size={23} strokeWidth={2} />
+        </span>
+
+        <div className="consortium-hub__option-content">
+          <strong>Gestionar suscripción</strong>
+
+          <span>Plan, vigencia e historial de pagos</span>
+        </div>
+
+        <ChevronRight
+          className="consortium-hub__arrow"
+          size={17}
+          aria-hidden="true"
+        />
+      </Link>
+    </div>
+  </section>
+)}
+
 
         {!suscripcionVigente && (
           <section className="consortium-hub__section">

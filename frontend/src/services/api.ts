@@ -4045,6 +4045,102 @@ export async function iniciarCheckoutSuscripcion(
 
 
 
+// =========================
+// CONSULTAR SUSCRIPCION
+// =========================
+
+export interface Suscripcion {
+  id: number;
+  consorcio_id: number;
+  plan_id: number;
+  plan_nombre: string;
+  estado: string;
+  precio_contratado: string;
+  moneda: string;
+  limite_unidades: number;
+  fecha_creacion: string;
+  fecha_inicio: string | null;
+  fecha_vencimiento: string | null;
+  vigente: boolean;
+}
+
+export async function obtenerSuscripcion(
+  consorcioId: number
+): Promise<Suscripcion> {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Tenés que iniciar sesión");
+  }
+
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json();
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "Error al consultar la suscripción"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+// =========================
+// HISTORIAL DE COBROS
+// =========================
+
+export interface CobroSuscripcion {
+  id: number;
+  monto: string;
+  moneda: string;
+  fecha_aprobacion: string;
+}
+
+export async function listarCobrosSuscripcion(
+  consorcioId: number
+): Promise<CobroSuscripcion[]> {
+  const token = localStorage.getItem("access_token");
+
+  if (!token) {
+    throw new Error("Tenés que iniciar sesión");
+  }
+
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion/cobros`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    const error = await response.json();
+
+    throw new Error(
+      obtenerMensajeError(
+        error,
+        "Error al consultar el historial de cobros"
+      )
+    );
+  }
+
+  return response.json();
+}
+
+
+
 
 
 

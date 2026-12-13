@@ -40,6 +40,7 @@ import DeliveryAdminPage from "./pages/admin/DeliveryAdminPage";
 import SuperAdminRoute from "./components/SuperAdminRoute";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import ConsorciosLandingPage from "./pages/ConsorciosLandingPage";
+import MiSuscripcionPage from "./pages/consorcios/MiSuscripcionPage";
 
 function App() {
   return (
@@ -356,6 +357,15 @@ function App() {
     <SuperAdminRoute>
       <AdminDashboardPage />
     </SuperAdminRoute>
+  }
+/>
+
+<Route
+  path="/consorcios/:id/suscripcion"
+  element={
+    <ProtectedRoute>
+      <MiSuscripcionPage />
+    </ProtectedRoute>
   }
 />
       </Routes>
