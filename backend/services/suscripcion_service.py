@@ -1,4 +1,6 @@
 
+from datetime import datetime, timezone
+from schemas.suscripcion import SuscripcionResponse
 from uuid import uuid4
 from urllib.parse import urlparse
 
@@ -27,6 +29,75 @@ class SuscripcionService:
         self.repository = SuscripcionRepository(db)
         self.unidad_repository = UnidadRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
+
+
+        # =========================
+    # CONSULTAR SUSCRIPCION
+    # =========================
+
+    def consultar(
+        self,
+        consorcio_id: int,
+        usuario: Usuario,
+    ) -> SuscripcionResponse:
+
+        if not self.consorcio_repository.es_administrador(
+            consorcio_id,
+            usuario.id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para consultar "
+                    "la suscripción."
+                ),
+            )
+
+        suscripcion = self.repository.obtener_ultima(
+            consorcio_id
+        )
+
+        if suscripcion is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontró una suscripción.",
+            )
+
+        plan = self.db.get(
+            Plan,
+            suscripcion.plan_id,
+        )
+
+        if plan is None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="No se encontró el plan contratado.",
+            )
+
+        ahora = datetime.now(timezone.utc)
+
+        vigente = (
+            suscripcion.estado == "ACTIVA"
+            and suscripcion.fecha_inicio is not None
+            and suscripcion.fecha_vencimiento is not None
+            and suscripcion.fecha_inicio <= ahora
+            and suscripcion.fecha_vencimiento > ahora
+        )
+
+        return SuscripcionResponse(
+            id=suscripcion.id,
+            consorcio_id=suscripcion.consorcio_id,
+            plan_id=plan.id,
+            plan_nombre=plan.nombre,
+            estado=suscripcion.estado,
+            precio_contratado=suscripcion.precio_contratado,
+            moneda=suscripcion.moneda,
+            limite_unidades=plan.limite_unidades,
+            fecha_creacion=suscripcion.fecha_creacion,
+            fecha_inicio=suscripcion.fecha_inicio,
+            fecha_vencimiento=suscripcion.fecha_vencimiento,
+            vigente=vigente,
+        )
 
     # =========================
     # INICIAR CHECKOUT

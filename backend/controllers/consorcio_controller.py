@@ -9,6 +9,7 @@ from schemas.consorcio import (
     ConsorcioResponse,
     MiembroConsorcioResponse,
 )
+from schemas.suscripcion import SuscripcionResponse
 from services.consorcio_service import ConsorcioService
 from services.suscripcion_service import SuscripcionService
 
@@ -127,6 +128,27 @@ def iniciar_checkout(
     service = SuscripcionService(db)
 
     return service.iniciar_checkout(
+        consorcio_id=consorcio_id,
+        usuario=usuario,
+    )
+
+
+# =========================
+# CONSULTAR SUSCRIPCION
+# =========================
+
+@router.get(
+    "/{consorcio_id}/suscripcion",
+    response_model=SuscripcionResponse,
+)
+def consultar_suscripcion(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+
+    return service.consultar(
         consorcio_id=consorcio_id,
         usuario=usuario,
     )
