@@ -1,6 +1,7 @@
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from models.suscripcion import Suscripcion
 
 from models.cobro_suscripcion import CobroSuscripcion
 
@@ -59,3 +60,32 @@ class CobroSuscripcionRepository:
         self.db.flush()
 
         return cobro
+
+
+        # =========================
+    # LISTAR COBROS POR CONSORCIO
+    # =========================
+
+    def listar_por_consorcio(
+        self,
+        consorcio_id: int,
+    ) -> list[CobroSuscripcion]:
+
+        consulta = (
+            select(CobroSuscripcion)
+            .join(
+                Suscripcion,
+                Suscripcion.id == CobroSuscripcion.suscripcion_id,
+            )
+            .where(
+                Suscripcion.consorcio_id == consorcio_id
+            )
+            .order_by(
+                CobroSuscripcion.fecha_aprobacion.desc(),
+                CobroSuscripcion.id.desc(),
+            )
+        )
+
+        return list(
+            self.db.execute(consulta).scalars().all()
+        )

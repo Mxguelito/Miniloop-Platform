@@ -9,7 +9,10 @@ from schemas.consorcio import (
     ConsorcioResponse,
     MiembroConsorcioResponse,
 )
-from schemas.suscripcion import SuscripcionResponse
+from schemas.suscripcion import (
+    SuscripcionResponse,
+    CobroSuscripcionResponse,
+)
 from services.consorcio_service import ConsorcioService
 from services.suscripcion_service import SuscripcionService
 
@@ -149,6 +152,27 @@ def consultar_suscripcion(
     service = SuscripcionService(db)
 
     return service.consultar(
+        consorcio_id=consorcio_id,
+        usuario=usuario,
+    )
+
+
+# =========================
+# LISTAR HISTORIAL DE COBROS
+# =========================
+
+@router.get(
+    "/{consorcio_id}/suscripcion/cobros",
+    response_model=list[CobroSuscripcionResponse],
+)
+def listar_cobros_suscripcion(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+
+    return service.listar_cobros(
         consorcio_id=consorcio_id,
         usuario=usuario,
     )

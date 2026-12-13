@@ -1,6 +1,12 @@
 
 from datetime import datetime, timezone
-from schemas.suscripcion import SuscripcionResponse
+from schemas.suscripcion import (
+    SuscripcionResponse,
+    CobroSuscripcionResponse,
+)
+from repositories.cobro_suscripcion_repository import (
+    CobroSuscripcionRepository,
+)
 from uuid import uuid4
 from urllib.parse import urlparse
 
@@ -29,6 +35,7 @@ class SuscripcionService:
         self.repository = SuscripcionRepository(db)
         self.unidad_repository = UnidadRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
+        self.cobro_repository = CobroSuscripcionRepository(db)
 
 
         # =========================
@@ -98,6 +105,43 @@ class SuscripcionService:
             fecha_vencimiento=suscripcion.fecha_vencimiento,
             vigente=vigente,
         )
+
+
+        # =========================
+    # LISTAR HISTORIAL DE COBROS
+    # =========================
+
+    def listar_cobros(
+        self,
+        consorcio_id: int,
+        usuario: Usuario,
+    ) -> list[CobroSuscripcionResponse]:
+
+        if not self.consorcio_repository.es_administrador(
+            consorcio_id,
+            usuario.id,
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=(
+                    "No tenés permisos para consultar "
+                    "el historial de cobros."
+                ),
+            )
+
+        cobros = self.cobro_repository.listar_por_consorcio(
+            consorcio_id
+        )
+
+        return [
+            CobroSuscripcionResponse(
+                id=cobro.id,
+                monto=cobro.monto,
+                moneda=cobro.moneda,
+                fecha_aprobacion=cobro.fecha_aprobacion,
+            )
+            for cobro in cobros
+        ]
 
     # =========================
     # INICIAR CHECKOUT

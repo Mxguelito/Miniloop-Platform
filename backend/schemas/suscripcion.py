@@ -16,3 +16,10 @@ class SuscripcionResponse(BaseModel):
     fecha_inicio: datetime | None
     fecha_vencimiento: datetime | None
     vigente: bool
+
+
+class CobroSuscripcionResponse(BaseModel):
+    id: int
+    monto: Decimal
+    moneda: str
+    fecha_aprobacion: datetime
