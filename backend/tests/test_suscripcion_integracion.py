@@ -7,6 +7,18 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+import models.pedido
+import models.pedido_item
+import models.invitacion_consorcio
+import models.comunicado
+import models.unidad
+import models.gasto
+import models.comprobante_gasto
+import models.ingreso
+import models.expensa
+import models.liquidacion
+import models.cobro_suscripcion
+
 from models.consorcio import Consorcio
 from models.plan import Plan
 from models.suscripcion import Suscripcion
