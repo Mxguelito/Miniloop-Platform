@@ -128,6 +128,19 @@ function MiSuscripcionPage() {
     };
   }, [id]);
 
+  const puedeRecontratar =
+    suscripcion !== null &&
+    !suscripcion.vigente &&
+    !suscripcion.renovacion_automatica &&
+    (
+      suscripcion.estado === "VENCIDA" ||
+      suscripcion.estado === "ACTIVA"
+    );
+
+  const puedeContratar =
+    suscripcion?.estado === "PENDIENTE" ||
+    puedeRecontratar;
+
   // =========================
   // CONTINUAR CONTRATACION
   // =========================
@@ -135,7 +148,7 @@ function MiSuscripcionPage() {
   const continuarPago = async () => {
     if (
       !suscripcion ||
-      suscripcion.estado !== "PENDIENTE" ||
+      !puedeContratar ||
       contratando
     ) {
       return;
@@ -441,10 +454,16 @@ const cancelarRenovacion = async () => {
   </div>
 )}
 
-              {/* PAGO PENDIENTE */}
+              {/* CONTRATACION Y RECONTRATACION */}
 
-              {suscripcion.estado === "PENDIENTE" && (
+              {puedeContratar && (
                 <div className="subscription-hub__checkout">
+                  {puedeRecontratar && (
+                    <p>
+                      Volvé a contratar tu plan para seguir
+                      utilizando MiniLoop.
+                    </p>
+                  )}
 
                   <button
                     type="button"
@@ -454,15 +473,13 @@ const cancelarRenovacion = async () => {
                   >
                     {contratando
                       ? "Conectando..."
-                      : "Continuar con el pago"}
-
+                      : puedeRecontratar
+                        ? "Volver a contratar"
+                        : "Continuar con el pago"}
                     <ChevronRight size={18} />
                   </button>
 
-                  <small>
-                    Pago seguro con Mercado Pago
-                  </small>
-
+                  <small>Pago seguro con Mercado Pago</small>
                 </div>
               )}
 
