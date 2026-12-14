@@ -21,19 +21,14 @@ from controllers.calificacion_repartidor_controller import (    router as califi
 from controllers.analytics_controller import (router as analytics_router,)
 from controllers.plan_controller import router as plan_router
 from controllers.webhook_controller import router as webhook_router
+from core.config import obtener_configuracion
 
 app = FastAPI( title="MiniLoop API",    version="0.1.0")
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:4173",
-        "https://miniloop-frontend.onrender.com",
-    ],
+    allow_origins=obtener_configuracion().cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
