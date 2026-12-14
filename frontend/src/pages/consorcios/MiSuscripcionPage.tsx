@@ -26,7 +26,7 @@ import type {
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
-import StatusBadge from "../../components/ui/StatusBadge";
+
 
 // =========================
 // FORMATEADORES
@@ -297,14 +297,24 @@ const cancelarRenovacion = async () => {
               <div className="subscription-hub__plan-header">
                 <span>PLAN CONTRATADO</span>
 
-                <StatusBadge
-                  status={
+                                <span
+                  className={`subscription-hub__badge subscription-hub__badge--${
                     suscripcion.estado === "ACTIVA" &&
                     !suscripcion.vigente
-                      ? "VENCIDA"
-                      : suscripcion.estado
-                  }
-                />
+                      ? "vencida"
+                      : suscripcion.estado.toLowerCase()
+                  }`}
+                >
+                  {suscripcion.estado === "PENDIENTE"
+                    ? "Pendiente de pago"
+                    : suscripcion.estado === "ACTIVA"
+                      ? suscripcion.vigente
+                        ? "Activa"
+                        : "Vencida"
+                      : suscripcion.estado === "VENCIDA"
+                        ? "Vencida"
+                        : "Cancelada"}
+                </span>
               </div>
 
               <h2>{suscripcion.plan_nombre}</h2>
@@ -507,7 +517,7 @@ const cancelarRenovacion = async () => {
               </div>
 
               <span className="income-hub__count">
-                {cobros.length} pagos
+                {cobros.length} {cobros.length === 1 ? "pago" : "pagos"}
               </span>
 
             </div>
