@@ -1,0 +1,30 @@
+services:
+
+  db:
+    image: postgres:18.3
+    environment:
+      POSTGRES_DB: miniloop
+      POSTGRES_USER: miniloop
+      POSTGRES_PASSWORD: miniloop_local
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U miniloop -d miniloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://miniloop:miniloop_local@db:5432/miniloop
+      SECRET_KEY: clave-temporal-solo-desarrollo-local
+    ports:
+      - "127.0.0.1:8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
