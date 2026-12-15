@@ -19,6 +19,18 @@ class Configuracion:
                 if cls._instancia is None:
                     instancia = super().__new__(cls)
 
+                    # Environment
+                    instancia.app_env = os.getenv(
+                       "APP_ENV", "development"
+                         ).strip().lower()
+
+                    if instancia.app_env not in {"development", "production"}:
+                     raise ValueError(
+        "APP_ENV debe ser development o production"
+    )
+
+                    instancia.es_produccion = instancia.app_env == "production"
+
                     # Database
                     instancia.database_url = os.environ["DATABASE_URL"]
 
@@ -26,6 +38,19 @@ class Configuracion:
                     instancia.secret_key = os.environ["SECRET_KEY"]
                     instancia.algorithm = "HS256"
                     instancia.access_token_expire_minutes = 60
+
+                    if instancia.es_produccion:
+                      if (
+        len(instancia.secret_key.encode("utf-8")) < 32
+        or instancia.secret_key in {
+            "REEMPLAZAR_CON_UNA_CLAVE_SEGURA",
+            "REEMPLAZAR_CON_UNA_CLAVE_ALEATORIA_SEGURA",
+            "clave-temporal-solo-desarrollo-local",
+        }
+    ):
+                       raise ValueError(
+            "SECRET_KEY debe ser segura en producción"
+        )
 
                     # CORS
                     instancia.cors_origins = [

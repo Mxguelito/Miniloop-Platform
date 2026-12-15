@@ -103,3 +103,17 @@ def test_token_firma_incorrecta():
 
     assert error.value.status_code == 401
     assert error.value.detail == "Token inválido"
+
+
+# CP-SEC-07: Token sin expiración
+def test_token_sin_expiracion():
+    token = jwt.encode(
+        {"sub": "123"},
+        config.secret_key,
+        algorithm=config.algorithm,
+    )
+
+    with pytest.raises(HTTPException) as exc:
+        obtener_usuario_id_desde_token(token)
+
+    assert exc.value.status_code == 401

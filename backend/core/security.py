@@ -39,10 +39,13 @@ def obtener_usuario_id_desde_token(token: str) -> int:
 
     try:
         payload = jwt.decode(
-            token,
-            config.secret_key,
-            algorithms=[config.algorithm]
-        )
+    token,
+    config.secret_key,
+    algorithms=[config.algorithm],
+    options={
+        "require": ["sub", "exp"]
+    }
+)
 
         usuario_id = payload.get("sub")
 

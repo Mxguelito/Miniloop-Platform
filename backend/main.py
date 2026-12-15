@@ -23,12 +23,20 @@ from controllers.plan_controller import router as plan_router
 from controllers.webhook_controller import router as webhook_router
 from core.config import obtener_configuracion
 
-app = FastAPI( title="MiniLoop API",    version="0.1.0")
+config = obtener_configuracion()
+
+app = FastAPI(
+    title="MiniLoop API",
+    version="0.1.0",
+    docs_url=None if config.es_produccion else "/docs",
+    redoc_url=None if config.es_produccion else "/redoc",
+    openapi_url=None if config.es_produccion else "/openapi.json",
+)
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=obtener_configuracion().cors_origins,
+    allow_origins=config.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
