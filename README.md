@@ -340,7 +340,77 @@ La versión presentada para el Trabajo Parcial 2 permite demostrar las funcional
 
 El objetivo a largo plazo es convertir MiniLoop en una plataforma que facilite la actividad comercial y los servicios comunitarios.
 
-## 13. Autor
+## 13. Ejecución con Docker Compose
+
+MiniLoop permite ejecutar el frontend, el backend y PostgreSQL mediante Docker Compose.
+
+### Requisitos
+
+- Git.
+- Docker Desktop con Docker Compose.
+
+### Iniciar la aplicación
+
+Desde la raíz del proyecto:
+
+```powershell
+docker compose up -d --build
+```
+
+### Inicializar la base de datos
+
+```powershell
+docker compose exec backend python -m alembic upgrade head
+```
+
+### Acceder a MiniLoop
+
+| Servicio | URL |
+|---|---|
+| Aplicación | http://localhost:8080 |
+| Backend | http://localhost:8001 |
+| Swagger | http://localhost:8001/docs |
+| Health check | http://localhost:8080/api/health |
+
+### Verificar los contenedores
+
+```powershell
+docker compose ps
+```
+
+### Consultar los registros
+
+```powershell
+docker compose logs -f
+```
+
+### Detener la aplicación
+
+```powershell
+docker compose down
+```
+
+Los datos de PostgreSQL se conservan mediante el volumen `postgres_data`.
+
+No utilizar `docker compose down -v` si se desea conservar la información almacenada.
+
+### Arquitectura Docker
+
+- Frontend: React, TypeScript y Nginx.
+- Backend: Python y FastAPI.
+- Base de datos: PostgreSQL.
+- Comunicación interna mediante Docker Compose.
+- Proxy inverso Nginx para las solicitudes `/api`.
+
+La base de datos Docker es independiente de la instalación local de PostgreSQL.
+
+Las cuentas de demostración no se importan automáticamente.
+
+**Importante:** esta configuración está destinada al desarrollo local. Las credenciales de producción deben configurarse de manera segura e independiente.
+
+---
+
+## 14. Autor
 
 **Víctor Montejo**
 
