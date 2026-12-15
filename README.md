@@ -349,6 +349,21 @@ MiniLoop permite ejecutar el frontend, el backend y PostgreSQL mediante Docker C
 - Git.
 - Docker Desktop con Docker Compose.
 
+### Configurar las variables de entorno
+
+Desde la raíz del proyecto, crear el archivo `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Completar las variables de entorno con los valores correspondientes al entorno local.
+
+El archivo `.env` contiene información privada y no debe subirse al repositorio.
+
+Si PostgreSQL ya fue inicializado, modificar sus credenciales en `.env` no actualiza automáticamente las credenciales almacenadas en la base de datos.
+
+
 ### Iniciar la aplicación
 
 Desde la raíz del proyecto:
