@@ -1,10 +1,13 @@
 
 import json
+import logging
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from core.config import obtener_configuracion
+
+logger = logging.getLogger(__name__)
 
 
 class MercadoPagoError(Exception):
@@ -68,6 +71,13 @@ class MercadoPagoClient:
                 return json.load(respuesta)
 
         except HTTPError as error:
+            logger.error(
+                "Mercado Pago: metodo=%s recurso=%s HTTP=%s",
+                metodo,
+                endpoint.split("/")[1],
+                error.code,
+            )
+
             raise MercadoPagoError(
                 f"Mercado Pago respondió con HTTP {error.code}"
             ) from None
