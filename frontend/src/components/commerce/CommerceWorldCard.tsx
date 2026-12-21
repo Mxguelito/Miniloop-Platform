@@ -35,6 +35,8 @@ const imagen =
 
       <div className="commerce-world-card__visual">
   <img
+    loading="lazy"
+    decoding="async"
     src={imagen}
     alt=""
     className="commerce-world-card__image"
