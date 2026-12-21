@@ -1,0 +1,702 @@
+/* ========================================
+   EXPENSES HUB — MINILOOP
+======================================== */
+
+.expenses-hub {
+  gap: 1.15rem;
+}
+
+.expenses-hub .expenses-hub__header-icon {
+  background: linear-gradient(
+    145deg,
+    #a477dc,
+    #7145b4
+  );
+
+  border-color: rgba(210, 177, 255, 0.35);
+}
+
+/* ========================================
+   SHARED ICON
+======================================== */
+
+.expenses-hub__icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #a477dc,
+    #7145b4
+  );
+
+  border: 1px solid rgba(210, 177, 255, 0.35);
+  border-radius: 13px;
+
+  color: #ffffff;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    0 3px 0 rgba(30, 15, 55, 0.25);
+}
+
+/* ========================================
+   PERIOD
+======================================== */
+
+.expenses-hub__period {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  padding: 1.2rem 1.35rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264e,
+    #261c3e
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.23);
+  border-radius: 19px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 4px 0 rgba(15, 8, 40, 0.25);
+}
+
+.expenses-hub__section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.expenses-hub__section-heading h2 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.expenses-hub__section-heading p {
+  margin: 0.35rem 0 0;
+
+  color: #cfc1eb;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.expenses-hub__period-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.expenses-hub__period-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  min-width: 0;
+
+  color: #e8dcff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.expenses-hub__period-fields input,
+.expenses-hub__period-fields select {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+
+  padding: 0.7rem 0.9rem;
+
+  background: #211832;
+
+  border: 1px solid rgba(185, 158, 255, 0.3);
+  border-radius: 11px;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  color-scheme: dark;
+}
+
+.expenses-hub__period-fields input:focus,
+.expenses-hub__period-fields select:focus {
+  outline: 2px solid #b38aef;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.expenses-hub__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.expenses-hub__stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+
+  padding: 1rem;
+
+  background: linear-gradient(
+    145deg,
+    #3d2d57,
+    #2b2041
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.25);
+  border-radius: 16px;
+
+  color: #d0b4ff;
+
+  box-shadow: 0 4px 0 rgba(15, 8, 40, 0.25);
+}
+
+.expenses-hub__stat > svg {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.expenses-hub__stat > span {
+  grid-column: 1;
+  grid-row: 1;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.expenses-hub__stat > strong {
+  grid-column: 1 / -1;
+
+  color: #ffffff;
+  font-size: 1.85rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.expenses-hub__stat--paid {
+  background: linear-gradient(
+    145deg,
+    #244c40,
+    #1b3530
+  );
+
+  border-color: rgba(110, 210, 148, 0.3);
+  color: #a8e9bc;
+}
+
+.expenses-hub__stat--pending {
+  background: linear-gradient(
+    145deg,
+    #493a2d,
+    #342a30
+  );
+
+  border-color: rgba(238, 191, 100, 0.25);
+  color: #f4d18b;
+}
+
+/* ========================================
+   LIST HEADING
+======================================== */
+
+.expenses-hub__list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  margin-top: 0.25rem;
+}
+
+.expenses-hub__list-heading h2 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.expenses-hub__list-heading p {
+  margin: 0.3rem 0 0;
+
+  color: #cfc1eb;
+  font-size: 0.8rem;
+}
+
+.expenses-hub__count {
+  padding: 0.5rem 0.75rem;
+
+  background: rgba(176, 135, 255, 0.1);
+
+  border: 1px solid rgba(185, 158, 255, 0.2);
+  border-radius: 10px;
+
+  color: #d4baff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ========================================
+   UNITS LIST
+======================================== */
+
+.expenses-hub__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.expenses-hub__unit {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 1.2rem;
+
+  padding: 1rem 1.2rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264e,
+    #261c3e
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.23);
+  border-radius: 16px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 3px 0 rgba(15, 8, 40, 0.25);
+}
+
+.expenses-hub__unit-info {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+
+  min-width: 0;
+}
+
+.expenses-hub__unit-info h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 900;
+
+  overflow-wrap: anywhere;
+}
+
+.expenses-hub__unit-info p {
+  margin: 0.3rem 0 0;
+
+  color: #cfc1eb;
+  font-size: 0.75rem;
+}
+
+/* ========================================
+   MONEY INPUT
+======================================== */
+
+.expenses-hub__amount-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  min-width: 0;
+}
+
+.expenses-hub__amount-field > span {
+  color: #e5d9ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.expenses-hub__money-input {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  min-height: 43px;
+  padding: 0 0.85rem;
+
+  background: #211832;
+
+  border: 1px solid rgba(185, 158, 255, 0.3);
+  border-radius: 11px;
+}
+
+.expenses-hub__money-input:focus-within {
+  border-color: #b38aef;
+
+  box-shadow:
+    0 0 0 3px rgba(170, 119, 240, 0.12);
+}
+
+.expenses-hub__money-input > span {
+  color: #c9a8ff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.expenses-hub__money-input input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 41px;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  color-scheme: dark;
+}
+
+.expenses-hub__money-input input::placeholder {
+  color: #b4a4d0;
+  font-weight: 400;
+}
+
+/* ========================================
+   REGISTERED EXPENSE
+======================================== */
+
+.expenses-hub__registered {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.expenses-hub__amount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  min-width: 0;
+}
+
+.expenses-hub__amount > span {
+  color: #cfc1eb;
+  font-size: 0.72rem;
+}
+
+.expenses-hub__amount > strong {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.expenses-hub__payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.expenses-hub__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  padding: 0.45rem 0.7rem;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.expenses-hub__status--paid {
+  background: rgba(64, 170, 103, 0.15);
+  border-color: rgba(110, 210, 148, 0.3);
+  color: #a8e9bc;
+}
+
+.expenses-hub__status--pending {
+  background: rgba(222, 171, 70, 0.12);
+  border-color: rgba(238, 191, 100, 0.25);
+  color: #f4d18b;
+}
+
+/* ========================================
+   PAYMENT BUTTON
+======================================== */
+
+.expenses-hub__pay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+
+  min-height: 36px;
+  padding: 0.55rem 0.8rem;
+
+  background: linear-gradient(
+    145deg,
+    #399c68,
+    #28794e
+  );
+
+  border: 1px solid rgba(150, 235, 178, 0.3);
+  border-radius: 9px;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.expenses-hub__pay-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.expenses-hub__pay-button:focus-visible {
+  outline: 2px solid #a8e9bc;
+  outline-offset: 3px;
+}
+
+.expenses-hub__pay-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ========================================
+   TOTAL
+======================================== */
+
+.expenses-hub__total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  padding: 1.25rem;
+
+  background: linear-gradient(
+    120deg,
+    #483363,
+    #302344
+  );
+
+  border: 1px solid rgba(195, 156, 255, 0.35);
+  border-radius: 19px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 0 rgba(15, 8, 40, 0.25);
+}
+
+.expenses-hub__total-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  min-width: 0;
+}
+
+.expenses-hub__total-main > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  min-width: 0;
+}
+
+.expenses-hub__total-main span {
+  color: #e1c7ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.expenses-hub__total-main strong {
+  color: #ffffff;
+  font-size: clamp(1.3rem, 3vw, 1.85rem);
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.expenses-hub__total-main small {
+  color: #cfc1eb;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.expenses-hub__total .units-hub__submit {
+  align-self: center;
+}
+
+/* ========================================
+   ERRORS
+======================================== */
+
+.expenses-hub__error {
+  padding: 0.85rem 1rem;
+
+  background: rgba(218, 75, 95, 0.12);
+
+  border: 1px solid rgba(245, 133, 150, 0.3);
+  border-radius: 12px;
+
+  color: #ffc0ca;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+
+  .expenses-hub__period {
+    padding: 1rem;
+  }
+
+  .expenses-hub__period-fields {
+    gap: 0.65rem;
+  }
+
+  .expenses-hub__period-fields input,
+  .expenses-hub__period-fields select {
+    padding: 0.65rem;
+  }
+
+  .expenses-hub__stats {
+    gap: 0.5rem;
+  }
+
+  .expenses-hub__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+
+    padding: 0.8rem 0.65rem;
+    border-radius: 13px;
+  }
+
+  .expenses-hub__stat > span {
+    min-height: 2.2em;
+    font-size: 0.65rem;
+    line-height: 1.3;
+  }
+
+  .expenses-hub__stat > strong {
+    font-size: 1.45rem;
+  }
+
+  .expenses-hub__stat > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .expenses-hub__unit {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+
+    padding: 1rem;
+  }
+
+  .expenses-hub__unit-info {
+    padding-bottom: 0.8rem;
+
+    border-bottom:
+      1px solid rgba(185, 158, 255, 0.13);
+  }
+
+  .expenses-hub__registered {
+    gap: 0.75rem;
+  }
+
+  .expenses-hub__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .expenses-hub__icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .expenses-hub__total {
+    flex-direction: column;
+    align-items: stretch;
+
+    padding: 1rem;
+  }
+
+  .expenses-hub__total .units-hub__submit {
+    width: 100%;
+  }
+
+  .expenses-hub__list-heading h2 {
+    font-size: 1.05rem;
+  }
+
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .expenses-hub__pay-button {
+    transition: none;
+  }
+
+  .expenses-hub__pay-button:hover {
+    transform: none;
+  }
+
+}
+
+

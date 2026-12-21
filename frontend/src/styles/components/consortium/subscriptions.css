@@ -1,0 +1,478 @@
+/* =========================
+   SUBSCRIPTION HUB
+========================= */
+
+.subscription-hub__plan {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.subscription-hub__plan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.subscription-hub__plan-header > span:first-child {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-text-secondary);
+}
+
+.subscription-hub__plan h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+}
+
+/* PRECIO */
+
+.subscription-hub__price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subscription-hub__price strong {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.subscription-hub__price span {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+/* DETALLES DEL PLAN */
+
+.subscription-hub__details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.subscription-hub__details > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 18px;
+  border: 1px solid rgba(128, 128, 128, 0.18);
+  border-radius: 16px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+.subscription-hub__details svg {
+  color: var(--color-text-secondary);
+}
+
+.subscription-hub__details span {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.subscription-hub__details strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* VIGENCIA */
+
+.subscription-hub__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 14px 16px;
+  border-radius: 12px;
+
+  background: rgba(128, 128, 128, 0.08);
+  font-size: 0.88rem;
+}
+
+.subscription-hub__status svg {
+  flex-shrink: 0;
+}
+
+/* CONTRATACION */
+
+.subscription-hub__checkout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.subscription-hub__checkout small {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+/* HISTORIAL DE COBROS */
+
+.subscription-hub__payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.subscription-hub__payment small {
+  color: #16a34a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 640px) {
+  .subscription-hub__details {
+    grid-template-columns: 1fr;
+  }
+
+  .subscription-hub__plan {
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .subscription-hub__checkout {
+    align-items: stretch;
+  }
+
+  .subscription-hub__checkout button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .subscription-hub__checkout small {
+    text-align: center;
+  }
+}
+
+
+/* =========================
+   SUBSCRIPTION RENEWAL
+========================= */
+
+.subscription-hub__renewal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.subscription-hub__renewal h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.subscription-hub__renewal p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.subscription-hub__cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.subscription-hub__cancel-button:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.65);
+}
+
+.subscription-hub__cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.subscription-hub__confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: 16px;
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.subscription-hub__confirmation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .subscription-hub__confirmation-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .subscription-hub__cancel-button {
+    width: 100%;
+  }
+}
+
+
+/* =========================
+   SUBSCRIPTION VISUAL REFINEMENT
+========================= */
+
+.subscription-hub .subscription-hub__plan {
+  gap: 18px;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 20px;
+  background: #211d35;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.subscription-hub .subscription-hub__plan-header > span:first-child {
+  color: #b5adc9;
+  font-size: 0.75rem;
+  letter-spacing: 0.10em;
+}
+
+.subscription-hub .subscription-hub__plan h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.3;
+}
+
+.subscription-hub .subscription-hub__price {
+  margin-top: -6px;
+}
+
+.subscription-hub .subscription-hub__price strong {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  line-height: 1.2;
+}
+
+.subscription-hub .subscription-hub__price span {
+  color: #b5adc9;
+}
+
+.subscription-hub .subscription-hub__details > div {
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.subscription-hub .subscription-hub__details svg {
+  color: #b8a4ff;
+}
+
+.subscription-hub .subscription-hub__details span {
+  color: #b5adc9;
+}
+
+.subscription-hub .subscription-hub__renewal {
+  margin-top: 0;
+  padding-top: 20px;
+}
+
+/* SUBSCRIPTION CHECKOUT */
+
+.subscription-hub .subscription-hub__checkout {
+  gap: 12px;
+  align-items: stretch;
+}
+
+.subscription-hub .subscription-hub__checkout
+.consortium-hub__activation-button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: linear-gradient(135deg, #7950df, #6240bd);
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  box-shadow: 0 4px 16px rgba(98, 64, 189, 0.25);
+
+  transition: background 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.subscription-hub .subscription-hub__checkout
+.consortium-hub__activation-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8963ed, #7350d0);
+  box-shadow: 0 6px 20px rgba(98, 64, 189, 0.35);
+}
+
+.subscription-hub .subscription-hub__checkout
+.consortium-hub__activation-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.subscription-hub .subscription-hub__checkout small {
+  color: #b5adc9;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+/* SUBSCRIPTION STATUS BADGES */
+
+.subscription-hub__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.subscription-hub__badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.subscription-hub__badge--activa {
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+}
+
+.subscription-hub__badge--pendiente {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+}
+
+.subscription-hub__badge--vencida {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+.subscription-hub__badge--cancelada {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+}
+
+/* SUBSCRIPTION PAYMENT HISTORY */
+
+.subscription-hub .income-hub__list-header {
+  margin-top: 8px;
+  align-items: center;
+}
+
+.subscription-hub .income-hub__list-header h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.subscription-hub .income-hub__list-header p {
+  color: #b5adc9;
+  font-size: 0.85rem;
+}
+
+.subscription-hub .income-hub__count {
+  background: rgba(139, 92, 246, 0.12);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.20);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+}
+
+.subscription-hub .income-hub__movement {
+  padding: 18px;
+  gap: 14px;
+  background: #211d35;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.subscription-hub .income-hub__movement-icon {
+  background: rgba(34, 197, 94, 0.10);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.15);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.subscription-hub .income-hub__movement-info h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.subscription-hub .income-hub__movement-info span {
+  color: #b5adc9;
+  font-size: 0.8rem;
+}
+
+.subscription-hub .subscription-hub__payment strong {
+  color: #f5f3ff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.subscription-hub .subscription-hub__payment small {
+  background: rgba(34, 197, 94, 0.10);
+  color: #86efac;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.subscription-hub .income-hub__group {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.subscription-hub .income-hub__movements {
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}

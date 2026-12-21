@@ -1,0 +1,567 @@
+/* ========================================
+   INVITATIONS HUB — MINILOOP
+======================================== */
+
+.invitations-hub {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+  color: #ffffff;
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+.invitations-hub__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.invitations-hub__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+
+  padding: 0.7rem 1rem;
+
+  background: linear-gradient(
+    145deg,
+    #7955e8,
+    #5030b2
+  );
+
+  border: 1px solid rgba(190, 163, 255, 0.45);
+  border-radius: 13px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    0 4px 0 rgba(25, 12, 65, 0.5);
+
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.invitations-hub__back:hover {
+  color: #ffffff;
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.invitations-hub__brand {
+  color: #bda0ff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.invitations-hub__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.invitations-hub__header-icon {
+  display: grid;
+  place-items: center;
+
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #9068ff,
+    #5934c9
+  );
+
+  border: 1px solid rgba(220, 204, 255, 0.45);
+  border-radius: 17px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 4px 12px rgba(85, 42, 190, 0.25);
+
+  color: #ffffff;
+}
+
+.invitations-hub__header h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.invitations-hub__header p {
+  margin: 0.35rem 0 0;
+  color: #d0c4ed;
+  font-size: 0.9rem;
+}
+
+/* ========================================
+   MAIN CARD
+======================================== */
+
+.invitations-hub__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 2rem 1.5rem;
+
+  background:
+    radial-gradient(
+      ellipse at top,
+      rgba(133, 83, 235, 0.17),
+      transparent 65%
+    ),
+    linear-gradient(
+      145deg,
+      #34264f,
+      #251b3d
+    );
+
+  border: 1px solid rgba(185, 158, 255, 0.25);
+  border-radius: 22px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 5px 0 rgba(15, 8, 40, 0.25);
+
+  text-align: center;
+}
+
+.invitations-hub__hero-icon {
+  display: grid;
+  place-items: center;
+
+  width: 86px;
+  height: 86px;
+  margin-bottom: 1.25rem;
+
+  background: linear-gradient(
+    145deg,
+    #956dff,
+    #5b35c8
+  );
+
+  border: 1px solid rgba(220, 204, 255, 0.45);
+  border-radius: 25px;
+
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.15),
+    0 8px 24px rgba(107, 61, 220, 0.25);
+
+  color: #ffffff;
+}
+
+.invitations-hub__hero-icon--success {
+  background: linear-gradient(
+    145deg,
+    #4dbd79,
+    #25834e
+  );
+
+  border-color: rgba(157, 239, 184, 0.45);
+  box-shadow: 0 8px 24px rgba(40, 160, 88, 0.2);
+}
+
+.invitations-hub__eyebrow {
+  color: #c6a9ff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.invitations-hub__eyebrow--success {
+  color: #a1edb8;
+}
+
+.invitations-hub__main h2 {
+  margin: 0.65rem 0 0;
+  color: #ffffff;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 900;
+}
+
+.invitations-hub__main > p {
+  max-width: 420px;
+  margin: 0.65rem 0 1.5rem;
+
+  color: #cfc1eb;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* ========================================
+   PRIMARY BUTTON
+======================================== */
+
+.invitations-hub__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  width: 100%;
+  max-width: 320px;
+  min-height: 48px;
+  padding: 0.85rem 1.2rem;
+
+  background: linear-gradient(
+    145deg,
+    #8057ef,
+    #5834c5
+  );
+
+  border: 1px solid rgba(200, 174, 255, 0.45);
+  border-radius: 13px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 4px 0 #392080;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.invitations-hub__button:hover:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.invitations-hub__button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.invitations-hub__button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   INVITATION CODE
+======================================== */
+
+.invitations-hub__code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+
+  margin-bottom: 1.25rem;
+  padding: 1.4rem 1rem;
+
+  background: rgba(16, 10, 36, 0.6);
+  border: 1px dashed rgba(185, 158, 255, 0.45);
+  border-radius: 16px;
+}
+
+.invitations-hub__code > span {
+  color: #cfc1eb;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.invitations-hub__code strong {
+  max-width: 100%;
+
+  color: #ffffff;
+  font-family: ui-monospace, monospace;
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.invitations-hub__code small {
+  color: #d0c4ed;
+  font-size: 0.75rem;
+}
+
+.invitations-hub__copy-feedback {
+  color: #a1edb8;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.invitations-hub__copy-feedback:not(:empty) {
+  margin-top: 1rem;
+}
+
+/* ========================================
+   GUIDE
+======================================== */
+
+.invitations-hub__guide {
+  margin-top: 1.75rem;
+}
+
+.invitations-hub__guide > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  margin: 0 0 1rem;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.invitations-hub__guide > h2::before {
+  content: "";
+
+  width: 4px;
+  height: 19px;
+
+  background: #c4a5ff;
+  border-radius: 5px;
+}
+
+.invitations-hub__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.invitations-hub__step {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  min-width: 0;
+  padding: 1rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264f,
+    #281e40
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.22);
+  border-radius: 16px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 4px 0 rgba(15, 8, 40, 0.25);
+}
+
+.invitations-hub__step-icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #8057ef,
+    #5834c5
+  );
+
+  border: 1px solid rgba(200, 174, 255, 0.35);
+  border-radius: 13px;
+
+  color: #ffffff;
+}
+
+.invitations-hub__step h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.invitations-hub__step p {
+  margin: 0.35rem 0 0;
+  color: #cfc1eb;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   SECURITY NOTE
+======================================== */
+
+.invitations-hub__security {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  margin-top: 1.25rem;
+  padding: 0.85rem 1rem;
+
+  background: rgba(145, 102, 255, 0.08);
+  border: 1px solid rgba(185, 158, 255, 0.15);
+  border-radius: 12px;
+
+  color: #c4a5ff;
+}
+
+.invitations-hub__security svg {
+  flex-shrink: 0;
+}
+
+.invitations-hub__security p {
+  margin: 0;
+  color: #cfc1eb;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   ERROR
+======================================== */
+
+.invitations-hub__error {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+
+  background: rgba(235, 86, 110, 0.12);
+  border: 1px solid rgba(255, 130, 150, 0.25);
+  border-radius: 12px;
+
+  color: #ffb9c5;
+  font-size: 0.85rem;
+}
+
+/* ========================================
+   LOADING
+======================================== */
+
+.invitations-hub__spinner {
+  animation: invitations-spin 0.8s linear infinite;
+}
+
+@keyframes invitations-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+.invitations-hub__back:focus-visible,
+.invitations-hub__button:focus-visible {
+  outline: 2px solid #d5c2ff;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 700px) {
+  .invitations-hub__step {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .invitations-hub__nav {
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .invitations-hub__back {
+    padding: 0.65rem 0.7rem;
+    font-size: 0.75rem;
+  }
+
+  .invitations-hub__brand {
+    font-size: 0.65rem;
+  }
+
+  .invitations-hub__header {
+    gap: 0.75rem;
+  }
+
+  .invitations-hub__header-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .invitations-hub__header p {
+    font-size: 0.8rem;
+  }
+
+  .invitations-hub__main {
+    padding: 1.5rem 1rem;
+    border-radius: 18px;
+  }
+
+  .invitations-hub__hero-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+  }
+
+  .invitations-hub__steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .invitations-hub__step {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .invitations-hub__button {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitations-hub__back,
+  .invitations-hub__button {
+    transition: none;
+  }
+
+  .invitations-hub__back:hover,
+  .invitations-hub__button:hover:not(:disabled),
+  .invitations-hub__button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .invitations-hub__spinner {
+    animation: none;
+  }
+}
+
+
+

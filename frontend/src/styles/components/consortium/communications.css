@@ -1,0 +1,588 @@
+/* ========================================
+   COMMUNICATIONS HUB — MINILOOP
+======================================== */
+
+.communications-hub {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 0 1.5rem;
+  color: #ffffff;
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+.communications-hub__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.communications-hub__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+
+  padding: 0.7rem 1rem;
+
+  background: linear-gradient(
+    145deg,
+    #7955e8,
+    #5030b2
+  );
+
+  border: 1px solid rgba(190, 163, 255, 0.45);
+  border-radius: 13px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    0 4px 0 rgba(25, 12, 65, 0.5);
+
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.communications-hub__back:hover {
+  color: #ffffff;
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.communications-hub__brand {
+  color: #bda0ff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.communications-hub__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.communications-hub__header-icon {
+  display: grid;
+  place-items: center;
+
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #9068ff,
+    #5934c9
+  );
+
+  border: 1px solid rgba(220, 204, 255, 0.45);
+  border-radius: 17px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 4px 12px rgba(85, 42, 190, 0.25);
+
+  color: #ffffff;
+}
+
+.communications-hub__header h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.communications-hub__header p {
+  margin: 0.35rem 0 0;
+  color: #d0c4ed;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   LAYOUT
+======================================== */
+
+.communications-hub__layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.9fr)
+    minmax(0, 1.1fr);
+
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.communications-hub__layout--reader {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ========================================
+   COMPOSER
+======================================== */
+
+.communications-hub__composer {
+  min-width: 0;
+  padding: 1.4rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264f,
+    #251b3d
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.22);
+  border-radius: 20px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 5px 0 rgba(15, 8, 40, 0.3);
+}
+
+.communications-hub__section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.communications-hub__section-heading svg {
+  color: #c5a6ff;
+  flex-shrink: 0;
+}
+
+.communications-hub__section-heading h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.communications-hub__description {
+  margin: 0.6rem 0 1.2rem;
+  color: #d0c4ed;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FORM
+======================================== */
+
+.communications-hub__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.communications-hub__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.communications-hub__field label {
+  color: #e0d3fa;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.communications-hub__field input,
+.communications-hub__field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+
+  padding: 0.8rem 0.9rem;
+
+  background: #211632;
+  border: 1px solid rgba(185, 158, 255, 0.25);
+  border-radius: 12px;
+
+  box-shadow: none;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+
+  transition: border-color 0.2s ease;
+}
+
+.communications-hub__field input {
+  min-height: 46px;
+}
+
+.communications-hub__field textarea {
+  min-height: 135px;
+  resize: vertical;
+}
+
+.communications-hub__field input::placeholder,
+.communications-hub__field textarea::placeholder {
+  color: #b6a6d0;
+  opacity: 1;
+}
+
+.communications-hub__field input:focus,
+.communications-hub__field textarea:focus {
+  outline: none;
+  border-color: #ad8bff;
+  box-shadow: 0 0 0 3px rgba(173, 139, 255, 0.12);
+}
+
+.communications-hub__publish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+
+  width: 100%;
+  min-height: 46px;
+  padding: 0.8rem 1rem;
+
+  background: linear-gradient(
+    145deg,
+    #8057ef,
+    #5834c5
+  );
+
+  border: 1px solid rgba(200, 174, 255, 0.45);
+  border-radius: 12px;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.13),
+    0 4px 0 #392080;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.communications-hub__publish:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.communications-hub__publish:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   FEED
+======================================== */
+
+.communications-hub__feed {
+  min-width: 0;
+}
+
+.communications-hub__feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  margin-bottom: 0.9rem;
+  padding: 0.4rem 0;
+}
+
+.communications-hub__count {
+  display: grid;
+  place-items: center;
+
+  min-width: 29px;
+  height: 29px;
+  padding: 0 0.45rem;
+
+  background: rgba(145, 102, 255, 0.16);
+  border: 1px solid rgba(185, 158, 255, 0.25);
+  border-radius: 9px;
+
+  color: #d9c5ff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.communications-hub__list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* ========================================
+   COMMUNICATION CARDS
+======================================== */
+
+.communications-hub__card {
+  min-width: 0;
+  padding: 1.15rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264f,
+    #251b3d
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.2);
+  border-radius: 17px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 4px 0 rgba(15, 8, 40, 0.25);
+}
+
+.communications-hub__card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.communications-hub__card-icon {
+  display: grid;
+  place-items: center;
+
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #8057ef,
+    #5834c5
+  );
+
+  border: 1px solid rgba(200, 174, 255, 0.35);
+  border-radius: 12px;
+
+  color: #ffffff;
+}
+
+.communications-hub__card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.communications-hub__card-info h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.communications-hub__date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  margin-top: 0.35rem;
+
+  color: #c2b0e3;
+  font-size: 0.7rem;
+}
+
+.communications-hub__message {
+  margin: 0.9rem 0 0;
+  padding-top: 0.9rem;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  color: #e0d6f2;
+  font-size: 0.87rem;
+  line-height: 1.65;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.communications-hub__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 2rem 1.2rem;
+
+  background: rgba(50, 35, 78, 0.5);
+  border: 1px dashed rgba(185, 158, 255, 0.28);
+  border-radius: 18px;
+
+  text-align: center;
+}
+
+.communications-hub__empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 65px;
+  height: 65px;
+  margin-bottom: 1rem;
+
+  background: rgba(145, 102, 255, 0.14);
+  border: 1px solid rgba(185, 158, 255, 0.2);
+  border-radius: 20px;
+
+  color: #c5a6ff;
+}
+
+.communications-hub__empty h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.communications-hub__empty p {
+  max-width: 260px;
+  margin: 0.6rem 0 0;
+
+  color: #cfc1e9;
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+/* ========================================
+   FEEDBACK
+======================================== */
+
+.communications-hub__success,
+.communications-hub__error {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.communications-hub__success {
+  background: rgba(67, 190, 115, 0.13);
+  border: 1px solid rgba(111, 225, 154, 0.25);
+  color: #a5efbc;
+}
+
+.communications-hub__error {
+  background: rgba(235, 86, 110, 0.12);
+  border: 1px solid rgba(255, 130, 150, 0.25);
+  color: #ffb9c5;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+.communications-hub__back:focus-visible,
+.communications-hub__publish:focus-visible {
+  outline: 2px solid #d5c2ff;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 760px) {
+  .communications-hub__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .communications-hub__composer {
+    padding: 1.15rem;
+  }
+
+  .communications-hub__header {
+    margin-bottom: 1.25rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .communications-hub__nav {
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .communications-hub__back {
+    padding: 0.65rem 0.7rem;
+    font-size: 0.75rem;
+  }
+
+  .communications-hub__brand {
+    font-size: 0.65rem;
+  }
+
+  .communications-hub__header {
+    gap: 0.75rem;
+  }
+
+  .communications-hub__header-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .communications-hub__header p {
+    font-size: 0.8rem;
+  }
+
+  .communications-hub__composer,
+  .communications-hub__card {
+    padding: 1rem;
+  }
+
+  .communications-hub__field input,
+  .communications-hub__field textarea {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .communications-hub__back,
+  .communications-hub__publish,
+  .communications-hub__field input,
+  .communications-hub__field textarea {
+    transition: none;
+  }
+
+  .communications-hub__back:hover,
+  .communications-hub__publish:hover {
+    transform: none;
+  }
+}
+
+

@@ -1,0 +1,454 @@
+/* ========================================
+   LIQUIDATIONS HUB — MINILOOP
+======================================== */
+
+.liquidations-hub {
+  gap: 1.25rem;
+}
+
+.liquidations-hub .expenses-hub__header-icon {
+  background: linear-gradient(
+    145deg,
+    #a477dc,
+    #7145b4
+  );
+
+  border-color: rgba(210, 177, 255, 0.35);
+}
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.liquidations-hub__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.liquidations-hub__stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  min-width: 0;
+  padding: 1.25rem;
+
+  background: linear-gradient(
+    135deg,
+    #39294f,
+    #2a203e
+  );
+
+  border: 1px solid rgba(190, 160, 255, 0.22);
+  border-radius: 18px;
+
+  box-shadow: 0 4px 0 rgba(10, 5, 24, 0.2);
+}
+
+.liquidations-hub__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  background: linear-gradient(
+    145deg,
+    #ad7ce6,
+    #7548b7
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 13px;
+
+  color: #ffffff;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    0 3px 0 rgba(17, 8, 35, 0.25);
+}
+
+.liquidations-hub__stat > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  min-width: 0;
+}
+
+.liquidations-hub__stat span {
+  color: #cfc0e9;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.liquidations-hub__stat strong {
+  color: #ffffff;
+  font-size: clamp(1.1rem, 2.2vw, 1.7rem);
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   SECTION HEADING
+======================================== */
+
+.liquidations-hub__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  padding-top: 0.4rem;
+}
+
+.liquidations-hub__section-heading h2 {
+  position: relative;
+
+  margin: 0;
+  padding-left: 0.85rem;
+
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.liquidations-hub__section-heading h2::before {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+
+  width: 4px;
+
+  background: #c9a8ff;
+  border-radius: 8px;
+}
+
+.liquidations-hub__section-heading > span {
+  color: #cfc0e9;
+  font-size: 0.8rem;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   LIQUIDATIONS LIST
+======================================== */
+
+.liquidations-hub__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.liquidations-hub__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+
+  min-width: 0;
+  padding: 1.25rem;
+
+  background: linear-gradient(
+    135deg,
+    #38294f,
+    #2b203e
+  );
+
+  border: 1px solid rgba(190, 160, 255, 0.23);
+  border-radius: 18px;
+
+  box-shadow: 0 4px 0 rgba(10, 5, 24, 0.25);
+
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.liquidations-hub__card:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(201, 168, 255, 0.55);
+
+  box-shadow: 0 7px 15px rgba(10, 5, 24, 0.25);
+}
+
+.liquidations-hub__card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  flex-wrap: wrap;
+}
+
+.liquidations-hub__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  min-width: 0;
+}
+
+.liquidations-hub__identity > div:last-child {
+  min-width: 0;
+}
+
+.liquidations-hub__identity h3 {
+  margin: 0 0 0.4rem;
+
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+}
+
+.liquidations-hub__identity span {
+  color: #cfc0e9;
+  font-size: 0.75rem;
+}
+
+.liquidations-hub__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+
+  padding: 0.4rem 0.65rem;
+
+  background: rgba(74, 190, 120, 0.12);
+
+  border: 1px solid rgba(119, 220, 157, 0.25);
+  border-radius: 20px;
+
+  color: #a6edbc;
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   CARD FOOTER
+======================================== */
+
+.liquidations-hub__card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+
+  flex-wrap: wrap;
+
+  margin-top: auto;
+  padding-top: 1rem;
+
+  border-top: 1px solid rgba(190, 160, 255, 0.17);
+}
+
+.liquidations-hub__amount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  min-width: 0;
+}
+
+.liquidations-hub__amount span {
+  color: #cfc0e9;
+  font-size: 0.75rem;
+}
+
+.liquidations-hub__amount strong {
+  color: #ffffff;
+  font-size: 1.3rem;
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.liquidations-hub__detail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+
+  min-height: 42px;
+  padding: 0.65rem 0.9rem;
+
+  background: linear-gradient(
+    145deg,
+    #9566d2,
+    #7145b4
+  );
+
+  border: 1px solid rgba(210, 177, 255, 0.3);
+  border-radius: 10px;
+
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+
+  box-shadow: 0 3px 0 #492a78;
+
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.liquidations-hub__detail:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.liquidations-hub__detail:focus-visible {
+  outline: 2px solid #d7baff;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   EMPTY AND ERROR STATES
+======================================== */
+
+.liquidations-hub__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+
+  padding: 2.5rem 1.5rem;
+
+  background: #302247;
+
+  border: 1px dashed rgba(190, 160, 255, 0.3);
+  border-radius: 18px;
+
+  text-align: center;
+}
+
+.liquidations-hub__empty h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+.liquidations-hub__empty p {
+  margin: 0;
+
+  color: #cfc0e9;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.liquidations-hub__error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 1rem;
+
+  background: rgba(220, 70, 90, 0.12);
+
+  border: 1px solid rgba(255, 140, 150, 0.3);
+  border-radius: 12px;
+
+  color: #ffb7c0;
+  font-size: 0.85rem;
+}
+
+.liquidations-hub__error svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 850px) {
+
+  .liquidations-hub__list {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .liquidations-hub {
+    gap: 1rem;
+  }
+
+  .liquidations-hub__stats {
+    gap: 0.75rem;
+  }
+
+  .liquidations-hub__stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+
+    padding: 1rem;
+  }
+
+  .liquidations-hub__stat strong {
+    font-size: 1.15rem;
+  }
+
+  .liquidations-hub__card {
+    padding: 1rem;
+  }
+
+  .liquidations-hub__identity h3 {
+    font-size: 0.95rem;
+  }
+
+  .liquidations-hub__amount strong {
+    font-size: 1.2rem;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .liquidations-hub__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .liquidations-hub__detail {
+    width: 100%;
+  }
+
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .liquidations-hub__card,
+  .liquidations-hub__detail {
+    transition: none;
+  }
+
+  .liquidations-hub__card:hover,
+  .liquidations-hub__detail:hover {
+    transform: none;
+  }
+
+}
+

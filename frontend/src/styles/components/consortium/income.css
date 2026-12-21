@@ -1,0 +1,466 @@
+/* ========================================
+   INCOME HUB — MINILOOP
+======================================== */
+
+.income-hub {
+  gap: 1.15rem;
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.income-hub .income-hub__header-icon {
+  background: linear-gradient(
+    145deg,
+    #49b779,
+    #247b4d
+  );
+
+  border-color: rgba(150, 235, 178, 0.35);
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 4px 12px rgba(30, 140, 80, 0.2);
+}
+
+/* ========================================
+   TOTAL BALANCE
+======================================== */
+
+.income-hub__balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+
+  padding: 1.5rem;
+
+  background: linear-gradient(
+    120deg,
+    #2b5042,
+    #1b332e
+  );
+
+  border: 1px solid rgba(102, 214, 146, 0.3);
+  border-radius: 21px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 5px 0 rgba(12, 30, 25, 0.25);
+}
+
+.income-hub__balance-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  min-width: 0;
+}
+
+.income-hub__balance-content > span {
+  color: #a8e9bc;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.income-hub__balance-content > strong {
+  color: #ffffff;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+
+  overflow-wrap: anywhere;
+}
+
+.income-hub__balance-content > small {
+  color: #b3d8c2;
+  font-size: 0.78rem;
+}
+
+.income-hub__balance-icon {
+  display: grid;
+  place-items: center;
+
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #3d7756,
+    #2b503e
+  );
+
+  border: 1px solid rgba(150, 235, 178, 0.25);
+  border-radius: 21px;
+
+  color: #a8e9bc;
+}
+
+/* ========================================
+   HISTORY HEADER
+======================================== */
+
+.income-hub__list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+
+  margin-top: 0.25rem;
+}
+
+.income-hub__list-header h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.income-hub__list-header p {
+  margin: 0.35rem 0 0;
+  color: #cfc1eb;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.income-hub__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+
+  padding: 0.5rem 0.75rem;
+
+  background: rgba(176, 135, 255, 0.1);
+  border: 1px solid rgba(185, 158, 255, 0.2);
+  border-radius: 10px;
+
+  color: #d4baff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ========================================
+   MOVEMENT GROUPS
+======================================== */
+
+.income-hub__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.income-hub__group {
+  min-width: 0;
+
+  background: linear-gradient(
+    145deg,
+    #34264e,
+    #261c3e
+  );
+
+  border: 1px solid rgba(185, 158, 255, 0.23);
+  border-radius: 18px;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 4px 0 rgba(15, 8, 40, 0.25);
+
+  overflow: hidden;
+}
+
+.income-hub__date {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  padding: 0.85rem 1.15rem;
+
+  background: rgba(185, 158, 255, 0.055);
+  border-bottom: 1px solid rgba(185, 158, 255, 0.13);
+
+  color: #cbb6f2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.income-hub__movements {
+  padding: 0 1.15rem;
+}
+
+.income-hub__movement {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  min-width: 0;
+  padding: 1rem 0;
+}
+
+.income-hub__movement + .income-hub__movement {
+  border-top: 1px solid rgba(185, 158, 255, 0.12);
+}
+
+/* ========================================
+   MOVEMENT ICONS
+======================================== */
+
+.income-hub__movement-icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    #3d7455,
+    #294c3b
+  );
+
+  border: 1px solid rgba(150, 235, 178, 0.23);
+  border-radius: 13px;
+
+  color: #a8e9bc;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 3px 0 rgba(15, 30, 23, 0.25);
+}
+
+/* ========================================
+   MOVEMENT INFORMATION
+======================================== */
+
+.income-hub__movement-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  flex: 1;
+  min-width: 0;
+}
+
+.income-hub__movement-info h3 {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.income-hub__movement-info > span {
+  color: #c7b9e4;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.income-hub__amount {
+  flex-shrink: 0;
+
+  color: #9be9b5;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ========================================
+   COLLECTIVE DISTRIBUTION
+======================================== */
+
+.income-hub__category {
+  padding-bottom: 1rem;
+}
+
+.income-hub__category + .income-hub__category {
+  border-top: 1px solid rgba(185, 158, 255, 0.12);
+}
+
+.income-hub__distribution {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  margin-left: 60px;
+}
+
+.income-hub__distribution-track {
+  flex: 1;
+  height: 7px;
+
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+
+  overflow: hidden;
+}
+
+.income-hub__distribution-track > div {
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    #299c62,
+    #82e6a5
+  );
+
+  border-radius: 20px;
+
+  transition: width 0.4s ease;
+}
+
+.income-hub__distribution > span {
+  min-width: 42px;
+
+  color: #9be9b5;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.income-hub__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 2rem 1rem;
+
+  text-align: center;
+}
+
+.income-hub__empty h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.income-hub__empty p {
+  margin: 0;
+  color: #cfc1eb;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 600px) {
+
+  .income-hub__balance {
+    padding: 1.15rem;
+    gap: 0.8rem;
+    border-radius: 18px;
+  }
+
+  .income-hub__balance-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+  }
+
+  .income-hub__balance-icon svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .income-hub__balance-content > span {
+    font-size: 0.75rem;
+  }
+
+  .income-hub__balance-content > strong {
+    font-size: 1.85rem;
+  }
+
+  .income-hub__balance-content > small {
+    font-size: 0.7rem;
+  }
+
+  .income-hub__list-header h2 {
+    font-size: 1.05rem;
+  }
+
+  .income-hub__list-header p {
+    font-size: 0.75rem;
+  }
+
+  .income-hub__date {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.65rem;
+  }
+
+  .income-hub__movements {
+    padding: 0 0.9rem;
+  }
+
+  .income-hub__movement {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.35rem;
+
+    padding: 0.9rem 0;
+  }
+
+  .income-hub__movement-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .income-hub__movement-info h3 {
+    font-size: 0.85rem;
+  }
+
+  .income-hub__movement-info > span {
+    font-size: 0.7rem;
+  }
+
+  .income-hub__amount {
+    grid-column: 2;
+    text-align: left;
+    font-size: 1rem;
+  }
+
+  .income-hub__distribution {
+    margin-left: 52px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .income-hub__balance-content > strong {
+    font-size: 1.5rem;
+  }
+
+  .income-hub__balance-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .income-hub__distribution-track > div {
+    transition: none;
+  }
+
+}
+
+

@@ -1,0 +1,322 @@
+/* =========================
+   CONSORTIUM LIST - PREMIUM
+========================= */
+
+.consortium-list-page {
+  width: 100%;
+  max-width: 960px;
+
+  margin: 0 auto;
+  padding: 0 0 1.5rem;
+
+  color: #ffffff;
+}
+
+
+/* =========================
+   BACK LINK
+========================= */
+
+.consortium-list-page .back-link {
+  width: fit-content;
+  min-height: 42px;
+
+  margin-bottom: 1.25rem;
+  padding: 0.65rem 1rem;
+
+  border: 1px solid rgba(190, 166, 255, 0.45);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #7956eb,
+    #5030bb
+  );
+
+  color: #ffffff;
+
+  font-size: 0.85rem;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 4px 0 rgba(30, 13, 80, 0.5);
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.consortium-list-page .page-header {
+  margin-bottom: 1.5rem;
+}
+
+.consortium-list-page .page-header h1 {
+  margin-bottom: 0.35rem;
+
+  color: #ffffff;
+
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  line-height: 1.15;
+}
+
+.consortium-list-page .page-header p {
+  color: #c9c0e7;
+
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+
+/* =========================
+   TOP ACTIONS
+========================= */
+
+.consortium-list-page .consortium-create {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+
+  gap: 0.75rem;
+
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.consortium-list-page .consortium-create .ui-button {
+  width: auto;
+  min-height: 46px;
+
+  padding: 0.75rem 1.15rem;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.consortium-list-page .consortium-create .ui-button:first-child {
+  background: rgba(139, 108, 246, 0.14);
+
+  border-color: rgba(179, 153, 255, 0.4);
+
+  color: #eee7ff;
+
+  box-shadow: 0 4px 0 rgba(12, 5, 40, 0.25);
+}
+
+.consortium-list-page .consortium-create .ui-button:last-child {
+  background: linear-gradient(
+    145deg,
+    #359b50,
+    #207a36
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 4px 0 #145326;
+}
+
+
+/* =========================
+   GRID
+========================= */
+
+.consortium-list-page .consortium-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 1rem;
+}
+
+
+/* =========================
+   PREMIUM CARD
+========================= */
+
+.consortium-list-page .consortium-card {
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
+  min-width: 0;
+
+  gap: 1.25rem;
+  padding: 1.25rem;
+
+  border: 1px solid rgba(183, 160, 255, 0.22);
+  border-radius: 22px;
+
+  background: linear-gradient(
+    145deg,
+    #30234f,
+    #211637
+  );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(8, 3, 30, 0.2);
+}
+
+.consortium-list-page .consortium-card:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(102, 201, 111, 0.45);
+
+  box-shadow: 0 12px 25px rgba(8, 3, 30, 0.3);
+}
+
+
+/* =========================
+   CARD IDENTITY
+========================= */
+
+.consortium-list-page .consortium-card__identity {
+  display: flex;
+  align-items: center;
+
+  gap: 1rem;
+}
+
+.consortium-list-page .consortium-card__icon {
+  flex-shrink: 0;
+
+  width: 105px;
+  height: 105px;
+
+  border-radius: 18px;
+
+  background: radial-gradient(
+    circle,
+    rgba(102, 201, 111, 0.2),
+    transparent 75%
+  );
+}
+
+.consortium-list-page .consortium-card__image {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.consortium-list-page .consortium-card__content {
+  flex: 1;
+  min-width: 0;
+
+  gap: 0.5rem;
+}
+
+.consortium-list-page .consortium-card__content h3 {
+  color: #ffffff;
+
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.consortium-list-page .consortium-card__address {
+  color: #c9c0e7;
+
+  font-size: 0.85rem;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   ACCESS BUTTON
+========================= */
+
+.consortium-list-page .consortium-card .ui-button {
+  width: 100%;
+  min-height: 46px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #359b50,
+    #207a36
+  );
+
+  color: #ffffff;
+
+  font-size: 0.9rem;
+  font-weight: 800;
+
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 4px 0 #145326;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 720px) {
+
+  .consortium-list-page {
+    padding-bottom: 1rem;
+  }
+
+  .consortium-list-page .consortium-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .consortium-list-page .consortium-create {
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .consortium-list-page .consortium-create .ui-button {
+    flex: 1 1 140px;
+
+    padding: 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .consortium-list-page .consortium-card {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .consortium-list-page .consortium-card__icon {
+    width: 85px;
+    height: 85px;
+  }
+
+  .consortium-list-page .consortium-card__content h3 {
+    font-size: 1rem;
+  }
+}
+
+
+/* =========================
+   ACCESSIBILITY
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .consortium-list-page .consortium-card,
+  .consortium-list-page .consortium-card__image {
+    transition: none;
+  }
+
+  .consortium-list-page .consortium-card:hover,
+  .consortium-list-page .consortium-card:hover
+  .consortium-card__image {
+    transform: none;
+  }
+}

@@ -1,0 +1,816 @@
+/* ========================================
+   LIQUIDATION DETAIL HUB — MINILOOP
+======================================== */
+
+.liquidation-detail-hub {
+  gap: 1.25rem;
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.liquidation-detail-hub__header {
+  flex-wrap: wrap;
+}
+
+.liquidation-detail-hub__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.liquidation-detail-hub__eyebrow {
+  display: block;
+
+  margin-bottom: 0.4rem;
+
+  color: #c9a8ff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.liquidation-detail-hub__header-status {
+  margin-left: auto;
+}
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.liquidation-detail-hub__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.liquidation-detail-hub__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  min-width: 0;
+  padding: 1.2rem;
+
+  background: linear-gradient(
+    145deg,
+    #39294f,
+    #2a203e
+  );
+
+  border: 1px solid rgba(190, 160, 255, 0.23);
+  border-radius: 18px;
+
+  box-shadow: 0 4px 0 rgba(10, 5, 24, 0.25);
+}
+
+.liquidation-detail-hub__stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  background: linear-gradient(
+    145deg,
+    #ad7ce6,
+    #7548b7
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  border-radius: 12px;
+
+  color: #ffffff;
+
+  box-shadow: 0 3px 0 rgba(10, 5, 24, 0.2);
+}
+
+.liquidation-detail-hub__stat > span {
+  color: #d6c8ec;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.liquidation-detail-hub__stat > strong {
+  margin-top: auto;
+
+  color: #ffffff;
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-weight: 900;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* PAID */
+
+.liquidation-detail-hub__stat--paid {
+  background: linear-gradient(
+    145deg,
+    #24473c,
+    #1c352f
+  );
+
+  border-color: rgba(105, 215, 150, 0.25);
+}
+
+.liquidation-detail-hub__stat--paid
+.liquidation-detail-hub__stat-icon {
+  background: linear-gradient(
+    145deg,
+    #66c98b,
+    #298451
+  );
+}
+
+.liquidation-detail-hub__stat--paid > strong {
+  color: #a0efba;
+}
+
+.liquidation-detail-hub__stat--paid > span {
+  color: #c0e6d0;
+}
+
+/* PENDING */
+
+.liquidation-detail-hub__stat--pending {
+  background: linear-gradient(
+    145deg,
+    #49364a,
+    #35273c
+  );
+
+  border-color: rgba(255, 194, 120, 0.25);
+}
+
+.liquidation-detail-hub__stat--pending
+.liquidation-detail-hub__stat-icon {
+  background: linear-gradient(
+    145deg,
+    #d8a45e,
+    #a46a36
+  );
+}
+
+.liquidation-detail-hub__stat--pending > strong {
+  color: #ffd18b;
+}
+
+/* ========================================
+   EXPENSES PANEL
+======================================== */
+
+.liquidation-detail-hub__expenses {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  min-width: 0;
+  padding: 1.4rem;
+
+  background: linear-gradient(
+    145deg,
+    #34264a,
+    #291e3b
+  );
+
+  border: 1px solid rgba(190, 160, 255, 0.23);
+  border-radius: 20px;
+
+  box-shadow: 0 4px 0 rgba(10, 5, 24, 0.25);
+}
+
+.liquidation-detail-hub__expenses-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  flex-wrap: wrap;
+}
+
+.liquidation-detail-hub__expenses-heading h2 {
+  margin: 0 0 0.45rem;
+
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.liquidation-detail-hub__expenses-heading p {
+  margin: 0;
+
+  color: #cfc0e9;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.liquidation-detail-hub__count {
+  padding: 0.45rem 0.75rem;
+
+  background: rgba(160, 115, 230, 0.12);
+
+  border: 1px solid rgba(190, 160, 255, 0.2);
+  border-radius: 20px;
+
+  color: #d8c2ff;
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   EXPENSE LIST
+======================================== */
+
+.liquidation-detail-hub__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.liquidation-detail-hub__expense {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(150px, auto);
+
+  align-items: center;
+  gap: 1rem;
+
+  padding: 1rem 0.25rem;
+
+  border-top: 1px solid rgba(190, 160, 255, 0.15);
+}
+
+.liquidation-detail-hub__unit {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+
+  min-width: 0;
+}
+
+.liquidation-detail-hub__unit > div:last-child {
+  min-width: 0;
+}
+
+.liquidation-detail-hub__unit span,
+.liquidation-detail-hub__amount > span {
+  color: #cfc0e9;
+  font-size: 0.72rem;
+}
+
+.liquidation-detail-hub__unit h3 {
+  margin: 0.35rem 0 0;
+
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+}
+
+.liquidation-detail-hub__amount {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  min-width: 0;
+}
+
+.liquidation-detail-hub__amount strong {
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.liquidation-detail-hub__expense-status {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ========================================
+   STATUS BADGES
+======================================== */
+
+.liquidation-detail-hub__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+
+  padding: 0.45rem 0.7rem;
+
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.liquidation-detail-hub__badge--paid {
+  background: rgba(74, 190, 120, 0.12);
+  border-color: rgba(119, 220, 157, 0.25);
+
+  color: #a6edbc;
+}
+
+.liquidation-detail-hub__badge--pending {
+  background: rgba(245, 175, 75, 0.12);
+  border-color: rgba(255, 194, 120, 0.25);
+
+  color: #ffd18b;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1000px) {
+
+  .liquidation-detail-hub__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .liquidation-detail-hub__stat > strong {
+    font-size: 1.4rem;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .liquidation-detail-hub {
+    gap: 1rem;
+  }
+
+  .liquidation-detail-hub__stats {
+    gap: 0.75rem;
+  }
+
+  .liquidation-detail-hub__stat {
+    padding: 1rem;
+    gap: 0.65rem;
+  }
+
+  .liquidation-detail-hub__stat > strong {
+    font-size: 1.05rem;
+  }
+
+  .liquidation-detail-hub__stat > span {
+    font-size: 0.72rem;
+  }
+
+  .liquidation-detail-hub__header-status {
+    margin-left: 0;
+  }
+
+  .liquidation-detail-hub__expenses {
+    padding: 1rem;
+  }
+
+  .liquidation-detail-hub__expense {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+
+    padding: 1rem 0;
+  }
+
+  .liquidation-detail-hub__expense-status {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  .liquidation-detail-hub__amount {
+    text-align: right;
+  }
+
+  .liquidation-detail-hub__amount strong {
+    font-size: 0.95rem;
+  }
+
+  .liquidation-detail-hub__unit {
+    gap: 0.6rem;
+  }
+
+  .liquidation-detail-hub__unit
+  .liquidations-hub__icon {
+    width: 36px;
+    height: 36px;
+  }
+
+}
+
+@media (max-width: 340px) {
+
+  .liquidation-detail-hub__stats {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* ========================================
+   MOVEMENT CREATE HUB — MINILOOP
+   REUSABLE INCOME AND EXPENSE FORM
+======================================== */
+
+.movement-create-hub {
+  --movement-accent: #a0efba;
+  --movement-muted: #c0e6d0;
+  --movement-surface: #203d34;
+  --movement-border: rgba(105, 215, 150, 0.25);
+  --movement-gradient: linear-gradient(
+    145deg,
+    #59bd7d,
+    #27834e
+  );
+
+  gap: 1.25rem;
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.movement-create-hub__header-icon {
+  background: var(--movement-gradient);
+  color: #ffffff;
+}
+
+.movement-create-hub__eyebrow {
+  display: block;
+  margin-bottom: 0.4rem;
+
+  color: var(--movement-accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+/* ========================================
+   FORM PANEL
+======================================== */
+
+.movement-create-hub__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+
+  width: 100%;
+  min-width: 0;
+  padding: 1.75rem;
+
+  background: linear-gradient(
+    145deg,
+    #35274b,
+    #291e3c
+  );
+
+  border: 1px solid rgba(190, 160, 255, 0.23);
+  border-radius: 22px;
+
+  box-shadow: 0 5px 0 rgba(10, 5, 24, 0.25);
+}
+
+.movement-create-hub__form-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  padding-bottom: 1.25rem;
+
+  border-bottom: 1px solid rgba(190, 160, 255, 0.15);
+}
+
+.movement-create-hub__form-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+
+  background: var(--movement-surface);
+
+  border: 1px solid var(--movement-border);
+  border-radius: 13px;
+
+  color: var(--movement-accent);
+}
+
+.movement-create-hub__form-heading h2 {
+  margin: 0 0 0.4rem;
+
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.movement-create-hub__form-heading p {
+  margin: 0;
+
+  color: #cfc0e9;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   FORM FIELDS
+======================================== */
+
+.movement-create-hub__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+
+  min-width: 0;
+}
+
+.movement-create-hub__field label {
+  color: #f1eaff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.movement-create-hub__field input {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+
+  background: #211831;
+
+  border: 1px solid rgba(190, 160, 255, 0.28);
+  border-radius: 12px;
+
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+
+  outline: none;
+  color-scheme: dark;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.movement-create-hub__field input::placeholder {
+  color: #ad9cc8;
+  opacity: 1;
+}
+
+.movement-create-hub__field input:focus {
+  border-color: #b394ff;
+
+  box-shadow:
+    0 0 0 3px rgba(166, 122, 255, 0.12);
+}
+
+.movement-create-hub__field input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.movement-create-hub__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+/* ========================================
+   MONEY INPUT
+======================================== */
+
+.movement-create-hub__money-input {
+  position: relative;
+  min-width: 0;
+}
+
+.movement-create-hub__money-input > span {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+
+  transform: translateY(-50%);
+
+  color: var(--movement-accent);
+  font-size: 1rem;
+  font-weight: 800;
+
+  pointer-events: none;
+}
+
+.movement-create-hub__money-input input {
+  padding-left: 2.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   FINANCIAL IMPACT
+======================================== */
+
+.movement-create-hub__impact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+
+  padding: 1.1rem;
+
+  background: var(--movement-surface);
+
+  border: 1px solid var(--movement-border);
+  border-radius: 14px;
+
+  color: var(--movement-accent);
+}
+
+.movement-create-hub__impact > svg {
+  flex-shrink: 0;
+}
+
+.movement-create-hub__impact strong {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.movement-create-hub__impact p {
+  margin: 0.45rem 0 0;
+
+  color: var(--movement-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* ========================================
+   ACTIONS
+======================================== */
+
+.movement-create-hub__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+
+  padding-top: 0.4rem;
+}
+
+.movement-create-hub__cancel,
+.movement-create-hub__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+
+  min-height: 48px;
+  padding: 0.85rem 1.3rem;
+
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+
+.movement-create-hub__cancel {
+  background: #443357;
+  color: #e1d4f5;
+}
+
+.movement-create-hub__submit {
+  background: var(--movement-gradient);
+  color: #ffffff;
+
+  box-shadow: 0 4px 0 rgba(10, 5, 24, 0.3);
+}
+
+.movement-create-hub__cancel:hover:not(:disabled),
+.movement-create-hub__submit:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.movement-create-hub__cancel:active:not(:disabled),
+.movement-create-hub__submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.movement-create-hub__cancel:focus-visible,
+.movement-create-hub__submit:focus-visible {
+  outline: 2px solid #c5a6ff;
+  outline-offset: 4px;
+}
+
+.movement-create-hub__cancel:disabled,
+.movement-create-hub__submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   ERROR
+======================================== */
+
+.movement-create-hub__error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  padding: 1rem;
+
+  background: rgba(220, 75, 90, 0.12);
+
+  border: 1px solid rgba(255, 125, 140, 0.3);
+  border-radius: 12px;
+
+  color: #ffb8c2;
+  font-size: 0.85rem;
+}
+
+.movement-create-hub__error svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 600px) {
+
+  .movement-create-hub {
+    gap: 1rem;
+  }
+
+  .movement-create-hub__form {
+    padding: 1.15rem;
+    gap: 1.2rem;
+  }
+
+  .movement-create-hub__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .movement-create-hub__actions {
+    flex-direction: column-reverse;
+  }
+
+  .movement-create-hub__cancel,
+  .movement-create-hub__submit {
+    width: 100%;
+  }
+
+  .movement-create-hub__field input {
+    font-size: 16px;
+  }
+
+  .movement-create-hub__form-heading h2 {
+    font-size: 1.05rem;
+  }
+
+  .movement-create-hub__impact {
+    padding: 0.9rem;
+  }
+
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .movement-create-hub__field input,
+  .movement-create-hub__cancel,
+  .movement-create-hub__submit {
+    transition: none;
+  }
+
+  .movement-create-hub__cancel:hover,
+  .movement-create-hub__submit:hover,
+  .movement-create-hub__cancel:active,
+  .movement-create-hub__submit:active {
+    transform: none;
+  }
+
+}
+
+
