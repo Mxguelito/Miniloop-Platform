@@ -449,13 +449,12 @@ function ConsorciosLandingPage() {
           <span className="cl-eyebrow">PLANES Y PRECIOS</span>
 
           <h2>
-            Una inversión
-            <span> en tu comunidad.</span>
+            Una comunidad conectada.
+            <span> Una sola inversión.</span>
           </h2>
 
           <p>
-            Todas las funcionalidades, una sola suscripción mensual.
-            Elegí la capacidad que necesita tu comunidad.
+            Elegí tu capacidad. Accedé a todas las herramientas de MiniLoop.
           </p>
         </div>
 
@@ -495,15 +494,10 @@ function ConsorciosLandingPage() {
                   </div>
                 )}
 
-                <div className="cl-plan__icon">
-                  <Icon size={28} />
+                <div className="cl-plan__identity">
+                  <div className="cl-plan__icon"><Icon size={24} /></div>
+                  <div><h3>{plan.name}</h3><p className="cl-plan__description">{plan.description}</p></div>
                 </div>
-
-                <h3>{plan.name}</h3>
-
-                <p className="cl-plan__description">
-                  {plan.description}
-                </p>
 
                 <div className="cl-plan__price">
                   <strong>${formatPrice(plan.price)}</strong>
@@ -511,31 +505,16 @@ function ConsorciosLandingPage() {
                 </div>
 
                 <div className="cl-plan__capacity">
-                  <Building2 size={20} />
-
-                  <div>
-                    <strong>Hasta {plan.units} unidades</strong>
-                    <small>Por consorcio</small>
-                  </div>
+                  <Building2 size={19} />
+                  <strong>Hasta {plan.units} unidades</strong>
                 </div>
-
-                <div className="cl-plan__divider" />
-
-                <ul className="cl-plan__features">
-                  {planFeatures.map((feature) => (
-                    <li key={feature}>
-                      <Check size={17} />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
 
                 <div className="cl-plan__unit-price">
                   <strong>
                     ${formatPrice(plan.price / plan.units)}
                   </strong>
                   <small>
-                    Por unidad al mes, con capacidad completa
+                    por unidad / mes a capacidad completa
                   </small>
                 </div>
 
@@ -560,22 +539,19 @@ function ConsorciosLandingPage() {
           })}
         </div>
 
-        <div className="cl-pricing__trust">
-          <span>
-            <Check size={17} />
-            Una suscripción por consorcio
-          </span>
-
-          <span>
-            <Check size={17} />
-            Todas las funciones incluidas
-          </span>
-
-          <span>
-            <Check size={17} />
-            Sin cobros individuales por propietario
-          </span>
-        </div>
+        {plans.length > 0 && (
+          <div className="cl-pricing__included">
+            <div className="cl-pricing__included-title">
+              <ShieldCheck size={22} />
+              <div><h3>Todo incluido. En cada plan.</h3><p>Una suscripción por consorcio, sin cobros individuales por propietario.</p></div>
+            </div>
+            <ul className="cl-plan__features">
+              {planFeatures.map((feature) => (
+                <li key={feature}><Check size={16} /><span>{feature}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* FAQ */}
