@@ -14,7 +14,7 @@ import { obtenerRutaConPlan } from "../utils/plan";
 import FormField from "../components/ui/FormField";
 import Card from "../components/ui/Card";
 import PageContainer from "../components/ui/PageContainer";
-import BrandHeader from "../components/ui/BrandHeader";
+import MarketingBrand from "../components/branding/MarketingBrand";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -97,7 +97,7 @@ function LoginPage() {
   // =========================
 
   return (
-    <PageContainer>
+    <PageContainer className="auth-shell">
       <section className="auth-page">
 
         <div className="auth-back">
@@ -115,7 +115,7 @@ function LoginPage() {
           </Link>
         </div>
 
-        <BrandHeader />
+        <div className="auth-brand"><MarketingBrand /></div>
 
         <Card className="auth-card">
 
@@ -161,7 +161,7 @@ function LoginPage() {
             />
 
             {error && (
-              <div className="error-message">
+              <div className="error-message" role="alert">
                 {error}
               </div>
             )}

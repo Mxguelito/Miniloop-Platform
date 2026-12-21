@@ -12,7 +12,7 @@ import { obtenerRutaConPlan } from "../utils/plan";
 
 import Card from "../components/ui/Card";
 import PageContainer from "../components/ui/PageContainer";
-import BrandHeader from "../components/ui/BrandHeader";
+import MarketingBrand from "../components/branding/MarketingBrand";
 import FormField from "../components/ui/FormField";
 
 function RegisterPage() {
@@ -85,7 +85,7 @@ function RegisterPage() {
   // =========================
 
   return (
-    <PageContainer>
+    <PageContainer className="auth-shell">
       <section className="auth-page auth-page--register">
 
         <div className="auth-back">
@@ -103,7 +103,7 @@ function RegisterPage() {
           </Link>
         </div>
 
-        <BrandHeader />
+        <div className="auth-brand"><MarketingBrand /></div>
 
         <Card className="auth-card">
 
@@ -160,7 +160,7 @@ function RegisterPage() {
                 />
 
                 {error && (
-                  <div className="error-message">
+                  <div className="error-message" role="alert">
                     {error}
                   </div>
                 )}
