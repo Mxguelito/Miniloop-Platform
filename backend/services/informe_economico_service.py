@@ -18,7 +18,7 @@ from reportlab.platypus import (
 )
 
 from sqlalchemy.orm import Session
-from xml.sax.saxutils import escape
+from html import escape
 
 from models.usuario import Usuario
 from models.consorcio import Consorcio
@@ -273,7 +273,7 @@ class InformeEconomicoService:
 
         contenido.append(
             Paragraph(
-                f"<b>Consorcio:</b> {escape(nombre)}",
+                f"<b>Consorcio:</b> {escape(nombre, quote=False)}",
                 estilos["Normal"]
             )
         )
@@ -441,7 +441,7 @@ class InformeEconomicoService:
 
                 datos_gastos.append([
                     Paragraph(
-                        escape(gasto.concepto),
+                       escape(gasto.concepto, quote=False),
                         estilos["Normal"]
                     ),
                     gasto.fecha.strftime("%d/%m/%Y"),

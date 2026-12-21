@@ -1,6 +1,7 @@
 
 import json
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from core.config import obtener_configuracion
@@ -37,8 +38,19 @@ class MercadoPagoClient:
             else None
         )
 
+        url = f"{self.BASE_URL}{endpoint}"
+        url_validada = urlsplit(url)
+
+        if (
+        url_validada.scheme != "https"
+           or url_validada.netloc != "api.mercadopago.com"
+               ):
+         raise MercadoPagoError(
+        "URL de Mercado Pago no permitida"
+            )
+
         solicitud = Request(
-            url=f"{self.BASE_URL}{endpoint}",
+            url=url,
             data=contenido,
             headers={
                 "Authorization": f"Bearer {self.access_token}",
@@ -156,3 +168,5 @@ class MercadoPagoClient:
                 "status": "cancelled",
             },
         )
+
+

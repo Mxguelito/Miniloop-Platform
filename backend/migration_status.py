@@ -1,25 +1,30 @@
-import subprocess
+from io import StringIO
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
 
 
-def ejecutar_comando(comando: list[str]) -> str:
-    resultado = subprocess.run(
-        comando,
-        capture_output=True,
-        text=True,
-        check=True,
+def consultar_migraciones(operacion: str) -> set[str]:
+    salida = StringIO()
+
+    configuracion = Config(
+        str(Path(__file__).with_name("alembic.ini")),
+        stdout=salida,
     )
 
-    return resultado.stdout.strip()
+    if operacion == "current":
+        command.current(configuracion)
+    elif operacion == "heads":
+        command.heads(configuracion)
+    else:
+        raise ValueError("Operación no permitida")
 
-
-def obtener_revision(salida: str) -> str:
-    for linea in salida.splitlines():
-        linea = linea.strip()
-
-        if linea and not linea.startswith("INFO"):
-            return linea.split()[0]
-
-    return "desconocida"
+    return {
+        linea.split()[0]
+        for linea in salida.getvalue().splitlines()
+        if linea.strip()
+    }
 
 
 def main() -> None:
@@ -28,37 +33,23 @@ def main() -> None:
     print("        MINILOOP - ESTADO DE MIGRACIONES")
     print("=" * 50)
 
-    try:
-        current_output = ejecutar_comando(
-            ["alembic", "current"]
-        )
+    actuales = consultar_migraciones("current")
+    ultimas = consultar_migraciones("heads")
 
-        heads_output = ejecutar_comando(
-            ["alembic", "heads"]
-        )
+    print()
+    print(f"Version actual : {', '.join(sorted(actuales)) or 'Sin revision'}")
+    print(f"Ultima version : {', '.join(sorted(ultimas)) or 'Sin revision'}")
+    print()
 
-        current = obtener_revision(current_output)
-        head = obtener_revision(heads_output)
+    if actuales and actuales == ultimas:
+        print("ESTADO: BASE ACTUALIZADA")
+        print("No hay migraciones pendientes.")
+    else:
+        print("ESTADO: REVISAR MIGRACIONES")
+        print("Las revisiones actuales no coinciden con las esperadas.")
 
-        print()
-        print(f"Version actual : {current}")
-        print(f"Ultima version : {head}")
-        print()
-
-        if current == head:
-            print("ESTADO: BASE ACTUALIZADA")
-            print("No hay migraciones pendientes.")
-        else:
-            print("ESTADO: HAY MIGRACIONES PENDIENTES")
-            print("Ejecutar: alembic upgrade head")
-
-        print()
-        print("=" * 50)
-
-    except subprocess.CalledProcessError as error:
-        print()
-        print("ERROR AL CONSULTAR ALEMBIC")
-        print(error.stderr)
+    print()
+    print("=" * 50)
 
 
 if __name__ == "__main__":

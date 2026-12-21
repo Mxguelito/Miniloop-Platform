@@ -102,3 +102,30 @@ def test_obtener_suscripcion(cliente):
             metodo="GET",
             endpoint="/preapproval/suscripcion-test",
         )
+
+
+@pytest.mark.parametrize(
+    "url_no_permitida",
+    [
+        "http://api.mercadopago.com",
+        "https://example.com",
+        "file:///tmp",
+    ],
+    ids=[
+        "protocolo_http",
+        "dominio_no_autorizado",
+        "protocolo_file",
+    ],
+)
+def test_rechazar_url_no_permitida(cliente, url_no_permitida):
+    with patch.object(cliente, "BASE_URL", url_no_permitida):
+        with patch(
+            "integrations.mercado_pago_client.urlopen"
+        ) as conexion:
+            with pytest.raises(
+                MercadoPagoError,
+                match="URL de Mercado Pago no permitida",
+            ):
+                cliente.obtener_usuario()
+
+            conexion.assert_not_called()

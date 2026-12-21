@@ -28,12 +28,12 @@ Estos avances no constituyen una certificación de seguridad ni preparación com
 ## Hito 2 — Documentación empresarial
 
 - [x] Definir principios empresariales.
-- [ ] Incorporar AGENTS.md.
-- [ ] Incorporar BUSINESS_MANUAL.md.
-- [ ] Incorporar LEGAL_COMPLIANCE.md.
-- [ ] Incorporar FINANCIAL_MANAGEMENT.md.
-- [ ] Incorporar LAUNCH_CHECKLIST.md.
-- [ ] Revisar y versionar documentación.
+- [x] Incorporar AGENTS.md.
+- [x] Incorporar BUSINESS_MANUAL.md.
+- [x] Incorporar LEGAL_COMPLIANCE.md.
+- [x] Incorporar FINANCIAL_MANAGEMENT.md.
+- [x] Incorporar LAUNCH_CHECKLIST.md.
+- [x] Revisar y versionar documentación.
 
 ## Hito 3 — Entorno de demostración
 
