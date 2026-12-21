@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from urllib.parse import urlencode
+
+from integrations.mercado_pago_client import MercadoPagoClient, MercadoPagoError
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -196,3 +199,51 @@ def cancelar_renovacion(
         consorcio_id=consorcio_id,
         usuario=usuario,
     )
+
+
+@router.get("/{consorcio_id}/suscripcion/diagnostico-cobros")
+def diagnosticar_cobros(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+    if not service.consorcio_repository.es_administrador(
+        consorcio_id, usuario.id
+    ):
+        raise HTTPException(status_code=403, detail="Sin permisos.")
+
+    suscripcion = service.repository.obtener_ultima(consorcio_id)
+    if suscripcion is None or not suscripcion.mercado_pago_id:
+        raise HTTPException(status_code=404, detail="Sin suscripción vinculada.")
+
+    try:
+        cliente = MercadoPagoClient()
+        respuesta = cliente._solicitud(
+            metodo="GET",
+            endpoint="/authorized_payments/search?" + urlencode({
+                "preapproval_id": suscripcion.mercado_pago_id,
+                "limit": 20,
+                "offset": 0,
+            }),
+        )
+        resultados = respuesta.get("results")
+        if not isinstance(resultados, list):
+            raise MercadoPagoError("Respuesta de búsqueda inválida.")
+        return {
+            "cobros": [
+                {
+                    "id": item.get("id"),
+                    "estado": item.get("status"),
+                    "estado_pago": (item.get("payment") or {}).get("status"),
+                }
+                for item in resultados
+                if isinstance(item, dict)
+                and item.get("preapproval_id") == suscripcion.mercado_pago_id
+            ],
+        }
+    except MercadoPagoError:
+        raise HTTPException(
+            status_code=502,
+            detail="No se pudieron consultar los cobros en Mercado Pago.",
+        ) from None
