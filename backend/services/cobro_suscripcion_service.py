@@ -213,6 +213,7 @@ class CobroSuscripcionService:
     def procesar(
         self,
         cobro_id: str,
+        suscripcion_esperada: str | None = None,
     ) -> CobroSuscripcion | None:
 
         try:
@@ -244,6 +245,9 @@ class CobroSuscripcionService:
                 raise MercadoPagoError(
                     "Suscripción externa inválida."
                 )
+
+            if suscripcion_esperada is not None and mercado_pago_id != suscripcion_esperada:
+                raise MercadoPagoError("El cobro no corresponde a la suscripción solicitada.")
 
             datos_pago = factura.get("payment")
 
