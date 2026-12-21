@@ -19,7 +19,7 @@ import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
 import StatusBadge from "../../components/ui/StatusBadge";
 
-import miniloopOrderStore from "../../assets/orders/miniloop-order-store.png";
+import miniloopOrderStore from "../../assets/orders/miniloop-order-store.webp";
 
 
 function PedidoDetallePage() {

@@ -19,7 +19,7 @@ import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/FormField";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
-import miComercio3d from "../../assets/comercios/mi-comercio-3d.png";
+import miComercio3d from "../../assets/comercios/mi-comercio-3d.webp";
 
 
 type VistaComercios = "explorar" | "mios";

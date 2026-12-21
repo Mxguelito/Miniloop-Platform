@@ -18,9 +18,9 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import StatusBadge from "../../components/ui/StatusBadge";
 
-import productos3d from "../../assets/merchant/productos-3d.png";
-import pedidos3d from "../../assets/merchant/mis-pedidos-3d.png";
-import informacion3d from "../../assets/merchant/informacion-3d.png";
+import productos3d from "../../assets/merchant/productos-3d.webp";
+import pedidos3d from "../../assets/merchant/mis-pedidos-3d.webp";
+import informacion3d from "../../assets/merchant/informacion-3d.webp";
 
 
 function MiComercioPage() {

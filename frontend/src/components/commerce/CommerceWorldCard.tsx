@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import kiosco3d from "../../assets/comercios/kiosco-3d.png";
-import comercio3d from "../../assets/comercios/comercio-3d.png";
-import panaderia3d from "../../assets/comercios/panaderia-3d.png";
+import kiosco3d from "../../assets/comercios/kiosco-3d.webp";
+import comercio3d from "../../assets/comercios/comercio-3d.webp";
+import panaderia3d from "../../assets/comercios/panaderia-3d.webp";
 
 type CommerceWorldCardProps = {
   id: number;

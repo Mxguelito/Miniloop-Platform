@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 
 import "../../styles/miniloop-run.css";
 
-import miniloopRunRider from "../../assets/landing/miniloop-run-rider.png";
-import miniloopRunPackage from "../../assets/landing/miniloop-run-package.png";
-import miniloopRunBuilding from "../../assets/landing/miniloop-run-building.png";
-import miniloopRunMarket from "../../assets/landing/miniloop-run-market.png";
+import miniloopRunRider from "../../assets/landing/miniloop-run-rider.webp";
+import miniloopRunPackage from "../../assets/landing/miniloop-run-package.webp";
+import miniloopRunBuilding from "../../assets/landing/miniloop-run-building.webp";
+import miniloopRunMarket from "../../assets/landing/miniloop-run-market.webp";
 
 export default function MiniLoopRun() {
   const [jugando, setJugando] = useState(false);

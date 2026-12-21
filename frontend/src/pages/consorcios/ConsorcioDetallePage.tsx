@@ -32,7 +32,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import StatusBadge from "../../components/ui/StatusBadge";
 
-import consorcio3d from "../../assets/dashboard/consorcio-3d.png";
+import consorcio3d from "../../assets/dashboard/consorcio-3d.webp";
 
 type OpcionConsorcio = {
   titulo: string;

@@ -14,7 +14,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import LoadingState from "../../components/ui/LoadingState";
 import EmptyState from "../../components/ui/EmptyState";
-import producto3d from "../../assets/products/mis-productos-3d.png";
+import producto3d from "../../assets/products/mis-productos-3d.webp";
 
 
 function ProductosComercioPage() {

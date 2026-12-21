@@ -12,7 +12,7 @@ import LoadingState from "../../components/ui/LoadingState";
 import EmptyState from "../../components/ui/EmptyState";
 import StatusBadge from "../../components/ui/StatusBadge";
 
-import consorcio3d from "../../assets/dashboard/consorcio-3d.png";
+import consorcio3d from "../../assets/dashboard/consorcio-3d.webp";
 
 function ConsorciosPage() {
   const navigate = useNavigate();

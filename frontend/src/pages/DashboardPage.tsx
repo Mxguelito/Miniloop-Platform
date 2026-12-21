@@ -11,10 +11,10 @@ import {
 import PageContainer from "../components/ui/PageContainer";
 import GameMenuCard from "../components/dashboard/GameMenuCard";
 
-import comprar3d from "../assets/dashboard/comprar-3d.png";
-import pedidos3d from "../assets/dashboard/pedidos-3d.png";
-import consorcio3d from "../assets/dashboard/consorcio-3d.png";
-import delivery3d from "../assets/dashboard/delivery-3d.png";
+import comprar3d from "../assets/dashboard/comprar-3d.webp";
+import pedidos3d from "../assets/dashboard/pedidos-3d.webp";
+import consorcio3d from "../assets/dashboard/consorcio-3d.webp";
+import delivery3d from "../assets/dashboard/delivery-3d.webp";
 
 function DashboardPage() {
   const navigate = useNavigate();

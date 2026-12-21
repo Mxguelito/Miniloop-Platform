@@ -3,7 +3,7 @@ import type { Producto } from "../../services/api";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 
-import producto3d from "../../assets/productos/producto-3d.png";
+import producto3d from "../../assets/productos/producto-3d.webp";
 
 interface ProductCardProps {
   producto: Producto;

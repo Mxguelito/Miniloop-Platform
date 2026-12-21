@@ -19,7 +19,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
 import StatusBadge from "../../components/ui/StatusBadge";
-import cliente3d from "../../assets/pedidos/cliente-3d.png";
+import cliente3d from "../../assets/pedidos/cliente-3d.webp";
 
 
 function PedidoComercioDetallePage() {
