@@ -105,6 +105,11 @@ class SuscripcionService:
             fecha_vencimiento=suscripcion.fecha_vencimiento,
             vigente=vigente,
             renovacion_automatica=suscripcion.renovacion_automatica,
+            simulacion_disponible=(
+                obtener_configuracion().enable_payment_simulation
+                and suscripcion.estado == "PENDIENTE"
+                and not suscripcion.mercado_pago_id
+            ),
         )
 
 
@@ -454,6 +459,34 @@ class SuscripcionService:
     # =========================
     # VALIDAR SUSCRIPCION VIGENTE
     # =========================
+
+    def simular_pago(self, consorcio_id: int, usuario: Usuario) -> SuscripcionResponse:
+        from services.cobro_suscripcion_service import CobroSuscripcionService
+
+        if not obtener_configuracion().enable_payment_simulation:
+            raise HTTPException(status_code=404, detail="Simulación no disponible.")
+        if not self.consorcio_repository.es_administrador(consorcio_id, usuario.id):
+            raise HTTPException(status_code=403, detail="Sin permisos.")
+
+        try:
+            self.db.execute(
+                select(Consorcio.id).where(Consorcio.id == consorcio_id).with_for_update()
+            ).scalar_one()
+            suscripcion = self.repository.obtener_ultima(consorcio_id)
+            if suscripcion is None or suscripcion.estado != "PENDIENTE" or suscripcion.mercado_pago_id:
+                raise HTTPException(status_code=409, detail="La suscripción no admite simulación.")
+            plan = self.db.get(Plan, suscripcion.plan_id)
+            if plan is None or not plan.activo:
+                raise HTTPException(status_code=409, detail="El plan no está disponible.")
+            servicio = CobroSuscripcionService(self.db)
+            servicio._activar_suscripcion(suscripcion, datetime.now(timezone.utc))
+            suscripcion.renovacion_automatica = False
+            servicio._activar_consorcio(suscripcion)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        return self.consultar(consorcio_id, usuario)
 
     def validar_acceso(
         self,

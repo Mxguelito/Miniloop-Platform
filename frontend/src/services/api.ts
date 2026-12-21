@@ -4063,6 +4063,7 @@ export interface Suscripcion {
   fecha_vencimiento: string | null;
   vigente: boolean;
   renovacion_automatica: boolean;
+  simulacion_disponible?: boolean;
 }
 
 export async function obtenerSuscripcion(
@@ -4205,6 +4206,21 @@ export async function verificarPagoSuscripcion(
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(obtenerMensajeError(error, "No se pudo verificar el pago."));
+  }
+  return response.json();
+}
+
+
+export async function simularPagoSuscripcion(consorcioId: number): Promise<Suscripcion> {
+  const token = localStorage.getItem("access_token");
+  if (!token) throw new Error("Tenés que iniciar sesión");
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion/simular-pago`,
+    { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(obtenerMensajeError(error, "No se pudo simular el pago."));
   }
   return response.json();
 }

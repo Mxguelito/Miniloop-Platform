@@ -31,6 +31,11 @@ class Configuracion:
 
                     instancia.es_produccion = instancia.app_env == "production"
 
+                    instancia.enable_payment_simulation = (
+                        not instancia.es_produccion
+                        and os.getenv("ENABLE_PAYMENT_SIMULATION", "false").strip().lower() == "true"
+                    )
+
                     # Database
                     instancia.database_url = os.environ["DATABASE_URL"]
 

@@ -18,6 +18,7 @@ class SuscripcionResponse(BaseModel):
     fecha_vencimiento: datetime | None
     vigente: bool
     renovacion_automatica: bool
+    simulacion_disponible: bool = False
 
 
 class CobroSuscripcionResponse(BaseModel):

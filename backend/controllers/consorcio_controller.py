@@ -290,3 +290,12 @@ def verificar_pago(
     except MercadoPagoError:
         db.rollback()
         raise HTTPException(status_code=502, detail="No se pudo verificar el pago con Mercado Pago.") from None
+
+
+@router.post("/{consorcio_id}/suscripcion/simular-pago", response_model=SuscripcionResponse)
+def simular_pago(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    return SuscripcionService(db).simular_pago(consorcio_id, usuario)

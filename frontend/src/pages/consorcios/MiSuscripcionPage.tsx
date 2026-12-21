@@ -18,6 +18,7 @@ import {
   iniciarCheckoutSuscripcion,
   cancelarRenovacionSuscripcion,
   verificarPagoSuscripcion,
+  simularPagoSuscripcion,
 } from "../../services/api";
 
 import type {
@@ -147,6 +148,20 @@ function MiSuscripcionPage() {
   // =========================
   // CONTINUAR CONTRATACION
   // =========================
+
+  const simularPago = async () => {
+    if (!suscripcion || verificando || contratando) return;
+    try {
+      setVerificando(true);
+      setMensajeVerificacion("");
+      setSuscripcion(await simularPagoSuscripcion(suscripcion.consorcio_id));
+      setMensajeVerificacion("Acceso de demostración habilitado. No se realizó ningún cobro.");
+    } catch (err) {
+      setMensajeVerificacion(err instanceof Error ? err.message : "No se pudo simular el pago.");
+    } finally {
+      setVerificando(false);
+    }
+  };
 
   const verificarPago = async () => {
     if (!suscripcion || verificando || contratando) return;
@@ -515,6 +530,12 @@ const cancelarRenovacion = async () => {
                   </button>
 
                   <small>Pago seguro con Mercado Pago</small>
+                  {suscripcion.simulacion_disponible && (
+                    <button type="button" className="subscription-hub__cancel-button"
+                      disabled={verificando || contratando} onClick={simularPago}>
+                      Simular pago (demostración)
+                    </button>
+                  )}
                   {suscripcion.estado === "PENDIENTE" && (
                     <button type="button" className="subscription-hub__cancel-button"
                       disabled={verificando || contratando} onClick={verificarPago}>
