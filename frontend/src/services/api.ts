@@ -4191,3 +4191,20 @@ export async function cancelarRenovacionSuscripcion(
 
 
 
+
+
+export async function verificarPagoSuscripcion(
+  consorcioId: number
+): Promise<{ verificado: boolean }> {
+  const token = localStorage.getItem("access_token");
+  if (!token) throw new Error("Tenés que iniciar sesión");
+  const response = await fetch(
+    `${API_URL}/consorcios/${consorcioId}/suscripcion/verificar-pago`,
+    { method: "POST", headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new Error(obtenerMensajeError(error, "No se pudo verificar el pago."));
+  }
+  return response.json();
+}
