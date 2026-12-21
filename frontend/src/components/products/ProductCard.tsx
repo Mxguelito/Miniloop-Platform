@@ -32,6 +32,8 @@ function ProductCard({
       {/* IMAGEN GENÉRICA DEL PRODUCTO */}
       <div className="product-card__visual">
         <img
+          loading="lazy"
+          decoding="async"
           src={producto3d}
           alt=""
           className="product-card__image"
