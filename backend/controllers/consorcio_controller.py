@@ -17,6 +17,7 @@ from schemas.suscripcion import (
     CobroSuscripcionResponse,
 )
 from services.consorcio_service import ConsorcioService
+from services.cobro_suscripcion_service import CobroSuscripcionService
 from services.suscripcion_service import SuscripcionService
 
 
@@ -247,3 +248,45 @@ def diagnosticar_cobros(
             status_code=502,
             detail="No se pudieron consultar los cobros en Mercado Pago.",
         ) from None
+
+
+@router.post("/{consorcio_id}/suscripcion/verificar-pago")
+def verificar_pago(
+    consorcio_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    service = SuscripcionService(db)
+    if not service.consorcio_repository.es_administrador(consorcio_id, usuario.id):
+        raise HTTPException(status_code=403, detail="Sin permisos.")
+    suscripcion = service.repository.obtener_ultima(consorcio_id)
+    if suscripcion is None or not suscripcion.mercado_pago_id:
+        raise HTTPException(status_code=409, detail="Primero iniciá la contratación.")
+    if suscripcion.estado != "PENDIENTE":
+        return {"verificado": False}
+    externo = suscripcion.mercado_pago_id
+    try:
+        respuesta = MercadoPagoClient()._solicitud(
+            metodo="GET",
+            endpoint="/authorized_payments/search?" + urlencode({
+                "preapproval_id": externo, "limit": 20, "offset": 0,
+            }),
+        )
+        resultados = respuesta.get("results") if isinstance(respuesta, dict) else None
+        if not isinstance(resultados, list):
+            raise MercadoPagoError("Respuesta de búsqueda inválida.")
+        for item in resultados:
+            if not isinstance(item, dict) or item.get("preapproval_id") != externo:
+                continue
+            pago = item.get("payment")
+            if not isinstance(pago, dict) or pago.get("status") != "approved":
+                continue
+            cobro = CobroSuscripcionService(db).procesar(
+                str(item.get("id")), suscripcion_esperada=externo,
+            )
+            if cobro is not None:
+                return {"verificado": True}
+        return {"verificado": False}
+    except MercadoPagoError:
+        db.rollback()
+        raise HTTPException(status_code=502, detail="No se pudo verificar el pago con Mercado Pago.") from None
