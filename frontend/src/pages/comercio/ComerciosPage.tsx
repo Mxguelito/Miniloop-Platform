@@ -461,6 +461,8 @@ setPedidosPorComercio(Object.fromEntries(resultados));
 
                   <div className="commerce-card__visual">
   <img
+    loading="lazy"
+    decoding="async"
     src={miComercio3d}
     alt=""
     className="commerce-card__image"
@@ -591,6 +593,8 @@ setPedidosPorComercio(Object.fromEntries(resultados));
 
                      <div className="commerce-card__visual">
   <img
+    loading="lazy"
+    decoding="async"
     src={miComercio3d}
     alt=""
     className="commerce-card__image"
