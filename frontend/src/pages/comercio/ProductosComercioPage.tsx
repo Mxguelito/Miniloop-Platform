@@ -516,6 +516,8 @@ function ProductosComercioPage() {
 
                         <div className="merchant-product-card__visual">
   <img
+    loading="lazy"
+    decoding="async"
     src={producto3d}
     alt=""
     className="merchant-product-card__image"
