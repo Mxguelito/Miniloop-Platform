@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listarPlanes, type Plan } from "../services/api";
 import { obtenerRutaConPlan } from "../utils/plan";
 import { Link } from "react-router-dom";
+import MarketingBrand from "../components/branding/MarketingBrand";
 
 import {
   ArrowLeft,
@@ -194,10 +195,7 @@ function ConsorciosLandingPage() {
 
       <header className="cl-navbar">
         <div className="cl-container cl-navbar__inner">
-          <Link to="/" className="cl-brand">
-            <span className="cl-brand__symbol">∞</span>
-            MINILOOP
-          </Link>
+          <MarketingBrand />
 
           <nav className="cl-navbar__links">
             <a href="#funciones">Funciones</a>
@@ -456,8 +454,8 @@ function ConsorciosLandingPage() {
           </h2>
 
           <p>
-            Todas las funcionalidades incluidas.
-            Elegí según el tamaño de tu consorcio.
+            Todas las funcionalidades, una sola suscripción mensual.
+            Elegí la capacidad que necesita tu comunidad.
           </p>
         </div>
 
@@ -509,7 +507,7 @@ function ConsorciosLandingPage() {
 
                 <div className="cl-plan__price">
                   <strong>${formatPrice(plan.price)}</strong>
-                  <span>{plan.currency} / mes</span>
+                  <span>{plan.currency} / mes por consorcio</span>
                 </div>
 
                 <div className="cl-plan__capacity">
@@ -537,7 +535,7 @@ function ConsorciosLandingPage() {
                     ${formatPrice(plan.price / plan.units)}
                   </strong>
                   <small>
-                    Por unidad al completar la capacidad
+                    Por unidad al mes, con capacidad completa
                   </small>
                 </div>
 
@@ -638,10 +636,7 @@ function ConsorciosLandingPage() {
 
       <footer className="cl-footer">
         <div className="cl-container cl-footer__inner">
-          <Link to="/" className="cl-brand">
-            <span className="cl-brand__symbol">∞</span>
-            MINILOOP
-          </Link>
+          <MarketingBrand />
 
           <span>Tu barrio, conectado.</span>
 

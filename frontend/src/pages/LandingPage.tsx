@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import MiniLoopRun from "../components/minigame/MiniLoopRun";
+import MarketingBrand from "../components/branding/MarketingBrand";
 
 import hero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
 import consorcio3d from "../assets/landing/landing-consorcio-3d.webp";
@@ -85,14 +86,7 @@ const solutions = [
   },
 ];
 
-function Brand() {
-  return (
-    <Link to="/" className="mlp-brand">
-      <img src={infinity3d} alt="" />
-      <span>miniloop<span>.</span></span>
-    </Link>
-  );
-}
+
 
 function EnergyBeam() {
   return (
@@ -301,7 +295,7 @@ function LandingPage() {
       <header className="mlp-navbar">
         <div className="mlp-container mlp-navbar__inner">
 
-          <Brand />
+          <MarketingBrand />
 
           <nav className="mlp-navbar__links" aria-label="Navegación principal">
             <a href="#soluciones">Soluciones</a>
@@ -692,7 +686,7 @@ function LandingPage() {
         <div className="mlp-container mlp-footer__inner">
 
           <div>
-            <Brand />
+            <MarketingBrand />
             <p>Tu barrio, conectado.</p>
           </div>
 

@@ -12,7 +12,9 @@
   --cl-muted: #aaa0bb;
 
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: clip;
+  font-family: Inter, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
   color: var(--cl-text);
   background:
     radial-gradient(
@@ -47,7 +49,7 @@
 }
 
 .cl-page section[id] {
-  scroll-margin-top: 110px;
+  scroll-margin-top: 24px;
 }
 
 /* NAVIGATION */
@@ -61,29 +63,13 @@
 }
 
 .cl-navbar__inner {
-  min-height: 82px;
+  min-height: 88px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 
-.cl-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--cl-text);
-  font-size: 18px;
-  font-weight: 850;
-  letter-spacing: 0.09em;
-}
-
-.cl-brand__symbol {
-  font-size: 38px;
-  line-height: 1;
-  color: #b18aff;
-  text-shadow: 0 0 24px #8b5cf6;
-}
 
 .cl-navbar__links {
   display: flex;
@@ -680,8 +666,7 @@
 }
 
 .cl-plan:hover {
-  transform: translateY(-5px);
-  border-color: rgba(174, 139, 255, 0.45);
+  border-color: rgba(174, 139, 255, 0.65);
 }
 
 .cl-plan--featured {
@@ -1056,14 +1041,6 @@
     gap: 12px;
   }
 
-  .cl-brand {
-    font-size: 14px;
-    gap: 6px;
-  }
-
-  .cl-brand__symbol {
-    font-size: 30px;
-  }
 
   .cl-navbar .cl-button {
     min-height: 40px;
@@ -1182,4 +1159,62 @@
   color: var(--cl-muted);
   font-size: 15px;
   line-height: 1.7;
+}
+
+/* Commercial pricing — stable alignment and readable amounts */
+.cl-page #planes {
+  padding-top: 32px;
+  scroll-margin-top: 20px;
+}
+.cl-pricing .cl-section-heading {
+  margin-bottom: 26px;
+}
+.cl-pricing__grid {
+  gap: 18px;
+  padding-top: 18px;
+}
+.cl-plan {
+  min-width: 0;
+  padding: clamp(20px, 2.2vw, 30px);
+  border-radius: 22px;
+}
+.cl-plan__description {
+  min-height: 44px;
+}
+.cl-plan__price {
+  margin-block: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cl-border);
+}
+.cl-plan__price strong {
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+}
+.cl-plan__price span {
+  font-size: 12px;
+}
+.cl-plan__divider {
+  margin-block: 18px;
+}
+.cl-plan__features {
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.cl-plan__unit-price {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(139, 92, 246, 0.08);
+  margin-bottom: 18px;
+}
+.cl-plan__button {
+  min-height: 48px;
+}
+.cl-plan__button:hover {
+  transform: none;
+}
+@media (max-width: 800px) {
+  .cl-pricing__grid { gap: 32px; }
+  .cl-plan__description { min-height: 0; }
+  .cl-plan__price strong { font-size: clamp(34px, 8vw, 46px); }
 }
