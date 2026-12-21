@@ -1,50 +1,52 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import LandingPage from "./pages/LandingPage";
-import DashboardPage from "./pages/DashboardPage";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-
-import ComerciosPage from "./pages/comercio/ComerciosPage";
-import ComercioDetallePage from "./pages/comercio/ComercioDetallePage";
-import MiComercioPage from "./pages/comercio/MiComercioPage";
-import ProductosComercioPage from "./pages/comercio/ProductosComercioPage";
 import ProtectedRoute from "./components/ProtectedRoute";
-import PedidosComercioPage from "./pages/comercio/PedidosComercioPage";
-import MisPedidosPage from "./pages/cliente/MisPedidosPage";
-import PedidoDetallePage from "./pages/cliente/PedidoDetallePage";
-import PedidoComercioDetallePage from "./pages/comercio/PedidoComercioDetallePage";
-import CrearConsorcioPage from "./pages/consorcios/CrearConsorcioPage";
-import ConsorciosPage from "./pages/consorcios/ConsorciosPage";
-import ConsorcioDetallePage from "./pages/consorcios/ConsorcioDetallePage";
-import InvitacionesConsorcioPage from "./pages/consorcios/InvitacionesConsorcioPage";
-import UnirseConsorcioPage from "./pages/consorcios/UnirseConsorcioPage";
-import MiembrosConsorcioPage from "./pages/consorcios/MiembrosConsorcioPage";
-import ComunicadosConsorcioPage from "./pages/consorcios/ComunicadosConsorcioPage";
-import PerfilPage from "./pages/usuario/PerfilPage";
-import EditarPerfilPage from "./pages/usuario/EditarPerfilPage";
-import RegistrarGastoPage from "./pages/consorcios/RegistrarGastoPage";
-import GastosPage from "./pages/consorcios/GastosPage";
-import RegistrarIngresoPage from "./pages/consorcios/RegistrarIngresoPage";
-import IngresosPage from "./pages/consorcios/IngresosPage";
-import ResumenEconomicoPage from "./pages/consorcios/ResumenEconomicoPage";
-import UnidadesPage from "./pages/consorcios/UnidadesPage";
-import GenerarLiquidacionPage from "./pages/consorcios/GenerarLiquidacionPage";
-import LiquidacionesPage from "./pages/consorcios/LiquidacionesPage";
-import LiquidacionDetallePage from "./pages/consorcios/LiquidacionDetallePage";
-import ExpensasPage from "./pages/consorcios/ExpensasPage";
-import MisExpensasPage from "./pages/consorcios/MisExpensasPage";
-import DeliveryPage from "./pages/delivery/DeliveryPage";
-import ActivarDeliveryPage from "./pages/delivery/ActivarDeliveryPage";
-import DeliveryAdminPage from "./pages/admin/DeliveryAdminPage";
 import SuperAdminRoute from "./components/SuperAdminRoute";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import ConsorciosLandingPage from "./pages/ConsorciosLandingPage";
-import MiSuscripcionPage from "./pages/consorcios/MiSuscripcionPage";
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+
+const ComerciosPage = lazy(() => import("./pages/comercio/ComerciosPage"));
+const ComercioDetallePage = lazy(() => import("./pages/comercio/ComercioDetallePage"));
+const MiComercioPage = lazy(() => import("./pages/comercio/MiComercioPage"));
+const ProductosComercioPage = lazy(() => import("./pages/comercio/ProductosComercioPage"));
+const PedidosComercioPage = lazy(() => import("./pages/comercio/PedidosComercioPage"));
+const MisPedidosPage = lazy(() => import("./pages/cliente/MisPedidosPage"));
+const PedidoDetallePage = lazy(() => import("./pages/cliente/PedidoDetallePage"));
+const PedidoComercioDetallePage = lazy(() => import("./pages/comercio/PedidoComercioDetallePage"));
+const CrearConsorcioPage = lazy(() => import("./pages/consorcios/CrearConsorcioPage"));
+const ConsorciosPage = lazy(() => import("./pages/consorcios/ConsorciosPage"));
+const ConsorcioDetallePage = lazy(() => import("./pages/consorcios/ConsorcioDetallePage"));
+const InvitacionesConsorcioPage = lazy(() => import("./pages/consorcios/InvitacionesConsorcioPage"));
+const UnirseConsorcioPage = lazy(() => import("./pages/consorcios/UnirseConsorcioPage"));
+const MiembrosConsorcioPage = lazy(() => import("./pages/consorcios/MiembrosConsorcioPage"));
+const ComunicadosConsorcioPage = lazy(() => import("./pages/consorcios/ComunicadosConsorcioPage"));
+const PerfilPage = lazy(() => import("./pages/usuario/PerfilPage"));
+const EditarPerfilPage = lazy(() => import("./pages/usuario/EditarPerfilPage"));
+const RegistrarGastoPage = lazy(() => import("./pages/consorcios/RegistrarGastoPage"));
+const GastosPage = lazy(() => import("./pages/consorcios/GastosPage"));
+const RegistrarIngresoPage = lazy(() => import("./pages/consorcios/RegistrarIngresoPage"));
+const IngresosPage = lazy(() => import("./pages/consorcios/IngresosPage"));
+const ResumenEconomicoPage = lazy(() => import("./pages/consorcios/ResumenEconomicoPage"));
+const UnidadesPage = lazy(() => import("./pages/consorcios/UnidadesPage"));
+const GenerarLiquidacionPage = lazy(() => import("./pages/consorcios/GenerarLiquidacionPage"));
+const LiquidacionesPage = lazy(() => import("./pages/consorcios/LiquidacionesPage"));
+const LiquidacionDetallePage = lazy(() => import("./pages/consorcios/LiquidacionDetallePage"));
+const ExpensasPage = lazy(() => import("./pages/consorcios/ExpensasPage"));
+const MisExpensasPage = lazy(() => import("./pages/consorcios/MisExpensasPage"));
+const DeliveryPage = lazy(() => import("./pages/delivery/DeliveryPage"));
+const ActivarDeliveryPage = lazy(() => import("./pages/delivery/ActivarDeliveryPage"));
+const DeliveryAdminPage = lazy(() => import("./pages/admin/DeliveryAdminPage"));
+const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
+const ConsorciosLandingPage = lazy(() => import("./pages/ConsorciosLandingPage"));
+const MiSuscripcionPage = lazy(() => import("./pages/consorcios/MiSuscripcionPage"));
 
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<div role="status" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#100c20", color: "#fff" }}>Cargando…</div>}>
       <Routes>
         {/* Públicas */}
         <Route path="/" element={<LandingPage />} />
@@ -369,6 +371,7 @@ function App() {
   }
 />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
