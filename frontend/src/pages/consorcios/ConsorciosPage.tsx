@@ -94,6 +94,8 @@ function ConsorciosPage() {
 
                   <div className="consortium-card__icon">
                     <img
+                      loading="lazy"
+                      decoding="async"
                       src={consorcio3d}
                       alt=""
                       className="consortium-card__image"
