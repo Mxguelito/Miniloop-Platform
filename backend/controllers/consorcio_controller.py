@@ -224,7 +224,7 @@ def diagnosticar_cobros(
             metodo="GET",
             endpoint="/authorized_payments/search?" + urlencode({
                 "preapproval_id": suscripcion.mercado_pago_id,
-                "limit": 20,
+                "limit": 12,
                 "offset": 0,
             }),
         )
@@ -269,7 +269,7 @@ def verificar_pago(
         respuesta = MercadoPagoClient()._solicitud(
             metodo="GET",
             endpoint="/authorized_payments/search?" + urlencode({
-                "preapproval_id": externo, "limit": 20, "offset": 0,
+                "preapproval_id": externo, "limit": 12, "offset": 0,
             }),
         )
         resultados = respuesta.get("results") if isinstance(respuesta, dict) else None
