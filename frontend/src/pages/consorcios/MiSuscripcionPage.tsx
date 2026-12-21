@@ -17,6 +17,7 @@ import {
   listarCobrosSuscripcion,
   iniciarCheckoutSuscripcion,
   cancelarRenovacionSuscripcion,
+  verificarPagoSuscripcion,
 } from "../../services/api";
 
 import type {
@@ -72,6 +73,8 @@ function MiSuscripcionPage() {
 
   const [contratando, setContratando] = useState(false);
   const [errorCheckout, setErrorCheckout] = useState("");
+  const [verificando, setVerificando] = useState(false);
+  const [mensajeVerificacion, setMensajeVerificacion] = useState("");
   const [cancelando, setCancelando] = useState(false);
   const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
   const [errorCancelacion, setErrorCancelacion] = useState("");
@@ -144,6 +147,28 @@ function MiSuscripcionPage() {
   // =========================
   // CONTINUAR CONTRATACION
   // =========================
+
+  const verificarPago = async () => {
+    if (!suscripcion || verificando || contratando) return;
+    try {
+      setVerificando(true);
+      setMensajeVerificacion("");
+      await verificarPagoSuscripcion(suscripcion.consorcio_id);
+      const [actual, historial] = await Promise.all([
+        obtenerSuscripcion(suscripcion.consorcio_id),
+        listarCobrosSuscripcion(suscripcion.consorcio_id),
+      ]);
+      setSuscripcion(actual);
+      setCobros(historial);
+      setMensajeVerificacion(actual.vigente
+        ? "Tu pago fue verificado."
+        : "Todavía no encontramos un pago aprobado para activar tu plan.");
+    } catch (err) {
+      setMensajeVerificacion(err instanceof Error ? err.message : "No se pudo verificar el pago.");
+    } finally {
+      setVerificando(false);
+    }
+  };
 
   const continuarPago = async () => {
     if (
@@ -479,7 +504,7 @@ const cancelarRenovacion = async () => {
                     type="button"
                     className="consortium-hub__activation-button"
                     onClick={continuarPago}
-                    disabled={contratando}
+                    disabled={contratando || verificando}
                   >
                     {contratando
                       ? "Conectando..."
@@ -490,9 +515,16 @@ const cancelarRenovacion = async () => {
                   </button>
 
                   <small>Pago seguro con Mercado Pago</small>
+                  {suscripcion.estado === "PENDIENTE" && (
+                    <button type="button" className="subscription-hub__cancel-button"
+                      disabled={verificando || contratando} onClick={verificarPago}>
+                      {verificando ? "Verificando..." : "Verificar pago"}
+                    </button>
+                  )}
                 </div>
               )}
 
+              {mensajeVerificacion && <p role="status">{mensajeVerificacion}</p>}
               {errorCheckout && (
                 <div
                   className="finance-hub__error"
