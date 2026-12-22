@@ -1,3 +1,4 @@
+import PaymentEvidence from "../../components/ui/PaymentEvidence";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -863,6 +864,10 @@ function ExpensasPage() {
 
                             </div>
 
+                            <PaymentEvidence key={expensaExistente.id} consorcio={Number(id)} expensa={expensaExistente.id} pagada={pagada} admin onApproved={async () => {
+                              setExpensas(await listarExpensas(Number(id), mes, anio));
+                              setMensaje("Pago aprobado correctamente.");
+                            }} />
                             <div className="expenses-hub__payment">
 
                               <span

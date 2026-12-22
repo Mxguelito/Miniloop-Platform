@@ -1,3 +1,4 @@
+import PaymentEvidence from "../../components/ui/PaymentEvidence";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -423,6 +424,7 @@ function MisExpensasPage() {
 
                   </div>
 
+                  <PaymentEvidence key={expensa.id} consorcio={Number(id)} expensa={expensa.id} pagada={estaPagada} />
                   {/* ACCIONES DE PAGO */}
 
                   {estaPagada && (

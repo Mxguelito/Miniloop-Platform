@@ -1,0 +1,13 @@
+.payment-evidence{display:grid;gap:.7rem;padding:1rem;margin-top:.75rem;border:1px solid #9382d344;border-radius:14px;background:#9382d30d;width:100%;box-sizing:border-box}
+.payment-evidence__heading,.payment-evidence__actions,.payment-evidence__history{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.payment-evidence__heading strong{flex:1}
+.payment-evidence button,.payment-evidence__upload{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:1px solid #9382d366;border-radius:9px;padding:.65rem .9rem;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.payment-evidence__upload{position:relative;background:#6547d8;color:white}
+.payment-evidence__upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.payment-evidence button:disabled{opacity:.5;cursor:not-allowed}
+.payment-evidence .payment-evidence__approve{background:#246847;color:white}
+.payment-evidence__reason{display:grid;gap:.5rem;width:100%}
+.payment-evidence textarea{width:100%;box-sizing:border-box;border:1px solid #9382d366;border-radius:8px;padding:.7rem;background:transparent;color:inherit;font:inherit}
+.payment-evidence__status{font-weight:600;margin:0}
+.payment-evidence__error{color:#f28a9c}
+.payment-evidence small{opacity:.85}
