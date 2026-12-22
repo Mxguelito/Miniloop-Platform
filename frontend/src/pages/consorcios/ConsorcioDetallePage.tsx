@@ -180,6 +180,12 @@ const contratarSuscripcion = async () => {
       icono: Megaphone,
     },
     {
+      titulo: "Solicitudes",
+      descripcion: "Reclamos y seguimiento",
+      ruta: "solicitudes",
+      icono: ClipboardList,
+    },
+    {
       titulo: "Mis expensas",
       descripcion: "Consultá tus pagos",
       ruta: "mis-expensas",
