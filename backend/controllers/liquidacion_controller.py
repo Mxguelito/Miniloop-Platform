@@ -95,3 +95,14 @@ def obtener_detalle_liquidacion(
         "estado": liquidacion.estado,
         "expensas": expensas,
     }
+
+from pydantic import BaseModel, Field
+from services.cierre_liquidacion_service import CierreLiquidacionService
+
+class CierreCreate(BaseModel):
+    observaciones: str = Field(default="", max_length=3000)
+
+@router.post("/{consorcio_id}/liquidaciones/{liquidacion_id}/cierre")
+def cerrar_liquidacion(consorcio_id: int, liquidacion_id: int, data: CierreCreate,
+    db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return CierreLiquidacionService(db).cerrar(consorcio_id, liquidacion_id, usuario, data.observaciones)

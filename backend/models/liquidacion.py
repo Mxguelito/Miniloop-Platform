@@ -6,6 +6,7 @@ from sqlalchemy import (
     Date,
     ForeignKey,
     Integer,
+    JSON,
     Numeric,
     String,
     UniqueConstraint,
@@ -67,6 +68,8 @@ class Liquidacion(Base):
         Date,
         nullable=False,
     )
+
+    cierre_historico: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     estado: Mapped[str] = mapped_column(
         String(20),
