@@ -1,3 +1,4 @@
+import models.solicitud_consorcio
 import models.comprobante_expensa
 from logging.config import fileConfig
 
