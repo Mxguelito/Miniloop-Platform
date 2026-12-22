@@ -1,3 +1,4 @@
+from controllers.evento_consorcio_controller import router as evento_consorcio_router
 from controllers.documento_consorcio_controller import router as documento_consorcio_router
 from controllers.solicitud_consorcio_controller import router as solicitud_consorcio_router
 from controllers.comprobante_expensa_controller import router as comprobante_expensa_router
@@ -87,3 +88,5 @@ def health():
 app.include_router(solicitud_consorcio_router)
 
 app.include_router(documento_consorcio_router)
+
+app.include_router(evento_consorcio_router)

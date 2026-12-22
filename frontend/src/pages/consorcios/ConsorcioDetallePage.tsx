@@ -7,6 +7,7 @@ import { Link, useParams } from "react-router-dom";
 
 import {
   ArrowLeft,
+  CalendarDays,
   ChevronRight,
   Users,
   Megaphone,
@@ -181,6 +182,7 @@ const contratarSuscripcion = async () => {
       ruta: "comunicados",
       icono: Megaphone,
     },
+    { titulo: "Calendario", descripcion: "Agenda comunitaria", ruta: "calendario", icono: CalendarDays },
     {
       titulo: "Documentación",
       descripcion: "Reglamentos y actas",

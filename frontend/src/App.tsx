@@ -22,6 +22,7 @@ const ConsorcioDetallePage = lazy(() => import("./pages/consorcios/ConsorcioDeta
 const InvitacionesConsorcioPage = lazy(() => import("./pages/consorcios/InvitacionesConsorcioPage"));
 const UnirseConsorcioPage = lazy(() => import("./pages/consorcios/UnirseConsorcioPage"));
 const MiembrosConsorcioPage = lazy(() => import("./pages/consorcios/MiembrosConsorcioPage"));
+const CalendarioPage = lazy(() => import("./pages/consorcios/CalendarioPage"));
 const DocumentosPage = lazy(() => import("./pages/consorcios/DocumentosPage"));
 const SolicitudesPage = lazy(() => import("./pages/consorcios/SolicitudesPage"));
 const ComunicadosConsorcioPage = lazy(() => import("./pages/consorcios/ComunicadosConsorcioPage"));
@@ -196,6 +197,7 @@ function App() {
   }
 />
 
+<Route path="/consorcios/:id/calendario" element={<ProtectedRoute><CalendarioPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/documentos" element={<ProtectedRoute><DocumentosPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/solicitudes" element={<ProtectedRoute><SolicitudesPage /></ProtectedRoute>} />
 <Route
