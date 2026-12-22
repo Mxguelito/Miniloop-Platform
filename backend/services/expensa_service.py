@@ -202,7 +202,8 @@ class ExpensaService:
         self,
         consorcio_id: int,
         expensa_id: int,
-        usuario: Usuario
+        usuario: Usuario,
+        *, comprobante_id: int | None = None
     ) -> Expensa:
 
         # =========================
@@ -245,7 +246,7 @@ class ExpensaService:
 
         expensa = (
             self.expensa_repository
-            .buscar_por_id(expensa_id)
+            .bloquear_por_id(expensa_id)
         )
 
         if not expensa:
@@ -325,6 +326,23 @@ class ExpensaService:
             # =========================
             # 6. CONFIRMAR TODO
             # =========================
+
+            from models.comprobante_expensa import ComprobanteExpensa
+            from sqlalchemy import select
+            from datetime import datetime, timezone
+
+            evidencia = self.db.execute(select(ComprobanteExpensa).where(
+                ComprobanteExpensa.expensa_id == expensa.id,
+                ComprobanteExpensa.estado == "EN_REVISION"
+            )).scalar_one_or_none()
+            if comprobante_id is not None and (evidencia is None or evidencia.id != comprobante_id):
+                raise HTTPException(409, "El comprobante ya no está en revisión.")
+            if evidencia is not None:
+                if comprobante_id is None:
+                    raise HTTPException(409, "Hay un comprobante en revisión. Revisalo antes de registrar el pago.")
+                evidencia.estado = "APROBADO"
+                evidencia.revisado_por = usuario.id
+                evidencia.revisado_en = datetime.now(timezone.utc)
 
             self.db.commit()
             self.db.refresh(expensa)

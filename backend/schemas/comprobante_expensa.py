@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ComprobanteExpensaResponse(BaseModel):
@@ -14,3 +14,8 @@ class ComprobanteExpensaResponse(BaseModel):
     revisado_por: int | None
     revisado_en: datetime | None
     motivo_rechazo: str | None
+
+
+class RevisionComprobante(BaseModel):
+    aprobar: bool
+    motivo: str | None = Field(default=None, max_length=500)

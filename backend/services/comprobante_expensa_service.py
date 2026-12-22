@@ -87,3 +87,39 @@ class ComprobanteExpensaService:
         if comprobante is None:
             raise HTTPException(404, "Comprobante no encontrado.")
         return comprobante
+
+
+    def revisar(self, consorcio_id, expensa_id, comprobante_id, usuario, aprobar, motivo=None):
+        from datetime import datetime, timezone
+        from services.expensa_service import ExpensaService
+
+        if not self.consorcios.es_administrador(consorcio_id, usuario.id):
+            raise HTTPException(403, "Solo el administrador puede revisar comprobantes.")
+        try:
+            expensa = self.verificar_acceso(consorcio_id, expensa_id, usuario, bloquear=True)
+            comprobante = self.db.execute(select(ComprobanteExpensa).where(
+                ComprobanteExpensa.id == comprobante_id,
+                ComprobanteExpensa.expensa_id == expensa_id
+            ).with_for_update()).scalar_one_or_none()
+            if comprobante is None:
+                raise HTTPException(404, "Comprobante no encontrado.")
+            if comprobante.estado != "EN_REVISION" or expensa.estado != "PENDIENTE":
+                raise HTTPException(409, "El comprobante ya no puede revisarse.")
+            if aprobar:
+                ExpensaService(self.db).registrar_pago(
+                    consorcio_id, expensa_id, usuario, comprobante_id=comprobante_id
+                )
+            else:
+                motivo = (motivo or "").strip()
+                if not motivo or len(motivo) > 500:
+                    raise HTTPException(422, "Indicá un motivo de rechazo de hasta 500 caracteres.")
+                comprobante.estado = "RECHAZADO"
+                comprobante.motivo_rechazo = motivo
+                comprobante.revisado_por = usuario.id
+                comprobante.revisado_en = datetime.now(timezone.utc)
+                self.db.commit()
+            self.db.refresh(comprobante)
+            return comprobante
+        except Exception:
+            self.db.rollback()
+            raise

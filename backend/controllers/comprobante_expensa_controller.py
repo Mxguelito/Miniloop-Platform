@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from dependencies.auth_dependency import get_current_user
 from models.usuario import Usuario
-from schemas.comprobante_expensa import ComprobanteExpensaResponse
+from schemas.comprobante_expensa import ComprobanteExpensaResponse, RevisionComprobante
 from services.comprobante_expensa_service import ComprobanteExpensaService, MAX_BYTES
 
 router = APIRouter(prefix="/consorcios/{consorcio_id}/expensas/{expensa_id}/evidencias", tags=["Comprobantes de transferencia"])
@@ -33,3 +33,12 @@ def descargar(consorcio_id: int, expensa_id: int, comprobante_id: int,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
     })
+
+
+@router.patch("/{comprobante_id}/revision", response_model=ComprobanteExpensaResponse)
+def revisar(consorcio_id: int, expensa_id: int, comprobante_id: int,
+            data: RevisionComprobante, db: Session = Depends(get_db),
+            usuario: Usuario = Depends(get_current_user)):
+    return ComprobanteExpensaService(db).revisar(
+        consorcio_id, expensa_id, comprobante_id, usuario, data.aprobar, data.motivo
+    )

@@ -108,6 +108,15 @@ class ExpensaRepository:
         )
 
 
+    def bloquear_por_id(self, expensa_id: int) -> Expensa | None:
+        return (
+            self.db.query(Expensa)
+            .filter(Expensa.id == expensa_id)
+            .populate_existing()
+            .with_for_update()
+            .first()
+        )
+
     # =========================
     # MARCAR COMO PAGADA
     # =========================
