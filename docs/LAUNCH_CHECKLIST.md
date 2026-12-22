@@ -138,3 +138,11 @@ Actualizar este documento al finalizar cada hito.
 Registrar decisiones, evidencias, riesgos pendientes y próximo paso.
 
 No repetir tareas completadas salvo que exista una razón técnica, legal o comercial justificada.
+
+### 22/12/2026 — Privacidad de reconocimientos
+
+- Se verificó el CI del commit `8cb72eb`: Backend CI y Frontend CI exitosos.
+- Se agregaron pruebas de ranking voluntario con consultas reales sobre una base SQLite temporal: aislamiento entre consorcios, consentimiento, revocación, reasignación de unidad y acceso sin unidad.
+- Las respuestas de reconocimientos incluyen `Cache-Control: private, no-store`; se verifica desde las rutas HTTP.
+- Verificación local: 396 pruebas exitosas y 7 omitidas (integración PostgreSQL no configurada).
+- Pendiente: comprobar el nuevo CI con PostgreSQL, aplicar migraciones en el entorno local y validar manualmente liquidaciones y reconocimientos con datos ficticios antes de avanzar hacia una demostración comercial.

@@ -184,8 +184,9 @@ def descargar_archivo_historico(consorcio_id: int, liquidacion_id: int, archivo_
 from services.reconocimiento_service import ReconocimientoService
 
 @router.get("/{consorcio_id}/reconocimientos/personales")
-def reconocimientos_personales(consorcio_id: int, db: Session = Depends(get_db),
+def reconocimientos_personales(consorcio_id: int, response: Response, db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
     return ReconocimientoService(db).obtener(consorcio_id, usuario.id)
 
 
@@ -193,11 +194,13 @@ class RankingConsent(BaseModel):
     aceptar: bool
 
 @router.get("/{consorcio_id}/reconocimientos/ranking")
-def ranking_comunitario(consorcio_id: int, db: Session = Depends(get_db),
+def ranking_comunitario(consorcio_id: int, response: Response, db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
     return ReconocimientoService(db).ranking(consorcio_id, usuario.id)
 
 @router.put("/{consorcio_id}/reconocimientos/participacion")
-def participar_ranking(consorcio_id: int, data: RankingConsent, db: Session = Depends(get_db),
+def participar_ranking(consorcio_id: int, data: RankingConsent, response: Response, db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
     return ReconocimientoService(db).participar(consorcio_id, usuario.id, data.aceptar)
