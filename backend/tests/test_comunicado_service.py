@@ -420,3 +420,28 @@ def test_categoria_comunicado(categoria):
 def test_categoria_invalida():
     with pytest.raises(ValidationError):
         ComunicadoCreate(titulo="Aviso", mensaje="Contenido", categoria="INVALIDA")
+
+
+
+def test_confirmar_lectura(escenario):
+    service, usuario, _ = escenario
+    service.repository.confirmar_lectura.return_value = True
+    assert service.confirmar_lectura(10, 50, usuario) == {"leido": True}
+    service.repository.confirmar_lectura.assert_called_once_with(10, 50, usuario.id)
+
+
+def test_externo_no_confirma_lectura(escenario):
+    service, usuario, _ = escenario
+    service.consorcio_repository.es_miembro.return_value = False
+    with pytest.raises(HTTPException) as error:
+        service.confirmar_lectura(10, 50, usuario)
+    assert error.value.status_code == 403
+    service.repository.confirmar_lectura.assert_not_called()
+
+
+def test_lectura_comunicado_ajeno(escenario):
+    service, usuario, _ = escenario
+    service.repository.confirmar_lectura.return_value = False
+    with pytest.raises(HTTPException) as error:
+        service.confirmar_lectura(10, 999, usuario)
+    assert error.value.status_code == 404

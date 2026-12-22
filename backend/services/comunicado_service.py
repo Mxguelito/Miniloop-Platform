@@ -82,3 +82,18 @@ class ComunicadoService:
         return self.repository.listar_por_consorcio(
             consorcio_id
         )
+
+    def _validar_lector(self, consorcio_id, usuario):
+        if not self.consorcio_repository.es_miembro(consorcio_id, usuario.id):
+            raise HTTPException(403, "No pertenecés a este consorcio")
+        self.suscripcion_service.validar_acceso(consorcio_id)
+
+    def listar_lecturas(self, consorcio_id, usuario):
+        self._validar_lector(consorcio_id, usuario)
+        return self.repository.listar_lecturas(consorcio_id, usuario.id)
+
+    def confirmar_lectura(self, consorcio_id, comunicado_id, usuario):
+        self._validar_lector(consorcio_id, usuario)
+        if not self.repository.confirmar_lectura(consorcio_id, comunicado_id, usuario.id):
+            raise HTTPException(404, "Comunicado no encontrado")
+        return {"leido": True}

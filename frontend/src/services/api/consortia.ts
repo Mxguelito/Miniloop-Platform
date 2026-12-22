@@ -398,3 +398,14 @@ export async function crearComunicado(
   return response.json();
 }
 
+
+
+async function requestLecturas(consorcioId: number, suffix: string, method: string) {
+  const token = localStorage.getItem("access_token");
+  if (!token) throw new Error("Tenés que iniciar sesión");
+  const response = await fetch(`${API_URL}/consorcios/${consorcioId}/comunicados/${suffix}`, { method, cache: "no-store", headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error("No pudimos actualizar las lecturas.");
+  return response.json();
+}
+export async function listarLecturasComunicados(id: number): Promise<number[]> { return requestLecturas(id, "lecturas", "GET"); }
+export async function confirmarLecturaComunicado(id: number, comunicado: number): Promise<void> { await requestLecturas(id, `${comunicado}/lectura`, "PUT"); }

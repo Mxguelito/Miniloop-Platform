@@ -60,3 +60,12 @@ def listar_comunicados(
         consorcio_id,
         usuario
     )
+
+@router.get("/{consorcio_id}/comunicados/lecturas", response_model=list[int])
+def listar_lecturas(consorcio_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return ComunicadoService(db).listar_lecturas(consorcio_id, usuario)
+
+
+@router.put("/{consorcio_id}/comunicados/{comunicado_id}/lectura")
+def confirmar_lectura(consorcio_id: int, comunicado_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return ComunicadoService(db).confirmar_lectura(consorcio_id, comunicado_id, usuario)

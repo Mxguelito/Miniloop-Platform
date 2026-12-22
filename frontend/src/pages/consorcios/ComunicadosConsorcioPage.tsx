@@ -15,6 +15,8 @@ import {
 
 import {
   crearComunicado,
+  listarLecturasComunicados,
+  confirmarLecturaComunicado,
   listarComunicados,
   obtenerConsorcio,
 } from "../../services/api";
@@ -39,6 +41,8 @@ function ComunicadosConsorcioPage() {
   const [comunicados, setComunicados] =
     useState<Comunicado[]>([]);
 
+  const [lecturas, setLecturas] = useState<number[]>([]);
+  const [confirmando, setConfirmando] = useState<number | null>(null);
   const [categoria, setCategoria] = useState<CategoriaComunicado>('GENERAL');
   const [importante, setImportante] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -72,14 +76,16 @@ function ComunicadosConsorcioPage() {
           return;
         }
 
-        const [datosConsorcio, datosComunicados] =
+        const [datosConsorcio, datosComunicados, datosLecturas] =
           await Promise.all([
             obtenerConsorcio(consorcioId),
             listarComunicados(consorcioId),
+            listarLecturasComunicados(consorcioId),
           ]);
 
         setConsorcio(datosConsorcio);
         setComunicados(datosComunicados);
+        setLecturas(datosLecturas);
       } catch (err) {
         setError(
           err instanceof Error
@@ -154,6 +160,17 @@ function ComunicadosConsorcioPage() {
   // =========================
   // CARGANDO
   // =========================
+
+  async function confirmar(idComunicado: number) {
+    setConfirmando(idComunicado);
+    setError("");
+    try {
+      await confirmarLecturaComunicado(Number(id), idComunicado);
+      setLecturas(prev => [...new Set([...prev, idComunicado])]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pudimos confirmar la lectura.");
+    } finally { setConfirmando(null); }
+  }
 
   if (cargando) {
     return (
@@ -323,7 +340,7 @@ function ComunicadosConsorcioPage() {
               </div>
 
               <span className="communications-hub__count">
-                {comunicados.length}
+                {esAdministrador ? comunicados.length : `${comunicados.filter(c => !lecturas.includes(c.id)).length} sin leer`}
               </span>
 
             </div>
@@ -391,6 +408,7 @@ function ComunicadosConsorcioPage() {
                     <p className="communications-hub__message" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comunicado.mensaje}
                     </p>
+                    {!esAdministrador && (lecturas.includes(comunicado.id) ? <small><CheckCircle2 size={15} /> Lectura confirmada</small> : <button type="button" className="communications-hub__publish" disabled={confirmando !== null} onClick={() => void confirmar(comunicado.id)}><CheckCircle2 size={16} /> {confirmando === comunicado.id ? "Confirmando..." : "Marcar como leído"}</button>)}
 
                   </article>
                 ))}

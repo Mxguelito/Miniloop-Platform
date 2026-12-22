@@ -48,3 +48,10 @@ class Comunicado(Base):
         server_default=text("CURRENT_TIMESTAMP"),
         nullable=False,
     )
+
+
+class LecturaComunicado(Base):
+    __tablename__ = "lecturas_comunicados"
+    comunicado_id: Mapped[int] = mapped_column(ForeignKey("comunicados.id", ondelete="CASCADE"), primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), primary_key=True)
+    fecha_lectura: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=text("CURRENT_TIMESTAMP"), nullable=False)
