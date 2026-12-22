@@ -1,3 +1,5 @@
+from hashlib import sha256
+from models.archivo_liquidacion import ArchivoLiquidacion
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from fastapi import HTTPException
@@ -105,6 +107,17 @@ class CierreLiquidacionService:
                 },
                 "expensas": detalle, "observaciones": observaciones,
             }
+            def archivar(origen, origen_id, unidad_id, tipo, contenido):
+                self.db.add(ArchivoLiquidacion(liquidacion_id=liquidacion.id,
+                    origen=origen, origen_id=origen_id, unidad_id=unidad_id,
+                    tipo=tipo, sha256=sha256(contenido).hexdigest(), contenido=contenido))
+            for archivo in self.db.scalars(select(ComprobanteGasto).where(
+                    ComprobanteGasto.id.in_(list(respaldos.values())))):
+                archivar("GASTO", archivo.id, None, archivo.tipo_contenido, archivo.contenido)
+            unidades = {x["id"]: x["unidad_id"] for x in detalle}
+            for archivo in self.db.scalars(select(ComprobanteExpensa).where(
+                    ComprobanteExpensa.id.in_(list(evidencia_por_expensa.values())))):
+                archivar("EXPENSA", archivo.id, unidades[archivo.expensa_id], archivo.tipo_archivo, archivo.archivo)
             liquidacion.estado = "CERRADA"
             self.db.commit()
             return {"estado": "CERRADA"}

@@ -135,3 +135,44 @@ def listar_aclaraciones(consorcio_id: int, liquidacion_id: int,
     liquidacion, _ = LiquidacionService(db).obtener_detalle(consorcio_id, liquidacion_id, usuario)
     return [{"numero": x["numero"], "texto": x["texto"], "fecha": x["fecha"]}
             for x in (liquidacion.aclaraciones or [])]
+
+
+from sqlalchemy import select
+from models.archivo_liquidacion import ArchivoLiquidacion
+from models.liquidacion import Liquidacion
+from repositories.consorcio_repository import ConsorcioRepository
+from services.suscripcion_service import SuscripcionService
+from fastapi import HTTPException
+
+def _archivos_permitidos(db, consorcio_id, liquidacion_id, usuario):
+    repo = ConsorcioRepository(db)
+    if not repo.es_miembro(consorcio_id, usuario.id):
+        raise HTTPException(403, "Sin acceso")
+    SuscripcionService(db).validar_acceso(consorcio_id)
+    liquidacion = db.get(Liquidacion, liquidacion_id)
+    if liquidacion is None or liquidacion.consorcio_id != consorcio_id:
+        raise HTTPException(404, "Liquidación no encontrada")
+    query = select(ArchivoLiquidacion).where(ArchivoLiquidacion.liquidacion_id == liquidacion_id)
+    if not repo.es_administrador(consorcio_id, usuario.id):
+        unidad = repo.obtener_unidad_usuario(consorcio_id, usuario.id)
+        from sqlalchemy import or_
+        query = query.where(or_(ArchivoLiquidacion.origen == "GASTO",
+            (ArchivoLiquidacion.origen == "EXPENSA") & (ArchivoLiquidacion.unidad_id == unidad) & (ArchivoLiquidacion.unidad_id.is_not(None))))
+    return query
+
+@router.get("/{consorcio_id}/liquidaciones/{liquidacion_id}/archivos")
+def listar_archivos_historicos(consorcio_id: int, liquidacion_id: int,
+    db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return [{"id": a.id, "origen": a.origen, "origen_id": a.origen_id, "sha256": a.sha256}
+            for a in db.scalars(_archivos_permitidos(db, consorcio_id, liquidacion_id, usuario)).all()]
+
+@router.get("/{consorcio_id}/liquidaciones/{liquidacion_id}/archivos/{archivo_id}")
+def descargar_archivo_historico(consorcio_id: int, liquidacion_id: int, archivo_id: int,
+    db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    a = db.scalar(_archivos_permitidos(db, consorcio_id, liquidacion_id, usuario).where(ArchivoLiquidacion.id == archivo_id))
+    if a is None:
+        raise HTTPException(404, "Archivo no encontrado")
+    extension = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}.get(a.tipo, "bin")
+    return Response(a.contenido, media_type="application/octet-stream", headers={
+        "Content-Disposition": f'attachment; filename="respaldo-{a.id}.{extension}"',
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
