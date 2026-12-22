@@ -17,6 +17,7 @@ import {
 
 import {
   crearUnidad,
+  obtenerConsorcio,
   listarUnidades,
 } from "../../services/api";
 
@@ -29,6 +30,7 @@ function UnidadesPage() {
 
   const { id } = useParams();
 
+  const [esAdministrador, setEsAdministrador] = useState(false);
   const [unidades, setUnidades] =
     useState<Unidad[]>([]);
 
@@ -66,6 +68,7 @@ function UnidadesPage() {
       try {
 
         setCargando(true);
+        setEsAdministrador(false);
         setError("");
         setErrorCarga("");
         setMensaje("");
@@ -77,10 +80,14 @@ function UnidadesPage() {
           throw new Error("Consorcio inválido");
         }
 
-        const data =
-          await listarUnidades(consorcioId);
+        const consorcio = await obtenerConsorcio(consorcioId);
+        if (consorcio.rol !== "ADMINISTRADOR") {
+          throw new Error("La gestión de unidades está reservada a la administración. Consultá tu asignación en Miembros.");
+        }
+        const data = await listarUnidades(consorcioId);
 
         if (activo) {
+          setEsAdministrador(true);
           setUnidades(data);
         }
 
@@ -120,7 +127,7 @@ function UnidadesPage() {
 
   const guardarUnidad = async () => {
 
-    if (guardando) {
+    if (guardando || !esAdministrador) {
       return;
     }
 
@@ -322,7 +329,7 @@ function UnidadesPage() {
 
         )}
 
-        {!cargando && !errorCarga && (
+        {!cargando && !errorCarga && esAdministrador && (
 
           <>
 

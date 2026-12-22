@@ -10,6 +10,7 @@ import {
   Bell,
   CalendarDays,
   CheckCircle2,
+  Search,
 } from "lucide-react";
 
 import {
@@ -35,6 +36,8 @@ function ComunicadosConsorcioPage() {
   const [comunicados, setComunicados] =
     useState<Comunicado[]>([]);
 
+  const [busqueda, setBusqueda] = useState("");
+  const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
 
@@ -54,6 +57,7 @@ function ComunicadosConsorcioPage() {
     const cargarDatos = async () => {
       try {
         setCargando(true);
+        setBusqueda("");
         setError("");
 
         const consorcioId = Number(id);
@@ -306,6 +310,10 @@ function ComunicadosConsorcioPage() {
 
             </div>
 
+            {comunicados.length > 0 && <div className="communications-hub__field">
+              <label htmlFor="buscar-comunicados"><Search size={16} /> Buscar comunicados</label>
+              <input id="buscar-comunicados" type="search" placeholder="Buscar por título o contenido" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+            </div>}
             {comunicados.length === 0 ? (
               <div className="communications-hub__empty">
 
@@ -324,7 +332,8 @@ function ComunicadosConsorcioPage() {
             ) : (
               <div className="communications-hub__list">
 
-                {comunicados.map((comunicado) => (
+                {visibles.length === 0 && <p role="status">No encontramos comunicados para tu búsqueda.</p>}
+                {visibles.map((comunicado) => (
                   <article
                     key={comunicado.id}
                     className="communications-hub__card"
@@ -338,6 +347,7 @@ function ComunicadosConsorcioPage() {
 
                       <div className="communications-hub__card-info">
                         <h3>{comunicado.titulo}</h3>
+                        <small>Administración del consorcio</small>
 
                         <time
                           className="communications-hub__date"
@@ -359,7 +369,7 @@ function ComunicadosConsorcioPage() {
 
                     </div>
 
-                    <p className="communications-hub__message">
+                    <p className="communications-hub__message" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comunicado.mensaje}
                     </p>
 
