@@ -172,6 +172,9 @@ def descargar_archivo_historico(consorcio_id: int, liquidacion_id: int, archivo_
     a = db.scalar(_archivos_permitidos(db, consorcio_id, liquidacion_id, usuario).where(ArchivoLiquidacion.id == archivo_id))
     if a is None:
         raise HTTPException(404, "Archivo no encontrado")
+    from hashlib import sha256
+    if sha256(a.contenido).hexdigest() != a.sha256:
+        raise HTTPException(409, "El archivo archivado no supera la verificación de integridad")
     extension = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}.get(a.tipo, "bin")
     return Response(a.contenido, media_type="application/octet-stream", headers={
         "Content-Disposition": f'attachment; filename="respaldo-{a.id}.{extension}"',

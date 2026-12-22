@@ -2,6 +2,7 @@ from hashlib import sha256
 from models.archivo_liquidacion import ArchivoLiquidacion
 from datetime import date, datetime, timezone
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy import select
 from models.consorcio import Consorcio
@@ -36,7 +37,7 @@ class CierreLiquidacionService:
                 raise HTTPException(409, "La liquidación ya está cerrada")
             inicio = date(liquidacion.anio, liquidacion.mes, 1)
             fin = date(inicio.year + (inicio.month == 12), inicio.month % 12 + 1, 1)
-            if date.today() < fin:
+            if datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date() < fin:
                 raise HTTPException(409, "El período todavía no terminó")
             consorcio = self.db.get(Consorcio, consorcio_id)
             def movimientos(modelo):
@@ -68,12 +69,12 @@ class CierreLiquidacionService:
             respaldos = dict(self.db.execute(select(
                 ComprobanteGasto.gasto_id, ComprobanteGasto.id
             ).where(ComprobanteGasto.gasto_id.in_(ids_gastos))).all())
-            ids_expensas = [x["id"] for x in detalle]
+            ids_expensas = [x["id"] for x in detalle if x["fecha_pago"] and inicio.isoformat() <= x["fecha_pago"] < fin.isoformat()]
             evidencias = self.db.execute(select(
                 ComprobanteExpensa.expensa_id, ComprobanteExpensa.id
             ).where(ComprobanteExpensa.expensa_id.in_(ids_expensas),
                     ComprobanteExpensa.estado == "APROBADO",
-                    ComprobanteExpensa.revisado_en < datetime.combine(fin, datetime.min.time(), tzinfo=timezone.utc))).all()
+                    ComprobanteExpensa.revisado_en < datetime.combine(fin, datetime.min.time(), tzinfo=ZoneInfo("America/Argentina/Buenos_Aires")))).all()
             evidencia_por_expensa = dict(evidencias)
             for x in detalle:
                 x["comprobante_id"] = evidencia_por_expensa.get(x["id"])
