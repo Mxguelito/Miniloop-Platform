@@ -1,3 +1,5 @@
+import "../../styles/components/profile.css";
+import { Camera, Trash2 } from "lucide-react";
 import UserAvatar from "../../components/ui/UserAvatar";
 import { cambiarAvatar } from "../../services/api";
 import { useEffect, useState } from "react";
@@ -28,6 +30,7 @@ function EditarPerfilPage() {
 
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
 
 
@@ -68,9 +71,11 @@ function EditarPerfilPage() {
   const actualizarFoto = async (archivo?: File) => {
     setGuardando(true);
     setError("");
+    setMensaje("");
     try {
       const usuario = await cambiarAvatar(archivo);
       setAvatar(usuario.avatar ?? null);
+      setMensaje(archivo ? "Foto actualizada." : "Foto eliminada.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo actualizar la foto");
     } finally {
@@ -174,12 +179,21 @@ function EditarPerfilPage() {
 
           <div className="profile-edit-form">
             <div className="avatar-editor">
-              <UserAvatar nombre={nombre} avatar={avatar} size={80} />
-              <label>Foto de perfil
-                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={guardando}
-                  onChange={e => { const archivo = e.target.files?.[0]; e.target.value = ""; if (archivo) void actualizarFoto(archivo); }} />
-              </label>
-              {avatar && <Button variant="secondary" disabled={guardando} onClick={() => void actualizarFoto()}>Eliminar foto</Button>}
+              <UserAvatar nombre={nombre} avatar={avatar} size={88} />
+              <div className="avatar-editor__info">
+                <strong>Foto de perfil</strong>
+                <p>JPG, PNG o WebP · Hasta 5 MB</p>
+                <div className="avatar-editor__actions">
+                  <label className="avatar-editor__upload">
+                    <Camera size={16} /> {avatar ? "Cambiar foto" : "Subir foto"}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" disabled={guardando}
+                      onChange={e => { const archivo = e.target.files?.[0]; e.target.value = ""; if (archivo) void actualizarFoto(archivo); }} />
+                  </label>
+                  {avatar && <button type="button" className="avatar-editor__remove" disabled={guardando} onClick={() => void actualizarFoto()}><Trash2 size={16} /> Eliminar</button>}
+                </div>
+                <small>Los cambios de foto se guardan automáticamente.</small>
+                {mensaje && <p className="avatar-editor__success" role="status">{mensaje}</p>}
+              </div>
             </div>
 
             <FormField

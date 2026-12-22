@@ -1,3 +1,4 @@
+import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -336,7 +337,7 @@ const contratarSuscripcion = async () => {
             Mis consorcios
           </Link>
 
-          <Link to="/perfil" className="avatar-account-link"><AccountAvatar /> Mi cuenta</Link>
+          <Link to="/perfil" className="avatar-account-link"><AccountAvatar /><span>Mi cuenta</span><AccountChevron size={16} /></Link>
         </nav>
 
         <header className="consortium-hub__header">

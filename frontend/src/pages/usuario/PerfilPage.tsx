@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import UserAvatar from "../../components/ui/UserAvatar";
 import { useEffect, useState } from "react";
 import {
@@ -187,7 +188,7 @@ function PerfilPage() {
       navigate("/perfil/editar")
     }
   >
-    Editar perfil
+    <Pencil size={17} /> Editar perfil
   </Button>
 
 </div>
