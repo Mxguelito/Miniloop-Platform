@@ -1,3 +1,4 @@
+import models.comprobante_expensa
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from controllers.usuario_controller import router as usuario_router
