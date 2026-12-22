@@ -1,4 +1,5 @@
 
+import "../../styles/components/finance-premium.css";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -238,7 +239,7 @@ function ResumenEconomicoPage() {
 
         {/* INDICADORES ECONÓMICOS */}
 
-        {resumen && !error && (
+        {resumen && !error && !cargando && (
 
           <div className="finance-hub__metrics">
 
@@ -284,7 +285,7 @@ function ResumenEconomicoPage() {
                 <Wallet size={23} />
               </div>
 
-              <span>Saldo disponible</span>
+              <span>Saldo registrado</span>
 
               <strong
                 className={
@@ -296,7 +297,7 @@ function ResumenEconomicoPage() {
                 {formatearDinero(resumen.saldo)}
               </strong>
 
-              <small>Balance acumulado</small>
+              <small>Ingresos menos gastos registrados</small>
 
             </article>
 
@@ -493,7 +494,7 @@ function ResumenEconomicoPage() {
               <h3>Informe económico</h3>
               <p>
                 {MESES[mes - 1]} {anio}
-                {" · "}Documento PDF
+                {" · "}Informe mensual · PDF · ARS
               </p>
             </div>
 

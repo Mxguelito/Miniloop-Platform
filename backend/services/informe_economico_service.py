@@ -110,7 +110,7 @@ class InformeEconomicoService:
                     (0, 1), (-1, -1),
                     [
                         colors.white,
-                        colors.HexColor("#F3F7F5")
+                        colors.HexColor("#F5F2FA")
                     ]
                 ),
                 (
@@ -214,7 +214,7 @@ class InformeEconomicoService:
             rightMargin=40,
             leftMargin=40,
             topMargin=40,
-            bottomMargin=40,
+            bottomMargin=54,
             title="Informe económico - MiniLoop",
             author="MiniLoop"
         )
@@ -239,7 +239,7 @@ class InformeEconomicoService:
                 fontName="Helvetica-Bold",
                 fontSize=14,
                 leading=18,
-                textColor=colors.HexColor("#198754"),
+                textColor=colors.HexColor("#6542A6"),
                 spaceBefore=16,
                 spaceAfter=10
             )
@@ -480,7 +480,18 @@ class InformeEconomicoService:
             )
         )
 
-        documento.build(contenido)
+        def pie(canvas, doc):
+            canvas.saveState()
+            ancho, _ = A4
+            canvas.setStrokeColor(colors.HexColor("#DDD5EB"))
+            canvas.line(40, 42, ancho - 40, 42)
+            canvas.setFont("Helvetica", 8)
+            canvas.setFillColor(colors.HexColor("#514568"))
+            canvas.drawString(40, 28, "MINILOOP | Transparencia económica | ARS")
+            canvas.drawRightString(ancho - 40, 28, f"Página {doc.page}")
+            canvas.restoreState()
+
+        documento.build(contenido, onFirstPage=pie, onLaterPages=pie)
 
         resultado = buffer.getvalue()
 
