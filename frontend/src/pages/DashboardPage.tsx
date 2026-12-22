@@ -1,3 +1,4 @@
+import AccountAvatar from "../components/ui/AccountAvatar";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -178,15 +179,7 @@ function DashboardPage() {
                 setMenuAbierto((anterior) => !anterior)
               }
             >
-              <span
-                className="dashboard-user-avatar"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24">
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4.5 20c.7-4.2 3.2-6.5 7.5-6.5s6.8 2.3 7.5 6.5" />
-                </svg>
-              </span>
+              <AccountAvatar />
 
               <span className="dashboard-user-label">
                 Mi cuenta

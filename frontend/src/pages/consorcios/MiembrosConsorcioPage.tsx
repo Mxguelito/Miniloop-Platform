@@ -1,3 +1,4 @@
+import UserAvatar from "../../components/ui/UserAvatar";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -292,8 +293,6 @@ function MiembrosConsorcioPage() {
             const esAdministrador =
               miembro.rol === "ADMINISTRADOR";
 
-            const inicial =
-              miembro.nombre.trim().charAt(0).toUpperCase() || "?";
 
             return (
               <article
@@ -303,9 +302,7 @@ function MiembrosConsorcioPage() {
 
                 <div className="members-hub__identity">
 
-                  <div className="members-hub__avatar">
-                    {inicial}
-                  </div>
+                  <UserAvatar nombre={miembro.nombre} avatar={miembro.avatar} />
 
                   <div className="members-hub__person">
                     <h3>{miembro.nombre}</h3>
@@ -413,3 +410,4 @@ function MiembrosConsorcioPage() {
 }
 
 export default MiembrosConsorcioPage;
+

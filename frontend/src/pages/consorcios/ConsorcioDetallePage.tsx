@@ -1,3 +1,4 @@
+import AccountAvatar from "../../components/ui/AccountAvatar";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -335,9 +336,7 @@ const contratarSuscripcion = async () => {
             Mis consorcios
           </Link>
 
-          <span className="consortium-hub__brand">
-            MINILOOP
-          </span>
+          <Link to="/perfil" className="avatar-account-link"><AccountAvatar /> Mi cuenta</Link>
         </nav>
 
         <header className="consortium-hub__header">

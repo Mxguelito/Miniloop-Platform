@@ -18,8 +18,10 @@ class UsuarioResponse(BaseModel):
     nombre: str
     email: EmailStr
     estado: str
+    avatar: str | None = None
     rol_global: str | None = None
 
     model_config = {
         "from_attributes": True
     }
+

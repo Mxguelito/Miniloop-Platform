@@ -26,8 +26,10 @@ class ConsorcioResponse(BaseModel):
 
 
 class MiembroConsorcioResponse(BaseModel):
+    avatar: str | None = None
     id: int
     nombre: str
     email: str
     rol: str
     unidad_id: int | None = None
+

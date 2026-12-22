@@ -1,3 +1,5 @@
+import UserAvatar from "../../components/ui/UserAvatar";
+import { cambiarAvatar } from "../../services/api";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -20,6 +22,7 @@ import LoadingState from "../../components/ui/LoadingState";
 function EditarPerfilPage() {
   const navigate = useNavigate();
 
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
 
@@ -42,6 +45,7 @@ function EditarPerfilPage() {
         const usuario =
           await obtenerMiPerfil();
 
+        setAvatar(usuario.avatar ?? null);
         setNombre(usuario.nombre);
         setEmail(usuario.email);
 
@@ -60,6 +64,19 @@ function EditarPerfilPage() {
 
   }, []);
 
+
+  const actualizarFoto = async (archivo?: File) => {
+    setGuardando(true);
+    setError("");
+    try {
+      const usuario = await cambiarAvatar(archivo);
+      setAvatar(usuario.avatar ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo actualizar la foto");
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   // =========================
   // GUARDAR
@@ -156,6 +173,14 @@ function EditarPerfilPage() {
         <Card className="profile-edit-card">
 
           <div className="profile-edit-form">
+            <div className="avatar-editor">
+              <UserAvatar nombre={nombre} avatar={avatar} size={80} />
+              <label>Foto de perfil
+                <input type="file" accept="image/jpeg,image/png,image/webp" disabled={guardando}
+                  onChange={e => { const archivo = e.target.files?.[0]; e.target.value = ""; if (archivo) void actualizarFoto(archivo); }} />
+              </label>
+              {avatar && <Button variant="secondary" disabled={guardando} onClick={() => void actualizarFoto()}>Eliminar foto</Button>}
+            </div>
 
             <FormField
               label="Nombre"

@@ -213,6 +213,7 @@ export async function unirseAConsorcio(
 // =========================
 
 export interface MiembroConsorcio {
+  avatar?: string | null;
   id: number;
   nombre: string;
   email: string;
@@ -390,3 +391,4 @@ export async function crearComunicado(
 
   return response.json();
 }
+

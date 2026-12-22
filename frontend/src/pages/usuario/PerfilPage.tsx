@@ -1,3 +1,4 @@
+import UserAvatar from "../../components/ui/UserAvatar";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -132,11 +133,7 @@ function PerfilPage() {
 
         <Card className="profile-card">
 
-          <div className="profile-card__avatar">
-            {usuario.nombre
-              .charAt(0)
-              .toUpperCase()}
-          </div>
+          <UserAvatar nombre={usuario.nombre} avatar={usuario.avatar} size={88} />
 
 
           <div className="profile-card__header">

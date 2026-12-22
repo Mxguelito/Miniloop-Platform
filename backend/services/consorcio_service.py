@@ -161,6 +161,7 @@ class ConsorcioService:
     {
         "id": miembro.id,
         "nombre": miembro.nombre,
+        "avatar": miembro.avatar,
         "email": miembro.email,
         "rol": rol,
         "unidad_id": unidad_id

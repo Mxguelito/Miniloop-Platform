@@ -1,0 +1,6 @@
+.user-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #39265c; color: #f1e8ff; font-weight: 650; vertical-align: middle; }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.avatar-editor label { cursor: pointer; }
+.avatar-editor input { max-width: 100%; }
+.avatar-account-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }

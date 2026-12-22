@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, UploadFile, File
+from services.avatar_service import optimizar_avatar, MAX_BYTES
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -76,3 +77,26 @@ def actualizar_mi_perfil(
         usuario,
         data
     )
+
+@router.put("/me/avatar", response_model=UsuarioResponse)
+def actualizar_avatar(
+    archivo: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    usuario.foto_perfil = optimizar_avatar(archivo.file.read(MAX_BYTES + 1))
+    db.commit()
+    db.refresh(usuario)
+    return usuario
+
+
+@router.delete("/me/avatar", response_model=UsuarioResponse)
+def eliminar_avatar(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    usuario.foto_perfil = None
+    db.commit()
+    db.refresh(usuario)
+    return usuario
+
