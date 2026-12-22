@@ -45,7 +45,7 @@ def test_cierre_concilia_cobros_sin_duplicarlos():
         return SimpleNamespace(id=id, monto=Decimal(monto), fecha=fecha, concepto="Prueba", tipo=tipo)
     ingresos = [movimiento(1,"100",date(2020,10,1)), movimiento(2,"80",date(2020,11,5),"EXPENSA")]
     gastos = [movimiento(3,"20",date(2020,11,6))]
-    db.scalars.side_effect = [ingresos, gastos, [], []]
+    db.scalars.side_effect = [SimpleNamespace(all=lambda: ingresos), SimpleNamespace(all=lambda: gastos), [], []]
     expensa = SimpleNamespace(id=4, unidad_id=5, mes=11, anio=2020, monto=Decimal("80"), estado="PAGADA", fecha_pago=date(2020,11,5))
     db.execute.side_effect = [SimpleNamespace(all=lambda: [(expensa,"A")]), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [])]
     service = CierreLiquidacionService(db)
