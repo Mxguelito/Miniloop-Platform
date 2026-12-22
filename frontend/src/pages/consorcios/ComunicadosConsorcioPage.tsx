@@ -14,12 +14,14 @@ import {
   Search,
   Pin,
   Trash2,
+  Eye,
 } from "lucide-react";
 
 import {
   crearComunicado,
   gestionarComunicado,
   listarLecturasComunicados,
+  listarEstadisticasComunicados,
   confirmarLecturaComunicado,
   listarComunicados,
   obtenerConsorcio,
@@ -45,6 +47,7 @@ function ComunicadosConsorcioPage() {
   const [comunicados, setComunicados] =
     useState<Comunicado[]>([]);
 
+  const [estadisticas, setEstadisticas] = useState<Record<string, number>>({});
   const [lecturas, setLecturas] = useState<number[]>([]);
   const [confirmando, setConfirmando] = useState<number | null>(null);
   const [categoria, setCategoria] = useState<CategoriaComunicado>('GENERAL');
@@ -81,16 +84,18 @@ function ComunicadosConsorcioPage() {
           return;
         }
 
-        const [datosConsorcio, datosComunicados, datosLecturas] =
+        const [datosConsorcio, datosComunicados, datosLecturas, datosEstadisticas] =
           await Promise.all([
             obtenerConsorcio(consorcioId),
             listarComunicados(consorcioId),
             listarLecturasComunicados(consorcioId),
+            listarEstadisticasComunicados(consorcioId),
           ]);
 
         setConsorcio(datosConsorcio);
         setComunicados(datosComunicados);
         setLecturas(datosLecturas);
+        setEstadisticas(datosEstadisticas);
       } catch (err) {
         setError(
           err instanceof Error
@@ -179,6 +184,7 @@ function ComunicadosConsorcioPage() {
     try {
       await confirmarLecturaComunicado(Number(id), idComunicado);
       setLecturas(prev => [...new Set([...prev, idComunicado])]);
+      setEstadisticas(await listarEstadisticasComunicados(Number(id)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos confirmar la lectura.");
     } finally { setConfirmando(null); }
@@ -421,6 +427,7 @@ function ComunicadosConsorcioPage() {
                     <p className="communications-hub__message" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comunicado.mensaje}
                     </p>
+                    <div className="announcement-engagement"><Eye size={17}/><span>{estadisticas[comunicado.id] ?? 0} lecturas confirmadas</span></div>
                     {esAdministrador && <div className="announcement-actions"><button type="button" className="announcement-read-button" disabled={publicando} onClick={() => { setEditando(comunicado.id); setTitulo(comunicado.titulo); setMensaje(comunicado.mensaje); setCategoria(comunicado.categoria ?? "GENERAL"); setImportante(!!comunicado.importante); setExito(""); document.getElementById("comunicado-titulo")?.focus(); }}><SquarePen size={15}/> Editar</button><button type="button" className="announcement-read-button announcement-delete" disabled={publicando} onClick={() => void eliminar(comunicado)}><Trash2 size={15}/> Eliminar</button></div>}
                     {!esAdministrador && (lecturas.includes(comunicado.id) ? <span className="announcement-read"><CheckCircle2 size={15} /> Lectura confirmada</span> : <button type="button" className="announcement-read-button" disabled={confirmando !== null} onClick={() => void confirmar(comunicado.id)}><CheckCircle2 size={16} /> {confirmando === comunicado.id ? "Confirmando..." : "Marcar como leído"}</button>)}
 

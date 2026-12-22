@@ -10,3 +10,5 @@
 @media(prefers-reduced-motion:reduce){.announcement-switch,.announcement-switch::before,.announcement-card{transition:none!important}}
 
 .announcement-actions{display:flex;gap:8px;flex-wrap:wrap}.announcement-actions .announcement-delete{color:#f3b6c8;border-color:#d17b9855;background:#d17b9810}
+
+.announcement-engagement{display:flex;align-items:center;gap:8px;color:#c9b9e7;font-size:.85rem;border-top:1px solid #b99afc25;padding-top:12px;margin-top:14px}

@@ -419,3 +419,5 @@ export async function gestionarComunicado(consorcioId: number, comunicadoId: num
   if (!response.ok) throw new Error("No pudimos gestionar el comunicado.");
   return data ? response.json() : null;
 }
+
+export async function listarEstadisticasComunicados(id: number): Promise<Record<string, number>> { return requestLecturas(id, "estadisticas", "GET"); }

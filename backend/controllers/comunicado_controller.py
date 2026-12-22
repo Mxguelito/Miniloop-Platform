@@ -79,3 +79,14 @@ def actualizar_comunicado(consorcio_id: int, comunicado_id: int, data: Comunicad
 def eliminar_comunicado(consorcio_id: int, comunicado_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
     ComunicadoService(db).modificar(consorcio_id, comunicado_id, usuario)
     return Response(status_code=204)
+
+
+@router.get("/{consorcio_id}/comunicados/estadisticas")
+def estadisticas(consorcio_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    from sqlalchemy import select, func
+    from models.comunicado import Comunicado, LecturaComunicado
+    ComunicadoService(db)._validar_lector(consorcio_id, usuario)
+    filas = db.execute(select(Comunicado.id, func.count(LecturaComunicado.usuario_id)).outerjoin(
+        LecturaComunicado, LecturaComunicado.comunicado_id == Comunicado.id
+    ).where(Comunicado.consorcio_id == consorcio_id).group_by(Comunicado.id)).all()
+    return {str(id): cantidad for id, cantidad in filas}
