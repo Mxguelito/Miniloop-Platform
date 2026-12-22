@@ -29,3 +29,48 @@ def test_pdf_historico_genera_documento():
         pdf = LiquidacionPdfService.render(datos, 1, admin, None)
         assert pdf.startswith(b"%PDF-")
         assert pdf.rstrip().endswith(b"%%EOF")
+
+
+from datetime import date
+from decimal import Decimal
+from unittest.mock import patch
+from copy import deepcopy
+
+def test_cierre_concilia_cobros_sin_duplicarlos():
+    db = MagicMock()
+    liquidacion = SimpleNamespace(id=2, mes=11, anio=2020, cierre_historico=None, estado="GENERADA")
+    db.scalar.return_value = liquidacion
+    db.get.return_value = SimpleNamespace(nombre="Prueba", direccion="Calle 123")
+    def movimiento(id, monto, fecha, tipo=None):
+        return SimpleNamespace(id=id, monto=Decimal(monto), fecha=fecha, concepto="Prueba", tipo=tipo)
+    ingresos = [movimiento(1,"100",date(2020,10,1)), movimiento(2,"80",date(2020,11,5),"EXPENSA")]
+    gastos = [movimiento(3,"20",date(2020,11,6))]
+    db.scalars.side_effect = [ingresos, gastos, [], []]
+    expensa = SimpleNamespace(id=4, unidad_id=5, mes=11, anio=2020, monto=Decimal("80"), estado="PAGADA", fecha_pago=date(2020,11,5))
+    db.execute.side_effect = [SimpleNamespace(all=lambda: [(expensa,"A")]), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [])]
+    service = CierreLiquidacionService(db)
+    service.repository.es_administrador = MagicMock(return_value=True)
+    with patch("services.cierre_liquidacion_service.SuscripcionService"):
+        service.cerrar(1,2,SimpleNamespace(id=3))
+        original = deepcopy(liquidacion.cierre_historico)
+        assert Decimal(original["saldo_final"]) == Decimal("160")
+        assert Decimal(original["recaudacion"]["diferencia_conciliacion"]) == 0
+        assert Decimal(original["recaudacion"]["cobros_periodo"]) == 80
+        expensa.monto = Decimal("999")
+        with pytest.raises(HTTPException) as error:
+            service.cerrar(1,2,SimpleNamespace(id=3))
+        assert error.value.status_code == 409
+        assert liquidacion.cierre_historico == original
+    db.commit.assert_called_once()
+
+def test_aclaracion_conserva_cierre_original():
+    db = MagicMock()
+    liquidacion = SimpleNamespace(cierre_historico={"saldo_final":"100"}, aclaraciones=None)
+    db.scalar.return_value = liquidacion
+    service = CierreLiquidacionService(db)
+    service.repository.es_administrador = MagicMock(return_value=True)
+    with patch("services.cierre_liquidacion_service.SuscripcionService"):
+        service.aclarar(1,2,SimpleNamespace(id=3),"Primera nota")
+        service.aclarar(1,2,SimpleNamespace(id=3),"Segunda nota")
+    assert liquidacion.cierre_historico == {"saldo_final":"100"}
+    assert [n["numero"] for n in liquidacion.aclaraciones] == [1,2]
