@@ -1,4 +1,5 @@
 
+import "../../styles/components/announcements-premium.css";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -11,6 +12,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Search,
+  Pin,
 } from "lucide-react";
 
 import {
@@ -46,7 +48,7 @@ function ComunicadosConsorcioPage() {
   const [categoria, setCategoria] = useState<CategoriaComunicado>('GENERAL');
   const [importante, setImportante] = useState(false);
   const [busqueda, setBusqueda] = useState("");
-  const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => Number(!!b.importante) - Number(!!a.importante) || new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
+  const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje} ${categorias[c.categoria ?? "GENERAL"]}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => Number(!!b.importante) - Number(!!a.importante) || new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
 
@@ -302,10 +304,10 @@ function ComunicadosConsorcioPage() {
 
                 <div className="communications-hub__field">
                   <label htmlFor="comunicado-categoria">Categoría</label>
-                  <select id="comunicado-categoria" value={categoria} disabled={publicando} onChange={e => setCategoria(e.target.value as CategoriaComunicado)} style={{background:"#28203e",color:"#fff",padding:".7rem",borderRadius:8}}>
+                  <select id="comunicado-categoria" value={categoria} disabled={publicando} onChange={e => setCategoria(e.target.value as CategoriaComunicado)} className="announcement-select">
                     {Object.entries(categorias).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
-                  <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={importante} disabled={publicando} onChange={e => setImportante(e.target.checked)} style={{width:"auto"}} /> Destacar como importante</label>
+                  <label className="announcement-priority"><span className="announcement-priority__copy"><strong><Pin size={16}/> Destacar como importante</strong><small>Aparecerá primero en la cartelera.</small></span><input className="announcement-switch" type="checkbox" role="switch" checked={importante} disabled={publicando} onChange={e => setImportante(e.target.checked)} /></label>
                 </div>
                 <button
                   type="submit"
@@ -345,9 +347,9 @@ function ComunicadosConsorcioPage() {
 
             </div>
 
-            {comunicados.length > 0 && <div className="communications-hub__field">
+            {comunicados.length > 0 && <div className="communications-hub__field announcement-search">
               <label htmlFor="buscar-comunicados"><Search size={16} /> Buscar comunicados</label>
-              <input id="buscar-comunicados" type="search" placeholder="Buscar por título o contenido" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
+              <input id="buscar-comunicados" type="search" placeholder="Buscar por título, contenido o categoría" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
             </div>}
             {comunicados.length === 0 ? (
               <div className="communications-hub__empty">
@@ -371,7 +373,7 @@ function ComunicadosConsorcioPage() {
                 {visibles.map((comunicado) => (
                   <article
                     key={comunicado.id}
-                    className="communications-hub__card"
+                    className={`communications-hub__card announcement-card ${comunicado.importante ? "announcement-card--priority" : ""}`}
                   >
 
                     <div className="communications-hub__card-header">
@@ -381,7 +383,7 @@ function ComunicadosConsorcioPage() {
                       </div>
 
                       <div className="communications-hub__card-info">
-                        <small style={{color: comunicado.importante ? "#f1ce91" : "#c5adff"}}>{categorias[comunicado.categoria ?? "GENERAL"]}{comunicado.importante ? " · Importante" : ""}</small>
+                        <div className="announcement-tags"><span className="announcement-tag">{categorias[comunicado.categoria ?? "GENERAL"]}</span>{comunicado.importante && <span className="announcement-tag announcement-tag--priority"><Pin size={12}/> Importante</span>}</div>
                         <h3>{comunicado.titulo}</h3>
                         <small>Administración del consorcio</small>
 
@@ -408,7 +410,7 @@ function ComunicadosConsorcioPage() {
                     <p className="communications-hub__message" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comunicado.mensaje}
                     </p>
-                    {!esAdministrador && (lecturas.includes(comunicado.id) ? <small><CheckCircle2 size={15} /> Lectura confirmada</small> : <button type="button" className="communications-hub__publish" disabled={confirmando !== null} onClick={() => void confirmar(comunicado.id)}><CheckCircle2 size={16} /> {confirmando === comunicado.id ? "Confirmando..." : "Marcar como leído"}</button>)}
+                    {!esAdministrador && (lecturas.includes(comunicado.id) ? <span className="announcement-read"><CheckCircle2 size={15} /> Lectura confirmada</span> : <button type="button" className="announcement-read-button" disabled={confirmando !== null} onClick={() => void confirmar(comunicado.id)}><CheckCircle2 size={16} /> {confirmando === comunicado.id ? "Confirmando..." : "Marcar como leído"}</button>)}
 
                   </article>
                 ))}
