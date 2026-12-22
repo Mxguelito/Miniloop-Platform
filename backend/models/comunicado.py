@@ -39,6 +39,9 @@ class Comunicado(Base):
         nullable=False,
     )
 
+    categoria: Mapped[str] = mapped_column(String(30), nullable=False, default="GENERAL", server_default="GENERAL")
+    importante: Mapped[bool] = mapped_column(nullable=False, default=False, server_default=text("false"))
+
     fecha_creacion: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.now,

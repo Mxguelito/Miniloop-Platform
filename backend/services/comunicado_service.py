@@ -49,7 +49,9 @@ class ComunicadoService:
             consorcio_id=consorcio_id,
             autor_id=usuario.id,
             titulo=data.titulo,
-            mensaje=data.mensaje
+            mensaje=data.mensaje,
+            categoria=data.categoria,
+            importante=data.importante
         )
 
     # =========================

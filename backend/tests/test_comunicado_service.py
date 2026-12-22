@@ -84,7 +84,9 @@ def test_administrador_publica_comunicado(escenario):
         consorcio_id=10,
         autor_id=usuario.id,
         titulo=data.titulo,
-        mensaje=data.mensaje
+        mensaje=data.mensaje,
+        categoria=data.categoria,
+        importante=data.importante
     )
 
 
@@ -276,7 +278,9 @@ def test_identidad_del_autor(escenario):
         consorcio_id=10,
         autor_id=25,
         titulo=data.titulo,
-        mensaje=data.mensaje
+        mensaje=data.mensaje,
+        categoria=data.categoria,
+        importante=data.importante
     )
 
 
@@ -405,3 +409,14 @@ def test_repositorio_rollback(operacion):
     db.rollback.assert_called_once()
 
     db.refresh.assert_not_called()
+
+@pytest.mark.parametrize("categoria", ["GENERAL", "MANTENIMIENTO", "ASAMBLEA", "SEGURIDAD", "EXPENSAS"])
+def test_categoria_comunicado(categoria):
+    data = ComunicadoCreate(titulo="Aviso", mensaje="Contenido", categoria=categoria, importante=True)
+    assert data.categoria == categoria
+    assert data.importante is True
+
+
+def test_categoria_invalida():
+    with pytest.raises(ValidationError):
+        ComunicadoCreate(titulo="Aviso", mensaje="Contenido", categoria="INVALIDA")

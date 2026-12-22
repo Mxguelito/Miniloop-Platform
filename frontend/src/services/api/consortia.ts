@@ -307,7 +307,11 @@ export async function asignarUnidadMiembro(
 
 
 
+export type CategoriaComunicado = 'GENERAL' | 'MANTENIMIENTO' | 'ASAMBLEA' | 'SEGURIDAD' | 'EXPENSAS';
+
 export interface Comunicado {
+  categoria?: CategoriaComunicado;
+  importante?: boolean;
   id: number;
   consorcio_id: number;
   autor_id: number;
@@ -317,6 +321,8 @@ export interface Comunicado {
 }
 
 export interface ComunicadoCreate {
+  categoria?: CategoriaComunicado;
+  importante?: boolean;
   titulo: string;
   mensaje: string;
 }

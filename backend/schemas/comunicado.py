@@ -1,4 +1,7 @@
 from datetime import datetime
+from typing import Literal
+
+CategoriaComunicado = Literal['GENERAL', 'MANTENIMIENTO', 'ASAMBLEA', 'SEGURIDAD', 'EXPENSAS']
 
 from pydantic import (
     BaseModel,
@@ -8,6 +11,8 @@ from pydantic import (
 
 
 class ComunicadoCreate(BaseModel):
+    categoria: CategoriaComunicado = 'GENERAL'
+    importante: bool = False
 
     titulo: str = Field(
         min_length=1,
@@ -44,6 +49,8 @@ class ComunicadoResponse(BaseModel):
     autor_id: int
     titulo: str
     mensaje: str
+    categoria: CategoriaComunicado = 'GENERAL'
+    importante: bool = False
     fecha_creacion: datetime
 
     model_config = {

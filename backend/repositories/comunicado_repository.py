@@ -18,14 +18,18 @@ class ComunicadoRepository:
         consorcio_id: int,
         autor_id: int,
         titulo: str,
-        mensaje: str
+        mensaje: str,
+        categoria: str = 'GENERAL',
+        importante: bool = False
     ) -> Comunicado:
 
         comunicado = Comunicado(
             consorcio_id=consorcio_id,
             autor_id=autor_id,
             titulo=titulo,
-            mensaje=mensaje
+            mensaje=mensaje,
+            categoria=categoria,
+            importante=importante
         )
 
         try:
@@ -59,6 +63,7 @@ class ComunicadoRepository:
                 Comunicado.consorcio_id == consorcio_id
             )
             .order_by(
+                Comunicado.importante.desc(),
                 Comunicado.fecha_creacion.desc()
             )
             .all()

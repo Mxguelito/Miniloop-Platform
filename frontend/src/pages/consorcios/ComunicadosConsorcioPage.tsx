@@ -21,11 +21,14 @@ import {
 
 import type {
   Comunicado,
+  CategoriaComunicado,
   Consorcio,
 } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
+
+const categorias: Record<CategoriaComunicado, string> = { GENERAL: "General", MANTENIMIENTO: "Mantenimiento", ASAMBLEA: "Asamblea", SEGURIDAD: "Seguridad", EXPENSAS: "Expensas" };
 
 function ComunicadosConsorcioPage() {
   const { id } = useParams();
@@ -36,8 +39,10 @@ function ComunicadosConsorcioPage() {
   const [comunicados, setComunicados] =
     useState<Comunicado[]>([]);
 
+  const [categoria, setCategoria] = useState<CategoriaComunicado>('GENERAL');
+  const [importante, setImportante] = useState(false);
   const [busqueda, setBusqueda] = useState("");
-  const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
+  const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => Number(!!b.importante) - Number(!!a.importante) || new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
 
@@ -120,6 +125,8 @@ function ComunicadosConsorcioPage() {
         {
           titulo: tituloLimpio,
           mensaje: mensajeLimpio,
+          categoria,
+          importante,
         }
       );
 
@@ -128,6 +135,8 @@ function ComunicadosConsorcioPage() {
         ...actuales,
       ]);
 
+      setCategoria("GENERAL");
+      setImportante(false);
       setTitulo("");
       setMensaje("");
       setExito("Comunicado publicado correctamente.");
@@ -245,6 +254,7 @@ function ComunicadosConsorcioPage() {
                     id="comunicado-titulo"
                     type="text"
                     placeholder="Ej.: Corte de agua"
+                    maxLength={150}
                     value={titulo}
                     onChange={(e) =>
                       setTitulo(e.target.value)
@@ -262,6 +272,7 @@ function ComunicadosConsorcioPage() {
                   <textarea
                     id="comunicado-mensaje"
                     placeholder="Escribí el comunicado..."
+                    maxLength={5000}
                     value={mensaje}
                     onChange={(e) =>
                       setMensaje(e.target.value)
@@ -272,6 +283,13 @@ function ComunicadosConsorcioPage() {
                   />
                 </div>
 
+                <div className="communications-hub__field">
+                  <label htmlFor="comunicado-categoria">Categoría</label>
+                  <select id="comunicado-categoria" value={categoria} disabled={publicando} onChange={e => setCategoria(e.target.value as CategoriaComunicado)} style={{background:"#28203e",color:"#fff",padding:".7rem",borderRadius:8}}>
+                    {Object.entries(categorias).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                  <label style={{display:"flex",alignItems:"center",gap:8}}><input type="checkbox" checked={importante} disabled={publicando} onChange={e => setImportante(e.target.checked)} style={{width:"auto"}} /> Destacar como importante</label>
+                </div>
                 <button
                   type="submit"
                   className="communications-hub__publish"
@@ -346,6 +364,7 @@ function ComunicadosConsorcioPage() {
                       </div>
 
                       <div className="communications-hub__card-info">
+                        <small style={{color: comunicado.importante ? "#f1ce91" : "#c5adff"}}>{categorias[comunicado.categoria ?? "GENERAL"]}{comunicado.importante ? " · Importante" : ""}</small>
                         <h3>{comunicado.titulo}</h3>
                         <small>Administración del consorcio</small>
 
