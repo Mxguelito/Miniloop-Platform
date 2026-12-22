@@ -836,7 +836,7 @@ function ExpensasPage() {
                                 ? `${Number(
                                     unidad.metros_cuadrados
                                   ).toLocaleString("es-AR")} m²`
-                                : "Superficie no informada"}
+                                : "Unidad funcional"}
 
                             </p>
 
@@ -918,7 +918,7 @@ function ExpensasPage() {
 
                                   {pagandoId === expensaExistente.id
                                     ? "Registrando..."
-                                    : "Registrar pago"}
+                                    : "Registrar pago manual"}
 
                                 </button>
 

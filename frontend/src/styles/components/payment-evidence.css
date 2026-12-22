@@ -11,3 +11,28 @@
 .payment-evidence__status{font-weight:600;margin:0}
 .payment-evidence__error{color:#f28a9c}
 .payment-evidence small{opacity:.85}
+
+/* Compact evidence panel: shared by owners and administrators. */
+.payment-evidence{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .7rem;padding:.65rem .8rem;margin-top:0;border-radius:12px;background:rgba(150,130,220,.055);font-size:.82rem;min-width:0}
+.payment-evidence__heading{flex:1 1 100%;gap:.45rem;color:#d8c9f6;font-size:.8rem}
+.payment-evidence__heading strong{font-weight:600}
+.payment-evidence .payment-evidence__heading button{padding:.3rem;border:0;border-radius:6px;opacity:.75}
+.payment-evidence button,.payment-evidence__upload{width:auto;min-height:34px;padding:.4rem .7rem;font-size:.8rem;line-height:1.3}
+.payment-evidence__status{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.28rem .6rem;font-size:.75rem;font-weight:600}
+.payment-evidence__status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.payment-evidence__status--aprobado{color:#a5e6c4;background:#3e946b24}
+.payment-evidence__status--en_revision{color:#f1ce91;background:#c68b3024}
+.payment-evidence__status--rechazado{color:#ffb4bf;background:#c54b6524}
+.payment-evidence .payment-evidence__download{margin-left:auto;border-color:transparent;background:#9382d316}
+.payment-evidence--empty{padding:.4rem 0;background:none;border:0;gap:.4rem .65rem}
+.payment-evidence--empty .payment-evidence__heading{flex:0 1 auto}
+.payment-evidence--empty small{opacity:.65}
+.payment-evidence__actions,.payment-evidence__history,.payment-evidence__error{flex:1 1 100%}
+.payment-evidence button:hover:not(:disabled){background-color:#9382d32b}
+.payment-evidence button:focus-visible,.payment-evidence__upload:focus-within{outline:2px solid #c6b3ff;outline-offset:2px}
+.payment-evidence p:not(.payment-evidence__status){margin:0;overflow-wrap:anywhere}
+.expenses-hub .expenses-hub__registered{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.65rem 1rem}
+.expenses-hub .expenses-hub__registered>.payment-evidence{grid-column:1/-1;grid-row:2}
+.expenses-hub .expenses-hub__registered>.expenses-hub__payment{grid-column:2;grid-row:1;justify-content:flex-end;flex-wrap:wrap}
+.expenses-hub .expenses-hub__unit{align-items:center}
+@media(max-width:600px){.expenses-hub .expenses-hub__registered{grid-template-columns:minmax(0,1fr)}.expenses-hub .expenses-hub__registered>.expenses-hub__payment{grid-column:1;grid-row:2;justify-content:flex-start}.expenses-hub .expenses-hub__registered>.payment-evidence{grid-row:3}.payment-evidence__actions button{flex:1 1 auto}}
