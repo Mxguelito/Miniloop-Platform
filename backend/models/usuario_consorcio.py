@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import Boolean, ForeignKey, String, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
@@ -33,3 +33,5 @@ class UsuarioConsorcio(Base):
         String(30),
         nullable=False,
     )
+
+    ranking_voluntario: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false(), nullable=False)

@@ -4,6 +4,8 @@ from collections import defaultdict
 from fastapi import HTTPException
 from sqlalchemy import select
 from models.expensa import Expensa
+from models.usuario_consorcio import UsuarioConsorcio
+from models.usuario import Usuario
 from models.unidad import Unidad
 from repositories.consorcio_repository import ConsorcioRepository
 from services.suscripcion_service import SuscripcionService
@@ -73,3 +75,42 @@ class ReconocimientoService:
         if racha >= 12:
             premios.append("COMPROMISO_ANUAL")
         return {"meses_consecutivos": racha, "reconocimientos": premios}
+
+
+    def _relacion(self, consorcio_id, usuario_id):
+        relacion = self.db.scalar(select(UsuarioConsorcio).where(
+            UsuarioConsorcio.consorcio_id == consorcio_id,
+            UsuarioConsorcio.usuario_id == usuario_id))
+        if relacion is None:
+            raise HTTPException(403, "Sin acceso")
+        SuscripcionService(self.db).validar_acceso(consorcio_id)
+        return relacion
+
+    def participar(self, consorcio_id, usuario_id, aceptar):
+        relacion = self._relacion(consorcio_id, usuario_id)
+        if aceptar and relacion.unidad_id is None:
+            raise HTTPException(422, "Necesitás una unidad asignada")
+        relacion.ranking_voluntario = aceptar
+        self.db.commit()
+        return {"participa": aceptar}
+
+    def ranking(self, consorcio_id, usuario_id):
+        relacion = self._relacion(consorcio_id, usuario_id)
+        hoy = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
+        filas = self.db.scalars(select(Expensa).join(Unidad, Unidad.id == Expensa.unidad_id)
+            .where(Unidad.consorcio_id == consorcio_id, Expensa.anio == hoy.year,
+                   Expensa.mes == hoy.month)).all()
+        participantes = self.db.execute(select(UsuarioConsorcio.unidad_id, Usuario.nombre)
+            .join(Usuario, Usuario.id == UsuarioConsorcio.usuario_id)
+            .where(UsuarioConsorcio.consorcio_id == consorcio_id,
+                   UsuarioConsorcio.ranking_voluntario.is_(True),
+                   UsuarioConsorcio.unidad_id.is_not(None))).all()
+        # Only consenting names; never expose unit identifiers or financial amounts.
+        destacados = []
+        for unidad, nombre in participantes:
+            puesto = self.primeros_pagos(filas, unidad, hoy)
+            if puesto is not None and puesto <= 3:
+                destacados.append({"nombre": nombre, "puesto": puesto})
+        destacados.sort(key=lambda x: (x["puesto"], x["nombre"].casefold()))
+        return {"participa": relacion.ranking_voluntario, "mes": hoy.month,
+                "anio": hoy.year, "destacados": destacados}

@@ -258,6 +258,8 @@ class ConsorcioRepository:
      if not relacion:
         return None
 
+     if relacion.unidad_id != unidad_id:
+         relacion.ranking_voluntario = False
      relacion.unidad_id = unidad_id
 
      self.db.commit()

@@ -187,3 +187,17 @@ from services.reconocimiento_service import ReconocimientoService
 def reconocimientos_personales(consorcio_id: int, db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)):
     return ReconocimientoService(db).obtener(consorcio_id, usuario.id)
+
+
+class RankingConsent(BaseModel):
+    aceptar: bool
+
+@router.get("/{consorcio_id}/reconocimientos/ranking")
+def ranking_comunitario(consorcio_id: int, db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)):
+    return ReconocimientoService(db).ranking(consorcio_id, usuario.id)
+
+@router.put("/{consorcio_id}/reconocimientos/participacion")
+def participar_ranking(consorcio_id: int, data: RankingConsent, db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)):
+    return ReconocimientoService(db).participar(consorcio_id, usuario.id, data.aceptar)
