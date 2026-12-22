@@ -111,3 +111,30 @@ class CierreLiquidacionService:
         except Exception:
             self.db.rollback()
             raise
+
+
+    def aclarar(self, consorcio_id, liquidacion_id, usuario, texto):
+        if not self.repository.es_administrador(consorcio_id, usuario.id):
+            raise HTTPException(403, "No tenés permisos para registrar aclaraciones")
+        SuscripcionService(self.db).validar_acceso(consorcio_id)
+        texto = texto.strip()
+        if not texto or len(texto) > 3000:
+            raise HTTPException(422, "La aclaración debe tener entre 1 y 3000 caracteres")
+        try:
+            liquidacion = self.db.scalar(select(Liquidacion).where(
+                Liquidacion.id == liquidacion_id,
+                Liquidacion.consorcio_id == consorcio_id
+            ).with_for_update())
+            if liquidacion is None:
+                raise HTTPException(404, "Liquidación no encontrada")
+            if liquidacion.cierre_historico is None:
+                raise HTTPException(409, "El período todavía no está cerrado")
+            notas = list(liquidacion.aclaraciones or [])
+            notas.append({"numero": len(notas) + 1, "texto": texto,
+                          "fecha": datetime.now(timezone.utc).isoformat(), "autor_id": usuario.id})
+            liquidacion.aclaraciones = notas
+            self.db.commit()
+            return notas[-1]
+        except Exception:
+            self.db.rollback()
+            raise

@@ -69,6 +69,8 @@ class Liquidacion(Base):
         nullable=False,
     )
 
+    aclaraciones: Mapped[list | None] = mapped_column(JSON, nullable=True)
+
     cierre_historico: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     estado: Mapped[str] = mapped_column(

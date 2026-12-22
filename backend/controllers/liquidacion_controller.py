@@ -119,3 +119,19 @@ def descargar_liquidacion(consorcio_id: int, liquidacion_id: int,
         "Content-Disposition": f'attachment; filename="liquidacion-{liquidacion_id}.pdf"',
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"
     })
+
+
+class AclaracionCreate(BaseModel):
+    texto: str = Field(min_length=1, max_length=3000)
+
+@router.post("/{consorcio_id}/liquidaciones/{liquidacion_id}/aclaraciones", status_code=201)
+def registrar_aclaracion(consorcio_id: int, liquidacion_id: int, data: AclaracionCreate,
+    db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return CierreLiquidacionService(db).aclarar(consorcio_id, liquidacion_id, usuario, data.texto)
+
+@router.get("/{consorcio_id}/liquidaciones/{liquidacion_id}/aclaraciones")
+def listar_aclaraciones(consorcio_id: int, liquidacion_id: int,
+    db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    liquidacion, _ = LiquidacionService(db).obtener_detalle(consorcio_id, liquidacion_id, usuario)
+    return [{"numero": x["numero"], "texto": x["texto"], "fecha": x["fecha"]}
+            for x in (liquidacion.aclaraciones or [])]
