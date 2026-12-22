@@ -59,6 +59,7 @@ function DashboardPage() {
     let activo = true;
 
     const cargarPedidosComercios = async () => {
+      if (document.hidden) return;
       try {
         const comercios = await listarMisComercios();
 
@@ -91,7 +92,7 @@ function DashboardPage() {
 
     const intervalo = window.setInterval(
       cargarPedidosComercios,
-      15000
+      60000
     );
 
     return () => {

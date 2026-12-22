@@ -5,7 +5,7 @@ import "../../styles/components/marketing-brand.css";
 export default function MarketingBrand() {
   return (
     <Link to="/" className="mlp-brand">
-      <img src={infinity3d} alt="" />
+      <img src={infinity3d} alt="" fetchPriority="high" decoding="async" />
       <span>miniloop<span>.</span></span>
     </Link>
   );

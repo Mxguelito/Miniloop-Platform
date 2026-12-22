@@ -1,4 +1,6 @@
 
+import "../styles/components/login-progress.css";
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 
@@ -33,6 +35,7 @@ function LoginPage() {
 
   const ingresar = async (event?: FormEvent) => {
     event?.preventDefault();
+    if (cargando) return;
 
     try {
       setError("");
@@ -134,6 +137,7 @@ function LoginPage() {
           <form
             className="auth-form"
             onSubmit={ingresar}
+            aria-busy={cargando}
           >
 
             <FormField
@@ -176,10 +180,11 @@ function LoginPage() {
               disabled={cargando}
             >
               {cargando
-                ? "Ingresando..."
+                ? <><LoaderCircle className="login-progress-spinner" size={19} aria-hidden="true"/> Ingresando...</>
                 : "Ingresar"}
             </button>
 
+            {cargando && <div className="login-progress" role="status"><span className="login-progress-track"><i/></span><strong>Conectando con MiniLoop</strong><small>Estamos verificando tu cuenta. Esto puede demorar unos segundos.</small></div>}
           </form>
 
           <div className="auth-footer">
