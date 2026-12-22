@@ -97,3 +97,12 @@ class ComunicadoService:
         if not self.repository.confirmar_lectura(consorcio_id, comunicado_id, usuario.id):
             raise HTTPException(404, "Comunicado no encontrado")
         return {"leido": True}
+
+    def modificar(self, consorcio_id, comunicado_id, usuario, data=None):
+        if not self.consorcio_repository.es_administrador(consorcio_id, usuario.id):
+            raise HTTPException(403, "Solo un administrador puede gestionar comunicados")
+        self.suscripcion_service.validar_acceso(consorcio_id)
+        comunicado = self.repository.modificar(consorcio_id, comunicado_id, data)
+        if comunicado is None:
+            raise HTTPException(404, "Comunicado no encontrado")
+        return comunicado

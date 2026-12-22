@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -69,3 +69,13 @@ def listar_lecturas(consorcio_id: int, db: Session = Depends(get_db), usuario: U
 @router.put("/{consorcio_id}/comunicados/{comunicado_id}/lectura")
 def confirmar_lectura(consorcio_id: int, comunicado_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
     return ComunicadoService(db).confirmar_lectura(consorcio_id, comunicado_id, usuario)
+
+@router.put("/{consorcio_id}/comunicados/{comunicado_id}", response_model=ComunicadoResponse)
+def actualizar_comunicado(consorcio_id: int, comunicado_id: int, data: ComunicadoCreate, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return ComunicadoService(db).modificar(consorcio_id, comunicado_id, usuario, data)
+
+
+@router.delete("/{consorcio_id}/comunicados/{comunicado_id}", status_code=204)
+def eliminar_comunicado(consorcio_id: int, comunicado_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    ComunicadoService(db).modificar(consorcio_id, comunicado_id, usuario)
+    return Response(status_code=204)

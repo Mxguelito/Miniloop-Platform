@@ -409,3 +409,13 @@ async function requestLecturas(consorcioId: number, suffix: string, method: stri
 }
 export async function listarLecturasComunicados(id: number): Promise<number[]> { return requestLecturas(id, "lecturas", "GET"); }
 export async function confirmarLecturaComunicado(id: number, comunicado: number): Promise<void> { await requestLecturas(id, `${comunicado}/lectura`, "PUT"); }
+
+export async function gestionarComunicado(consorcioId: number, comunicadoId: number, data?: {titulo: string; mensaje: string; categoria: CategoriaComunicado; importante: boolean}): Promise<Comunicado | null> {
+  const token = localStorage.getItem("access_token");
+  if (!token) throw new Error("Tenés que iniciar sesión");
+  const response = await fetch(`${API_URL}/consorcios/${consorcioId}/comunicados/${comunicadoId}`, {
+    method: data ? "PUT" : "DELETE", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined
+  });
+  if (!response.ok) throw new Error("No pudimos gestionar el comunicado.");
+  return data ? response.json() : null;
+}

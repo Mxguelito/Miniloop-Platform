@@ -13,10 +13,12 @@ import {
   CheckCircle2,
   Search,
   Pin,
+  Trash2,
 } from "lucide-react";
 
 import {
   crearComunicado,
+  gestionarComunicado,
   listarLecturasComunicados,
   confirmarLecturaComunicado,
   listarComunicados,
@@ -49,6 +51,7 @@ function ComunicadosConsorcioPage() {
   const [importante, setImportante] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const visibles = comunicados.filter(c => `${c.titulo} ${c.mensaje} ${categorias[c.categoria ?? "GENERAL"]}`.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))).sort((a,b) => Number(!!b.importante) - Number(!!a.importante) || new Date(b.fecha_creacion).getTime() - new Date(a.fecha_creacion).getTime());
+  const [editando, setEditando] = useState<number | null>(null);
   const [titulo, setTitulo] = useState("");
   const [mensaje, setMensaje] = useState("");
 
@@ -128,7 +131,8 @@ function ComunicadosConsorcioPage() {
 
       setPublicando(true);
 
-      const nuevoComunicado = await crearComunicado(
+      const datos = { titulo: tituloLimpio, mensaje: mensajeLimpio, categoria, importante };
+      const nuevoComunicado = editando !== null ? await gestionarComunicado(consorcioId, editando, datos) : await crearComunicado(
         consorcioId,
         {
           titulo: tituloLimpio,
@@ -138,16 +142,15 @@ function ComunicadosConsorcioPage() {
         }
       );
 
-      setComunicados((actuales) => [
-        nuevoComunicado,
-        ...actuales,
-      ]);
+      if (!nuevoComunicado) throw new Error("No se pudo guardar el comunicado.");
+      setComunicados(actuales => editando !== null ? actuales.map(c => c.id === editando ? nuevoComunicado : c) : [nuevoComunicado, ...actuales]);
+      setEditando(null);
 
       setCategoria("GENERAL");
       setImportante(false);
       setTitulo("");
       setMensaje("");
-      setExito("Comunicado publicado correctamente.");
+      setExito(editando !== null ? "Comunicado actualizado correctamente." : "Comunicado publicado correctamente.");
     } catch (err) {
       setError(
         err instanceof Error
@@ -163,6 +166,13 @@ function ComunicadosConsorcioPage() {
   // CARGANDO
   // =========================
 
+  function cancelarEdicion() { setEditando(null); setTitulo(""); setMensaje(""); setCategoria("GENERAL"); setImportante(false); }
+  async function eliminar(comunicado: Comunicado) {
+    if (!esAdministrador || publicando || !window.confirm("¿Eliminar este comunicado definitivamente?")) return;
+    setPublicando(true); setError(""); setExito("");
+    try { await gestionarComunicado(Number(id), comunicado.id); setComunicados(prev => prev.filter(c => c.id !== comunicado.id)); if (editando === comunicado.id) cancelarEdicion(); setExito("Comunicado eliminado."); }
+    catch(e) { setError(e instanceof Error ? e.message : "No se pudo eliminar."); } finally { setPublicando(false); }
+  }
   async function confirmar(idComunicado: number) {
     setConfirmando(idComunicado);
     setError("");
@@ -249,7 +259,7 @@ function ComunicadosConsorcioPage() {
 
               <div className="communications-hub__section-heading">
                 <SquarePen size={21} />
-                <h2>Nueva publicación</h2>
+                <h2>{editando !== null ? "Editar comunicado" : "Nueva publicación"}</h2>
               </div>
 
               <p className="communications-hub__description">
@@ -322,9 +332,10 @@ function ComunicadosConsorcioPage() {
 
                   {publicando
                     ? "Publicando..."
-                    : "Publicar comunicado"}
+                    : editando !== null ? "Guardar cambios" : "Publicar comunicado"}
                 </button>
 
+                {editando !== null && <button type="button" className="announcement-read-button" disabled={publicando} onClick={cancelarEdicion}>Cancelar edición</button>}
               </form>
 
             </article>
@@ -410,6 +421,7 @@ function ComunicadosConsorcioPage() {
                     <p className="communications-hub__message" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                       {comunicado.mensaje}
                     </p>
+                    {esAdministrador && <div className="announcement-actions"><button type="button" className="announcement-read-button" disabled={publicando} onClick={() => { setEditando(comunicado.id); setTitulo(comunicado.titulo); setMensaje(comunicado.mensaje); setCategoria(comunicado.categoria ?? "GENERAL"); setImportante(!!comunicado.importante); setExito(""); document.getElementById("comunicado-titulo")?.focus(); }}><SquarePen size={15}/> Editar</button><button type="button" className="announcement-read-button announcement-delete" disabled={publicando} onClick={() => void eliminar(comunicado)}><Trash2 size={15}/> Eliminar</button></div>}
                     {!esAdministrador && (lecturas.includes(comunicado.id) ? <span className="announcement-read"><CheckCircle2 size={15} /> Lectura confirmada</span> : <button type="button" className="announcement-read-button" disabled={confirmando !== null} onClick={() => void confirmar(comunicado.id)}><CheckCircle2 size={16} /> {confirmando === comunicado.id ? "Confirmando..." : "Marcar como leído"}</button>)}
 
                   </article>

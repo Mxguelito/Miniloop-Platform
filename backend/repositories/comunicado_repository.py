@@ -85,3 +85,21 @@ class ComunicadoRepository:
             self.db.rollback()
             raise
         return True
+
+    def modificar(self, consorcio_id, comunicado_id, data=None):
+        comunicado = self.db.scalar(select(Comunicado).where(Comunicado.id == comunicado_id, Comunicado.consorcio_id == consorcio_id).with_for_update())
+        if comunicado is None:
+            return None
+        try:
+            if data is None:
+                self.db.delete(comunicado)
+            else:
+                for campo in ("titulo", "mensaje", "categoria", "importante"):
+                    setattr(comunicado, campo, getattr(data, campo))
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        if data is not None:
+            self.db.refresh(comunicado)
+        return comunicado
