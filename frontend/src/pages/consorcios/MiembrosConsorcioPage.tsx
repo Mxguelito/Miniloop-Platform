@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import {
+  obtenerConsorcio,
   listarMiembrosConsorcio,
   listarUnidades,
   asignarUnidadMiembro,
@@ -42,6 +43,7 @@ function MiembrosConsorcioPage() {
   const [asignando, setAsignando] =
     useState<number | null>(null);
 
+  const [puedeAsignar, setPuedeAsignar] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -54,6 +56,7 @@ function MiembrosConsorcioPage() {
     const cargarDatos = async () => {
       try {
         setCargando(true);
+        setPuedeAsignar(false);
         setError("");
 
         const consorcioId = Number(id);
@@ -63,12 +66,15 @@ function MiembrosConsorcioPage() {
           return;
         }
 
+        const consorcio = await obtenerConsorcio(consorcioId);
+        const admin = consorcio.rol === "ADMINISTRADOR";
         const [miembrosData, unidadesData] =
           await Promise.all([
             listarMiembrosConsorcio(consorcioId),
             listarUnidades(consorcioId),
           ]);
 
+        setPuedeAsignar(admin);
         setMiembros(miembrosData);
         setUnidades(unidadesData);
 
@@ -115,6 +121,7 @@ function MiembrosConsorcioPage() {
   // =========================
 
   const asignarUnidad = async (miembroId: number) => {
+    if (!puedeAsignar) return;
     try {
       setError("");
       setMensaje("");
@@ -215,7 +222,7 @@ function MiembrosConsorcioPage() {
 
           <div>
             <h1>Miembros</h1>
-            <p>Gestioná las personas de tu comunidad.</p>
+            <p>{puedeAsignar ? "Gestioná las personas de tu comunidad." : "Conocé a las personas de tu comunidad."}</p>
           </div>
         </header>
 
@@ -331,7 +338,7 @@ function MiembrosConsorcioPage() {
 
                 </div>
 
-                <div className="members-hub__assignment">
+                {puedeAsignar ? <div className="members-hub__assignment">
 
                   <label
                     className="members-hub__field"
@@ -396,7 +403,17 @@ function MiembrosConsorcioPage() {
                       : "Asignar"}
                   </button>
 
-                </div>
+                </div> : (
+                  <div className="members-hub__assignment">
+                    <div className="members-hub__field">
+                      <span>Unidad asignada</span>
+                      <div className="members-hub__select-wrap">
+                        <Building2 size={18} />
+                        <span>{miembro.unidad_id ? (unidades.find(u => u.id === miembro.unidad_id)?.identificador ?? "Unidad asignada") : "Sin unidad asignada"}</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
               </article>
             );
