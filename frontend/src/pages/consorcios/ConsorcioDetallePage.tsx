@@ -1,3 +1,4 @@
+import CommunityAttention from "../../components/ui/CommunityAttention";
 import "../../styles/components/community-grid.css";
 import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
@@ -389,6 +390,8 @@ const contratarSuscripcion = async () => {
           </div>
 
         </header>
+
+        {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
 
         {/* =========================
     MI SUSCRIPCION
