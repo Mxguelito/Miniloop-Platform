@@ -42,6 +42,37 @@ export default function LiquidationClosure({ consorcioId, liquidacionId, estado,
     } catch (e) {setError(e instanceof Error ? e.message : "Error inesperado.");}
     finally {setBusy(false);}
   }
+  const [archivos, setArchivos] = useState<{id: number; origen: string; origen_id: number}[]>([]);
+  const [archivosError, setArchivosError] = useState("");
+  const [archivosLoading, setArchivosLoading] = useState(true);
+  const archivosUrl = notasUrl.replace(/aclaraciones$/, "archivos");
+  useEffect(() => {
+    if (!cerrado) return;
+    let active = true;
+    setArchivosLoading(true);
+    fetch(archivosUrl, {cache: "no-store", headers: {Authorization: `Bearer ${localStorage.getItem("access_token")}`}})
+      .then(async r => {if (!r.ok) throw new Error("No pudimos cargar los respaldos."); return r.json();})
+      .then(data => {if (active) setArchivos(data);})
+      .catch(e => {if (active) setArchivosError(e.message);})
+      .finally(() => {if (active) setArchivosLoading(false);});
+    return () => {active = false;};
+  }, [cerrado, archivosUrl]);
+  async function descargarArchivo(archivoId: number) {
+    if (busy) return;
+    setBusy(true); setArchivosError("");
+    try {
+      const r = await fetch(`${archivosUrl}/${archivoId}`, {cache: "no-store", headers: {Authorization: `Bearer ${localStorage.getItem("access_token")}`}});
+      if (!r.ok) throw new Error("No se pudo descargar el respaldo.");
+      const nombre = r.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1];
+      const blob = await r.blob();
+      const bytes = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+      const ext = bytes[0] === 37 && bytes[1] === 80 ? "pdf" : bytes[0] === 255 && bytes[1] === 216 ? "jpg" : bytes[0] === 137 && bytes[1] === 80 ? "png" : "bin";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = nombre || `respaldo-${archivoId}.${ext}`;
+      document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch(e) {setArchivosError(e instanceof Error ? e.message : "Error inesperado.");}
+    finally {setBusy(false);}
+  }
   const terminado = new Date() >= new Date(anio, mes, 1);
   async function ejecutar(descarga: boolean) {
     if (busy) return;
@@ -76,6 +107,13 @@ export default function LiquidationClosure({ consorcioId, liquidacionId, estado,
         <textarea id="closure-notes" maxLength={3000} value={observaciones} onChange={e => setObservaciones(e.target.value)} disabled={busy || !terminado} placeholder="Explicaciones del período (opcional)"/>
         <button disabled={busy || !terminado} onClick={() => void ejecutar(false)}><LockKeyhole size={18}/>{busy ? "Guardando cierre..." : "Cerrar período"}</button>
         {!terminado && <p>El cierre estará disponible cuando termine el mes.</p>}</> : <p>La administración todavía no cerró este período.</p>}
+    {cerrado && <div className="liquidation-closure__notes">
+      <h3>Documentación respaldatoria</h3>
+      <p>Copias conservadas al cerrar el período, según tus permisos.</p>
+      {archivosLoading ? <p>Cargando respaldos...</p> : !archivosError && archivos.length === 0 && <p>No hay archivos archivados.</p>}
+      {archivos.map(a => <article key={a.id}><strong>Comprobante de {a.origen === "GASTO" ? "gasto" : "expensa"} N.º {a.origen_id}</strong><button disabled={busy} onClick={() => void descargarArchivo(a.id)}><Download size={16}/> Descargar respaldo</button></article>)}
+      {archivosError && <p role="alert">{archivosError}</p>}
+    </div>}
     {cerrado && <div className="liquidation-closure__notes">
       <h3>Aclaraciones posteriores al cierre</h3>
       <p>Estas notas no modifican los importes históricos.</p>
