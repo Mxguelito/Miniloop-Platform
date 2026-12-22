@@ -26,6 +26,7 @@ import type {
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import StatusBadge from "../../components/ui/StatusBadge";
+import LiquidationClosure from "../../components/ui/LiquidationClosure";
 
 const MESES = [
   "",
@@ -305,6 +306,8 @@ function LiquidacionDetallePage() {
 
           <>
 
+            <LiquidationClosure key={liquidacion.id} consorcioId={Number(id)} liquidacionId={liquidacion.id} estado={liquidacion.estado} mes={liquidacion.mes} anio={liquidacion.anio} onClosed={() => setLiquidacion(prev => prev ? {...prev, estado: "CERRADA"} : prev)} />
+            {liquidacion.estado === "CERRADA" && <p>Los indicadores siguientes muestran el estado actual de las expensas. El PDF conserva el estado histórico al cierre.</p>}
             {/* INDICADORES */}
 
             <div className="liquidation-detail-hub__stats">

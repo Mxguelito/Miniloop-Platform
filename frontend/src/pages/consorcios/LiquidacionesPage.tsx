@@ -191,7 +191,7 @@ function LiquidacionesPage() {
             <h1>Liquidaciones</h1>
 
             <p>
-              Historial de liquidaciones de tu comunidad.
+              Historial de liquidaciones y rendiciones de cuentas de tu comunidad.
             </p>
 
           </div>
@@ -402,7 +402,7 @@ function LiquidacionesPage() {
                         to={`/consorcios/${id}/liquidaciones/${liquidacion.id}`}
                       >
 
-                        Ver detalle
+                        {liquidacion.estado === "CERRADA" ? "Ver cierre y PDF" : "Ver detalle"}
 
                         <ChevronRight size={18} />
 
