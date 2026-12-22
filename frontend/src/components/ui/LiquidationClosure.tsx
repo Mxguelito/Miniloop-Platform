@@ -19,6 +19,29 @@ export default function LiquidationClosure({ consorcioId, liquidacionId, estado,
     return () => { active = false; };
   }, [consorcioId]);
   const cerrado = estado === "CERRADA";
+  const [notas, setNotas] = useState<{numero: number; texto: string; fecha: string}[]>([]);
+  const [nota, setNota] = useState("");
+  const notasUrl = `${API_URL}/consorcios/${consorcioId}/liquidaciones/${liquidacionId}/aclaraciones`;
+  useEffect(() => {
+    if (!cerrado) return;
+    let active = true;
+    fetch(notasUrl, {cache: "no-store", headers: {Authorization: `Bearer ${localStorage.getItem("access_token")}`}})
+      .then(async r => {if (!r.ok) throw new Error("No pudimos cargar las aclaraciones."); return r.json();})
+      .then(data => {if (active) setNotas(data);})
+      .catch(e => {if (active) setError(e.message);});
+    return () => {active = false;};
+  }, [cerrado, notasUrl]);
+  async function agregarNota() {
+    if (busy || !nota.trim() || !window.confirm("¿Publicar esta aclaración permanente?")) return;
+    setBusy(true); setError("");
+    try {
+      const r = await fetch(notasUrl, {method: "POST", cache: "no-store", headers: {Authorization: `Bearer ${localStorage.getItem("access_token")}`, "Content-Type": "application/json"}, body: JSON.stringify({texto: nota.trim()})});
+      const data = await r.json();
+      if (!r.ok) throw new Error(obtenerMensajeError(data, "No se pudo publicar."));
+      setNotas(prev => [...prev, data]); setNota("");
+    } catch (e) {setError(e instanceof Error ? e.message : "Error inesperado.");}
+    finally {setBusy(false);}
+  }
   const terminado = new Date() >= new Date(anio, mes, 1);
   async function ejecutar(descarga: boolean) {
     if (busy) return;
@@ -53,6 +76,13 @@ export default function LiquidationClosure({ consorcioId, liquidacionId, estado,
         <textarea id="closure-notes" maxLength={3000} value={observaciones} onChange={e => setObservaciones(e.target.value)} disabled={busy || !terminado} placeholder="Explicaciones del período (opcional)"/>
         <button disabled={busy || !terminado} onClick={() => void ejecutar(false)}><LockKeyhole size={18}/>{busy ? "Guardando cierre..." : "Cerrar período"}</button>
         {!terminado && <p>El cierre estará disponible cuando termine el mes.</p>}</> : <p>La administración todavía no cerró este período.</p>}
+    {cerrado && <div className="liquidation-closure__notes">
+      <h3>Aclaraciones posteriores al cierre</h3>
+      <p>Estas notas no modifican los importes históricos.</p>
+      {notas.length === 0 && <p>Sin aclaraciones registradas.</p>}
+      {notas.map(n => <article key={n.numero}><strong>Aclaración N.º {n.numero}</strong><small>{new Date(n.fecha).toLocaleString("es-AR")}</small><p>{n.texto}</p></article>)}
+      {admin && <><label htmlFor="closure-clarification">Nueva aclaración</label><textarea id="closure-clarification" value={nota} maxLength={3000} onChange={e => setNota(e.target.value)} disabled={busy}/><button disabled={busy || !nota.trim()} onClick={() => void agregarNota()}>Publicar aclaración</button></>}
+    </div>}
     {error && <p role="alert">{error}</p>}
   </section>;
 }
