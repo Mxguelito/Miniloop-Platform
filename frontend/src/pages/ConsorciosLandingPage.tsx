@@ -268,6 +268,7 @@ function ConsorciosLandingPage() {
             alt="Comunidad residencial MiniLoop"
             className="cl-hero__image"
             fetchPriority="high"
+            decoding="async"
           />
 
           <div className="cl-floating cl-floating--top">

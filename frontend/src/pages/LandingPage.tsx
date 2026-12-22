@@ -147,7 +147,7 @@ function DashboardPreview() {
         <div className="mlp-preview__body">
 
           <aside className="mlp-preview__sidebar" aria-hidden="true">
-            <img src={infinity3d} alt="" />
+            <img src={infinity3d} alt="" fetchPriority="high" decoding="async" />
 
             <span className="mlp-preview__nav-active">
               <LayoutDashboard size={18} />

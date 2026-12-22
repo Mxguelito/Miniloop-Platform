@@ -271,6 +271,7 @@ function DashboardPage() {
                 <img
                   src={comprar3d}
                   alt=""
+                  decoding="async"
                   className="game-menu-card__image"
                 />
               }
@@ -286,6 +287,7 @@ function DashboardPage() {
                 <img
                   src={pedidos3d}
                   alt=""
+                  decoding="async"
                   className="game-menu-card__image"
                 />
               }
@@ -299,7 +301,9 @@ function DashboardPage() {
               icon={
                 <img
                   src={consorcio3d}
+                  fetchPriority="high"
                   alt=""
+                  decoding="async"
                   className="game-menu-card__image"
                 />
               }
@@ -314,6 +318,7 @@ function DashboardPage() {
                 <img
                   src={delivery3d}
                   alt=""
+                  decoding="async"
                   className="game-menu-card__image"
                 />
               }

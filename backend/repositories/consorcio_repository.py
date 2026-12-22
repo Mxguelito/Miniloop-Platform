@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, undefer
 
 from models.consorcio import Consorcio
 from models.usuario_consorcio import UsuarioConsorcio
@@ -224,6 +224,7 @@ class ConsorcioRepository:
             UsuarioConsorcio.rol,
             UsuarioConsorcio.unidad_id
         )
+        .options(undefer(Usuario.foto_perfil))
         .join(
             UsuarioConsorcio,
             UsuarioConsorcio.usuario_id == Usuario.id
