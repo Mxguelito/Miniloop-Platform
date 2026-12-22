@@ -1,3 +1,4 @@
+import "../../styles/components/community-grid.css";
 import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
 import { useEffect, useState } from "react";
