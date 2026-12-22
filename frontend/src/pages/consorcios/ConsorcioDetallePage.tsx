@@ -1,3 +1,4 @@
+import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
 import "../../styles/components/community-grid.css";
 import { ChevronRight as AccountChevron } from "lucide-react";
@@ -394,6 +395,7 @@ const contratarSuscripcion = async () => {
         </header>
 
         {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
+        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
 
         {/* =========================
     MI SUSCRIPCION
