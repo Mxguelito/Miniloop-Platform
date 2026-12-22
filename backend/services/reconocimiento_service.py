@@ -24,7 +24,28 @@ class ReconocimientoService:
         filas = self.db.scalars(select(Expensa).join(Unidad, Unidad.id == Expensa.unidad_id)
             .where(Unidad.consorcio_id == consorcio_id, Expensa.unidad_id == unidad)).all()
         hoy = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
-        return {**self.calcular(filas, hoy), "unidad_asignada": True}
+        resultado = self.calcular(filas, hoy)
+        comunidad = self.db.scalars(select(Expensa).join(Unidad, Unidad.id == Expensa.unidad_id)
+            .where(Unidad.consorcio_id == consorcio_id, Expensa.anio == hoy.year,
+                   Expensa.mes == hoy.month)).all()
+        puesto = self.primeros_pagos(comunidad, unidad, hoy)
+        if puesto is not None and puesto <= 3:
+            resultado["reconocimientos"].append("PAGO_DESTACADO")
+        return {**resultado, "unidad_asignada": True,
+                "puesto_pago": puesto if puesto is not None and puesto <= 3 else None}
+
+    @staticmethod
+    def primeros_pagos(filas, unidad, hoy):
+        grupos = defaultdict(list)
+        for fila in filas:
+            grupos[fila.unidad_id].append(fila)
+        fechas = {uid: max(x.fecha_pago for x in grupo)
+                  for uid, grupo in grupos.items()
+                  if all(x.estado == "PAGADA" and x.fecha_pago is not None
+                         and x.fecha_pago <= hoy for x in grupo)}
+        if unidad not in fechas:
+            return None
+        return 1 + sum(fecha < fechas[unidad] for fecha in fechas.values())
 
     @staticmethod
     def calcular(filas, hoy):
