@@ -13,7 +13,7 @@ def test_imagen():
     assert Image.open(BytesIO(data)).format == "JPEG"
 
 
-@pytest.mark.parametrize("data,code", [(b"", 413), (b"x" * (MAX_BYTES + 1), 413), (b"<html>", 422)])
+@pytest.mark.parametrize("data,code", [(b"", 413), (b"x" * (MAX_BYTES + 1), 413), (b"<html>", 422)], ids=["empty", "oversized", "invalid-format"])
 def test_archivo_invalido(data, code):
     with pytest.raises(HTTPException) as error:
         validar_archivo(data)
