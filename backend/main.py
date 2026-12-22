@@ -1,3 +1,4 @@
+from controllers.comprobante_expensa_controller import router as comprobante_expensa_router
 import models.comprobante_expensa
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,6 +58,7 @@ app.include_router(resumen_economico_router)
 app.include_router(unidad_router)
 app.include_router(liquidacion_router)
 app.include_router(expensa_router)
+app.include_router(comprobante_expensa_router)
 app.include_router(repartidor_router)
 app.include_router(zona_router)
 app.include_router(entrega_router)
@@ -78,3 +80,4 @@ def health():
     return {
         "status": "ok"
     }
+
