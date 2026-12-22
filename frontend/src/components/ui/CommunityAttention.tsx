@@ -11,16 +11,20 @@ export default function CommunityAttention({id, admin}: {id:number;admin:boolean
   const [error,setError]=useState(false);
   useEffect(()=>{
     let active=true;
+    let loading=false;
     async function load(){
+      if (!active || loading || document.hidden) return;
+      loading=true;
       try {
-        const [announcements,reads,requests,expenses]=await Promise.all([listarComunicados(id),listarLecturasComunicados(id),listarSolicitudes(id),admin?Promise.resolve([]):listarMisExpensas(id)]);
+        const [announcements,reads,requests,expenses]=await Promise.all([admin?Promise.resolve([]):listarComunicados(id),admin?Promise.resolve([]):listarLecturasComunicados(id),listarSolicitudes(id),admin?Promise.resolve([]):listarMisExpensas(id)]);
         if(active){setCounts({unread:admin?0:announcements.filter(a=>!reads.includes(a.id)).length,open:requests.filter(r=>r.estado!=="RESUELTA").length,pending:expenses.filter(e=>e.estado==="PENDIENTE").length,paid:expenses.filter(e=>e.estado==="PAGADA").length});setError(false);}
-      } catch {if(active)setError(true);}
+      } catch {if(active)setError(true);} finally {loading=false;}
     }
     setCounts(null);setExpanded(false);void load();
     const timer=window.setInterval(()=>void load(),60000);
     window.addEventListener("focus",load);
-    return ()=>{active=false;window.clearInterval(timer);window.removeEventListener("focus",load);};
+    document.addEventListener("visibilitychange",load);
+    return ()=>{active=false;window.clearInterval(timer);window.removeEventListener("focus",load);document.removeEventListener("visibilitychange",load);};
   },[id,admin]);
   return <section className="community-attention" aria-label="Actividad de tu comunidad">
     <div className="community-attention__heading"><div><h2>Tu comunidad al día</h2><p>Información que requiere tu atención.</p></div><button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="community-attention__bell"><Bell size={20}/>{counts!==null && counts.unread+counts.open+counts.pending>0 && <span>{counts.unread+counts.open+counts.pending}</span>}<span className="community-attention__label">Actividad</span></button></div>

@@ -3,7 +3,9 @@ from controllers.documento_consorcio_controller import router as documento_conso
 from controllers.solicitud_consorcio_controller import router as solicitud_consorcio_router
 from controllers.comprobante_expensa_controller import router as comprobante_expensa_router
 import models.comprobante_expensa
-from fastapi import FastAPI
+from time import perf_counter
+from fastapi import FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from controllers.usuario_controller import router as usuario_router
 from controllers.auth_controller import router as auth_router
@@ -38,6 +40,15 @@ app = FastAPI(
     openapi_url=None if config.es_produccion else "/openapi.json",
 )
 
+
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
+
+@app.middleware("http")
+async def medir_respuesta(request: Request, call_next):
+    inicio = perf_counter()
+    response = await call_next(request)
+    response.headers["Server-Timing"] = f"app;dur={(perf_counter() - inicio) * 1000:.2f}"
+    return response
 
 app.add_middleware(
     CORSMiddleware,
