@@ -265,7 +265,8 @@ def test_usuario_externo_no_consulta(escenario):
 # LISTAR MIEMBROS
 # =========================
 
-def test_listar_miembros(escenario):
+@pytest.mark.parametrize("avatar", [None, "dGVzdA=="], ids=["without-avatar", "with-avatar"])
+def test_listar_miembros(escenario, avatar):
 
     service, usuario, _ = escenario
 
@@ -274,6 +275,7 @@ def test_listar_miembros(escenario):
     miembro.id = 2
     miembro.nombre = "Vecino de prueba"
     miembro.email = "vecino@example.com"
+    miembro.avatar = avatar
 
     service.repository.listar_miembros.return_value = [
         (miembro, "MIEMBRO", 20)
@@ -288,6 +290,7 @@ def test_listar_miembros(escenario):
         {
             "id": 2,
             "nombre": "Vecino de prueba",
+            "avatar": avatar,
             "email": "vecino@example.com",
             "rol": "MIEMBRO",
             "unidad_id": 20
