@@ -11,7 +11,7 @@ def test_avatar_webp():
         assert image.format == "WEBP"
         assert image.size == (256, 256)
 
-@pytest.mark.parametrize("data,code", [(b"invalid", 422), (b"x" * (MAX_BYTES + 1), 413)])
+@pytest.mark.parametrize("data,code", [(b"invalid", 422), (b"x" * (MAX_BYTES + 1), 413)], ids=["invalid-format", "oversized"])
 def test_avatar_invalido(data, code):
     with pytest.raises(HTTPException) as error:
         optimizar_avatar(data)
