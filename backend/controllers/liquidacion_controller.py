@@ -179,3 +179,11 @@ def descargar_archivo_historico(consorcio_id: int, liquidacion_id: int, archivo_
     return Response(a.contenido, media_type="application/octet-stream", headers={
         "Content-Disposition": f'attachment; filename="respaldo-{a.id}.{extension}"',
         "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+from services.reconocimiento_service import ReconocimientoService
+
+@router.get("/{consorcio_id}/reconocimientos/personales")
+def reconocimientos_personales(consorcio_id: int, db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)):
+    return ReconocimientoService(db).obtener(consorcio_id, usuario.id)
