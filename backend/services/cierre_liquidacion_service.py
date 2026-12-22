@@ -8,6 +8,8 @@ from models.ingreso import Ingreso
 from models.gasto import Gasto
 from models.expensa import Expensa
 from models.unidad import Unidad
+from models.comprobante_gasto import ComprobanteGasto
+from models.comprobante_expensa import ComprobanteExpensa
 from repositories.consorcio_repository import ConsorcioRepository
 from services.suscripcion_service import SuscripcionService
 
@@ -60,6 +62,28 @@ class CierreLiquidacionService:
                     "mes": x.mes, "anio": x.anio, "monto": str(x.monto),
                     "estado": "PAGADA" if pagada else "PENDIENTE",
                     "fecha_pago": x.fecha_pago.isoformat() if pagada else None})
+            ids_gastos = [x.id for x in gastos_mes]
+            respaldos = dict(self.db.execute(select(
+                ComprobanteGasto.gasto_id, ComprobanteGasto.id
+            ).where(ComprobanteGasto.gasto_id.in_(ids_gastos))).all())
+            ids_expensas = [x["id"] for x in detalle]
+            evidencias = self.db.execute(select(
+                ComprobanteExpensa.expensa_id, ComprobanteExpensa.id
+            ).where(ComprobanteExpensa.expensa_id.in_(ids_expensas),
+                    ComprobanteExpensa.estado == "APROBADO",
+                    ComprobanteExpensa.revisado_en < datetime.combine(fin, datetime.min.time(), tzinfo=timezone.utc))).all()
+            evidencia_por_expensa = dict(evidencias)
+            for x in detalle:
+                x["comprobante_id"] = evidencia_por_expensa.get(x["id"])
+            periodo = [x for x in detalle if (x["anio"], x["mes"]) == (inicio.year, inicio.month)]
+            anteriores = [x for x in detalle if (x["anio"], x["mes"]) < (inicio.year, inicio.month)]
+            def suma(filas):
+                return sum((Decimal(x["monto"]) for x in filas), Decimal("0"))
+            def cobrado_mes(x):
+                return x["fecha_pago"] is not None and inicio.isoformat() <= x["fecha_pago"] < fin.isoformat()
+            cobros_actuales = suma([x for x in periodo if cobrado_mes(x)])
+            cobros_anteriores = suma([x for x in anteriores if cobrado_mes(x)])
+            ingresos_expensas = total([x for x in ingresos_mes if x.tipo == "EXPENSA"])
             liquidacion.cierre_historico = {
                 "version": 1, "cerrado_en": datetime.now(timezone.utc).isoformat(),
                 "cerrado_por": usuario.id, "consorcio": consorcio.nombre,
@@ -67,7 +91,18 @@ class CierreLiquidacionService:
                 "saldo_inicial": str(inicial), "total_ingresos": str(total(ingresos_mes)),
                 "total_gastos": str(total(gastos_mes)),
                 "saldo_final": str(inicial + total(ingresos_mes) - total(gastos_mes)),
-                "ingresos": [fila(x) for x in ingresos_mes], "gastos": [fila(x) for x in gastos_mes],
+                "ingresos": [fila(x) for x in ingresos_mes],
+                "gastos": [{**fila(x), "comprobante_id": respaldos.get(x.id)} for x in gastos_mes],
+                "recaudacion": {
+                    "emitido": str(suma(periodo)),
+                    "pagado_al_cierre": str(suma([x for x in periodo if x["estado"] == "PAGADA"])),
+                    "pendiente": str(suma([x for x in periodo if x["estado"] == "PENDIENTE"])),
+                    "deuda_anterior_pendiente": str(suma([x for x in anteriores if x["estado"] == "PENDIENTE"])),
+                    "cobros_periodo": str(cobros_actuales),
+                    "recuperacion_deuda": str(cobros_anteriores),
+                    "ingresos_expensas": str(ingresos_expensas),
+                    "diferencia_conciliacion": str(ingresos_expensas - cobros_actuales - cobros_anteriores),
+                },
                 "expensas": detalle, "observaciones": observaciones,
             }
             liquidacion.estado = "CERRADA"
