@@ -8,7 +8,7 @@ import {
  } from "../../services/api";
 
 
-import type { Comercio } from "../../services/api";
+import type { Comercio, Pedido } from "../../services/api";
 
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -38,7 +38,12 @@ function MiComercioPage() {
     const [actualizandoDisponibilidad, setActualizandoDisponibilidad] =
   useState(false);
 
-  const [pedidosPendientes, setPedidosPendientes] = useState(0);
+  const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const pedidosPendientes = pedidos.filter(p => p.estado === "PENDIENTE" || p.estado === "PREPARANDO" || p.estado === "LISTO").length;
+  const entregados = pedidos.filter(p => p.estado === "ENTREGADO");
+  const clientes = new Set(entregados.map(p => p.usuario_id)).size;
+  const totalEntregado = entregados.reduce((total, p) => total + Math.round(Number(p.total) * 100), 0) / 100;
+  const moneda = (valor: number) => valor.toLocaleString("es-AR", {style:"currency",currency:"ARS"});
 
 
   // =========================
@@ -46,9 +51,13 @@ function MiComercioPage() {
   // =========================
 
   useEffect(() => {
+    let vigente = true;
     const cargarComercio = async () => {
       try {
         setError("");
+        setCargando(true);
+        setComercio(null);
+        setPedidos([]);
 
         const comercioId = Number(id);
 
@@ -61,33 +70,22 @@ function MiComercioPage() {
   listarPedidosComercio(comercioId),
 ]);
 
+if (!vigente) return;
 setComercio(data);
-
-
-
-
-
-const pendientes = pedidos.filter(
-  (pedido) =>
-    pedido.estado === "PENDIENTE" ||
-    pedido.estado === "PREPARANDO"
-);
-
-setPedidosPendientes(pendientes.length);
-
-setPedidosPendientes(pendientes.length);
+setPedidos(pedidos);
 
       } catch (err) {
-        if (err instanceof Error) {
+        if (vigente && err instanceof Error) {
           setError(err.message);
         }
 
       } finally {
-        setCargando(false);
+        if (vigente) setCargando(false);
       }
     };
 
     cargarComercio();
+    return () => { vigente = false; };
 
   }, [id]);
   
@@ -278,6 +276,17 @@ const handleActualizarDisponibilidad = async () => {
         {/* =====================
             ADMINISTRAR
         ===================== */}
+
+        <section className="merchant-performance" aria-label="Resumen histórico de pedidos">
+          <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Historial de pedidos</span></div>
+          <div className="merchant-performance__grid">
+            <div><span>Por atender</span><strong>{pedidosPendientes}</strong></div>
+            <div><span>Entregados</span><strong>{entregados.length}</strong></div>
+            <div><span>Clientes atendidos</span><strong>{clientes}</strong></div>
+            <div><span>Importe de pedidos entregados</span><strong>{moneda(totalEntregado)}</strong></div>
+          </div>
+          <p>Incluye todos los pedidos entregados registrados en MiniLoop; el importe no acredita cobros ni ingresos netos.</p>
+        </section>
 
         <section className="merchant-dashboard">
 

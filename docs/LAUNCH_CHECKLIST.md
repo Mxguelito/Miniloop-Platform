@@ -170,3 +170,14 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Se incorporó una guía de aceptación con datos ficticios: [COBRANZAS_ACCEPTANCE.md](COBRANZAS_ACCEPTANCE.md).
 - Validación local: 416 pruebas aprobadas, 8 omitidas (PostgreSQL de integración no configurado); compilación de frontend exitosa. Sin migraciones nuevas.
 - Pendiente: CI PostgreSQL del nuevo cambio y validación funcional en el navegador, incluido móvil. No se declara listo para producción.
+
+### 23/12/2026 — Comercio comunitario MVP
+
+- H06 de cobranzas: commit b2a9a7f, Backend CI y Frontend CI exitosos.
+- Se inicia una integración acotada de comercio a solicitud del fundador, sin cambiar la prioridad comercial de Consorcios.
+- Directorio voluntario por zona registrada, configuración solo del administrador y lectura para miembros con acceso vigente.
+- Se reutilizan catálogo, pedidos y stock; el panel de comercio incluye métricas de actividad, no ingresos confirmados. Sin intercambio de padrón ni datos de expensas.
+- La creación de pedidos bloquea comercio y productos para evitar vender simultáneamente el mismo stock; concurrencia integral de cancelaciones y ediciones de stock pendiente.
+- Guía y alcance: [COMERCIO_COMUNITARIO_MVP.md](COMERCIO_COMUNITARIO_MVP.md).
+- Verificación local: 423 pruebas aprobadas y 10 omitidas (PostgreSQL no configurado), compilación frontend exitosa, SQL de nueva migración generado.
+- Pendiente: CI PostgreSQL, prueba funcional manual con datos ficticios y validación del lanzamiento. No se habilitan cobros ni clientes reales.

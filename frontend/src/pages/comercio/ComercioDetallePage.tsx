@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 
 import {
   crearPedido,
@@ -28,6 +28,9 @@ interface ItemCarrito {
 function ComercioDetallePage() {
   const { id } = useParams();
   const comercioId = Number(id);
+  const { state } = useLocation();
+  const origen = Number(state?.consorcioId);
+  const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : "/comercios";
 
   const [comercio, setComercio] =
     useState<Comercio | null>(null);
@@ -303,7 +306,7 @@ setProductos(
 
         <Link
           className="back-link"
-          to="/comercios"
+          to={volver}
         >
           ← Volver a comercios
         </Link>
@@ -325,7 +328,7 @@ setProductos(
 
         <Link
           className="back-link"
-          to="/comercios"
+          to={volver}
         >
           ← Volver a comercios
         </Link>

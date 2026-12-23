@@ -1,0 +1,19 @@
+.comunidad-comercial{display:grid;gap:20px;min-width:0}
+.comunidad-comercial__nav,.comunidad-comercial__results{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comunidad-comercial__nav a{display:inline-flex;align-items:center;gap:6px}
+.comunidad-comercial__hero{display:flex;align-items:center;gap:18px;padding:26px;border-radius:22px;background:linear-gradient(125deg,#302045,#17453e);border:1px solid #8ce4b74a;color:#fff}
+.comunidad-comercial__hero>svg{flex-shrink:0;color:#a2edc6}
+.comunidad-comercial__hero h1{font-size:clamp(1.4rem,3.5vw,2.2rem);margin:0 0 8px}
+.comunidad-comercial__hero p,.comunidad-comercial__config p{margin:0;line-height:1.55}
+.comunidad-comercial__zona{display:inline-flex;align-items:center;gap:5px;margin-top:14px;font-weight:700;color:#b9f2d5}
+.comunidad-comercial__config,.comunidad-comercial__empty{display:grid;gap:12px;padding:22px;border:1px solid #ffffff29;background:#251e36;border-radius:16px;color:#f5f1ff}
+.comunidad-comercial__config h2,.comunidad-comercial__empty h2,.comunidad-comercial__results h2{margin:0;font-size:1.12rem}
+.comunidad-comercial__config p,.comunidad-comercial__empty p{color:#d6cce6;font-size:.91rem;line-height:1.5;margin:0}
+.comunidad-comercial__config-row,.comunidad-comercial__filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.comunidad-comercial__config-row select,.comunidad-comercial__filters select,.comunidad-comercial__filters label{min-width:0;flex:1;background:#20172e;color:#fff;border:1px solid #ffffff42;border-radius:10px;padding:12px;font:inherit;box-sizing:border-box;color-scheme:dark}
+.comunidad-comercial__filters label{display:flex;align-items:center;gap:8px;flex:2;min-width:200px}
+.comunidad-comercial__filters input{min-width:0;width:100%;border:0;background:transparent;color:inherit;font:inherit}
+.comunidad-comercial__empty{justify-items:start}
+.comunidad-comercial__estado{font-size:.82rem;font-weight:700;color:#b9ffd6;margin:0}
+.comunidad-comercial__estado--pausado{color:#ffe6ad}
+@media(max-width:540px){.comunidad-comercial__hero,.comunidad-comercial__config,.comunidad-comercial__empty{padding:16px}.comunidad-comercial__hero{align-items:flex-start}.comunidad-comercial__config-row{display:grid}.comunidad-comercial__filters{display:grid}.comunidad-comercial__filters label{min-width:0}}

@@ -172,6 +172,8 @@ class PedidoService:
 
                 )
 
+                .with_for_update()
+
                 .first()
 
             )
@@ -322,23 +324,24 @@ class PedidoService:
 
 
 
+            # Serializar las ventas del mismo comercio y bloquear los productos
+            # en orden estable antes de descontar stock o fijar sus precios.
+            ids_productos = {item.producto_id for item in data.items}
+            productos = {
+                p.id: p for p in self.db.query(Producto).filter(
+                    Producto.id.in_(ids_productos),
+                    Producto.comercio_id == comercio_id,
+                ).order_by(Producto.id).with_for_update().all()
+            }
+
             for item_data in data.items:
 
-                producto = (
-
-                    self.db.query(Producto)
-
-                    .filter(
-
-                        Producto.id == item_data.producto_id
-
+                producto = productos.get(item_data.producto_id)
+                if producto is None and self.db.get(Producto, item_data.producto_id) is not None:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="El producto no pertenece a este comercio",
                     )
-
-                    .first()
-
-                )
-
-
 
                 if not producto:
 
@@ -347,24 +350,6 @@ class PedidoService:
                         status_code=status.HTTP_404_NOT_FOUND,
 
                         detail="Producto no encontrado"
-
-                    )
-
-
-
-                if producto.comercio_id != comercio_id:
-
-                    raise HTTPException(
-
-                        status_code=status.HTTP_400_BAD_REQUEST,
-
-                        detail=(
-
-                            f"El producto {producto.nombre} "
-
-                            "no pertenece a este comercio"
-
-                        )
 
                     )
 

@@ -8,6 +8,8 @@ type CommerceWorldCardProps = {
   nombre: string;
   categoria: string;
   direccion: string;
+  disponibilidad?: string;
+  consorcioId?: number;
 };
 
 export default function CommerceWorldCard({
@@ -15,6 +17,8 @@ export default function CommerceWorldCard({
   nombre,
   categoria,
   direccion,
+  disponibilidad,
+  consorcioId,
 }: CommerceWorldCardProps) {
 
     const imagenesPorCategoria: Record<string, string> = {
@@ -59,10 +63,12 @@ const imagen =
           {direccion}
         </p>
 
+        {disponibilidad && <p className={`comunidad-comercial__estado ${disponibilidad !== "RECIBIENDO_PEDIDOS" ? "comunidad-comercial__estado--pausado" : ""}`}>{disponibilidad === "RECIBIENDO_PEDIDOS" ? "Recibiendo pedidos" : "Pedidos pausados"}</p>}
       </div>
 
       <Link
   to={`/comercios/${id}`}
+  state={consorcioId ? { consorcioId } : undefined}
   className="commerce-world-card__button"
 >
   <span aria-hidden="true">▶</span>

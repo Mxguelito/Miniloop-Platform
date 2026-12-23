@@ -1,0 +1,76 @@
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from models.comercio import Comercio
+from models.consorcio import Consorcio
+from models.usuario_consorcio import UsuarioConsorcio
+from models.zona import Zona
+from models.zona_comercial_consorcio import ZonaComercialConsorcio
+from schemas.comercio_comunitario import ComercioComunitarioResponse
+from services.suscripcion_service import SuscripcionService
+
+
+class ComercioComunitarioService:
+    """Descubrimiento voluntario por zona comercial, sin divulgar datos de vecinos."""
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def _acceso(self, consorcio_id: int, usuario_id: int):
+        relacion = self.db.scalar(select(UsuarioConsorcio).where(
+            UsuarioConsorcio.consorcio_id == consorcio_id,
+            UsuarioConsorcio.usuario_id == usuario_id,
+        ))
+        if relacion is None:
+            raise HTTPException(403, "No pertenecés a este consorcio")
+        consorcio = self.db.get(Consorcio, consorcio_id)
+        if consorcio is None or consorcio.estado != "ACTIVO":
+            raise HTTPException(404, "Consorcio no disponible")
+        SuscripcionService(self.db).validar_acceso(consorcio_id)
+        return relacion.rol == "ADMINISTRADOR"
+
+    def listar(self, consorcio_id: int, usuario_id: int):
+        admin = self._acceso(consorcio_id, usuario_id)
+        # Una consulta identifica la zona actualmente elegida y su estado.
+        zona = self.db.scalar(select(Zona).join(ZonaComercialConsorcio,
+            ZonaComercialConsorcio.zona_id == Zona.id).where(
+            ZonaComercialConsorcio.consorcio_id == consorcio_id))
+        zonas = self.db.scalars(select(Zona).where(Zona.estado == "ACTIVA")
+                                .order_by(Zona.nombre, Zona.id)).all() if admin else []
+        comercios = []
+        if zona is not None and zona.estado == "ACTIVA":
+            comercios = self.db.scalars(select(Comercio).join(Zona, Zona.id == Comercio.zona_id)
+                .where(Comercio.zona_id == zona.id, Zona.estado == "ACTIVA",
+                       Comercio.estado == "ACTIVO")
+                .order_by((Comercio.disponibilidad_pedidos == "RECIBIENDO_PEDIDOS").desc(),
+                          Comercio.nombre, Comercio.id)).all()
+        return ComercioComunitarioResponse(es_administrador=admin, zona=zona,
+            zonas_disponibles=zonas, comercios=comercios)
+
+    def configurar(self, consorcio_id: int, usuario_id: int, zona_id: int | None):
+        if not self._acceso(consorcio_id, usuario_id):
+            raise HTTPException(403, "Solo el administrador puede configurar la zona comercial")
+        try:
+            # Serializa dos cambios simultáneos incluso si aún no existe configuración.
+            consorcio = self.db.scalar(select(Consorcio).where(Consorcio.id == consorcio_id)
+                                       .with_for_update().execution_options(populate_existing=True))
+            if consorcio is None or consorcio.estado != "ACTIVO":
+                raise HTTPException(404, "Consorcio no disponible")
+            actual = self.db.get(ZonaComercialConsorcio, consorcio_id)
+            if zona_id is None:
+                if actual is not None:
+                    self.db.delete(actual)
+            else:
+                zona = self.db.scalar(select(Zona).where(Zona.id == zona_id, Zona.estado == "ACTIVA"))
+                if zona is None:
+                    raise HTTPException(422, "Elegí una zona activa")
+                if actual is None:
+                    self.db.add(ZonaComercialConsorcio(consorcio_id=consorcio_id, zona_id=zona_id))
+                else:
+                    actual.zona_id = zona_id
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        return self.listar(consorcio_id, usuario_id)

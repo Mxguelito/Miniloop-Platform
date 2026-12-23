@@ -37,6 +37,7 @@ const UnidadesPage = lazy(() => import("./pages/consorcios/UnidadesPage"));
 const GenerarLiquidacionPage = lazy(() => import("./pages/consorcios/GenerarLiquidacionPage"));
 const LiquidacionesPage = lazy(() => import("./pages/consorcios/LiquidacionesPage"));
 const LiquidacionDetallePage = lazy(() => import("./pages/consorcios/LiquidacionDetallePage"));
+const ComerciosComunidadPage = lazy(() => import("./pages/consorcios/ComerciosComunidadPage"));
 const CuentasCorrientesPage = lazy(() => import("./pages/consorcios/CuentasCorrientesPage"));
 const ExpensasPage = lazy(() => import("./pages/consorcios/ExpensasPage"));
 const MisExpensasPage = lazy(() => import("./pages/consorcios/MisExpensasPage"));
@@ -198,6 +199,7 @@ function App() {
   }
 />
 
+<Route path="/consorcios/:id/comercios" element={<ProtectedRoute><ComerciosComunidadPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/cuentas-corrientes" element={<ProtectedRoute><CuentasCorrientesPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/calendario" element={<ProtectedRoute><CalendarioPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/documentos" element={<ProtectedRoute><DocumentosPage /></ProtectedRoute>} />

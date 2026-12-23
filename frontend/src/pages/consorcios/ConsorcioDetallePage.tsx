@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   CreditCard,
   Lock,
+  Store,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -171,6 +172,7 @@ const contratarSuscripcion = async () => {
 
 
   const comunidad: OpcionConsorcio[] = [
+    { titulo: "Comercios de mi comunidad", descripcion: "Comprá en negocios de tu zona", ruta: "comercios", icono: Store },
     {
       titulo: "Miembros",
       descripcion: "Tu comunidad",

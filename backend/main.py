@@ -21,6 +21,7 @@ from controllers.resumen_economico_controller import (    router as resumen_econ
 from controllers.unidad_controller import (    router as unidad_router)
 from controllers.liquidacion_controller import (    router as liquidacion_router)
 from controllers.expensa_controller import router as expensa_router
+from controllers.comercio_comunitario_controller import router as comercio_comunitario_router
 from controllers.cuenta_corriente_controller import router as cuenta_corriente_router
 from controllers.repartidor_controller import router as repartidor_router
 from controllers.zona_controller import router as zona_router
@@ -74,6 +75,7 @@ app.include_router(unidad_router)
 app.include_router(liquidacion_router)
 app.include_router(expensa_router)
 app.include_router(cuenta_corriente_router)
+app.include_router(comercio_comunitario_router)
 app.include_router(comprobante_expensa_router)
 app.include_router(repartidor_router)
 app.include_router(zona_router)
