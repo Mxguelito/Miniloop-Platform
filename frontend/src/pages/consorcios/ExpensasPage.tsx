@@ -864,6 +864,7 @@ function ExpensasPage() {
 
                             </div>
 
+                            {!pagada && <p>Saldo de capital pendiente: <strong>{formatearMoneda(Number(expensaExistente.capital_pendiente ?? expensaExistente.monto))}</strong></p>}
                             <PaymentEvidence key={expensaExistente.id} consorcio={Number(id)} expensa={expensaExistente.id} pagada={pagada} admin onApproved={async () => {
                               setExpensas(await listarExpensas(Number(id), mes, anio));
                               setMensaje("Pago aprobado correctamente.");
@@ -918,7 +919,7 @@ function ExpensasPage() {
 
                                   {pagandoId === expensaExistente.id
                                     ? "Registrando..."
-                                    : "Registrar pago manual"}
+                                    : "Registrar pago del saldo"}
 
                                 </button>
 

@@ -21,6 +21,9 @@ export interface Expensa {
   estado: string;
 
   fecha_pago: string | null;
+  capital_pagado?: string | number | null;
+  capital_pendiente?: string | number | null;
+  fecha_vencimiento?: string | null;
 }
 
 

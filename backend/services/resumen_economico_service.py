@@ -124,19 +124,15 @@ class ResumenEconomicoService:
             )
         )
 
-        expensas_pagadas = [
-            expensa
-            for expensa in expensas
-            if expensa.estado == "PAGADA"
-        ]
-
         total_liquidado = sum(
             (expensa.monto for expensa in expensas),
             Decimal("0.00")
         )
 
         total_recaudado = sum(
-            (expensa.monto for expensa in expensas_pagadas),
+            (expensa.monto if expensa.estado == "PAGADA" else
+             (expensa.monto_pagado if isinstance(getattr(expensa, "monto_pagado", None), Decimal) else Decimal("0"))
+             for expensa in expensas),
             Decimal("0.00")
         )
 

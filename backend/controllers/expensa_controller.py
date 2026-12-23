@@ -56,7 +56,10 @@ def crear_expensa(
         anio=expensa.anio,
         monto=expensa.monto,
         estado=expensa.estado,
-        fecha_pago=expensa.fecha_pago
+        fecha_pago=expensa.fecha_pago,
+        fecha_vencimiento=expensa.fecha_vencimiento,
+        capital_pagado=expensa.capital_pagado,
+        capital_pendiente=expensa.capital_pendiente
     )
 
 
@@ -96,7 +99,10 @@ def listar_expensas(
             anio=expensa.anio,
             monto=expensa.monto,
             estado=expensa.estado,
-            fecha_pago=expensa.fecha_pago
+            fecha_pago=expensa.fecha_pago,
+        fecha_vencimiento=expensa.fecha_vencimiento,
+        capital_pagado=expensa.capital_pagado,
+        capital_pendiente=expensa.capital_pendiente
         )
         for expensa in expensas
     ]
@@ -135,7 +141,10 @@ def registrar_pago_expensa(
         anio=expensa.anio,
         monto=expensa.monto,
         estado=expensa.estado,
-        fecha_pago=expensa.fecha_pago
+        fecha_pago=expensa.fecha_pago,
+        fecha_vencimiento=expensa.fecha_vencimiento,
+        capital_pagado=expensa.capital_pagado,
+        capital_pendiente=expensa.capital_pendiente
     )
 
 
@@ -171,7 +180,10 @@ def listar_mis_expensas(
             anio=expensa.anio,
             monto=expensa.monto,
             estado=expensa.estado,
-            fecha_pago=expensa.fecha_pago
+            fecha_pago=expensa.fecha_pago,
+        fecha_vencimiento=expensa.fecha_vencimiento,
+        capital_pagado=expensa.capital_pagado,
+        capital_pendiente=expensa.capital_pendiente
         )
         for expensa in expensas
     ]

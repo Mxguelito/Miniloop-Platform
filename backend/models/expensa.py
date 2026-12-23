@@ -23,6 +23,7 @@ class Expensa(Base):
     __tablename__ = "expensas"
 
     __table_args__ = (
+        CheckConstraint("monto_pagado >= 0 AND monto_pagado <= monto", name="chk_expensa_monto_pagado"),
         UniqueConstraint(
             "liquidacion_id",
             "unidad_id",
@@ -106,3 +107,14 @@ class Expensa(Base):
         Date,
         nullable=True,
     )
+
+    fecha_vencimiento: Mapped[date | None] = mapped_column(Date, nullable=True)
+    monto_pagado: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0, server_default="0")
+
+    @property
+    def capital_pagado(self) -> Decimal:
+        return self.monto if self.estado == "PAGADA" else (self.monto_pagado or Decimal("0"))
+
+    @property
+    def capital_pendiente(self) -> Decimal:
+        return self.monto - self.capital_pagado

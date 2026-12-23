@@ -23,7 +23,11 @@ class IngresoRepository:
         monto: Decimal,
         fecha: date,
         commit: bool = True,
-        tipo: str = "MANUAL"
+        tipo: str = "MANUAL",
+        expensa_id: int | None = None,
+        recargo_id: int | None = None,
+        operacion_id: str | None = None,
+        registrado_por: int | None = None
     ) -> Ingreso:
 
         ingreso = Ingreso(
@@ -31,7 +35,8 @@ class IngresoRepository:
             concepto=concepto,
             monto=monto,
             fecha=fecha,
-            tipo=tipo
+            tipo=tipo, expensa_id=expensa_id, recargo_id=recargo_id,
+            operacion_id=operacion_id, registrado_por=registrado_por
         )
 
         self.db.add(ingreso)

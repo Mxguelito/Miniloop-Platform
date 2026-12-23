@@ -1,7 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from repositories.ingreso_repository import IngresoRepository
 
@@ -302,11 +303,13 @@ class ExpensaService:
 
         try:
 
+            saldo = expensa.capital_pendiente
+            expensa.monto_pagado = expensa.monto
             self.expensa_repository.marcar_pagada(
                 expensa
             )
 
-            expensa.fecha_pago = date.today()
+            expensa.fecha_pago = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).date()
 
             concepto = (
                 f"Pago expensa - "
@@ -317,10 +320,10 @@ class ExpensaService:
             self.ingreso_repository.crear(
            consorcio_id=consorcio_id,
            concepto=concepto,
-           monto=expensa.monto,
-           fecha=date.today(),
+           monto=saldo,
+           fecha=expensa.fecha_pago,
            commit=False,
-           tipo="EXPENSA"
+           tipo="EXPENSA", expensa_id=expensa.id, registrado_por=usuario.id
       )
 
             # =========================
@@ -329,7 +332,7 @@ class ExpensaService:
 
             from models.comprobante_expensa import ComprobanteExpensa
             from sqlalchemy import select
-            from datetime import datetime, timezone
+            from datetime import timezone
 
             evidencia = self.db.execute(select(ComprobanteExpensa).where(
                 ComprobanteExpensa.expensa_id == expensa.id,

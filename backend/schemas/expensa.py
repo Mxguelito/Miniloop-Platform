@@ -44,6 +44,9 @@ class ExpensaResponse(BaseModel):
     monto: Decimal
     estado: str
     fecha_pago: date | None
+    fecha_vencimiento: date | None = None
+    capital_pagado: Decimal | None = None
+    capital_pendiente: Decimal | None = None
 
     model_config = {
         "from_attributes": True

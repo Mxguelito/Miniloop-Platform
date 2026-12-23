@@ -130,13 +130,13 @@ function MisExpensasPage() {
 
   const totalPendiente = pendientes.reduce(
     (total, expensa) =>
-      total + Number(expensa.monto),
+      total + Number(expensa.capital_pendiente ?? expensa.monto),
     0
   );
 
-  const totalPagado = pagadas.reduce(
+  const totalPagado = expensas.reduce(
     (total, expensa) =>
-      total + Number(expensa.monto),
+      total + Number(expensa.capital_pagado ?? (expensa.estado === "PAGADA" ? expensa.monto : 0)),
     0
   );
 
@@ -424,6 +424,7 @@ function MisExpensasPage() {
 
                   </div>
 
+                  {estaPendiente && <p>Saldo de capital pendiente: <strong>{formatearMoneda(Number(expensa.capital_pendiente ?? expensa.monto))}</strong></p>}
                   <PaymentEvidence key={expensa.id} consorcio={Number(id)} expensa={expensa.id} pagada={estaPagada} />
                   {/* ACCIONES DE PAGO */}
 

@@ -85,7 +85,19 @@ class LiquidacionPdfService:
                 if admin or (unidad is not None and x["unidad_id"] == unidad)]
         table(["Unidad", "Período", "Importe", "Estado", "Pago"], rows or [["—", "—", "—", "—", "—"]],
               [105, 75, 125, 105, 100])
-        section("06. Observaciones administrativas")
+        if d.get("version", 1) >= 2:
+            section("06. Cobranzas y recargos")
+            table(["Concepto", "Importe"], [
+                ["Recargos pendientes al cierre", money(d.get("recargos_pendientes", "0"))],
+                ["Cobros de recargos del período", money(d.get("cobros_recargos", "0"))],
+            ], [300, 210])
+            rows = [[para(x["tipo"]), x["fecha"], money(x["monto"]), money(x["pagado"]), money(x["saldo"])]
+                    for x in d.get("recargos", []) if admin or (unidad is not None and x["unidad_id"] == unidad)]
+            table(["Tipo", "Fecha", "Cargo", "Pagado", "Saldo"], rows or [["—", "—", "—", "—", "—"]], [100, 100, 105, 105, 100])
+            rows = [[para(x["unidad"]), f"{x['mes']:02d}/{x['anio']}", money(x.get("pagado_al_cierre", "0")), money(x.get("saldo_pendiente", "0"))]
+                    for x in d["expensas"] if admin or (unidad is not None and x["unidad_id"] == unidad)]
+            table(["Unidad", "Período", "Capital pagado", "Pendiente"], rows or [["—", "—", "—", "—"]], [130, 100, 140, 140])
+        section("Observaciones administrativas")
         body.append(para(d.get("observaciones") or "Sin observaciones."))
         body.append(Spacer(1, 14))
         body.append(para("Importes según registros disponibles al cierre. No constituye una conciliación bancaria certificada."))

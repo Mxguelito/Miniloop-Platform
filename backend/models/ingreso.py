@@ -1,3 +1,4 @@
+import models.recargo_expensa
 
 from datetime import date
 from decimal import Decimal
@@ -44,3 +45,9 @@ class Ingreso(Base):
         nullable=False,
         default="MANUAL",
     )
+
+
+    expensa_id: Mapped[int | None] = mapped_column(ForeignKey("expensas.id"), index=True)
+    recargo_id: Mapped[int | None] = mapped_column(ForeignKey("recargos_expensas.id"), index=True)
+    operacion_id: Mapped[str | None] = mapped_column(String(36), unique=True)
+    registrado_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))

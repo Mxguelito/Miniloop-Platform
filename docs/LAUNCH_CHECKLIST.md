@@ -146,3 +146,19 @@ No repetir tareas completadas salvo que exista una razón técnica, legal o come
 - Las respuestas de reconocimientos incluyen `Cache-Control: private, no-store`; se verifica desde las rutas HTTP.
 - Verificación local: 396 pruebas exitosas y 7 omitidas (integración PostgreSQL no configurada).
 - Pendiente: comprobar el nuevo CI con PostgreSQL, aplicar migraciones en el entorno local y validar manualmente liquidaciones y reconocimientos con datos ficticios antes de avanzar hacia una demostración comercial.
+
+### Gestión de cobranzas y cuentas corrientes — H01 a H05
+
+- [x] Consulta de capital emitido, pagado y pendiente por unidad, acumulado entre períodos.
+- [x] Listado administrativo ordenado por saldo, búsqueda y filtro de unidades con deuda.
+- [x] Consulta privada de la propia unidad e historial de expensas, sin modificar los registros existentes.
+- [x] Pruebas automatizadas de importes decimales, actualización de saldos tras pago, permisos, suscripción, aislamiento y caché privada.
+- [x] H02 — Vencimiento explícito: no inferir mora solamente a partir del período de la expensa.
+- [x] H03 — Recargos: porcentaje elegido por administrador, base de capital vencido, motivo, período de aplicación, respaldo y protección contra duplicados; sin capitalización automática.
+- [x] H04 — Cobros parciales y completos de capital y recargos, con ingreso vinculado e idempotencia; anulación justificada de recargos sin cobros. Las reversas de cobros ya registrados quedan fuera de este alcance.
+- [x] H05 — Estado de cuenta PDF y conciliación con cierres históricos sin reescribirlos.
+- [ ] Validación manual con datos ficticios y revisión de condiciones de cobranza de cada consorcio antes del uso comercial.
+
+La migración e62b89d01f34 conserva expensas existentes, inicializa el capital pagado histórico y deja vencimientos anteriores sin fecha hasta que el administrador los indique. El recargo es manual, porcentual, sobre capital vencido pendiente; no se aplica sobre otros recargos. Se permite un recargo activo de cada tipo por expensa y mes de aplicación. La tasa de hasta 100% es un límite técnico, no autorización normativa. No se cambian vencimientos ya asignados ni se anulan recargos con cobros. El administrador registra cobros efectivamente recibidos con fecha actual, no se ordenan transferencias ni se cambian cierres anteriores.
+
+Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL de integración (incluida la prueba de la nueva migración), compilación de frontend exitosa y SQL de la migración generado. Pendiente verificación CI PostgreSQL y prueba funcional manual. No se debe interpretar el capital pendiente como efectivo recibido ni como mora sin vencimiento registrado.

@@ -10,6 +10,7 @@ from models.liquidacion import Liquidacion
 from models.ingreso import Ingreso
 from models.gasto import Gasto
 from models.expensa import Expensa
+from models.recargo_expensa import RecargoExpensa
 from models.unidad import Unidad
 from models.comprobante_gasto import ComprobanteGasto
 from models.comprobante_expensa import ComprobanteExpensa
@@ -57,11 +58,28 @@ class CierreLiquidacionService:
                 Unidad, Unidad.id == Expensa.unidad_id
             ).where(Unidad.consorcio_id == consorcio_id).order_by(Expensa.id)).all()
             detalle = []
+            # New collections are linked to the obligation. Legacy paid expenses
+            # have no such link and retain their original payment date and amount.
+            capital_por_expensa = {}
+            recargo_por_id = {}
+            for ingreso in ingresos:
+                eid, rid = getattr(ingreso, "expensa_id", None), getattr(ingreso, "recargo_id", None)
+                if eid is not None:
+                    capital_por_expensa.setdefault(eid, []).append(ingreso)
+                elif rid is not None:
+                    recargo_por_id.setdefault(rid, []).append(ingreso)
+
             for x, identificador in expensas:
                 if x.anio is None or x.mes is None or (x.anio, x.mes) > (inicio.year, inicio.month):
                     continue
                 pagada = x.estado == "PAGADA" and x.fecha_pago is not None and x.fecha_pago < fin
-                detalle.append({"id": x.id, "unidad_id": x.unidad_id, "unidad": identificador,
+                vinculados = capital_por_expensa.get(x.id, [])
+                pagado_cierre = total(vinculados) if vinculados else (x.monto if pagada else Decimal("0"))
+                cobrado_periodo = total([p for p in vinculados if p.fecha >= inicio]) if vinculados else (
+                    x.monto if pagada and x.fecha_pago >= inicio else Decimal("0"))
+                detalle.append({"pagado_al_cierre": str(pagado_cierre),
+                    "saldo_pendiente": str(x.monto - pagado_cierre), "cobrado_mes": str(cobrado_periodo),
+                    "id": x.id, "unidad_id": x.unidad_id, "unidad": identificador,
                     "mes": x.mes, "anio": x.anio, "monto": str(x.monto),
                     "estado": "PAGADA" if pagada else "PENDIENTE",
                     "fecha_pago": x.fecha_pago.isoformat() if pagada else None})
@@ -82,13 +100,11 @@ class CierreLiquidacionService:
             anteriores = [x for x in detalle if (x["anio"], x["mes"]) < (inicio.year, inicio.month)]
             def suma(filas):
                 return sum((Decimal(x["monto"]) for x in filas), Decimal("0"))
-            def cobrado_mes(x):
-                return x["fecha_pago"] is not None and inicio.isoformat() <= x["fecha_pago"] < fin.isoformat()
-            cobros_actuales = suma([x for x in periodo if cobrado_mes(x)])
-            cobros_anteriores = suma([x for x in anteriores if cobrado_mes(x)])
+            cobros_actuales = sum((Decimal(x["cobrado_mes"]) for x in periodo), Decimal("0"))
+            cobros_anteriores = sum((Decimal(x["cobrado_mes"]) for x in anteriores), Decimal("0"))
             ingresos_expensas = total([x for x in ingresos_mes if x.tipo == "EXPENSA"])
             liquidacion.cierre_historico = {
-                "version": 1, "cerrado_en": datetime.now(timezone.utc).isoformat(),
+                "version": 2, "cerrado_en": datetime.now(timezone.utc).isoformat(),
                 "cerrado_por": usuario.id, "consorcio": consorcio.nombre,
                 "direccion": consorcio.direccion, "mes": inicio.month, "anio": inicio.year,
                 "saldo_inicial": str(inicial), "total_ingresos": str(total(ingresos_mes)),
@@ -98,9 +114,9 @@ class CierreLiquidacionService:
                 "gastos": [{**fila(x), "comprobante_id": respaldos.get(x.id)} for x in gastos_mes],
                 "recaudacion": {
                     "emitido": str(suma(periodo)),
-                    "pagado_al_cierre": str(suma([x for x in periodo if x["estado"] == "PAGADA"])),
-                    "pendiente": str(suma([x for x in periodo if x["estado"] == "PENDIENTE"])),
-                    "deuda_anterior_pendiente": str(suma([x for x in anteriores if x["estado"] == "PENDIENTE"])),
+                    "pagado_al_cierre": str(sum((Decimal(x["pagado_al_cierre"]) for x in periodo), Decimal("0"))),
+                    "pendiente": str(sum((Decimal(x["saldo_pendiente"]) for x in periodo), Decimal("0"))),
+                    "deuda_anterior_pendiente": str(sum((Decimal(x["saldo_pendiente"]) for x in anteriores), Decimal("0"))),
                     "cobros_periodo": str(cobros_actuales),
                     "recuperacion_deuda": str(cobros_anteriores),
                     "ingresos_expensas": str(ingresos_expensas),
@@ -119,6 +135,22 @@ class CierreLiquidacionService:
             for archivo in self.db.scalars(select(ComprobanteExpensa).where(
                     ComprobanteExpensa.id.in_(list(evidencia_por_expensa.values())))):
                 archivar("EXPENSA", archivo.id, unidades[archivo.expensa_id], archivo.tipo_archivo, archivo.archivo)
+            recargos = []
+            for r, uid in self.db.execute(select(RecargoExpensa, Expensa.unidad_id).join(
+                Expensa, Expensa.id == RecargoExpensa.expensa_id
+            ).join(Unidad, Unidad.id == Expensa.unidad_id).where(
+                Unidad.consorcio_id == consorcio_id, RecargoExpensa.fecha < fin
+            ).order_by(RecargoExpensa.id)).all():
+                anulado = r.anulado_en is not None and r.anulado_en < fin
+                pagado = total(recargo_por_id.get(r.id, []))
+                recargos.append({"id": r.id, "unidad_id": uid, "tipo": r.tipo, "fecha": r.fecha.isoformat(),
+                    "expensa_id": r.expensa_id, "periodo": r.periodo, "base": str(r.base), "porcentaje": str(r.porcentaje), "motivo": r.motivo,
+                    "monto": str(r.monto), "pagado": str(pagado), "saldo": str(Decimal("0") if anulado else r.monto - pagado),
+                    "anulado": anulado})
+            liquidacion.cierre_historico = {**liquidacion.cierre_historico,
+                "recargos": recargos,
+                "recargos_pendientes": str(sum((Decimal(x["saldo"]) for x in recargos), Decimal("0"))),
+                "cobros_recargos": str(total([x for x in ingresos_mes if x.tipo == "RECARGO"]))}
             liquidacion.estado = "CERRADA"
             self.db.commit()
             return {"estado": "CERRADA"}

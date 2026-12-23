@@ -1,0 +1,42 @@
+.cuentas-hub{display:grid;gap:20px}
+.cuentas-hub .communications-hub__nav,.cuentas-hub .communications-hub__header{margin-bottom:0}
+.cuentas-refresh{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff36;border-radius:10px;background:#ffffff0a;color:inherit;padding:8px 12px;cursor:pointer;font:inherit}
+.cuentas-refresh:disabled{opacity:.5;cursor:wait}
+.cuentas-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cuentas-metric{display:grid;align-content:start;gap:8px;padding:20px;border:1px solid #ffffff27;background:#2c2342;border-radius:16px;box-shadow:0 8px 24px #100b2028}
+.cuentas-metric--primary{background:linear-gradient(130deg,#4a3169,#30223e);border-color:#b99afc66}
+.cuentas-metric span{font-size:.86rem;color:#d7c8ec}
+.cuentas-metric strong{font-size:clamp(1.2rem,2.5vw,1.75rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#fff}
+.cuentas-metric small,.cuentas-note,.cuentas-unit-label small,.cuentas-movement small{color:#d1c3e3;font-size:.79rem;line-height:1.5}
+.cuentas-note{margin:0}
+.cuentas-panel{display:grid;gap:14px;border:1px solid #ffffff26;background:#251d37;padding:20px;border-radius:18px;min-width:0}
+.cuentas-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cuentas-panel-heading h2,.cuentas-panel-heading p{margin:0}
+.cuentas-panel-heading span,.cuentas-panel-heading p{font-size:.85rem;color:#d1c3e3}
+.cuentas-filters{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cuentas-search{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;background:#1e172d;border:1px solid #ffffff36;padding:10px;border-radius:10px;color:#cec1e1}
+.cuentas-search input{width:100%;min-width:0;background:transparent;border:none;color:#fff;font:inherit;outline:none}
+.cuentas-search:focus-within{outline:2px solid #c3a4ff}
+.cuentas-check{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:.9rem}
+.cuentas-check input{accent-color:#a888f3}
+.cuentas-list,.cuentas-history-list{display:grid;gap:8px}
+.cuentas-unit,.cuentas-movement{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:14px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff06;color:inherit;text-align:left;font:inherit;box-sizing:border-box}
+.cuentas-unit{cursor:pointer}
+.cuentas-unit:hover,.cuentas-unit--selected{border-color:#b99afc99;background:#a888f31b}
+.cuentas-unit-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;background:#a888f325;color:#dfceff;border-radius:10px}
+.cuentas-unit-label,.cuentas-movement>div:first-of-type{display:grid;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
+.cuentas-unit-amount{display:grid;gap:5px;text-align:right;justify-items:end;max-width:48%;overflow-wrap:anywhere}
+.cuentas-unit-amount strong{font-variant-numeric:tabular-nums}
+.cuentas-tag{font-size:.72rem;padding:3px 8px;border:1px solid #7aceaa45;border-radius:20px;background:#25523e;color:#b7f1d2}
+.cuentas-tag--pending{border-color:#d9ae7e55;background:#543c32;color:#ffdbab}
+.cuentas-hub button:focus-visible,.cuentas-hub a:focus-visible,.cuentas-hub input:focus-visible{outline:2px solid #c3a4ff;outline-offset:3px}
+@media(max-width:660px){.cuentas-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cuentas-metric--primary{grid-column:1/-1}.cuentas-metric,.cuentas-panel{padding:14px}.cuentas-unit,.cuentas-movement{gap:8px;padding:10px}.cuentas-unit-icon{flex-basis:30px;height:30px}.cuentas-unit-amount{font-size:.83rem}.cuentas-unit>svg{display:none}}
+.cuentas-gestion details{border:1px solid #ffffff25;padding:13px;border-radius:12px}
+.cuentas-gestion summary{cursor:pointer;font-weight:700}
+.cuentas-gestion form,.cuentas-payment{display:grid;gap:12px;margin-top:12px}
+.cuentas-gestion label,.cuentas-payment label{display:grid;gap:5px;font-size:.86rem}
+.cuentas-gestion input:not([type=checkbox]),.cuentas-gestion select,.cuentas-payment input{background:#21182f;color:#fff;border:1px solid #ffffff36;padding:10px;border-radius:8px;width:100%;min-width:0;box-sizing:border-box;color-scheme:dark;font:inherit}
+.cuentas-form-row{display:flex;gap:10px;flex-wrap:wrap}.cuentas-form-row label{flex:1;min-width:100px}
+.cuentas-select-list{display:grid;gap:8px}.cuentas-select-list label{display:flex;align-items:center;gap:8px}
+.cuentas-preview{display:grid;gap:8px;padding:12px;background:#a888f31b;border-radius:10px;margin-top:12px}
+.cuentas-payment{border:1px solid #b99afc66;border-radius:12px;padding:14px}
