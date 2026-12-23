@@ -185,9 +185,9 @@ def test_recargo_preview_aplicacion_no_compuesta_ni_duplicada(db):
         assert previa["cantidad"] == 2
         assert db.scalars(select(RecargoExpensa)).all() == []
         with pytest.raises(HTTPException) as error:
-            service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal("10")}), True)
+            service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal("10"), "huella_previa": previa["huella_previa"]}), True)
         assert error.value.status_code == 409
-        service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal("11.01")}), True)
+        service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal("11.01"), "huella_previa": previa["huella_previa"]}), True)
         assert service.recargos(1,1,datos)["cantidad"] == 0
         assert db.scalars(select(Ingreso)).all() == []
     with patch("services.cobranzas_service.hoy_local", return_value=date(2026, 4, 20)):
@@ -234,7 +234,7 @@ def test_recargo_cobro_y_correccion_con_historial(db):
     datos = RecargoRequest(unidades=[1,2],tipo="MULTA",porcentaje="10",motivo="Acta de prueba")
     with patch("services.cobranzas_service.hoy_local", return_value=date(2026,3,20)):
         previa = service.recargos(1,1,datos)
-        service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal(previa["total"])}),True)
+        service.recargos(1,1,datos.model_copy(update={"total_confirmado":Decimal(previa["total"]), "huella_previa": previa["huella_previa"]}),True)
     r1,r2 = db.scalars(select(RecargoExpensa).order_by(RecargoExpensa.id)).all()
     service.pagar(1,1,r1.id,PagoCuentaRequest(importe="5.00",operacion_id=uuid4()),True)
     with pytest.raises(HTTPException):
@@ -281,3 +281,77 @@ def test_pago_habitual_remanente_no_duplica_abonos(db):
         ExpensaService(db).registrar_pago(1,2,db.get(Usuario,1))
     assert db.get(Expensa,2).estado == "PAGADA"
     assert sum(i.monto for i in db.scalars(select(Ingreso)).all()) == Decimal("200.25")
+
+
+def test_previa_rechaza_cambio_de_expensas_con_el_mismo_total(db):
+    service = CobranzasService(db)
+    # Dos deudas iguales: primero solo vence la expensa 2.
+    db.get(Expensa, 2).monto = Decimal("20")
+    db.get(Expensa, 2).fecha_vencimiento = date(2026, 1, 10)
+    db.commit()
+    datos = RecargoRequest(unidades=[1, 2], tipo="INTERES", porcentaje="5", motivo="Prueba de saldos")
+    with patch("services.cobranzas_service.hoy_local", return_value=date(2026, 3, 20)):
+        previa = service.recargos(1, 1, datos)
+        # Se paga la primera y se registra un vencimiento de la segunda.
+        service.pagar(1, 1, 2, PagoCuentaRequest(importe="20", operacion_id=uuid4()))
+        service.vencimiento(1, 1, VencimientoRequest(mes=1, anio=2026, fecha=date(2026, 1, 10)))
+        nueva = service.recargos(1, 1, datos)
+        assert previa["total"] == nueva["total"] == "1.00"
+        assert previa["huella_previa"] != nueva["huella_previa"]
+        with pytest.raises(HTTPException) as exc:
+            service.recargos(1, 1, datos.model_copy(update={
+                "total_confirmado": Decimal(previa["total"]),
+                "huella_previa": previa["huella_previa"],
+            }), True)
+        assert exc.value.status_code == 409
+        assert db.scalars(select(RecargoExpensa)).all() == []
+        service.recargos(1, 1, datos.model_copy(update={
+            "total_confirmado": Decimal(nueva["total"]),
+            "huella_previa": nueva["huella_previa"],
+        }), True)
+        assert db.scalars(select(RecargoExpensa)).one().expensa_id == 4
+
+
+def test_previa_no_puede_confirmarse_en_otro_mes_ni_sin_huella(db):
+    service = CobranzasService(db)
+    service.vencimiento(1, 1, VencimientoRequest(mes=1, anio=2026, fecha=date(2026, 1, 10)))
+    datos = RecargoRequest(unidades=[1], tipo="INTERES", porcentaje="5", motivo="Prueba de período")
+    with patch("services.cobranzas_service.hoy_local", return_value=date(2026, 3, 31)):
+        previa = service.recargos(1, 1, datos)
+        with pytest.raises(HTTPException) as exc:
+            service.recargos(1, 1, datos.model_copy(update={"total_confirmado": Decimal(previa["total"])}), True)
+        assert exc.value.status_code == 409
+    with patch("services.cobranzas_service.hoy_local", return_value=date(2026, 4, 1)):
+        with pytest.raises(HTTPException) as exc:
+            service.recargos(1, 1, datos.model_copy(update={
+                "total_confirmado": Decimal(previa["total"]),
+                "huella_previa": previa["huella_previa"],
+            }), True)
+        assert exc.value.status_code == 409
+        assert db.scalars(select(RecargoExpensa)).all() == []
+
+
+def test_api_previa_confirmacion_y_pdf_con_recargo(db):
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 1)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    with TestClient(app) as client, patch("services.cobranzas_service.hoy_local", return_value=date(2026, 3, 20)):
+        base = "/consorcios/1/cuentas-corrientes"
+        assert client.post(f"{base}/vencimientos", json={
+            "mes": 1, "anio": 2026, "fecha": "2026-01-10",
+        }).status_code == 200
+        datos = {"unidades": [1], "tipo": "INTERES", "porcentaje": "5", "motivo": "Prueba de confirmación"}
+        respuesta = client.post(f"{base}/recargos/vista-previa", json=datos)
+        assert respuesta.status_code == 200
+        previa = respuesta.json()
+        assert previa["detalle"][0]["mes"] == 1
+        assert previa["detalle"][0]["anio"] == 2026
+        assert client.post(f"{base}/recargos", json={**datos, "total_confirmado": previa["total"]}).status_code == 409
+        aplicada = client.post(f"{base}/recargos", json={
+            **datos, "total_confirmado": previa["total"], "huella_previa": previa["huella_previa"],
+        })
+        assert aplicada.status_code == 200
+        assert db.scalars(select(RecargoExpensa)).one().monto == Decimal("10.01")
+        assert client.get(f"{base}/1/pdf").content.startswith(b"%PDF-")

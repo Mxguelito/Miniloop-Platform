@@ -162,3 +162,11 @@ No repetir tareas completadas salvo que exista una razón técnica, legal o come
 La migración e62b89d01f34 conserva expensas existentes, inicializa el capital pagado histórico y deja vencimientos anteriores sin fecha hasta que el administrador los indique. El recargo es manual, porcentual, sobre capital vencido pendiente; no se aplica sobre otros recargos. Se permite un recargo activo de cada tipo por expensa y mes de aplicación. La tasa de hasta 100% es un límite técnico, no autorización normativa. No se cambian vencimientos ya asignados ni se anulan recargos con cobros. El administrador registra cobros efectivamente recibidos con fecha actual, no se ordenan transferencias ni se cambian cierres anteriores.
 
 Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL de integración (incluida la prueba de la nueva migración), compilación de frontend exitosa y SQL de la migración generado. Pendiente verificación CI PostgreSQL y prueba funcional manual. No se debe interpretar el capital pendiente como efectivo recibido ni como mora sin vencimiento registrado.
+
+### 23/12/2026 — Endurecimiento de cobranzas
+
+- La aplicación de recargos exige una vista previa que coincida con el período, unidades, expensas, capital, porcentaje y motivo. Se rechazan cambios aunque el total sea idéntico.
+- La vista previa desglosa cada expensa; los cobros identifican la unidad y el concepto y los PDF vinculan recargos y pagos al historial.
+- Se incorporó una guía de aceptación con datos ficticios: [COBRANZAS_ACCEPTANCE.md](COBRANZAS_ACCEPTANCE.md).
+- Validación local: 416 pruebas aprobadas, 8 omitidas (PostgreSQL de integración no configurado); compilación de frontend exitosa. Sin migraciones nuevas.
+- Pendiente: CI PostgreSQL del nuevo cambio y validación funcional en el navegador, incluido móvil. No se declara listo para producción.

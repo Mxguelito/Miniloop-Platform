@@ -40,3 +40,10 @@
 .cuentas-select-list{display:grid;gap:8px}.cuentas-select-list label{display:flex;align-items:center;gap:8px}
 .cuentas-preview{display:grid;gap:8px;padding:12px;background:#a888f31b;border-radius:10px;margin-top:12px}
 .cuentas-payment{border:1px solid #b99afc66;border-radius:12px;padding:14px}
+
+.cuentas-fieldset{display:grid;gap:12px;border:0;padding:0;margin:0;min-width:0}
+.cuentas-preview-list{display:grid;gap:6px;max-height:300px;overflow-y:auto}
+.cuentas-preview-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border-radius:8px;background:#21182f}
+.cuentas-preview-item>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.cuentas-preview-item>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cuentas-payment p,.cuentas-payment h3{margin:0}

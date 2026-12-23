@@ -49,8 +49,8 @@ export const obtenerCuentaCorriente = (id: number, unidad: number, signal: Abort
 
 export interface Recargo {id:number; expensa_id:number; tipo:string; periodo:string; base:string; porcentaje:string; monto:string; monto_pagado:string; motivo:string; fecha:string; anulado_en:string|null; motivo_anulacion:string|null}
 export interface Pago {id:number; expensa_id:number|null; recargo_id:number|null; fecha:string; monto:string}
-export interface VistaRecargo {total:string; cantidad:number; periodo:string; omitidas_por_recargo:number}
-export interface DatosRecargo {unidades:number[]; tipo:"INTERES"|"MULTA"; porcentaje:string; motivo:string; total_confirmado?:string}
+export interface VistaRecargo {total:string; cantidad:number; periodo:string; omitidas_por_recargo:number; huella_previa:string; detalle:{expensa_id:number;unidad_id:number;base:string;monto:string;mes:number|null;anio:number|null}[]}
+export interface DatosRecargo {unidades:number[]; tipo:"INTERES"|"MULTA"; porcentaje:string; motivo:string; total_confirmado?:string; huella_previa?:string}
 async function operar<T>(id:number,suffix:string,data:unknown):Promise<T>{
  const token=localStorage.getItem("access_token");
  if(!token)throw new Error("Iniciá sesión nuevamente.");

@@ -1,4 +1,6 @@
 from datetime import datetime
+from hashlib import sha256
+import json
 from decimal import Decimal, ROUND_HALF_UP
 from zoneinfo import ZoneInfo
 
@@ -77,8 +79,19 @@ class CobranzasService(CuentaCorrienteService):
                 if importe > 0:
                     calculados.append((e, base, importe))
             total = sum((x[2] for x in calculados), Decimal("0.00"))
+            # La suma sola no identifica qué expensas se van a afectar.
+            # Incluimos el período, los datos de la operación y cada saldo exacto.
+            huella = sha256(json.dumps({
+                "consorcio": consorcio_id, "usuario": usuario_id,
+                "periodo": periodo, "tipo": data.tipo,
+                "porcentaje": format(data.porcentaje.normalize(), "f"),
+                "motivo": data.motivo, "unidades": sorted(unidades),
+                "expensas": [[e.id, e.unidad_id, e.fecha_vencimiento.isoformat(),
+                              format(base, ".2f"), format(importe, ".2f")]
+                             for e, base, importe in calculados],
+            }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
             if confirmar:
-                if not calculados or data.total_confirmado != total:
+                if not calculados or data.total_confirmado != total or data.huella_previa != huella:
                     raise HTTPException(409, "El saldo o los recargos cambiaron. Revisá la vista previa nuevamente.")
                 for e, base, importe in calculados:
                     self.db.add(RecargoExpensa(expensa_id=e.id, tipo=data.tipo, periodo=periodo,
@@ -86,9 +99,9 @@ class CobranzasService(CuentaCorrienteService):
                         fecha=hoy, creado_por=usuario_id))
                 self.db.commit()
             return {"total": str(total), "cantidad": len(calculados), "periodo": periodo,
-                    "omitidas_por_recargo": len(existentes),
+                    "omitidas_por_recargo": len(existentes), "huella_previa": huella,
                     "detalle": [{"expensa_id": e.id, "unidad_id": e.unidad_id,
-                                 "base": str(base), "monto": str(importe)} for e, base, importe in calculados]}
+                                 "base": str(base), "monto": str(importe), "mes": e.mes, "anio": e.anio} for e, base, importe in calculados]}
         except IntegrityError as e:
             self.db.rollback()
             raise HTTPException(409, "El recargo ya existe para ese período") from e

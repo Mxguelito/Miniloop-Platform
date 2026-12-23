@@ -66,6 +66,7 @@ class RecargoRequest(BaseModel):
     porcentaje: Decimal = Field(gt=0, le=100, decimal_places=2)
     motivo: str = Field(min_length=5, max_length=500)
     total_confirmado: Decimal | None = Field(default=None, ge=0, decimal_places=2)
+    huella_previa: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
 
     @field_validator("motivo")
     @classmethod
