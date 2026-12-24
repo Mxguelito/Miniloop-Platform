@@ -41,3 +41,8 @@ class Producto(Base):
         nullable=False,
         default="ACTIVO"
     )
+
+    categoria_producto: Mapped[str | None] = mapped_column(String(60))
+    presentacion: Mapped[str | None] = mapped_column(String(80))
+    descripcion: Mapped[str | None] = mapped_column(String(500))
+    foto_version: Mapped[str | None] = mapped_column(String(64))

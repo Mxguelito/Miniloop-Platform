@@ -458,7 +458,7 @@ def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
     directorio.configurar(1, 1, 1)
     directorio.configurar(2, 3, 2)
     db.add_all([
-        Producto(id=2, comercio_id=1, nombre="Pan integral", precio=Decimal("100"), stock=2),
+        Producto(id=2, comercio_id=1, nombre="Pan integral", precio=Decimal("100"), stock=2, categoria_producto="Panificados", presentacion="500 g", descripcion="Con semillas"),
         Producto(id=3, comercio_id=4, nombre="Pan de campo", precio=Decimal("80"), stock=3),
         Producto(id=4, comercio_id=1, nombre="Pan agotado", precio=Decimal("1"), stock=0),
         Producto(id=5, comercio_id=1, nombre="Pan inactivo", precio=Decimal("1"), stock=2, estado="INACTIVO"),
@@ -476,9 +476,12 @@ def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
         r = client.get("/catalogo/productos?texto=PAN&orden=precio_asc")
         assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
         assert [p["producto_id"] for p in r.json()["productos"]] == [3,2]
-        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona"}
+        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona","categoria_producto","presentacion","descripcion","foto_version"}
         r = client.get("/consorcios/1/catalogo/productos?texto=pan")
         assert [p["producto_id"] for p in r.json()["productos"]] == [2]
+        assert "Panificados" in r.json()["categorias"]
+        assert client.get("/consorcios/1/catalogo/productos?texto=semillas&categoria=Panificados").json()["productos"][0]["presentacion"] == "500 g"
+        assert client.get("/consorcios/1/catalogo/productos?categoria=Bebidas").json()["productos"] == []
         assert client.get("/consorcios/2/catalogo/productos").status_code == 403
         assert client.get("/catalogo/productos?texto=%25").json()["productos"] == []
         assert client.get("/catalogo/productos?texto=pan&zona_id=2").json()["productos"][0]["producto_id"] == 3

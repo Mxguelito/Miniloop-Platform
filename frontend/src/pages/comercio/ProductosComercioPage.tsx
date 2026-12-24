@@ -1,623 +1,158 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
-import {
-  actualizarProducto,
-  crearProducto,
-  desactivarProducto,
-  listarProductos,
-} from "../../services/api";
-
-import type { Producto } from "../../services/api";
-
+import { ArrowLeft, Camera, ImagePlus, Package, Plus, Search } from "lucide-react";
+import { actualizarProducto, crearProducto, desactivarProducto, listarProductos, type Producto } from "../../services/api";
+import { subirFotoProducto, eliminarFotoProducto } from "../../services/api/commerce";
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
 import LoadingState from "../../components/ui/LoadingState";
-import EmptyState from "../../components/ui/EmptyState";
-import producto3d from "../../assets/products/mis-productos-3d.webp";
-
-
-function ProductosComercioPage() {
-  const { id } = useParams();
-
-  const [productos, setProductos] = useState<Producto[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState("");
-
-  const [mostrarFormulario, setMostrarFormulario] =
-    useState(false);
-
-  const [nombre, setNombre] = useState("");
-  const [precio, setPrecio] = useState("");
-  const [stock, setStock] = useState("");
-
-  const [productoEditando, setProductoEditando] =
-    useState<Producto | null>(null);
-
-  const [nombreEditar, setNombreEditar] = useState("");
-  const [precioEditar, setPrecioEditar] = useState("");
-  const [stockEditar, setStockEditar] = useState("");
-
-  const comercioId = Number(id);
-
-
-  // =========================
-  // CARGAR PRODUCTOS
-  // =========================
-
-  const cargarProductos = async () => {
-    try {
-      setError("");
-
-      if (Number.isNaN(comercioId)) {
-        throw new Error("Comercio inválido");
-      }
-
-      const data = await listarProductos(comercioId);
-
-      setProductos(data);
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    } finally {
-      setCargando(false);
-    }
-  };
-
-
-  useEffect(() => {
-    cargarProductos();
-  }, [id]);
-
-
-  // =========================
-  // CREAR PRODUCTO
-  // =========================
-
-  const guardarProducto = async () => {
-    try {
-      setError("");
-
-      if (!nombre.trim()) {
-        setError("Ingresá el nombre del producto");
-        return;
-      }
-
-      const precioNumero = Number(precio);
-      const stockNumero = Number(stock);
-
-      if (precioNumero <= 0) {
-        setError("El precio debe ser mayor a 0");
-        return;
-      }
-
-      if (stockNumero < 0) {
-        setError("El stock no puede ser negativo");
-        return;
-      }
-
-      await crearProducto(comercioId, {
-        nombre: nombre.trim(),
-        precio: precioNumero,
-        stock: stockNumero,
-      });
-
-      setNombre("");
-      setPrecio("");
-      setStock("");
-      setMostrarFormulario(false);
-
-      await cargarProductos();
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    }
-  };
-
-
-  // =========================
-  // EDITAR
-  // =========================
-
-  const comenzarEdicion = (producto: Producto) => {
-    setError("");
-
-    setProductoEditando(producto);
-
-    setNombreEditar(producto.nombre);
-    setPrecioEditar(String(producto.precio));
-    setStockEditar(String(producto.stock));
-
-    setMostrarFormulario(false);
-  };
-
-
-  const cancelarEdicion = () => {
-    setProductoEditando(null);
-    setNombreEditar("");
-    setPrecioEditar("");
-    setStockEditar("");
-  };
-
-
-  const guardarEdicion = async () => {
-    try {
-      setError("");
-
-      if (!productoEditando) {
-        return;
-      }
-
-      if (!nombreEditar.trim()) {
-        setError("Ingresá el nombre del producto");
-        return;
-      }
-
-      const precioNumero = Number(precioEditar);
-      const stockNumero = Number(stockEditar);
-
-      if (precioNumero <= 0) {
-        setError("El precio debe ser mayor a 0");
-        return;
-      }
-
-      if (stockNumero < 0) {
-        setError("El stock no puede ser negativo");
-        return;
-      }
-
-      await actualizarProducto(
-        comercioId,
-        productoEditando.id,
-        {
-          stock_esperado: productoEditando.stock,
-          nombre: nombreEditar.trim(),
-          precio: precioNumero,
-          stock: stockNumero,
-        }
-      );
-
-      cancelarEdicion();
-
-      await cargarProductos();
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    }
-  };
-
-
-  // =========================
-  // DESACTIVAR
-  // =========================
-
-  const manejarDesactivar = async (
-    producto: Producto
-  ) => {
-    try {
-      setError("");
-
-      const confirmar = window.confirm(
-        `¿Querés desactivar "${producto.nombre}"?`
-      );
-
-      if (!confirmar) {
-        return;
-      }
-
-      await desactivarProducto(
-        comercioId,
-        producto.id
-      );
-
-      await cargarProductos();
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-    }
-  };
-
-
- return (
-  <div className="merchant-products-world">
-    <PageContainer>
-
-      <div className="merchant-products-header">
-        <span className="merchant-products-header__brand">
-          MINILOOP
-        </span>
-
-        <Link
-          className="merchant-products-header__back"
-          to={`/mis-comercios/${id}`}
-        >
-          ← COMERCIO
-        </Link>
-      </div>
-
-
-      <PageHeader
-        title="Productos"
-        description="Administrá los productos, precios y stock de tu comercio."
-        action={
-          !mostrarFormulario ? (
-            <button
-              className="merchant-products__add-button"
-              onClick={() => {
-                cancelarEdicion();
-                setMostrarFormulario(true);
-              }}
-            >
-              + Agregar producto
-            </button>
-          ) : undefined
-        }
-      />
-
-
-      {error && (
-        <div
-          className="merchant-products__error"
-          role="alert"
-        >
-          {error}
-        </div>
-      )}
-
-
-      {/* =========================
-          NUEVO PRODUCTO
-      ========================= */}
-
-      {mostrarFormulario && (
-        <section className="merchant-product-form">
-
-          <div className="merchant-product-form__header">
-            <div>
-              <h2>Nuevo producto</h2>
-
-              <p>
-                Completá los datos para agregarlo
-                a tu comercio.
-              </p>
-            </div>
-          </div>
-
-
-          <div className="merchant-product-form__fields">
-
-            <label>
-              <span>Nombre</span>
-
-              <input
-                type="text"
-                placeholder="Ej: Coca Cola"
-                value={nombre}
-                onChange={(e) =>
-                  setNombre(e.target.value)
-                }
-              />
-            </label>
-
-
-            <label>
-              <span>Precio</span>
-
-              <input
-                type="number"
-                placeholder="0"
-                min="0"
-                value={precio}
-                onChange={(e) =>
-                  setPrecio(e.target.value)
-                }
-              />
-            </label>
-
-
-            <label>
-              <span>Stock</span>
-
-              <input
-                type="number"
-                placeholder="0"
-                min="0"
-                value={stock}
-                onChange={(e) =>
-                  setStock(e.target.value)
-                }
-              />
-            </label>
-
-          </div>
-
-
-          <div className="merchant-product-form__actions">
-
-            <button
-              className="merchant-product-button merchant-product-button--secondary"
-              onClick={() => {
-                setMostrarFormulario(false);
-
-                setNombre("");
-                setPrecio("");
-                setStock("");
-              }}
-            >
-              Cancelar
-            </button>
-
-            <button
-              className="merchant-product-button merchant-product-button--primary"
-              onClick={guardarProducto}
-            >
-              Guardar producto
-            </button>
-
-          </div>
-
-        </section>
-      )}
-
-
-      {/* =========================
-          LISTADO
-      ========================= */}
-
-      <section className="merchant-products">
-
-        <div className="merchant-products__heading">
-
-          <div>
-            <h2>Mis productos</h2>
-
-            {!cargando && (
-              <p>
-                {productos.length}{" "}
-                {productos.length === 1
-                  ? "producto cargado"
-                  : "productos cargados"}
-              </p>
-            )}
-          </div>
-
-        </div>
-
-
-        {cargando && (
-          <LoadingState
-            message="Cargando productos..."
-          />
-        )}
-
-
-        {!cargando &&
-          !error &&
-          productos.length === 0 && (
-
-            <EmptyState
-              title="Todavía no tenés productos"
-              description="Agregá tu primer producto para empezar a vender."
-            />
-
-          )}
-
-
-        {!cargando &&
-          productos.length > 0 && (
-
-            <div className="merchant-products__grid">
-
-              {productos.map((producto) => (
-
-                <article
-                  className="merchant-product-card"
-                  key={producto.id}
-                >
-
-                  {productoEditando?.id ===
-                  producto.id ? (
-
-                    /* =====================
-                       EDICIÓN
-                    ===================== */
-
-                    <div className="merchant-product-edit">
-
-                      <div className="merchant-product-edit__header">
-                        <span>✏️</span>
-                        <h3>Editar producto</h3>
-                      </div>
-
-
-                      <div className="merchant-product-edit__fields">
-
-                        <label>
-                          <span>Nombre</span>
-
-                          <input
-                            type="text"
-                            value={nombreEditar}
-                            onChange={(e) =>
-                              setNombreEditar(
-                                e.target.value
-                              )
-                            }
-                          />
-                        </label>
-
-
-                        <label>
-                          <span>Precio</span>
-
-                          <input
-                            type="number"
-                            min="0"
-                            value={precioEditar}
-                            onChange={(e) =>
-                              setPrecioEditar(
-                                e.target.value
-                              )
-                            }
-                          />
-                        </label>
-
-
-                        <label>
-                          <span>Stock</span>
-
-                          <input
-                            type="number"
-                            min="0"
-                            value={stockEditar}
-                            onChange={(e) =>
-                              setStockEditar(
-                                e.target.value
-                              )
-                            }
-                          />
-                        </label>
-
-                      </div>
-
-
-                      <div className="merchant-product-edit__actions">
-
-                        <button
-                          className="merchant-product-button merchant-product-button--secondary"
-                          onClick={cancelarEdicion}
-                        >
-                          Cancelar
-                        </button>
-
-                        <button
-                          className="merchant-product-button merchant-product-button--primary"
-                          onClick={guardarEdicion}
-                        >
-                          Guardar cambios
-                        </button>
-
-                      </div>
-
-                    </div>
-
-                  ) : (
-
-                    /* =====================
-                       PRODUCTO
-                    ===================== */
-
-                    <div className="merchant-product-card__content">
-
-                      <div className="merchant-product-card__top">
-
-                        <div className="merchant-product-card__visual">
-  <img
-    loading="lazy"
-    decoding="async"
-    src={producto3d}
-    alt=""
-    className="merchant-product-card__image"
-    aria-hidden="true"
-  />
-</div>
-
-                        <span
-                          className={
-                            producto.estado === "ACTIVO"
-                              ? "merchant-product-status merchant-product-status--active"
-                              : "merchant-product-status merchant-product-status--inactive"
-                          }
-                        >
-                          {producto.estado === "ACTIVO"
-                            ? "Activo"
-                            : "Inactivo"}
-                        </span>
-
-                      </div>
-
-
-                      <h3>{producto.nombre}</h3>
-
-
-                      <div className="merchant-product-card__data">
-
-                        <div>
-                          <span>Precio</span>
-
-                          <strong>
-                            $
-                            {Number(
-                              producto.precio
-                            ).toLocaleString(
-                              "es-AR",
-                              {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              }
-                            )}
-                          </strong>
-                        </div>
-
-
-                        <div>
-                          <span>Stock</span>
-
-                          <strong>
-                            {producto.stock}
-                          </strong>
-                        </div>
-
-                      </div>
-
-
-                      {producto.estado === "ACTIVO" && (
-
-                        <div className="merchant-product-card__actions">
-
-                          <button
-                            className="merchant-product-button merchant-product-button--secondary"
-                            onClick={() =>
-                              comenzarEdicion(producto)
-                            }
-                          >
-                            Editar
-                          </button>
-
-                          <button
-                            className="merchant-product-button merchant-product-button--danger"
-                            onClick={() =>
-                              manejarDesactivar(producto)
-                            }
-                          >
-                            Desactivar
-                          </button>
-
-                        </div>
-
-                      )}
-
-                    </div>
-
-                  )}
-
-                </article>
-
-              ))}
-
-            </div>
-
-          )}
-
-          </section>
-
-    </PageContainer>
-  </div>
-);
+import Button from "../../components/ui/Button";
+import FotoProducto from "../../components/products/FotoProducto";
+import "../../styles/components/fichas-producto.css";
+import "../../styles/components/gestion-catalogo.css";
+
+type Formulario = {nombre:string;precio:string;stock:string;categoria_producto:string;presentacion:string;descripcion:string};
+const vacio:Formulario={nombre:"",precio:"",stock:"",categoria_producto:"",presentacion:"",descripcion:""};
+const moneda=(v:string|number)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+
+export default function ProductosComercioPage() {
+  const {id}=useParams();
+  return <GestionCatalogo key={id} comercioId={Number(id)}/>;
 }
 
-export default ProductosComercioPage;
+function GestionCatalogo({comercioId}:{comercioId:number}) {
+  const [productos,setProductos]=useState<Producto[]>([]);
+  const [cargando,setCargando]=useState(true);
+  const [error,setError]=useState("");
+  const [aviso,setAviso]=useState("");
+  const [busqueda,setBusqueda]=useState("");
+  const [estado,setEstado]=useState("TODOS");
+  const [form,setForm]=useState<Formulario|null>(null);
+  const [editando,setEditando]=useState<Producto|null>(null);
+  const [foto,setFoto]=useState<Producto|null>(null);
+  const [archivo,setArchivo]=useState<File|null>(null);
+  const [preview,setPreview]=useState("");
+  const [ocupado,setOcupado]=useState(false);
+
+  useEffect(()=>{
+    let activo=true;
+    listarProductos(comercioId).then(p=>{if(activo)setProductos(p)})
+      .catch(e=>{if(activo)setError(e instanceof Error?e.message:"No pudimos cargar los productos.")})
+      .finally(()=>{if(activo)setCargando(false)});
+    return()=>{activo=false};
+  },[comercioId]);
+  useEffect(()=>{
+    if(!archivo){setPreview("");return;}
+    const url=URL.createObjectURL(archivo);
+    setPreview(url);return()=>URL.revokeObjectURL(url);
+  },[archivo]);
+
+  const editorAbierto=form!==null||foto!==null;
+  useEffect(()=>{
+    if(editorAbierto)document.getElementById("gestion-catalogo-editor")?.scrollIntoView({block:"start"});
+  },[editorAbierto,editando?.id,foto?.id]);
+
+  const reemplazar=(p:Producto)=>setProductos(lista=>lista.some(item=>item.id===p.id)?lista.map(item=>item.id===p.id?p:item):[p,...lista]);
+  const abrirForm=(p?:Producto)=>{
+    setFoto(null);setArchivo(null);setError("");setAviso("");setEditando(p??null);
+    setForm(p?{nombre:p.nombre,precio:String(p.precio),stock:String(p.stock),categoria_producto:p.categoria_producto??"",presentacion:p.presentacion??"",descripcion:p.descripcion??""}:{...vacio});
+  };
+  const cambiar=(campo:keyof Formulario,valor:string)=>setForm(f=>f?{...f,[campo]:valor}:null);
+  const abrirFoto=(p:Producto)=>{setForm(null);setEditando(null);setFoto(p);setArchivo(null);setError("");setAviso("");};
+
+  async function guardar() {
+    if(!form||ocupado)return;
+    setError("");setAviso("");
+    const precio=Number(form.precio),stock=Number(form.stock);
+    if(!form.nombre.trim()||!form.precio.trim()||!form.stock.trim()||!Number.isFinite(precio)||precio<=0||!Number.isSafeInteger(stock)||stock<0){
+      setError("Revisá el nombre, el precio mayor a cero y el stock entero.");return;
+    }
+    setOcupado(true);
+    try{
+      const data={nombre:form.nombre.trim(),precio,stock,categoria_producto:form.categoria_producto.trim()||null,presentacion:form.presentacion.trim()||null,descripcion:form.descripcion.trim()||null};
+      const p=editando?await actualizarProducto(comercioId,editando.id,{...data,stock_esperado:editando.stock}):await crearProducto(comercioId,data);
+      reemplazar(p);setForm(null);setEditando(null);
+      if(!editando){setFoto(p);setAviso("Producto guardado. Agregá una foto real si querés completar su ficha.");}
+      else setAviso("Producto actualizado.");
+    }catch(e){setError(e instanceof Error?e.message:"No pudimos guardar el producto.");}
+    finally{setOcupado(false);}
+  }
+
+  function elegirArchivo(file:File|null){
+    setError("");setArchivo(null);
+    if(!file)return;
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
+      setError("Elegí una imagen JPG, PNG o WebP de hasta 5 MB.");return;
+    }
+    setArchivo(file);
+  }
+  async function guardarFoto(eliminar=false){
+    if(!foto||ocupado||(!eliminar&&!archivo))return;
+    if(eliminar&&!window.confirm("¿Quitar la foto pública de este producto?"))return;
+    setOcupado(true);setError("");setAviso("");
+    try{
+      const p=eliminar?await eliminarFotoProducto(comercioId,foto.id):await subirFotoProducto(comercioId,foto.id,archivo!);
+      reemplazar(p);setFoto(p);setArchivo(null);setAviso(eliminar?"Foto eliminada.":"Foto publicada en el catálogo.");
+    }catch(e){setError(e instanceof Error?e.message:"No pudimos publicar la foto.");}
+    finally{setOcupado(false);}
+  }
+  async function desactivar(p:Producto){
+    if(ocupado||!window.confirm(`¿Desactivar "${p.nombre}"? Dejará de estar disponible para nuevos pedidos.`))return;
+    setOcupado(true);setError("");setAviso("");
+    try{reemplazar(await desactivarProducto(comercioId,p.id));if(foto?.id===p.id)setFoto(null);if(editando?.id===p.id){setForm(null);setEditando(null);}setAviso("Producto desactivado.");}
+    catch(e){setError(e instanceof Error?e.message:"No pudimos desactivar el producto.");}
+    finally{setOcupado(false);}
+  }
+  async function actualizar(){
+    if(ocupado)return;setOcupado(true);setError("");
+    try{setProductos(await listarProductos(comercioId));setForm(null);setEditando(null);setFoto(null);setArchivo(null);}
+    catch(e){setError(e instanceof Error?e.message:"No pudimos actualizar el catálogo.");}
+    finally{setOcupado(false)}
+  }
+  const activos=productos.filter(p=>p.estado==="ACTIVO");
+  const visibles=productos.filter(p=>(estado==="TODOS"||p.estado===estado)&&[p.nombre,p.categoria_producto,p.presentacion].some(t=>t?.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))));
+  return <div className="merchant-products-world"><PageContainer><section className="gestion-catalogo">
+    <Link className="gestion-volver" to={`/mis-comercios/${comercioId}`}><ArrowLeft size={18}/> Mi comercio</Link>
+    <header className="gestion-hero"><div><h1>Mi catálogo</h1><p>Productos, presentación, precios y stock.</p></div><Button disabled={ocupado||cargando} onClick={()=>abrirForm()}><Plus size={18}/> Nuevo producto</Button></header>
+    {!cargando&&<div className="gestion-metricas"><div><span>Productos activos</span><strong>{activos.length}</strong></div><div><span>Sin stock</span><strong>{activos.filter(p=>p.stock===0).length}</strong></div><div><span>Con foto</span><strong>{activos.filter(p=>p.foto_version).length}</strong></div></div>}
+    {error&&<div className="gestion-error" role="alert">{error}<Button variant="secondary" disabled={ocupado} onClick={()=>void actualizar()}>Actualizar listado</Button></div>}
+    {aviso&&<p className="gestion-aviso" role="status">{aviso}</p>}
+    {form&&<form id="gestion-catalogo-editor" className="gestion-editor" onSubmit={e=>{e.preventDefault();void guardar();}}>
+      <h2>{editando?"Editar producto":"Nuevo producto"}</h2>
+      <div className="gestion-campos">
+        <label className="gestion-ancho">Nombre<input required maxLength={120} disabled={ocupado} value={form.nombre} onChange={e=>cambiar("nombre",e.target.value)} placeholder="Ej. Café tostado"/></label>
+        <label>Precio en ARS<input type="number" min=".01" step=".01" max="99999999.99" required disabled={ocupado} value={form.precio} onChange={e=>cambiar("precio",e.target.value)}/></label>
+        <label>Stock (unidades)<input type="number" min="0" max="2147483647" step="1" required disabled={ocupado} value={form.stock} onChange={e=>cambiar("stock",e.target.value)}/></label>
+        <label>Categoría<input maxLength={60} disabled={ocupado} value={form.categoria_producto} onChange={e=>cambiar("categoria_producto",e.target.value)} placeholder="Ej. Almacén"/></label>
+        <label>Presentación<input maxLength={80} disabled={ocupado} value={form.presentacion} onChange={e=>cambiar("presentacion",e.target.value)} placeholder="Ej. Paquete de 250 g"/></label>
+        <label className="gestion-ancho">Descripción<textarea rows={3} maxLength={500} disabled={ocupado} value={form.descripcion} onChange={e=>cambiar("descripcion",e.target.value)} placeholder="Características reales del producto, variedad o contenido."/></label>
+      </div>
+      <div className="gestion-acciones"><Button variant="secondary" type="button" disabled={ocupado} onClick={()=>{setForm(null);setEditando(null);}}>Cancelar</Button><Button type="submit" disabled={ocupado}>{ocupado?"Guardando…":"Guardar producto"}</Button></div>
+    </form>}
+    {foto&&<section id="gestion-catalogo-editor" className="gestion-editor">
+      <h2><Camera size={22}/> Foto de {foto.nombre}</h2>
+      <div className="gestion-foto-editor">
+        {preview?<div className="ficha-foto ficha-foto--cargada"><img src={preview} alt="Vista previa de la foto seleccionada"/></div>:<FotoProducto comercioId={foto.comercio_id} productoId={foto.id} nombre={foto.nombre} version={foto.foto_version}/>}
+        <div className="gestion-foto-campos"><label><span>Seleccionar imagen</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={ocupado} onChange={e=>elegirArchivo(e.target.files?.[0]??null)}/></label>
+          <small>Una foto real del producto, hasta 5 MB. Se publicará en el catálogo visible a los clientes; no incluyas personas ni datos privados.</small>
+          <Button disabled={!archivo||ocupado||foto.estado!=="ACTIVO"} onClick={()=>void guardarFoto()}>{ocupado?"Guardando…":"Publicar foto"}</Button>
+          {foto.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>void guardarFoto(true)}>Quitar foto</Button>}
+          <Button variant="secondary" disabled={ocupado} onClick={()=>{setFoto(null);setArchivo(null);}}>Cerrar</Button>
+        </div>
+      </div>
+    </section>}
+    <div className="gestion-filtros"><label><Search size={18}/><input aria-label="Buscar mis productos" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar en mi catálogo"/></label><select aria-label="Estado del producto" value={estado} onChange={e=>setEstado(e.target.value)}><option value="TODOS">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option></select></div>
+    {cargando?<LoadingState message="Cargando productos…"/>:visibles.length===0?<div className="gestion-vacio"><Package size={35}/><h2>{productos.length?"No encontramos coincidencias":"Tu catálogo está vacío"}</h2><p>{productos.length?"Cambiá los filtros.":"Agregá tu primer producto para empezar."}</p></div>:
+      <div className="gestion-grid">{visibles.map(p=><article key={p.id} className="gestion-producto">
+        <FotoProducto comercioId={p.comercio_id} productoId={p.id} nombre={p.nombre} version={p.foto_version}/>
+        <div className="gestion-producto-datos">
+          <span className={p.estado==="ACTIVO"?"gestion-estado":"gestion-estado gestion-estado--inactivo"}>{p.estado==="ACTIVO"?"Activo":"Inactivo"}</span>
+          <h3>{p.nombre}</h3>
+          {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
+          {p.categoria_producto&&<small>{p.categoria_producto}</small>}
+          <div className="gestion-precio-stock"><strong>{moneda(p.precio)}</strong><span>{p.stock} u.</span></div>
+          {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> Foto</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
+          {p.estado!=="ACTIVO"&&p.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}>Gestionar foto</Button>}
+        </div>
+      </article>)}</div>}
+  </section></PageContainer></div>;
+}

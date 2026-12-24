@@ -66,6 +66,8 @@ function Detalle({comercioId}:{comercioId:number}) {
 
   const [busqueda, setBusqueda] =
     useState("");
+  const [categoriaProducto,setCategoriaProducto]=useState("");
+  const [soloDisponibles,setSoloDisponibles]=useState(false);
 
     const [tipoEntrega, setTipoEntrega] =
   useState<"RETIRO" | "DELIVERY">("RETIRO");
@@ -132,19 +134,11 @@ const [destino, setDestino] =
   // BUSCAR PRODUCTOS
   // =========================
 
-  const productosFiltrados =
-    productos.filter((producto) => {
-      const termino =
-        busqueda.trim().toLowerCase();
-
-      if (!termino) {
-        return true;
-      }
-
-      return producto.nombre
-        .toLowerCase()
-        .includes(termino);
-    });
+  const categoriasProducto=[...new Set(productos.map(p=>p.categoria_producto).filter((v):v is string=>Boolean(v)))].sort();
+  const productosFiltrados=productos.filter(p=>
+    (!categoriaProducto||p.categoria_producto===categoriaProducto)&&(!soloDisponibles||p.stock>0)&&
+    [p.nombre,p.categoria_producto,p.presentacion,p.descripcion].some(v=>v?.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR")))
+  );
 
   // =========================
   // AGREGAR PRODUCTO
@@ -387,7 +381,7 @@ setProductos(
           {carrito.length>0&&<a className="ui-button ui-button--secondary" href="#tu-pedido">Ver mi pedido ({carrito.reduce((n,i)=>n+i.cantidad,0)})</a>}
 
           {productos.length > 0 && (
-            <div className="product-search">
+            <div className="ficha-buscador">
               <label htmlFor="buscar-producto">
                 Buscar producto
               </label>
@@ -395,12 +389,17 @@ setProductos(
               <input
                 id="buscar-producto"
                 type="text"
-                placeholder="Ej: Coca Cola, pan, leche..."
+                placeholder="Nombre, categoría o presentación..."
                 value={busqueda}
                 onChange={(e) =>
                   setBusqueda(e.target.value)
                 }
               />
+              <div className="ficha-buscador-filtros">
+                <label>Categoría<select value={categoriaProducto} onChange={e=>setCategoriaProducto(e.target.value)}><option value="">Todas</option>{categoriasProducto.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                <label><input type="checkbox" checked={soloDisponibles} onChange={e=>setSoloDisponibles(e.target.checked)}/> Solo disponibles</label>
+                {(busqueda||categoriaProducto||soloDisponibles)&&<button className="catalogo-restablecer" type="button" onClick={()=>{setBusqueda("");setCategoriaProducto("");setSoloDisponibles(false);}}>Ver todos</button>}
+              </div>
             </div>
           )}
 

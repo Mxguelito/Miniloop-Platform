@@ -243,3 +243,20 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   del repartidor e incidencias, política de precios, gestión de medios de pago
   y revisión de requisitos de lanzamiento. Piloto online solo con datos ficticios
   y entorno de pruebas, previa aprobación; no producción.
+
+
+### 24/12/2026 — Catálogo y presentación C08B
+
+- C07 (`893898c`) y C08A (`34baa23`) publicados en main: ambos con Backend CI
+  y Frontend CI exitosos.
+- Ficha enriquecida, foto opcional aportada por el negocio, filtros por categoría,
+  diseño adaptable de las fichas y gestión comercial con edición y vista previa.
+- Foto optimizada y sin metadatos; validación de formatos/dimensiones y propiedad,
+  almacenamiento separado y lectura pública limitada a productos/comercios activos.
+- Validación local: 441 pruebas aprobadas, 17 omitidas por falta de PostgreSQL
+  de integración; compilación frontend exitosa; migración d17b59e46c80 probada
+  en SQLite y SQL generado para PostgreSQL. Prueba PostgreSQL incluida para CI.
+- Pendiente revisión visual real (Chromium no disponible en el entorno), CI,
+  prueba integral con datos ficticios, límites de almacenamiento/carga para
+  producción, moderación, soporte, respaldo/restauración y requisitos de lanzamiento.
+- Hito preparado para revisión y aprobación, no publicado ni desplegado.

@@ -15,6 +15,7 @@ from models.usuario import Usuario
 from models.zona import Zona
 from models.comercio import Comercio
 from models.producto import Producto
+from models.foto_producto import FotoProducto
 from models.usuario_comercio import UsuarioComercio
 from models.venta_presencial import VentaPresencial, VentaPresencialItem
 from models.pedido import Pedido
@@ -35,7 +36,7 @@ def db():
         connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Zona, Comercio, Producto, UsuarioComercio, VentaPresencial, VentaPresencialItem,
-        Pedido, PedidoItem, Entrega, Repartidor)])
+        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto)])
     try:
         with Session(engine) as session:
             session.add_all([Usuario(id=i, nombre=f"Usuario {i}", email=f"v{i}@example.test", password_hash="ficticio") for i in (1,2,3)])
@@ -455,3 +456,56 @@ def test_cancelacion_y_fallback_simultaneos_postgresql():
         with engine.begin() as conn:
             conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
         engine.dispose()
+
+
+def test_ficha_y_foto_de_producto_publica_sin_stock_ni_metadatos(db):
+    from io import BytesIO
+    from PIL import Image
+    from services.foto_producto_service import MAX_BYTES
+
+    app=FastAPI();app.include_router(productos_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,1)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    url="/comercios/1/productos/1"
+    payload={"nombre":"Producto de prueba","precio":"25.50","stock":5,"stock_esperado":5,
+             "categoria_producto":"  Almacén  ","presentacion":"500 g","descripcion":"Ficha de prueba"}
+    foto=BytesIO()
+    imagen=Image.new("RGB",(1200,600),"#c9c1a0")
+    exif=imagen.getexif();exif[270]="Metadato ficticio que debe desaparecer"
+    imagen.save(foto,"JPEG",exif=exif)
+    archivo=foto.getvalue()
+    with TestClient(app) as client:
+        r=client.put(url,json=payload)
+        assert r.status_code==200 and r.json()["categoria_producto"]=="Almacén"
+        # Un cliente API viejo no debe borrar detalles que no envió.
+        r=client.put(url,json={k:v for k,v in payload.items() if k not in ("categoria_producto","presentacion","descripcion")})
+        assert r.json()["presentacion"]=="500 g"
+        assert client.get(url+"/foto").status_code==404
+        assert client.put(url+"/foto",files={"archivo":("x.svg",b"<svg/>","image/svg+xml")}).status_code==422
+        assert client.put(url+"/foto",files={"archivo":("x.jpg",b"x"*(MAX_BYTES+1),"image/jpeg")}).status_code==413
+        usuario=db.get(Usuario,2)
+        assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==403
+        assert client.delete(url+"/foto").status_code==403
+        usuario=db.get(Usuario,1)
+        assert client.put("/comercios/1/productos/2/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==404
+        r=client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")})
+        assert r.status_code==200 and len(r.json()["foto_version"])==64
+        version=r.json()["foto_version"]
+        assert "contenido" not in r.json()
+        r=client.get(url+"/foto")
+        assert r.status_code==200 and r.headers["Content-Type"]=="image/webp"
+        assert r.headers["X-Content-Type-Options"]=="nosniff"
+        assert r.headers["ETag"]==f'"{version}"'
+        with Image.open(BytesIO(r.content)) as optimizada:
+            assert optimizada.size==(720,360) and not optimizada.getexif()
+        assert db.get(Producto,1).stock==5 and db.get(Producto,1).precio==Decimal("25.50")
+        assert client.get("/comercios/2/productos/1/foto").status_code==404
+        assert client.delete(url+"/foto").json()["foto_version"] is None
+        assert client.get(url+"/foto").status_code==404
+        assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==200
+        assert client.patch(url+"/desactivar").status_code==200
+        assert client.get(url+"/foto").status_code==404
+        assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==409
+        assert client.delete(url+"/foto").status_code==200
+    assert db.get(FotoProducto,1) is None

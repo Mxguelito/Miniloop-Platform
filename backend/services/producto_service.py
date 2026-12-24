@@ -41,7 +41,8 @@ class ProductoService:
             comercio_id=comercio_id,
             nombre=data.nombre,
             precio=data.precio,
-            stock=data.stock
+            stock=data.stock,
+            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True)
         )
 
     def listar_por_comercio(
@@ -99,7 +100,8 @@ class ProductoService:
             producto=producto,
             nombre=data.nombre,
             precio=data.precio,
-            stock=data.stock
+            stock=data.stock,
+            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True)
         )
 
     def desactivar(

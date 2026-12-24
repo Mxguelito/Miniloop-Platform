@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ProductoCatalogo(BaseModel):
@@ -11,12 +11,17 @@ class ProductoCatalogo(BaseModel):
     comercio: str
     categoria: str
     zona: str
+    categoria_producto: str | None = None
+    presentacion: str | None = None
+    descripcion: str | None = None
+    foto_version: str | None = None
 
 
 class CatalogoClienteResponse(BaseModel):
     productos: list[ProductoCatalogo]
     pagina: int
     hay_mas: bool
+    categorias: list[str] = Field(default_factory=list)
 
 
 class CotizacionDelivery(BaseModel):

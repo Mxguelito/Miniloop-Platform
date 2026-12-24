@@ -15,7 +15,8 @@ class ProductoRepository:
         comercio_id: int,
         nombre: str,
         precio: Decimal,
-        stock: int
+        stock: int,
+        detalles: dict | None = None
     ) -> Producto:
 
         producto = Producto(
@@ -23,7 +24,8 @@ class ProductoRepository:
             nombre=nombre,
             precio=precio,
             stock=stock,
-            estado="ACTIVO"
+            estado="ACTIVO",
+            **(detalles or {})
         )
 
         self.db.add(producto)
@@ -60,12 +62,15 @@ class ProductoRepository:
         producto: Producto,
         nombre: str,
         precio: Decimal,
-        stock: int
+        stock: int,
+        detalles: dict | None = None
     ) -> Producto:
 
         producto.nombre = nombre
         producto.precio = precio
         producto.stock = stock
+        for campo, valor in (detalles or {}).items():
+            setattr(producto, campo, valor)
 
         self.db.commit()
         self.db.refresh(producto)

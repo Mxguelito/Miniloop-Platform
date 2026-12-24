@@ -1,4 +1,4 @@
-import { API_URL } from "./client";
+import { API_URL, obtenerMensajeError } from "./client";
 
 // =========================
 // COMERCIOS
@@ -100,13 +100,20 @@ export async function crearComercio(
   return response.json();
 }
 
-export interface Producto {
+export interface DetallesProducto {
+  categoria_producto?: string | null;
+  presentacion?: string | null;
+  descripcion?: string | null;
+}
+
+export interface Producto extends DetallesProducto {
   id: number;
   comercio_id: number;
   nombre: string;
   precio: number;
   stock: number;
   estado: string;
+  foto_version?: string | null;
 }
 
 export async function listarProductos(
@@ -133,7 +140,7 @@ export async function listarProductos(
 
   return response.json();
 }
-export interface ProductoCreate {
+export interface ProductoCreate extends DetallesProducto {
   nombre: string;
   precio: number;
   stock: number;
@@ -168,7 +175,7 @@ export async function crearProducto(
   return response.json();
 }
 
-export interface ProductoUpdate {
+export interface ProductoUpdate extends DetallesProducto {
   stock_esperado: number;
   nombre: string;
   precio: number;
@@ -283,3 +290,20 @@ export async function actualizarDisponibilidadPedidos(
 
   return response.json();
 }
+
+export function urlFotoProducto(comercioId:number, productoId:number, version?:string|null):string|null {
+  return version ? `${API_URL}/comercios/${comercioId}/productos/${productoId}/foto?v=${encodeURIComponent(version)}` : null;
+}
+async function cambiarFotoProducto(comercioId:number,productoId:number,archivo?:File):Promise<Producto>{
+  const token=localStorage.getItem("access_token");
+  if(!token)throw new Error("Iniciá sesión nuevamente.");
+  const body=archivo?new FormData():undefined;
+  if(archivo)body?.append("archivo",archivo);
+  const r=await fetch(`${API_URL}/comercios/${comercioId}/productos/${productoId}/foto`,{
+    method:archivo?"PUT":"DELETE",headers:{Authorization:`Bearer ${token}`},body,cache:"no-store",
+  });
+  if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos guardar la foto."));
+  return r.json();
+}
+export const subirFotoProducto=(comercioId:number,productoId:number,archivo:File)=>cambiarFotoProducto(comercioId,productoId,archivo);
+export const eliminarFotoProducto=(comercioId:number,productoId:number)=>cambiarFotoProducto(comercioId,productoId);

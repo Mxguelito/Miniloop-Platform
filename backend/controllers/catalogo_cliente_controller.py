@@ -17,18 +17,18 @@ Orden = Literal["nombre", "precio_asc", "precio_desc"]
 @router.get("/catalogo/productos", response_model=CatalogoClienteResponse)
 def catalogo(response: Response, texto: str = Query("", max_length=120),
              orden: Orden = "nombre", pagina: int = Query(1, ge=1, le=1000),
-             zona_id: int | None = Query(None, gt=0), db: Session = Depends(get_db),
+             zona_id: int | None = Query(None, gt=0), categoria: str | None = Query(None, max_length=60), db: Session = Depends(get_db),
              usuario: Usuario = Depends(get_current_user)):
     response.headers["Cache-Control"] = "private, no-store"
-    return CatalogoClienteService(db).buscar(usuario.id, texto, orden, pagina, zona_id=zona_id)
+    return CatalogoClienteService(db).buscar(usuario.id, texto, orden, pagina, zona_id=zona_id, categoria=categoria)
 
 
 @router.get("/consorcios/{consorcio_id}/catalogo/productos", response_model=CatalogoClienteResponse)
 def catalogo_comunidad(consorcio_id: int, response: Response, texto: str = Query("", max_length=120),
                        orden: Orden = "nombre", pagina: int = Query(1, ge=1, le=1000),
-                       db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+                       categoria: str | None = Query(None, max_length=60), db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
     response.headers["Cache-Control"] = "private, no-store"
-    return CatalogoClienteService(db).buscar(usuario.id, texto, orden, pagina, consorcio_id=consorcio_id)
+    return CatalogoClienteService(db).buscar(usuario.id, texto, orden, pagina, consorcio_id=consorcio_id, categoria=categoria)
 
 
 @router.get("/comercios/{comercio_id}/cotizacion-delivery", response_model=CotizacionDelivery)

@@ -292,7 +292,48 @@ concurrente. No se procesa dinero ni reembolsos.
 7. Probar escritorio y móvil con datos ficticios; no habilitar pedidos ni cobros
    reales hasta completar los requisitos de lanzamiento.
 
-Pendiente C08B: enriquecer catálogo con descripciones, presentaciones y fotos
-aportadas por comerciantes; verificar cobertura de destino, reglas de asignación,
-disponibilidad real, tarifas sostenibles y validación completa del ciclo Delivery.
-No afirmar que la infraestructura está publicada o apta para producción.
+## Hito C08B — Catálogo de productos y gestión visual
+
+Cada producto admite categoría propia, presentación, descripción y una foto
+opcional aportada por el comercio. Los productos existentes conservan sus datos;
+la búsqueda comunitaria incorpora estos campos y filtro por categoría de producto.
+Las fichas presentan precios y disponibilidad; el cliente no recibe cantidades de
+stock en el catálogo agregado. El administrador comercial conserva la edición de
+nombre, precio, stock y desactivación, con control de stock esperado.
+
+La carga de fotos es exclusiva del propietario del comercio; acepta JPG, PNG o
+WebP estáticos, hasta 5 MB y 16 megapíxeles. Se optimizan a WebP de hasta 720 px
+por lado y se eliminan metadatos. La foto se guarda separada del listado de
+productos, con URL versionada y carga diferida; solo se sirve para comercio y
+producto activos. La foto es pública: no incluir datos privados ni personas.
+Si falta, se muestra un marcador neutro, no una ilustración engañosa. No se
+certifica la calidad, origen ni autenticidad de los productos por tener foto.
+
+### Aceptación C08B (datos ficticios)
+
+1. Crear una ficha con nombre, precio, stock, categoría, presentación y descripción.
+   Cargar foto real de prueba, reemplazarla y quitarla. Probar tipo inválido,
+   dimensiones y tamaño excesivo y un intento de carga de otro usuario.
+2. Revisar catálogo general, comunitario y página de comercio: nombres, precios,
+   filtros, descripciones completas en la ficha del comercio, foto y marcador si falta.
+3. Editar descripción y foto; comprobar que no se altere el stock o pedidos. Probar
+   edición concurrente de stock y desactivación de producto. La foto inactiva deja
+   de servirse (puede permanecer hasta 60 segundos en cachés de clientes).
+4. Probar en navegador real de escritorio y móvil: carga, errores, filtros y carrito.
+   Asegurar que el tamaño de las imágenes no desborde la pantalla o el almacenamiento.
+
+Pendientes: prueba visual en navegador real, CI, cuota/retención y moderación de
+fotos, cobertura de destino, reglas de asignación, disponibilidad real, tarifas
+sostenibles y validación completa del ciclo Delivery. Antes del lanzamiento,
+verificar restauración de base de datos incluyendo fotos.
+
+### Siguiente alcance propuesto
+
+- C08C: facilitar compras repetidas a partir del historial y favoritos, con
+  validación de precio, stock y comercio en cada compra, sin pagos automáticos.
+- C09: piloto de Delivery en una zona, con destinos admitidos, asignación y
+  recorrido del repartidor, entrega, incidentes, cancelaciones y soporte.
+- Entorno de demostración online con datos ficticios y aprobación previa. Medir
+  primeras compras, repetición, pedidos entregados, incidencias y disposición
+  de los comercios y consorcios a pagar. No anunciar producción antes de cumplir
+  las condiciones de lanzamiento.
