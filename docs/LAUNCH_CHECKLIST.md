@@ -375,3 +375,14 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Validación local: nueve pruebas frontend aprobadas, incluidas dos de actualización
   segura del catálogo; compilación exitosa. Pendiente CI y revisión visual en
   iPhone. No se realizó despliegue comercial.
+
+### C13 — Alta de zonas comerciales
+
+- Se agrega alta y listado de zonas para superadministradores, sin migración
+  nueva. Panel accesible desde Administración; selector de zonas público
+  sin caché. Sin GPS, geocodificación ni alta automática de datos reales.
+- Prueba de flujo desde catálogo vacío a registro de comercio, validaciones
+  y permisos. Test PostgreSQL para alta concurrente y duplicados.
+- Validación local: 463 pruebas backend aprobadas, 22 omitidas sin PostgreSQL;
+  nueve pruebas frontend aprobadas y compilación exitosa. Pendiente publicación,
+  CI y revisión del panel en dispositivo real; no se modificó ninguna base desplegada.

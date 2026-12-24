@@ -275,6 +275,7 @@ export default function AdminDashboardPage() {
     </div>
   )}
 </header>
+        <Link className="ui-button ui-button--secondary" to="/admin/zonas">Gestionar zonas comerciales</Link>
         {/* CARGA Y ERRORES */}
         {cargando && (
           <p>Cargando estadísticas...</p>

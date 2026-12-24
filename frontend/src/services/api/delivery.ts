@@ -157,7 +157,7 @@ export interface EntregaActiva {
 // =========================
 
 export async function listarZonas(): Promise<Zona[]> {
-  const response = await fetch(`${API_URL}/zonas`);
+  const response = await fetch(`${API_URL}/zonas`,{cache:"no-store"});
 
   if (!response.ok) {
     const error = await response.json();

@@ -447,3 +447,21 @@ verifica límites y no duplica stock al repetir una operación.
   en teléfono y escritorio, así como el resumen privado del comercio.
 - MVP deliberadamente sin reseñas de texto, recompensas por calificar, ranking
   público ni recomendaciones automáticas. Ver docs/PILOTO_FICTICIO.md.
+
+## C13 — Zonas comerciales manuales
+
+El superadministrador de MiniLoop puede crear y consultar zonas desde
+Administración > Gestionar zonas comerciales. La primera zona debe representar
+un área de operación real acordada (por ejemplo, un barrio o sector).
+No se necesitan GPS, coordenadas ni servicios de mapas. El catálogo público
+de zonas activas se reutiliza para registrar comercios, configurar consorcios
+y activar repartidores. No se crearán zonas reales por migración ni se asignarán
+automáticamente a registros históricos. Se rechazan nombres vacíos, demasiado
+largos y duplicados; PostgreSQL serializa la creación de zonas.
+
+El comprador sigue confirmando la cobertura y proporciona su dirección para
+delivery, sin garantía automática de distancia. Los administradores de
+consorcio y comerciantes solo eligen zonas existentes. Por ahora no hay
+eliminación, renombrado ni desactivación desde esta pantalla: es una decisión
+preventiva para no afectar pedidos existentes. Una zona no activa sigue
+apareciendo en la lista privada, pero no en la selección pública.

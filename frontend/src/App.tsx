@@ -48,6 +48,7 @@ const DeliveryPage = lazy(() => import("./pages/delivery/DeliveryPage"));
 const ActivarDeliveryPage = lazy(() => import("./pages/delivery/ActivarDeliveryPage"));
 const DeliveryAdminPage = lazy(() => import("./pages/admin/DeliveryAdminPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
+const ZonasAdminPage = lazy(() => import("./pages/admin/ZonasAdminPage"));
 const ConsorciosLandingPage = lazy(() => import("./pages/ConsorciosLandingPage"));
 const MiSuscripcionPage = lazy(() => import("./pages/consorcios/MiSuscripcionPage"));
 
@@ -368,6 +369,8 @@ function App() {
 {/* =========================
     SUPER ADMIN
 ========================= */}
+
+<Route path="/admin/zonas" element={<SuperAdminRoute><ZonasAdminPage /></SuperAdminRoute>} />
 
 <Route
   path="/admin"

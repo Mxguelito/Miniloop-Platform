@@ -168,7 +168,7 @@ function MisNegocios({zonas,reintentarZonas}:{zonas:Carga<Zona[]>;reintentarZona
       <label>Dirección comercial<input required maxLength={200} value={direccion} onChange={e=>setDireccion(e.target.value)} disabled={guardando}/></label>
       {zonas.estado==="error"?<div role="alert" className="market-inline-error">{zonas.mensaje} <button type="button" onClick={reintentarZonas}>Reintentar</button></div>:
         <label>Zona comercial<select required value={zona} onChange={e=>setZona(e.target.value)} disabled={guardando||zonas.estado!=="lista"}><option value="">{zonas.estado==="cargando"?"Cargando zonas…":"Seleccioná una zona"}</option>{zonas.estado==="lista"&&zonas.datos.map(z=><option value={z.id} key={z.id}>{z.nombre}</option>)}</select></label>}
-      {zonas.estado==="lista"&&zonas.datos.length===0&&<p role="status">Todavía no hay zonas activas para registrar un comercio.</p>}
+      {zonas.estado==="lista"&&zonas.datos.length===0&&<p role="status">Todavía no hay zonas comerciales activas. Pedile a la administración de MiniLoop que habilite la zona donde opera tu negocio.</p>}
       {error&&<p role="alert" className="market-inline-error">{error}</p>}
       <div className="market-form-actions"><button type="submit" className="market-primary" disabled={guardando||zonas.estado!=="lista"||!zonas.datos.length}>{guardando?"Registrando…":"Crear comercio"}</button><button type="button" className="market-secondary" disabled={guardando} onClick={()=>{setMostrar(false);setError("");}}>Cancelar</button></div>
     </form>}
