@@ -355,3 +355,34 @@ def test_api_previa_confirmacion_y_pdf_con_recargo(db):
         assert aplicada.status_code == 200
         assert db.scalars(select(RecargoExpensa)).one().monto == Decimal("10.01")
         assert client.get(f"{base}/1/pdf").content.startswith(b"%PDF-")
+
+
+def test_api_periodos_sin_fecha_solo_admin_y_sin_cruzar_consorcios(db):
+    db.add(Expensa(unidad_id=3, mes=None, anio=None, monto=Decimal("25"), estado="PENDIENTE"))
+    db.commit()
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 1)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    base = "/consorcios/1/cuentas-corrientes"
+    with TestClient(app) as client:
+        r = client.get(f"{base}/vencimientos-pendientes")
+        assert r.status_code == 200
+        assert r.headers["Cache-Control"] == "private, no-store"
+        assert r.json() == {"periodos": [
+            {"anio": 2026, "mes": 1, "cantidad": 2},
+            {"anio": 2025, "mes": 12, "cantidad": 1},
+        ], "sin_periodo": 1}
+        assert db.get(Expensa, 2).fecha_vencimiento is None
+        assert client.get("/consorcios/2/cuentas-corrientes/vencimientos-pendientes").status_code == 403
+        usuario = db.get(Usuario, 2)
+        assert client.get(f"{base}/vencimientos-pendientes").status_code == 403
+        usuario = db.get(Usuario, 1)
+        assert client.post(f"{base}/vencimientos", json={
+            "mes": 1, "anio": 2026, "fecha": "2026-01-10",
+        }).json() == {"actualizadas": 2}
+        assert client.get(f"{base}/vencimientos-pendientes").json() == {
+            "periodos": [{"anio": 2025, "mes": 12, "cantidad": 1}], "sin_periodo": 1,
+        }
+        assert db.get(Expensa, 5).fecha_vencimiento is None

@@ -71,3 +71,10 @@ export async function descargarCuenta(id:number,unidad:number){
  const url=URL.createObjectURL(await response.blob());
  const a=document.createElement("a");a.href=url;a.download=`cuenta-unidad-${unidad}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+export interface PeriodosSinVencimiento {
+  periodos:{mes:number;anio:number;cantidad:number}[];
+  sin_periodo:number;
+}
+export const obtenerPeriodosSinVencimiento=(id:number,signal:AbortSignal)=>
+  consultar<PeriodosSinVencimiento>(id,"/vencimientos-pendientes",signal);

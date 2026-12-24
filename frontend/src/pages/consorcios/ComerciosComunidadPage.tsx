@@ -9,6 +9,7 @@ import CatalogoExplorador from "../../components/commerce/CatalogoExplorador";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
 import { configurarZonaComercial, listarComerciosComunitarios, type ComercioComunitario } from "../../services/api/comercio-comunitario";
 import "../../styles/components/comercio-comunitario.css";
+import "../../styles/components/mobile-workspaces.css";
 import "../../styles/components/promocion-comunitaria.css";
 
 export default function ComerciosComunidadPage() {
@@ -55,25 +56,25 @@ function Directorio({ id }: { id: number }) {
   const visibles = comercios.filter(c => (!categoria || c.categoria === categoria) &&
     [c.nombre, c.categoria, c.direccion].some(v => v.toLocaleLowerCase("es-AR").includes(termino)));
 
-  return <div className="commerce-world"><PageContainer><section className="commerce-page comunidad-comercial">
+  return <div className="commerce-world"><PageContainer className="mobile-workspace"><section className="commerce-page comunidad-comercial">
     <nav className="comunidad-comercial__nav">
-      <Link className="back-link" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link>
-      <Link className="back-link" to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
+      <Link className="flow-back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link>
+      <Link className="flow-back" to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
     </nav>
     <header className="comunidad-comercial__hero">
-      <Store size={36}/>
-      <div><h1>Comercios de mi comunidad</h1><p>Descubrí negocios de tu zona, explorá sus productos y hacé tus pedidos.</p>
+      <span className="flow-icon"><Store size={24}/></span>
+      <div><h1>Comprá en tu barrio</h1><p>Encontrá productos y comercios de tu comunidad.</p>
       {datos?.zona?.estado === "ACTIVA" && <span className="comunidad-comercial__zona"><MapPin size={16}/> {datos.zona.nombre}</span>}</div>
     </header>
     {error && <p className="commerce-error" role="alert">{error}</p>}
     {aviso && <p role="status">{aviso}</p>}
     {cargando && <LoadingState message="Buscando comercios de tu comunidad..."/>}
-    {datos?.es_administrador && <form className="comunidad-comercial__config" onSubmit={e => { e.preventDefault(); void guardar(); }}>
-      <div><h2>Zona comercial del consorcio</h2><p>Elegí el barrio o zona disponible. No se comparte el padrón de vecinos ni información de expensas con comercios.</p></div>
+    {datos?.es_administrador && (datos.zonas_disponibles.length>0||datos.zona) && <form className="comunidad-comercial__config" onSubmit={e => { e.preventDefault(); void guardar(); }}>
+      <div><h2>Elegí el barrio del consorcio</h2><p>Los vecinos verán los negocios de esta zona. No se comparte información privada del consorcio.</p></div>
       <label htmlFor="zona-comunitaria">Zona</label>
       <div className="comunidad-comercial__config-row">
         <select id="zona-comunitaria" value={zona} disabled={guardando} onChange={e => setZona(e.target.value)}>
-          <option value="">Sin zona (desactivar directorio)</option>
+          <option value="">Sin zona comercial</option>
           {datos.zona && datos.zona.estado !== "ACTIVA" && <option disabled value={datos.zona.id}>{datos.zona.nombre} (inactiva)</option>}
           {datos.zonas_disponibles.map(z => <option value={z.id} key={z.id}>{z.nombre}</option>)}
         </select>
@@ -82,8 +83,8 @@ function Directorio({ id }: { id: number }) {
       {!datos.zonas_disponibles.length && <p>No hay zonas activas configuradas todavía.</p>}
     </form>}
     {datos && (datos.zona?.estado !== "ACTIVA" ? <div className="comunidad-comercial__empty">
-      <Store size={28}/><h2>La zona todavía no está disponible</h2>
-      <p>{datos.es_administrador ? "Configurá una zona activa para habilitar la búsqueda comunitaria." : "Tu administración puede configurar la zona comercial del consorcio."}</p>
+      <span className="flow-icon"><MapPin size={25}/></span><h2>{datos.es_administrador&&!datos.zonas_disponibles.length?"Todavía no hay zonas habilitadas":"El barrio aún no está vinculado"}</h2>
+      <p>{datos.es_administrador ? (datos.zonas_disponibles.length?"Elegí una zona arriba para ver los comercios del barrio.":"La administración de MiniLoop debe habilitar una zona para poder vincularla.") : "Tu administración podrá vincular el barrio cuando esté disponible."}</p>
       <Link to="/comercios" className="ui-button ui-button--secondary">Explorar todos los comercios</Link>
     </div> : <>
       {!!datos.promociones?.length && <section className="promociones-comunidad">
@@ -109,7 +110,7 @@ function Directorio({ id }: { id: number }) {
       {visibles.length ? <div className="commerce-grid">{visibles.map(c => <CommerceWorldCard key={c.id}
         id={c.id} nombre={c.nombre} categoria={c.categoria} direccion={c.direccion}
         disponibilidad={c.disponibilidad_pedidos} consorcioId={id}/>)}</div> : <div className="comunidad-comercial__empty"><Store size={28}/><h2>{comercios.length ? "No encontramos coincidencias" : "Aún no hay comercios en esta zona"}</h2><p>{comercios.length ? "Probá con otra búsqueda." : "Cuando se registren negocios activos de esta zona, aparecerán aquí."}</p></div>}
-      <Link to="/comercios" className="back-link">Explorar otros comercios</Link>
+      <Link to="/comercios" className="flow-back">Explorar otros comercios</Link>
     </>)}
     </section></PageContainer></div>;
 }

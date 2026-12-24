@@ -207,7 +207,7 @@ const contratarSuscripcion = async () => {
   ];
 
   if (!esAdministrador) {
-    comunidad.push({ titulo: "Mi cuenta corriente", descripcion: "Saldo e historial de expensas", ruta: "cuentas-corrientes", icono: Wallet });
+    comunidad.push({ titulo: "Mi estado de cuenta", descripcion: "Expensas pagadas y pendientes", ruta: "cuentas-corrientes", icono: Wallet });
   }
 
   if (esAdministrador) {
@@ -241,7 +241,7 @@ const contratarSuscripcion = async () => {
   ];
 
   const administracion: OpcionConsorcio[] = [
-    { titulo: "Cuentas corrientes", descripcion: "Deudas acumuladas por unidad", ruta: "cuentas-corrientes", icono: Wallet },
+    { titulo: "Expensas y deudas", descripcion: "Vencimientos, recargos y pagos por unidad", ruta: "cuentas-corrientes", icono: Wallet },
     {
       titulo: "Unidades",
       descripcion: "Departamentos",

@@ -6,6 +6,7 @@ from dependencies.auth_dependency import get_current_user
 from models.usuario import Usuario
 from schemas.cuenta_corriente import CuentaCorrienteDetalleResponse, CuentasCorrientesResponse
 from services.cuenta_corriente_service import CuentaCorrienteService
+from services.cobranzas_service import CobranzasService
 
 router = APIRouter(prefix="/consorcios", tags=["Cuentas corrientes"])
 
@@ -17,6 +18,13 @@ def listar_cuentas(consorcio_id: int, response: Response, db: Session = Depends(
     return CuentaCorrienteService(db).listar(consorcio_id, usuario.id)
 
 
+@router.get("/{consorcio_id}/cuentas-corrientes/vencimientos-pendientes")
+def periodos_sin_vencimiento(consorcio_id: int, response: Response, db: Session = Depends(get_db),
+                             usuario: Usuario = Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return CobranzasService(db).periodos_sin_vencimiento(consorcio_id, usuario.id)
+
+
 @router.get("/{consorcio_id}/cuentas-corrientes/{unidad_id}", response_model=CuentaCorrienteDetalleResponse)
 def detalle_cuenta(consorcio_id: int, unidad_id: int, response: Response, db: Session = Depends(get_db),
                    usuario: Usuario = Depends(get_current_user)):
@@ -25,7 +33,6 @@ def detalle_cuenta(consorcio_id: int, unidad_id: int, response: Response, db: Se
 
 
 from schemas.cuenta_corriente import VencimientoRequest, RecargoRequest, PagoCuentaRequest, AnulacionRequest
-from services.cobranzas_service import CobranzasService
 
 
 @router.post("/{consorcio_id}/cuentas-corrientes/vencimientos")

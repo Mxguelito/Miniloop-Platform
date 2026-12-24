@@ -1,3 +1,5 @@
+import { ArrowLeft, MapPin, Bike } from "lucide-react";
+import "../../styles/components/mobile-workspaces.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -22,6 +24,8 @@ function ActivarDeliveryPage() {
   const [transporte, setTransporte] = useState("");
 
   const [cargandoZonas, setCargandoZonas] = useState(true);
+  const [revision,setRevision]=useState(0);
+  const [errorZonas,setErrorZonas]=useState("");
   const [activando, setActivando] = useState(false);
   const [error, setError] = useState("");
 
@@ -31,26 +35,13 @@ function ActivarDeliveryPage() {
   // =========================
 
   useEffect(() => {
-    const cargarZonas = async () => {
-      try {
-        setError("");
-
-        const data = await listarZonas();
-
-        setZonas(data);
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "No pudimos cargar las zonas"
-        );
-      } finally {
-        setCargandoZonas(false);
-      }
-    };
-
-    cargarZonas();
-  }, []);
+    let vigente=true;
+    setCargandoZonas(true);setErrorZonas("");
+    listarZonas().then(data=>{if(vigente){setZonas(data);setZonaId(prev=>data.some(z=>String(z.id)===prev)?prev:"");}})
+      .catch(e=>{if(vigente){setZonas([]);setErrorZonas(e instanceof Error?e.message:"No pudimos cargar las zonas.");}})
+      .finally(()=>{if(vigente)setCargandoZonas(false);});
+    return()=>{vigente=false;};
+  }, [revision]);
 
 
   // =========================
@@ -58,7 +49,7 @@ function ActivarDeliveryPage() {
   // =========================
 
   const handleActivar = async () => {
-    if (!zonaId) {
+    if (activando || cargandoZonas || errorZonas || !zonas.some(z=>String(z.id)===zonaId)) {
       setError("Seleccioná una zona");
       return;
     }
@@ -95,18 +86,18 @@ function ActivarDeliveryPage() {
   // =========================
 
   return (
-    <PageContainer>
+    <PageContainer className="delivery-workspace mobile-workspace">
 
       <Link
-        className="back-link"
+        className="flow-back"
         to="/delivery"
       >
-        ← Volver a Delivery
+        <ArrowLeft size={17}/> Delivery
       </Link>
 
 
       <PageHeader
-        title="Activar Delivery"
+        title="Configurá tu perfil"
         description="Elegí dónde querés repartir y cómo vas a realizar tus entregas."
       />
 
@@ -117,8 +108,11 @@ function ActivarDeliveryPage() {
 
           <LoadingState message="Cargando zonas..." />
 
+        ) : errorZonas ? (
+          <div className="flow-empty" role="alert"><MapPin size={28}/><h2>No pudimos consultar las zonas</h2><p>{errorZonas}</p><Button onClick={()=>setRevision(r=>r+1)}>Reintentar</Button></div>
+        ) : zonas.length===0 ? (
+          <div className="flow-empty"><MapPin size={28}/><h2>Todavía no hay zonas habilitadas</h2><p>Cuando MiniLoop habilite una zona de trabajo, vas a poder activar tu perfil.</p><Button onClick={()=>setRevision(r=>r+1)}>Consultar nuevamente</Button></div>
         ) : (
-
           <div className="delivery-activate-form">
 
             <div className="delivery-form-field">
@@ -127,7 +121,7 @@ function ActivarDeliveryPage() {
                 className="delivery-form-field__label"
                 htmlFor="delivery-zona"
               >
-                Zona de trabajo
+                <MapPin size={18}/> 1. Zona de trabajo
               </label>
 
               <select
@@ -162,7 +156,7 @@ function ActivarDeliveryPage() {
                 className="delivery-form-field__label"
                 htmlFor="delivery-transporte"
               >
-                Medio de transporte
+                <Bike size={18}/> 2. Medio de transporte
               </label>
 
               <select
@@ -212,12 +206,12 @@ function ActivarDeliveryPage() {
 
               <Button
                 fullWidth
-                disabled={activando}
+                disabled={activando||!zonaId||!transporte}
                 onClick={handleActivar}
               >
                 {activando
                   ? "Activando..."
-                  : "Activar Delivery"}
+                  : "Activar mi perfil"}
               </Button>
 
             </div>

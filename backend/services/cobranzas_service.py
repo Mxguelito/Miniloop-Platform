@@ -5,7 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from models.comprobante_expensa import ComprobanteExpensa
@@ -30,6 +30,25 @@ class CobranzasService(CuentaCorrienteService):
         return select(Expensa).join(Unidad, Unidad.id == Expensa.unidad_id).where(
             Unidad.consorcio_id == consorcio_id
         )
+
+    def periodos_sin_vencimiento(self, consorcio_id, usuario_id):
+        """Only pending fees missing a date; never expose individual residents."""
+        self._admin(consorcio_id, usuario_id)
+        filas = self.db.execute(
+            select(Expensa.anio, Expensa.mes, func.count(Expensa.id))
+            .select_from(Expensa).join(Unidad, Unidad.id == Expensa.unidad_id)
+            .where(Unidad.consorcio_id == consorcio_id, Expensa.estado == "PENDIENTE",
+                   Expensa.fecha_vencimiento.is_(None))
+            .group_by(Expensa.anio, Expensa.mes)
+            .order_by(Expensa.anio.desc(), Expensa.mes.desc())
+        ).all()
+        periodos, sin_periodo = [], 0
+        for anio, mes, cantidad in filas:
+            if anio is None or mes is None or not 2000 <= anio <= 2100 or not 1 <= mes <= 12:
+                sin_periodo += cantidad
+            else:
+                periodos.append({"anio": anio, "mes": mes, "cantidad": cantidad})
+        return {"periodos": periodos, "sin_periodo": sin_periodo}
 
     def vencimiento(self, consorcio_id, usuario_id, data):
         self._admin(consorcio_id, usuario_id)

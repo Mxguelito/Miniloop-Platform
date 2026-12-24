@@ -413,3 +413,18 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Validación local: 466 pruebas backend aprobadas, 24 omitidas por ausencia
   de PostgreSQL de integración; 11 pruebas frontend aprobadas y compilación
   exitosa. CI PostgreSQL pendiente al publicar.
+
+### C16 — Cobranza guiada y experiencia móvil
+
+- C15 publicado: 8adc01b; 490 pruebas backend aprobadas en PostgreSQL.
+- Expensas y deudas: resumen por saldo, fechas pendientes por período real,
+  guía de intereses/multas, ejemplo ficticio y vista previa exacta del servidor
+  antes de confirmar. No se preselecciona una tasa ni se generan recargos
+  automáticamente. Se mantienen permisos, historial, cobros y PDF existentes.
+- Comercios del barrio, pedidos y Delivery: navegación más compacta, contraste,
+  estados vacíos y errores diferenciados; operaciones de entrega priorizadas.
+  La creación de zonas reales continúa siendo responsabilidad del SUPER_ADMIN.
+- Sin migraciones ni cambios sobre datos reales. Validación local: 467 pruebas
+  backend aprobadas, 24 omitidas (integración PostgreSQL); 13 pruebas frontend
+  aprobadas y compilación exitosa. Revisión visual con navegador local no
+  disponible (ejecutable Chromium ausente); pendiente prueba en el dispositivo.

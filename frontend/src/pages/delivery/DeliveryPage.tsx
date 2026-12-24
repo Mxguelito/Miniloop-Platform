@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { MapPin, RefreshCw } from "lucide-react";
+import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft } from "lucide-react";
 import "../../styles/components/delivery-operacion.css";
+import "../../styles/components/mobile-workspaces.css";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -43,6 +44,8 @@ function DeliveryPage() {
   const navigate = useNavigate();
 
   const [cargando, setCargando] = useState(true);
+  const [revisionPerfil,setRevisionPerfil]=useState(0);
+  const [errorEstadisticas,setErrorEstadisticas]=useState("");
   const [procesando, setProcesando] = useState(false);
   const [buscandoEntregas,setBuscandoEntregas]=useState(false);
   const [errorDisponibles,setErrorDisponibles]=useState("");
@@ -158,59 +161,35 @@ const tiempoRestante = `${String(
   // =========================
 
   useEffect(() => {
-    const cargarPerfil = async () => {
+    let vigente=true;
+    setCargando(true);setError("");setErrorEstadisticas("");
+    async function cargarPerfil(){
       try {
-        setError("");
-
-        const perfil =
-          await obtenerMiPerfilRepartidor();
-
-        setRepartidor(perfil);
-
-        if (!perfil) {
-          setEstadisticas(null);
-          setGanancias([]);
-          setEntregaActiva(null);
-          setEntregasDisponibles([]);
+        const perfil=await obtenerMiPerfilRepartidor();
+        if(!vigente)return;
+        if(!perfil){
+          setRepartidor(null);setEstadisticas(null);setGanancias([]);setEntregaActiva(null);setEntregasDisponibles([]);
           return;
         }
-
-        const stats =
-          await obtenerEstadisticasRepartidor();
-
-        setEstadisticas(stats);
-
-        const historialGanancias =
-          await obtenerMisGanancias();
-
-        setGanancias(historialGanancias);
-
-        const activa =
-          await obtenerEntregaActiva();
-
-        setEntregaActiva(activa);
-
-        if (
-          perfil.disponibilidad === "DISPONIBLE"
-        ) {
-          const entregas =
-            await listarEntregasDisponibles();
-
-          setEntregasDisponibles(entregas);
-        }
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "No pudimos cargar tu perfil Delivery."
-        );
-      } finally {
-        setCargando(false);
-      }
-    };
-
-    cargarPerfil();
-  }, []);
+        // Consultar primero la operación activa. Un fallo estadístico no debe
+        // ocultar las entregas que el repartidor necesita completar.
+        const activa=await obtenerEntregaActiva();
+        if(!vigente)return;
+        setEntregaActiva(activa);setRepartidor(perfil);
+        setEntregasDisponibles([]);setErrorDisponibles("");
+        setBuscandoEntregas(perfil.disponibilidad==="DISPONIBLE"&&!activa);
+        const [stats,historial]=await Promise.allSettled([obtenerEstadisticasRepartidor(),obtenerMisGanancias()]);
+        if(!vigente)return;
+        setEstadisticas(stats.status==="fulfilled"?stats.value:null);
+        setGanancias(historial.status==="fulfilled"?historial.value:[]);
+        if(stats.status==="rejected"||historial.status==="rejected")setErrorEstadisticas("No pudimos cargar todas las estadísticas. Tus entregas siguen disponibles.");
+      }catch(error){
+        if(vigente){setRepartidor(null);setError(error instanceof Error?error.message:"No pudimos cargar tu perfil Delivery.");}
+      }finally{if(vigente)setCargando(false);}
+    }
+    void cargarPerfil();
+    return()=>{vigente=false;};
+  }, [revisionPerfil]);
 
   const puedeConsultar=repartidor?.disponibilidad==="DISPONIBLE"&&!entregaActiva&&!cargando&&!procesando;
   useEffect(()=>{
@@ -765,7 +744,7 @@ const handleActualizarEntrega = async () => {
 
   if (cargando) {
     return (
-      <PageContainer>
+      <PageContainer className="delivery-workspace mobile-workspace">
         <LoadingState message="Cargando Delivery..." />
       </PageContainer>
     );
@@ -777,7 +756,8 @@ const handleActualizarEntrega = async () => {
 
   if (error && !repartidor) {
     return (
-      <PageContainer>
+      <PageContainer className="delivery-workspace mobile-workspace">
+        <button className="flow-back" type="button" onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button>
         <PageHeader
           title="Delivery"
           description="Gestioná tus entregas con MiniLoop."
@@ -787,9 +767,7 @@ const handleActualizarEntrega = async () => {
           title="No pudimos cargar Delivery"
           description={error}
           action={
-            <Button onClick={() => navigate("/app")}>
-              Volver al inicio
-            </Button>
+            <Button onClick={()=>setRevisionPerfil(r=>r+1)}>Reintentar</Button>
           }
         />
       </PageContainer>
@@ -802,45 +780,26 @@ const handleActualizarEntrega = async () => {
 
   if (!repartidor) {
     return (
-      <PageContainer>
+      <PageContainer className="delivery-workspace mobile-workspace">
         <button
-          className="back-link"
+          className="flow-back"
           type="button"
           onClick={() => navigate("/app")}
         >
-          ← Volver al inicio
+          <ArrowLeft size={17}/> Inicio
         </button>
 
-        <PageHeader
-          title="Delivery"
-          description="Repartí pedidos de tu zona con MiniLoop."
-        />
+        <PageHeader title="Repartí en tu barrio" description="Tu espacio para recibir y realizar entregas."/>
 
         <Card className="delivery-welcome-card">
-          <div className="delivery-welcome-card__content">
-            <div>
-              <span className="delivery-eyebrow">
-                Empezá a repartir
-              </span>
-
-              <h2>
-                Activá tu perfil de repartidor
-              </h2>
-
-              <p>
-                Elegí tu zona de trabajo y tu medio
-                de transporte para comenzar.
-              </p>
-            </div>
-
-            <Button
-              onClick={() =>
-                navigate("/delivery/activar")
-              }
-            >
-              Activar Delivery
-            </Button>
+          <div className="delivery-welcome-icon"><Bike size={34}/></div>
+          <div><h2>Empezá a repartir</h2><p>Activá tu perfil para recibir oportunidades en tu zona cuando inicies tu jornada.</p></div>
+          <div className="delivery-welcome-steps">
+            <div><MapPin size={19}/><span><strong>Elegí una zona</strong><small>Seleccioná dónde vas a trabajar.</small></span></div>
+            <div><Bike size={19}/><span><strong>Tu transporte</strong><small>A pie, bicicleta, moto o auto.</small></span></div>
+            <div><Package size={19}/><span><strong>Recibí oportunidades</strong><small>Revisá cada entrega y su importe antes de aceptar.</small></span></div>
           </div>
+          <Button fullWidth onClick={()=>navigate("/delivery/activar")}>Configurar mi perfil</Button>
         </Card>
       </PageContainer>
     );
@@ -851,19 +810,19 @@ const handleActualizarEntrega = async () => {
   // =========================
 
   return (
-    <PageContainer>
+    <PageContainer className="delivery-workspace mobile-workspace">
       <button
-        className="back-link"
+        className="flow-back"
         type="button"
         onClick={() => navigate("/app")}
         disabled={procesando}
       >
-        ← Volver al inicio
+        <ArrowLeft size={17}/> Inicio
       </button>
 
       <PageHeader
-        title="Delivery"
-        description="Gestioná tu jornada y tus entregas."
+        title="Mi jornada"
+        description="Tu disponibilidad, entregas y actividad."
       />
 
       {error && (
@@ -888,27 +847,27 @@ const handleActualizarEntrega = async () => {
           </div>
 
           <StatusBadge
-            status={repartidor.disponibilidad}
+            status={repartidor.disponibilidad} label={repartidor.disponibilidad==="DISPONIBLE"?"Disponible":repartidor.disponibilidad==="NO_DISPONIBLE"?"Fuera de jornada":repartidor.disponibilidad==="OCUPADO"?"En entrega":repartidor.disponibilidad}
           />
         </div>
 
         <div className="delivery-profile-grid">
           <div className="delivery-info-item">
             <span>Estado</span>
-            <strong>{repartidor.estado}</strong>
+            <strong>{repartidor.estado==="ACTIVO"?"Activo":repartidor.estado==="INACTIVO"?"Inactivo":repartidor.estado}</strong>
           </div>
 
           <div className="delivery-info-item">
             <span>Disponibilidad</span>
             <strong>
-              {repartidor.disponibilidad}
+              {repartidor.disponibilidad==="DISPONIBLE"?"Disponible":repartidor.disponibilidad==="NO_DISPONIBLE"?"No disponible":repartidor.disponibilidad==="OCUPADO"?"En entrega":repartidor.disponibilidad}
             </strong>
           </div>
 
           <div className="delivery-info-item">
             <span>Transporte</span>
             <strong>
-              {repartidor.transporte}
+              {({A_PIE:"A pie",BICI:"Bicicleta",MOTO:"Moto",AUTO:"Auto"} as Record<string,string>)[repartidor.transporte]??repartidor.transporte}
             </strong>
           </div>
         </div>
@@ -942,104 +901,6 @@ const handleActualizarEntrega = async () => {
         </div>
       </Card>
 
-      {/* ESTADÍSTICAS */}
-
-      {estadisticas && (
-        <section className="delivery-section">
-          <h2 className="delivery-section__title">
-            Mis estadísticas
-          </h2>
-
-          <div className="delivery-stats-grid">
-            <Card className="delivery-stat-card">
-              <span>Entregas completadas</span>
-              <strong>
-                {estadisticas.entregas_completadas}
-              </strong>
-            </Card>
-
-            <Card className="delivery-stat-card">
-              <span>Ganancia total</span>
-              <strong>
-                $
-                {Number(
-                  estadisticas.ganancia_total
-                ).toLocaleString("es-AR", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </strong>
-            </Card>
-
-            <Card className="delivery-stat-card">
-              <span>Calificación</span>
-              <strong>
-                {estadisticas.calificacion_promedio !==
-                null
-                  ? estadisticas.calificacion_promedio.toFixed(
-                      1
-                    )
-                  : "—"}
-              </strong>
-            </Card>
-
-            <Card className="delivery-stat-card">
-              <span>Bono pendiente</span>
-              <strong>
-                $
-                {Number(
-                  estadisticas.bono_pendiente
-                ).toLocaleString("es-AR", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </strong>
-            </Card>
-          </div>
-        </section>
-      )}
-
-      {/* GANANCIAS */}
-
-      {ganancias.length > 0 && (
-        <section className="delivery-section">
-          <h2 className="delivery-section__title">
-            Historial de ganancias
-          </h2>
-
-          <div className="delivery-earnings-list">
-            {ganancias.map((ganancia) => (
-              <Card
-                key={ganancia.id}
-                className="delivery-earning-card"
-              >
-                <div>
-                  <span>
-                    Entrega #{ganancia.entrega_id}
-                  </span>
-
-                  <strong>
-                    $
-                    {Number(
-                      ganancia.monto
-                    ).toLocaleString("es-AR", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </strong>
-                </div>
-
-                <span>
-                  {new Date(
-                    ganancia.fecha_creacion
-                  ).toLocaleDateString("es-AR")}
-                </span>
-              </Card>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* ENTREGAS DISPONIBLES */}
 
       {repartidor.disponibilidad ===
@@ -1048,7 +909,7 @@ const handleActualizarEntrega = async () => {
           <div className="delivery-oportunidades-cabecera"><h2 className="delivery-section__title">Entregas disponibles</h2><Button variant="secondary" disabled={buscandoEntregas||procesando} onClick={()=>setConsultaEntregas(n=>n+1)}><RefreshCw size={16}/> {buscandoEntregas?"Consultando…":"Actualizar"}</Button></div>
           {errorDisponibles&&<p role="status" className="delivery-oportunidades-error">{errorDisponibles}</p>}
 
-          {entregasDisponibles.length === 0 ? (
+          {buscandoEntregas&&entregasDisponibles.length===0?<p role="status">Buscando entregas en tu zona…</p>:errorDisponibles&&entregasDisponibles.length===0?null:entregasDisponibles.length === 0 ? (
             <EmptyState
               title="No hay entregas disponibles"
               description="Cuando aparezca una entrega en tu zona, la vas a ver acá."
@@ -1067,8 +928,8 @@ const handleActualizarEntrega = async () => {
                       </span>
                       <div className="delivery-punto-retiro"><MapPin size={18}/><div><b>{entrega.comercio_nombre}</b><small>{entrega.comercio_direccion}</small></div></div>
 
-                      <strong>
-                        $
+                      <strong className="delivery-job-pay">
+                        <small>Importe previsto</small>$
                         {Number(
                           entrega.ganancia_repartidor
                         ).toLocaleString(
@@ -1498,6 +1359,105 @@ const handleActualizarEntrega = async () => {
           </Card>
         </section>
       )}
+      {/* ESTADÍSTICAS */}
+      {errorEstadisticas&&<div role="status" className="delivery-oportunidades-error">{errorEstadisticas}</div>}
+
+      {estadisticas && (
+        <section className="delivery-section">
+          <h2 className="delivery-section__title">
+            <Wallet size={20}/> Mi actividad
+          </h2>
+
+          <div className="delivery-stats-grid">
+            <Card className="delivery-stat-card">
+              <span>Entregas completadas</span>
+              <strong>
+                {estadisticas.entregas_completadas}
+              </strong>
+            </Card>
+
+            <Card className="delivery-stat-card">
+              <span>Importe acumulado</span>
+              <strong>
+                $
+                {Number(
+                  estadisticas.ganancia_total
+                ).toLocaleString("es-AR", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </strong>
+            </Card>
+
+            <Card className="delivery-stat-card">
+              <span>Calificación</span>
+              <strong>
+                {estadisticas.calificacion_promedio !==
+                null
+                  ? estadisticas.calificacion_promedio.toFixed(
+                      1
+                    )
+                  : "—"}
+              </strong>
+            </Card>
+
+            <Card className="delivery-stat-card">
+              <span>Bono pendiente</span>
+              <strong>
+                $
+                {Number(
+                  estadisticas.bono_pendiente
+                ).toLocaleString("es-AR", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </strong>
+            </Card>
+          </div>
+        </section>
+      )}
+
+      {/* GANANCIAS */}
+
+      {ganancias.length > 0 && (
+        <section className="delivery-section">
+          <h2 className="delivery-section__title">
+            Historial de entregas remuneradas
+          </h2>
+
+          <div className="delivery-earnings-list">
+            {ganancias.map((ganancia) => (
+              <Card
+                key={ganancia.id}
+                className="delivery-earning-card"
+              >
+                <div>
+                  <span>
+                    Entrega #{ganancia.entrega_id}
+                  </span>
+
+                  <strong>
+                    $
+                    {Number(
+                      ganancia.monto
+                    ).toLocaleString("es-AR", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </strong>
+                </div>
+
+                <span>
+                  {new Date(
+                    ganancia.fecha_creacion
+                  ).toLocaleDateString("es-AR")}
+                </span>
+              </Card>
+            ))}
+          </div>
+        </section>
+      )}
+
     </PageContainer>
   );
 }

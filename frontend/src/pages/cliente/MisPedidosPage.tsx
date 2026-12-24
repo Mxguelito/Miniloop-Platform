@@ -1,217 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
-import { listarMisPedidos } from "../../services/api";
-import type { Pedido } from "../../services/api";
-
-import EmptyState from "../../components/ui/EmptyState";
+import { ArrowLeft, ShoppingBag, RefreshCw } from "lucide-react";
+import { listarMisPedidos, type Pedido } from "../../services/api";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
-
 import OrderCard from "../../components/orders/OrderCard";
-
-
-function MisPedidosPage() {
-
-  const [pedidos, setPedidos] =
-    useState<Pedido[]>([]);
-
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-
-  // =========================
-  // CARGAR PEDIDOS
-  // =========================
-
-  useEffect(() => {
-
-    const cargarPedidos = async () => {
-
-      try {
-
-        setError("");
-
-        const data =
-          await listarMisPedidos();
-
-        setPedidos(data);
-
-      } catch (err) {
-
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError(
-            "No se pudieron cargar tus pedidos."
-          );
-        }
-
-      } finally {
-
-        setCargando(false);
-
-      }
-    };
-
-
-    cargarPedidos();
-
-  }, []);
-
-
-  // =========================
-  // VISTA
-  // =========================
-
-  return (
-    <PageContainer>
-
-      {/* =========================
-          VOLVER
-      ========================= */}
-
-      <Link
-        className="back-link"
-        to="/app"
-      >
-        ← Volver al inicio
-      </Link>
-
-
-      {/* =========================
-          ENCABEZADO
-      ========================= */}
-
-      <header className="customer-orders-header">
-
-        <span className="customer-orders-header__eyebrow">
-          TUS COMPRAS
-        </span>
-
-        <h1 className="customer-orders-header__title">
-          Mis pedidos
-        </h1>
-
-        <p className="customer-orders-header__description">
-          Revisá tus compras y seguí el estado
-          de cada pedido fácilmente.
-        </p>
-
-      </header>
-
-
-      {/* =========================
-          CARGANDO
-      ========================= */}
-
-      {cargando && (
-
-        <LoadingState
-          message="Cargando tus pedidos..."
-        />
-
-      )}
-
-
-      {/* =========================
-          ERROR
-      ========================= */}
-
-      {!cargando && error && (
-
-        <EmptyState
-          title="No pudimos cargar tus pedidos"
-          description={error}
-        />
-
-      )}
-
-
-      {/* =========================
-          SIN PEDIDOS
-      ========================= */}
-
-      {!cargando &&
-        !error &&
-        pedidos.length === 0 && (
-
-          <EmptyState
-            title="Todavía no tenés pedidos"
-            description={
-              "Cuando hagas una compra, " +
-              "vas a poder seguirla desde acá."
-            }
-          />
-
-        )}
-
-
-      {/* =========================
-          PEDIDOS
-      ========================= */}
-
-      {!cargando &&
-        !error &&
-        pedidos.length > 0 && (
-
-          <section className="customer-orders-section">
-
-            <div className="customer-orders-summary">
-
-              <div>
-
-                <h2>
-                  Historial de pedidos
-                </h2>
-
-                <p>
-                  Todos tus pedidos en un solo lugar.
-                </p>
-
-              </div>
-
-
-              <div className="customer-orders-count">
-
-                <strong>
-                  {pedidos.length}
-                </strong>
-
-                <span>
-                  {pedidos.length === 1
-                    ? "pedido"
-                    : "pedidos"}
-                </span>
-
-              </div>
-
-            </div>
-
-
-            <div className="orders-list">
-
-              {pedidos.map((pedido) => (
-
-                <OrderCard
-                  key={pedido.id}
-                  pedido={pedido}
-                />
-
-              ))}
-
-            </div>
-
-          </section>
-
-        )}
-
-    </PageContainer>
-  );
+import "../../styles/components/mobile-workspaces.css";
+
+export default function MisPedidosPage(){
+ const [pedidos,setPedidos]=useState<Pedido[]>([]);
+ const [cargando,setCargando]=useState(true),[error,setError]=useState(""),[revision,setRevision]=useState(0);
+ useEffect(()=>{
+   let vigente=true;setCargando(true);setError("");
+   listarMisPedidos().then(data=>{if(vigente)setPedidos(data);})
+    .catch(e=>{if(vigente){setPedidos([]);setError(e instanceof Error?e.message:"No pudimos cargar tus pedidos.");}})
+    .finally(()=>{if(vigente)setCargando(false);});
+   return()=>{vigente=false;};
+ },[revision]);
+ return <PageContainer className="mobile-workspace orders-workspace">
+   <nav className="flow-nav"><Link className="flow-back" to="/app"><ArrowLeft size={17}/> Inicio</Link><button className="flow-back" disabled={cargando} onClick={()=>setRevision(x=>x+1)}><RefreshCw size={17}/> Actualizar</button></nav>
+   <header className="flow-header"><span className="flow-icon"><ShoppingBag size={24}/></span><div><h1>Mis pedidos</h1><p>Seguí el estado de tus compras y entregas.</p></div></header>
+   {cargando?<LoadingState message="Consultando pedidos…"/>:error?<div className="flow-empty" role="alert"><h2>No pudimos cargar tus pedidos</h2><p>{error}</p><button className="flow-primary" onClick={()=>setRevision(x=>x+1)}>Reintentar</button></div>:pedidos.length===0?<div className="flow-empty"><span className="flow-icon"><ShoppingBag size={28}/></span><h2>Todavía no hiciste pedidos</h2><p>Cuando compres en un comercio, acá podrás seguir tu pedido desde la preparación hasta la entrega.</p><Link className="flow-primary" to="/comercios">Explorar comercios</Link></div>:<section className="customer-orders-section"><div className="flow-results"><h2>Historial de compras</h2><span>{pedidos.length} {pedidos.length===1?"pedido":"pedidos"}</span></div><div className="orders-list">{pedidos.map(p=><OrderCard key={p.id} pedido={p}/>)}</div></section>}
+ </PageContainer>;
 }
-
-
-export default MisPedidosPage;
