@@ -53,3 +53,28 @@ Los cortes diarios y mensuales se calculan en horario de Buenos Aires.
 No se agregaron permisos de edición financiera, gestión de usuarios ni un
 endpoint público de promoción de roles. El resumen no expone datos personales.
 No hay migración de esquema para este hito.
+
+## C15 — directorios e inteligencia mensual
+
+- Navegación común: usuarios, consorcios, comercios, pedidos, entregas,
+  repartidores, suscripciones, cobros, zonas, incidencias y estadísticas.
+- Directorios paginados (25 por página, límite servidor 100), búsqueda por
+  identificador o texto y distribución por estado; pedidos, entregas y
+  cobros permiten consultar un mes o todo el historial.
+- Los indicadores de comercios sin zona, suscripciones por vencer y
+  entregas pendientes sin asignar enlazan a los registros filtrados.
+- Los directorios no exponen correos, hashes, códigos de entrega, URLs de
+  checkout, domicilios, deuda individual, ni identificadores de pagos externos.
+  Son de consulta, no modifican roles, cuentas, dinero ni estados.
+- Estadísticas por mes calendario de Argentina: actividad diaria (días sin
+  pedidos explícitos), distribución, ticket entregado, media, mediana,
+  cuartiles, dispersión, boxplot, frecuencias, Pareto por unidades e importes,
+  actividad delivery y cobros propios por moneda. Los datos de pedidos
+  corresponden a cohortes por fecha de creación y estado actual; no a
+  transacciones efectivamente abonadas en el período. Los cobros se agrupan
+  por aprobación. Stock, estados de cuenta y vigencia son actuales.
+- Los gráficos completos anteriores se conservan en detalles expandibles.
+  No hay cálculo de utilidad, saldo disponible ni gastos de MiniLoop;
+  requiere un registro contable propio conciliado. Fondos de consorcios y
+  actividad de comercios no se suman a los ingresos propios.
+- No se agrega migración, ni se toca ningún dato desplegado.

@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,17 +13,22 @@ from models.pedido import Pedido
 
 from models.pedido_item import PedidoItem
 from models.producto import Producto
+from services.periodo_admin import filtros_mes, limites_mes
+
+
+def sin_cache(response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
 
 
 router = APIRouter(
     prefix="/admin/analytics",
     tags=["Admin Analytics"],
-    dependencies=[Depends(get_current_super_admin)],
+    dependencies=[Depends(get_current_super_admin), Depends(sin_cache)],
 )
 
 
 @router.get("/resumen")
-def obtener_resumen(db: Session = Depends(get_db)):
+def obtener_resumen(db: Session = Depends(get_db), mes: str | None = None):
 
     # Total de registros por entidad
     usuarios_total = db.scalar(
@@ -39,7 +44,7 @@ def obtener_resumen(db: Session = Depends(get_db)):
     ) or 0
 
     pedidos_total = db.scalar(
-        select(func.count(Pedido.id))
+        select(func.count(Pedido.id)).where(*filtros_mes(Pedido.fecha_creacion, mes))
     ) or 0
 
     # Entidades activas
@@ -57,7 +62,7 @@ def obtener_resumen(db: Session = Depends(get_db)):
 
     # Importe promedio de todos los pedidos
     promedio_pedido = db.scalar(
-        select(func.avg(Pedido.total))
+        select(func.avg(Pedido.total)).where(*filtros_mes(Pedido.fecha_creacion, mes))
     )
 
     return {
@@ -81,13 +86,14 @@ def obtener_resumen(db: Session = Depends(get_db)):
 
 @router.get("/pedidos-por-estado")
 def obtener_pedidos_por_estado(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
     resultados = db.execute(
         select(
             Pedido.estado,
             func.count(Pedido.id).label("cantidad")
         )
+        .where(*filtros_mes(Pedido.fecha_creacion, mes))
         .group_by(Pedido.estado)
         .order_by(Pedido.estado)
     ).all()
@@ -117,7 +123,7 @@ def obtener_pedidos_por_estado(
 
 @router.get("/pedidos-importes")
 def obtener_estadisticas_importes(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
     # Medidas descriptivas generales
     resultados = db.execute(
@@ -129,7 +135,7 @@ def obtener_estadisticas_importes(
             func.stddev_pop(Pedido.total).label(
                 "desviacion_estandar"
             )
-        )
+        ).where(*filtros_mes(Pedido.fecha_creacion, mes))
     ).one()
 
     # Cuartiles y mediana
@@ -146,7 +152,7 @@ def obtener_estadisticas_importes(
             func.percentile_cont(0.75)
             .within_group(Pedido.total)
             .label("q3")
-        )
+        ).where(*filtros_mes(Pedido.fecha_creacion, mes))
     ).one()
 
     media = (
@@ -240,38 +246,27 @@ def obtener_estadisticas_importes(
 
 @router.get("/pedidos-por-dia")
 def obtener_pedidos_por_dia(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
-    resultados = db.execute(
-        select(
-            func.date(
-                Pedido.fecha_creacion
-            ).label("fecha"),
-            func.count(
-                Pedido.id
-            ).label("cantidad")
-        )
-        .group_by(
-            func.date(Pedido.fecha_creacion)
-        )
-        .order_by(
-            func.date(Pedido.fecha_creacion)
-        )
-    ).all()
+    from datetime import datetime, timedelta
+    from services.periodo_admin import ARGENTINA
 
-    return {
-        "total": sum(
-            cantidad
-            for _, cantidad in resultados
-        ),
-        "evolucion": [
-            {
-                "fecha": fecha.isoformat(),
-                "cantidad": cantidad
-            }
-            for fecha, cantidad in resultados
-        ]
-    }
+    fecha_local = (func.date(func.timezone("America/Argentina/Buenos_Aires", Pedido.fecha_creacion))
+                   if db.bind.dialect.name == "postgresql"
+                   else func.date(Pedido.fecha_creacion, "-3 hours"))
+    resultados = db.execute(select(fecha_local.label("fecha"), func.count(Pedido.id))
+                            .where(*filtros_mes(Pedido.fecha_creacion, mes))
+                            .group_by(fecha_local).order_by(fecha_local)).all()
+    dias = {str(fecha): cantidad for fecha, cantidad in resultados}
+    limites = limites_mes(mes)
+    if limites:
+        dia = limites[0].astimezone(ARGENTINA).date()
+        fin = min(limites[1].astimezone(ARGENTINA).date(), datetime.now(ARGENTINA).date() + timedelta(days=1))
+        while dia < fin:
+            dias.setdefault(dia.isoformat(), 0)
+            dia += timedelta(days=1)
+    return {"total": sum(dias.values()),
+            "evolucion": [{"fecha": f, "cantidad": dias[f]} for f in sorted(dias)]}
 
 
 
@@ -282,11 +277,11 @@ def obtener_pedidos_por_dia(
 
 @router.get("/pedidos-boxplot")
 def obtener_boxplot_pedidos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
     importes = db.scalars(
         select(Pedido.total)
-        .where(Pedido.total.is_not(None))
+        .where(Pedido.total.is_not(None), *filtros_mes(Pedido.fecha_creacion, mes))
         .order_by(Pedido.total)
     ).all()
 
@@ -359,11 +354,11 @@ from math import ceil, log2
 
 @router.get("/pedidos-frecuencias")
 def obtener_frecuencias_pedidos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
     importes = db.scalars(
         select(Pedido.total)
-        .where(Pedido.total.is_not(None))
+        .where(Pedido.total.is_not(None), *filtros_mes(Pedido.fecha_creacion, mes))
         .order_by(Pedido.total)
     ).all()
 
@@ -462,7 +457,7 @@ def obtener_frecuencias_pedidos(
 
 @router.get("/productos-ventas")
 def obtener_estadisticas_productos(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db), mes: str | None = None
 ):
     # Analizamos solamente pedidos entregados.
     # No incluimos pedidos cancelados o pendientes.
@@ -498,7 +493,7 @@ def obtener_estadisticas_productos(
             Comercio.id == Producto.comercio_id
         )
         .where(
-            Pedido.estado == "ENTREGADO"
+            Pedido.estado == "ENTREGADO", *filtros_mes(Pedido.fecha_creacion, mes)
         )
         .group_by(
             Producto.id,
@@ -531,7 +526,7 @@ def obtener_estadisticas_productos(
 
     total_pedidos_entregados = db.scalar(
         select(func.count(Pedido.id))
-        .where(Pedido.estado == "ENTREGADO")
+        .where(Pedido.estado == "ENTREGADO", *filtros_mes(Pedido.fecha_creacion, mes))
     ) or 0
 
     productos = [

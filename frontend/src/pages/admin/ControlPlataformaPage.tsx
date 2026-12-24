@@ -4,6 +4,7 @@ import { Activity, ArrowLeft, ArrowRight, BarChart3, Bike, Building2, CircleAler
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerControlPlataforma, type ControlPlataforma } from "../../services/api/control-plataforma";
 import "../../styles/components/control-plataforma.css";
+import { PlatformNavigation } from "./PlatformShared";
 
 const numero=(n:number)=>n.toLocaleString("es-AR");
 const moneda=(n:string,c:string)=>Number(n).toLocaleString("es-AR",{style:"currency",currency:c});
@@ -24,9 +25,9 @@ export default function ControlPlataformaPage(){
 
   const alertas=datos?[
     {nombre:"Incidencias abiertas",valor:datos.incidencias_abiertas,link:"/admin/delivery"},
-    {nombre:"Entregas sin asignar",valor:datos.entregas_sin_repartidor},
-    {nombre:"Comercios sin zona activa",valor:datos.comercios_sin_zona_activa},
-    {nombre:"Suscripciones que vencen en 7 días",valor:datos.suscripciones_vencen_7_dias},
+    {nombre:"Entregas sin asignar",valor:datos.entregas_sin_repartidor,link:"/admin/gestion/entregas?mes=todo&estado=SIN_ASIGNAR"},
+    {nombre:"Comercios sin zona activa",valor:datos.comercios_sin_zona_activa,link:"/admin/gestion/comercios?estado=SIN_ZONA_ACTIVA"},
+    {nombre:"Suscripciones que vencen en 7 días",valor:datos.suscripciones_vencen_7_dias,link:"/admin/gestion/suscripciones?estado=POR_VENCER"},
   ]:[];
   const kpis=datos?[
     {nombre:"Usuarios activos",valor:datos.usuarios_activos,icono:Users},
@@ -42,6 +43,7 @@ export default function ControlPlataformaPage(){
       </div>
       {datos&&<p className="platform-timestamp">Actualizado: {new Date(datos.actualizado_en).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"})} (Argentina)</p>}
     </header>
+    <PlatformNavigation actual="inicio"/>
     <nav className="platform-nav" aria-label="Herramientas del propietario">
       {[
         {titulo:"Zonas comerciales",texto:"Cobertura y altas",link:"/admin/zonas",icono:MapPin},
@@ -65,7 +67,7 @@ export default function ControlPlataformaPage(){
           <div className="platform-sub-count"><strong>{numero(datos.suscripciones_vigentes)}</strong><span>Suscripciones vigentes</span></div>
           <h3>Cobros registrados este mes</h3>
           <div className="platform-money">{datos.cobros_suscripcion_mes.length?datos.cobros_suscripcion_mes.map(c=><div key={c.moneda}><strong>{moneda(c.importe,c.moneda)}</strong><small>{c.moneda} · {numero(c.cantidad)} cobros</small></div>):<p>No hay cobros de suscripción registrados en el mes.</p>}</div>
-          <small>Importes brutos registrados. No representan ganancias netas, saldo bancario ni fondos de expensas.</small>
+          <Link className="platform-link" to="/admin/gestion/cobros">Ver registro de cobros <ArrowRight size={16}/></Link><small>Importes brutos registrados. No representan ganancias netas, saldo bancario ni fondos de expensas.</small>
         </section>
       </div>
       <section className="platform-panel"><h2><Activity size={20}/> Actividad comercial del mes</h2>

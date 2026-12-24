@@ -1,0 +1,133 @@
+"""Read-only administration registers with explicit field allowlists."""
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
+from sqlalchemy import String, and_, case, cast, func, or_, select
+
+from models.usuario import Usuario
+from models.consorcio import Consorcio
+from models.unidad import Unidad
+from models.usuario_consorcio import UsuarioConsorcio
+from models.comercio import Comercio
+from models.producto import Producto
+from models.zona import Zona
+from models.repartidor import Repartidor
+from models.pedido import Pedido
+from models.entrega import Entrega
+from models.incidencia_entrega import IncidenciaEntrega
+from models.suscripcion import Suscripcion
+from models.plan import Plan
+from models.cobro_suscripcion import CobroSuscripcion
+from services.periodo_admin import filtros_mes, limites_mes
+
+
+def _cantidad(modelo, *condiciones):
+    return select(func.count()).select_from(modelo).where(*condiciones).scalar_subquery()
+
+
+def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None):
+    ahora = ahora or datetime.now(UTC)
+    limites_mes(mes)  # validate even on current-state views
+    vigencia = case(
+        (Suscripcion.estado != "ACTIVA", Suscripcion.estado),
+        (Suscripcion.fecha_inicio > ahora, "PROGRAMADA"),
+        (Suscripcion.fecha_vencimiento <= ahora, "VENCIDA"),
+        (Suscripcion.fecha_vencimiento <= ahora + timedelta(days=7), "POR_VENCER"),
+        else_="VIGENTE",
+    )
+    if area == "usuarios":
+        modelo, situacion = Usuario, Usuario.estado
+        consulta = select(Usuario.id, Usuario.nombre, Usuario.estado, Usuario.rol_global)
+        busqueda = [Usuario.nombre]
+    elif area == "consorcios":
+        modelo, situacion = Consorcio, Consorcio.estado
+        consulta = select(Consorcio.id, Consorcio.nombre, Consorcio.estado,
+            _cantidad(Unidad, Unidad.consorcio_id == Consorcio.id).label("unidades"),
+            _cantidad(UsuarioConsorcio, UsuarioConsorcio.consorcio_id == Consorcio.id).label("vinculos"),
+            _cantidad(Suscripcion, Suscripcion.consorcio_id == Consorcio.id,
+                Suscripcion.estado == "ACTIVA", Suscripcion.fecha_inicio <= ahora,
+                Suscripcion.fecha_vencimiento > ahora).label("suscripciones_vigentes"))
+        busqueda = [Consorcio.nombre]
+    elif area == "comercios":
+        modelo = Comercio
+        situacion = case((Comercio.estado != "ACTIVO", Comercio.estado),
+            (or_(Zona.id.is_(None), Zona.estado != "ACTIVA"), "SIN_ZONA_ACTIVA"),
+            else_=Comercio.disponibilidad_pedidos)
+        consulta = select(Comercio.id, Comercio.nombre, Comercio.categoria, situacion.label("estado"),
+            Zona.nombre.label("zona"), _cantidad(Producto, Producto.comercio_id == Comercio.id,
+                Producto.estado == "ACTIVO").label("productos_activos"),
+            _cantidad(Producto, Producto.comercio_id == Comercio.id, Producto.estado == "ACTIVO",
+                Producto.stock <= 0).label("sin_stock")).select_from(Comercio).outerjoin(Zona, Zona.id == Comercio.zona_id)
+        busqueda = [Comercio.nombre, Comercio.categoria, Zona.nombre]
+    elif area == "repartidores":
+        modelo = Repartidor
+        situacion = case((Usuario.estado != "ACTIVO", "CUENTA_INACTIVA"), else_=Repartidor.estado)
+        consulta = select(Repartidor.id, Usuario.nombre, situacion.label("estado"), Zona.nombre.label("zona"),
+            Repartidor.transporte, Repartidor.disponibilidad).select_from(Repartidor).join(
+                Usuario, Usuario.id == Repartidor.usuario_id).join(Zona, Zona.id == Repartidor.zona_id)
+        busqueda = [Usuario.nombre, Zona.nombre]
+    elif area == "pedidos":
+        modelo, situacion = Pedido, Pedido.estado
+        consulta = select(Pedido.id, Comercio.nombre.label("comercio"), Pedido.estado, Pedido.tipo_entrega,
+            Pedido.total, Pedido.fecha_creacion).select_from(Pedido).join(Comercio, Comercio.id == Pedido.comercio_id).where(
+                *filtros_mes(Pedido.fecha_creacion, mes))
+        busqueda = [Comercio.nombre]
+    elif area == "entregas":
+        modelo = Entrega
+        situacion = case((and_(Entrega.repartidor_id.is_(None),
+            Entrega.estado.in_(["PENDIENTE", "SIN_REPARTIDOR"])), "SIN_ASIGNAR"), else_=Entrega.estado)
+        consulta = select(Entrega.id, Entrega.pedido_id, situacion.label("estado"), Entrega.estado.label("estado_registrado"), Zona.nombre.label("zona"),
+            Entrega.repartidor_id, Entrega.fecha_creacion, Entrega.fecha_entregado,
+            Entrega.costo_delivery, Entrega.ganancia_repartidor).select_from(Entrega).join(
+                Zona, Zona.id == Entrega.zona_id).where(*filtros_mes(Entrega.fecha_creacion, mes))
+        busqueda = [Zona.nombre, cast(Entrega.pedido_id, String)]
+    elif area == "suscripciones":
+        modelo, situacion = Suscripcion, vigencia
+        consulta = select(Suscripcion.id, Consorcio.nombre.label("consorcio"), Plan.nombre.label("plan"),
+            vigencia.label("estado"), Suscripcion.estado.label("estado_registrado"), Suscripcion.precio_contratado,
+            Suscripcion.moneda, Suscripcion.fecha_inicio, Suscripcion.fecha_vencimiento,
+            Suscripcion.renovacion_automatica).select_from(Suscripcion).join(
+                Consorcio, Consorcio.id == Suscripcion.consorcio_id).join(Plan, Plan.id == Suscripcion.plan_id)
+        busqueda = [Consorcio.nombre, Plan.nombre]
+    else:  # cobros, not balances or receipts for third parties
+        modelo, situacion = CobroSuscripcion, None
+        consulta = select(CobroSuscripcion.id, Consorcio.nombre.label("consorcio"), CobroSuscripcion.suscripcion_id,
+            CobroSuscripcion.monto, CobroSuscripcion.moneda, CobroSuscripcion.fecha_aprobacion).select_from(
+                CobroSuscripcion).join(Suscripcion, Suscripcion.id == CobroSuscripcion.suscripcion_id).join(
+                Consorcio, Consorcio.id == Suscripcion.consorcio_id).where(*filtros_mes(CobroSuscripcion.fecha_aprobacion, mes))
+        busqueda = [Consorcio.nombre, CobroSuscripcion.moneda]
+    if q.strip():
+        consulta = consulta.where(or_(*(c.icontains(q.strip(), autoescape=True) for c in busqueda),
+                                      cast(modelo.id, String) == q.strip()))
+    base = consulta.subquery()
+    estados = [] if situacion is None else [
+        {"estado": e, "cantidad": n} for e, n in db.execute(
+            select(base.c.estado, func.count()).group_by(base.c.estado).order_by(base.c.estado)
+        )
+    ]
+    if estado and situacion is not None:
+        consulta = consulta.where(situacion == estado)
+    total = db.scalar(select(func.count()).select_from(consulta.subquery())) or 0
+    filas = db.execute(consulta.order_by(modelo.id.desc()).offset((pagina - 1) * limite).limit(limite)).mappings()
+    return {"total": total, "pagina": pagina, "limite": limite, "estados": estados,
+            "registros": [{k: str(v) if isinstance(v, Decimal) else v for k, v in fila.items()} for fila in filas]}
+
+
+def resumen_periodo(db, mes):
+    pedidos = filtros_mes(Pedido.fecha_creacion, mes)
+    entregas = filtros_mes(Entrega.fecha_creacion, mes)
+    cobros = filtros_mes(CobroSuscripcion.fecha_aprobacion, mes)
+    estados = dict(db.execute(select(Pedido.estado, func.count()).where(*pedidos).group_by(Pedido.estado)).all())
+    entregados = estados.get("ENTREGADO", 0)
+    total = sum(estados.values())
+    importe = db.scalar(select(func.sum(Pedido.total)).where(*pedidos, Pedido.estado == "ENTREGADO"))
+    estados_entregas = dict(db.execute(select(Entrega.estado, func.count()).where(*entregas).group_by(Entrega.estado)).all())
+    monedas = db.execute(select(CobroSuscripcion.moneda, func.count(), func.sum(CobroSuscripcion.monto))
+        .where(*cobros).group_by(CobroSuscripcion.moneda).order_by(CobroSuscripcion.moneda)).all()
+    return {"mes": mes, "pedidos": total, "entregados": entregados,
+        "cancelados": estados.get("CANCELADO", 0), "importe_pedidos_entregados": str(importe or 0),
+        "ticket_entregado": str((importe / entregados).quantize(Decimal("0.01"))) if entregados else None,
+        "estados_pedidos": estados, "estados_entregas": estados_entregas,
+        "incidencias_creadas": db.scalar(select(func.count()).select_from(IncidenciaEntrega).where(
+            *filtros_mes(IncidenciaEntrega.fecha_creacion, mes))) or 0,
+        "cobros": [{"moneda": m, "cantidad": n, "importe": str(i)} for m,n,i in monedas]}

@@ -10,7 +10,7 @@ export interface AnalyticsResumen {
   promedio_pedido: number | null;
 }
 
-export async function obtenerAnalyticsResumen(): Promise<AnalyticsResumen> {
+export async function obtenerAnalyticsResumen(mes?: string, signal?: AbortSignal): Promise<AnalyticsResumen> {
   const token = localStorage.getItem("access_token");
 
   if (!token) {
@@ -18,9 +18,10 @@ export async function obtenerAnalyticsResumen(): Promise<AnalyticsResumen> {
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/resumen`,
+    `${API_URL}/admin/analytics/resumen${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
       method: "GET",
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -58,7 +59,7 @@ export interface PedidosPorEstadoResponse {
   distribucion: PedidoPorEstado[];
 }
 
-export async function obtenerPedidosPorEstado():
+export async function obtenerPedidosPorEstado(mes?: string, signal?: AbortSignal):
   Promise<PedidosPorEstadoResponse> {
 
   const token = localStorage.getItem("access_token");
@@ -68,8 +69,9 @@ export async function obtenerPedidosPorEstado():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/pedidos-por-estado`,
+    `${API_URL}/admin/analytics/pedidos-por-estado${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -110,7 +112,7 @@ export interface EstadisticasImportes {
 }
 
 
-export async function obtenerEstadisticasImportes():
+export async function obtenerEstadisticasImportes(mes?: string, signal?: AbortSignal):
   Promise<EstadisticasImportes> {
 
   const token = localStorage.getItem("access_token");
@@ -120,8 +122,9 @@ export async function obtenerEstadisticasImportes():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/pedidos-importes`,
+    `${API_URL}/admin/analytics/pedidos-importes${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -152,7 +155,7 @@ export interface PedidosPorDiaResponse {
   evolucion: PedidoPorDia[];
 }
 
-export async function obtenerPedidosPorDia():
+export async function obtenerPedidosPorDia(mes?: string, signal?: AbortSignal):
   Promise<PedidosPorDiaResponse> {
 
   const token = localStorage.getItem("access_token");
@@ -162,8 +165,9 @@ export async function obtenerPedidosPorDia():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/pedidos-por-dia`,
+    `${API_URL}/admin/analytics/pedidos-por-dia${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -196,7 +200,7 @@ export interface PedidosBoxplot {
   atipicos: number[];
 }
 
-export async function obtenerPedidosBoxplot():
+export async function obtenerPedidosBoxplot(mes?: string, signal?: AbortSignal):
   Promise<PedidosBoxplot> {
 
   const token = localStorage.getItem("access_token");
@@ -206,8 +210,9 @@ export async function obtenerPedidosBoxplot():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/pedidos-boxplot`,
+    `${API_URL}/admin/analytics/pedidos-boxplot${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -246,7 +251,7 @@ export interface PedidosFrecuencias {
   intervalos: IntervaloFrecuencia[];
 }
 
-export async function obtenerPedidosFrecuencias():
+export async function obtenerPedidosFrecuencias(mes?: string, signal?: AbortSignal):
   Promise<PedidosFrecuencias> {
   const token = localStorage.getItem("access_token");
 
@@ -255,8 +260,9 @@ export async function obtenerPedidosFrecuencias():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/pedidos-frecuencias`,
+    `${API_URL}/admin/analytics/pedidos-frecuencias${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -331,7 +337,7 @@ export type ProductosVentas = {
 // ANALYTICS - VENTAS POR PRODUCTO
 // =========================
 
-export async function obtenerProductosVentas():
+export async function obtenerProductosVentas(mes?: string, signal?: AbortSignal):
   Promise<ProductosVentas> {
 
   const token = localStorage.getItem("access_token");
@@ -341,9 +347,10 @@ export async function obtenerProductosVentas():
   }
 
   const response = await fetch(
-    `${API_URL}/admin/analytics/productos-ventas`,
+    `${API_URL}/admin/analytics/productos-ventas${mes ? "?mes=" + encodeURIComponent(mes) : ""}`,
     {
       method: "GET",
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

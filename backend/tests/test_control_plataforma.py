@@ -158,3 +158,130 @@ def test_primer_admin_concurrente_postgresql():
                 conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
         finally:
             admin_engine.dispose()
+
+
+def test_directorios_periodo_y_privacidad():
+    from models.producto import Producto
+    from models.unidad import Unidad
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.pedido_item import PedidoItem
+    from controllers.analytics_controller import router as analytics_router
+
+    engine=create_engine("sqlite://",poolclass=StaticPool,connect_args={"check_same_thread":False})
+    try:
+        Base.metadata.create_all(engine,tables=[m.__table__ for m in (
+            Usuario,Zona,Comercio,Consorcio,ZonaComercialConsorcio,Pedido,Repartidor,
+            Entrega,IncidenciaEntrega,Plan,Suscripcion,CobroSuscripcion,Producto,Unidad,UsuarioConsorcio,PedidoItem)])
+        with Session(engine) as db:
+            admin=Usuario(id=1,nombre="Dueño",email="dueño@example.test",password_hash="NO_PUBLICAR",rol_global="SUPER_ADMIN")
+            vecino=Usuario(id=2,nombre="Vecino",email="vecino@example.test",password_hash="NO_PUBLICAR")
+            db.add_all([admin,vecino,Zona(id=1,nombre="Centro"),Consorcio(id=1,nombre="Edificio",direccion="PRIVADO"),
+                        Comercio(id=1,nombre="Almacén",categoria="Almacén",direccion="PRIVADO",zona_id=1),
+                        Comercio(id=2,nombre="Sin zona",categoria="Kiosco",direccion="PRIVADO"),
+                        Plan(id=1,codigo="PLAN",nombre="Plan",precio_mensual=100,limite_unidades=10),
+                        Repartidor(id=1,usuario_id=2,zona_id=1,transporte="BICICLETA"),
+                        Producto(id=1,comercio_id=1,nombre="Pan",precio=50,stock=0),
+                        Unidad(id=1,consorcio_id=1,identificador="PRIVADO"),
+                        UsuarioConsorcio(usuario_id=2,consorcio_id=1,unidad_id=1,rol="PROPIETARIO")])
+            ahora=datetime.now(UTC)
+            db.add(Suscripcion(id=1,consorcio_id=1,plan_id=1,precio_contratado=100,estado="ACTIVA",
+                fecha_inicio=ahora-timedelta(days=20),fecha_vencimiento=ahora+timedelta(days=3),url_checkout="PRIVADO"))
+            for id,estado,fecha in [(1,"ENTREGADO",datetime(2026,12,1,3,tzinfo=UTC)),
+                                    (2,"CANCELADO",datetime(2026,12,2,12,tzinfo=UTC)),
+                                    (3,"ENTREGADO",datetime(2026,12,1,2,59,tzinfo=UTC))]:
+                db.add(Pedido(id=id,usuario_id=2,comercio_id=1,estado=estado,total=100,fecha_creacion=fecha))
+                db.add(PedidoItem(pedido_id=id,producto_id=1,cantidad=2,precio_unitario=50,subtotal=100))
+            db.add(Entrega(id=1,pedido_id=1,zona_id=1,destino="PRIVADO",estado="ENTREGADO",
+                fecha_creacion=datetime(2026,12,1,3,tzinfo=UTC)))
+            db.add(Entrega(id=2,pedido_id=2,zona_id=1,destino="PRIVADO",estado="SIN_REPARTIDOR",
+                fecha_creacion=datetime(2026,11,25,3,tzinfo=UTC)))
+            db.add(CobroSuscripcion(suscripcion_id=1,mercado_pago_cobro_id="PRIVADO",mercado_pago_pago_id="PRIVADO",
+                moneda="ARS",monto=100,fecha_aprobacion=datetime(2026,12,1,3,tzinfo=UTC)))
+            db.commit()
+            actual=vecino
+            app=FastAPI();app.include_router(router);app.include_router(analytics_router)
+            app.dependency_overrides[get_db]=lambda:db
+            app.dependency_overrides[get_current_user]=lambda:actual
+            with TestClient(app) as c:
+                assert c.get("/admin/plataforma/registros/usuarios").status_code==403
+                assert c.get("/admin/plataforma/periodo?mes=2026-12").status_code==403
+                actual=admin
+                base="/admin/plataforma/registros/"
+                for area in ["usuarios","consorcios","comercios","repartidores","pedidos","entregas","suscripciones","cobros"]:
+                    r=c.get(base+area,params={"mes":"2026-12"})
+                    assert r.status_code==200, (area,r.text)
+                    assert r.headers["Cache-Control"]=="private, no-store"
+                    assert "PRIVADO" not in r.text and "NO_PUBLICAR" not in r.text and "@example" not in r.text
+                r=c.get(base+"usuarios?limite=1").json()
+                assert r["total"]==2 and len(r["registros"])==1
+                assert c.get(base+"usuarios?pagina=2&limite=1").json()["registros"][0]["id"]==1
+                assert c.get(base+"usuarios?q=%25").json()["total"]==0
+                assert c.get(base+"usuarios?q=Vecino").json()["total"]==1
+                assert c.get(base+"comercios?estado=SIN_ZONA_ACTIVA").json()["total"]==1
+                assert c.get(base+"consorcios").json()["registros"][0]["unidades"]==1
+                assert c.get(base+"suscripciones?estado=POR_VENCER").json()["total"]==1
+                assert c.get(base+"pedidos?mes=2026-12").json()["total"]==2
+                assert c.get(base+"entregas?estado=SIN_ASIGNAR").json()["total"]==1
+                assert c.get(base+"entregas?estado=SIN_ASIGNAR&mes=2026-12").json()["total"]==0
+                assert c.get(base+"pedidos?mes=2026-13").status_code==422
+                assert c.get(base+"inexistente").status_code==422
+                assert c.get(base+"usuarios?limite=1000").status_code==422
+                resumen=c.get("/admin/plataforma/periodo?mes=2026-12").json()
+                assert resumen["pedidos"]==2 and resumen["entregados"]==1 and resumen["cancelados"]==1
+                assert Decimal(resumen["importe_pedidos_entregados"])==Decimal("100")
+                assert resumen["cobros"]==[{"moneda":"ARS","cantidad":1,"importe":"100.00"}]
+                a="/admin/analytics/"
+                assert c.get(a+"pedidos-por-estado?mes=2026-12").json()["total"]==2
+                evolucion=c.get(a+"pedidos-por-dia?mes=2026-12").json()
+                assert evolucion["total"]==2 and evolucion["evolucion"][0]=={"fecha":"2026-12-01","cantidad":1}
+                assert c.get(a+"pedidos-boxplot?mes=2026-12").json()["cantidad"]==2
+                assert c.get(a+"pedidos-frecuencias?mes=2026-12").json()["cantidad"]==2
+                assert c.get(a+"productos-ventas?mes=2026-12").json()["total_unidades"]==2
+                assert c.get(a+"resumen?mes=2026-12").json()["pedidos_total"]==2
+    finally:
+        engine.dispose()
+
+
+def test_analytics_mes_postgresql():
+    import os
+    from uuid import uuid4
+    from sqlalchemy import text
+    from sqlalchemy.engine import make_url
+    from controllers.analytics_controller import obtener_estadisticas_importes, obtener_pedidos_por_dia
+
+    url=os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("PostgreSQL de integración no configurado")
+    parsed=make_url(url)
+    if parsed.get_backend_name()!="postgresql" or parsed.database!="miniloop_test":
+        pytest.fail("Se requiere PostgreSQL miniloop_test")
+    schema="analytics_"+uuid4().hex
+    admin_engine=create_engine(url)
+    isolated=None
+    try:
+        with admin_engine.begin() as conn:
+            conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+        isolated=create_engine(url,connect_args={"options":f"-csearch_path={schema}"})
+        Base.metadata.create_all(isolated,tables=[m.__table__ for m in (Usuario,Zona,Comercio,Pedido)])
+        with isolated.begin() as conn:
+            conn.execute(Usuario.__table__.insert(),dict(id=1,nombre="Prueba",email="a@example.test",password_hash="ficticio",estado="ACTIVO"))
+            conn.execute(Comercio.__table__.insert(),dict(id=1,nombre="Prueba",categoria="Kiosco",direccion="Ficticia",estado="ACTIVO"))
+            conn.execute(Pedido.__table__.insert(),[
+                dict(usuario_id=1,comercio_id=1,total=100,fecha_creacion=datetime(2026,12,1,3,tzinfo=UTC)),
+                dict(usuario_id=1,comercio_id=1,total=300,fecha_creacion=datetime(2026,12,2,3,tzinfo=UTC)),
+                dict(usuario_id=1,comercio_id=1,total=999,fecha_creacion=datetime(2026,12,1,2,59,tzinfo=UTC)),
+            ])
+        with Session(isolated) as db:
+            r=obtener_estadisticas_importes(db,"2026-12")
+            assert r["cantidad"]==2 and r["media"]==200 and r["mediana"]==200
+            assert r["q1"]==150 and r["q3"]==250 and r["desviacion_estandar"]==100
+            d=obtener_pedidos_por_dia(db,"2026-12")
+            assert d["total"]==2 and d["evolucion"][:2]==[{"fecha":"2026-12-01","cantidad":1},{"fecha":"2026-12-02","cantidad":1}]
+    finally:
+        if isolated is not None:
+            isolated.dispose()
+        try:
+            with admin_engine.begin() as conn:
+                conn.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
+        finally:
+            admin_engine.dispose()

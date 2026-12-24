@@ -401,3 +401,15 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Validación local: 465 pruebas backend aprobadas; 23 pruebas de PostgreSQL
   de integración pendientes (incluye concurrencia de alta del primer dueño).
   Nueve pruebas frontend aprobadas y compilación exitosa.
+
+### C15 — Registros e inteligencia del superadministrador
+
+- C14 publicado: 17ed5ec, 488 pruebas backend PostgreSQL aprobadas; CI frontend exitoso.
+- Registros por área con búsqueda, paginación, filtros y detalle de alertas;
+  análisis estadísticos mensuales integrados sin perder las visualizaciones
+  anteriores. Separación de cobros propios, importes comerciales y fondos ajenos.
+- Sin cambios de esquema ni despliegue comercial. Pendiente prueba visual real
+  y verificación del acceso en la cuenta autorizada.
+- Validación local: 466 pruebas backend aprobadas, 24 omitidas por ausencia
+  de PostgreSQL de integración; 11 pruebas frontend aprobadas y compilación
+  exitosa. CI PostgreSQL pendiente al publicar.
