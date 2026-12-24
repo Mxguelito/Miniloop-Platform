@@ -26,6 +26,7 @@ from models.entrega import Entrega
 from models.repartidor import Repartidor
 from models.venta_presencial import VentaPresencial
 from models.zona import Zona
+from models.notificacion import Notificacion, ActividadVista
 
 
 def test_actividad_privada_y_reacciona_a_estados():
@@ -34,7 +35,7 @@ def test_actividad_privada_y_reacciona_a_estados():
     try:
         Base.metadata.create_all(engine,tables=[m.__table__ for m in (
             Usuario, UsuarioComercio, UsuarioConsorcio, Comercio, Consorcio, Comunicado, LecturaComunicado,
-            SolicitudConsorcio, Expensa, Unidad, Plan, Suscripcion, Pedido, Entrega, Repartidor, VentaPresencial, Zona
+            SolicitudConsorcio, Expensa, Unidad, Plan, Suscripcion, Pedido, Entrega, Repartidor, VentaPresencial, Zona, Notificacion, ActividadVista
         )])
         with Session(engine) as db:
             db.add_all([Usuario(id=i,nombre=f"Persona {i}",email=f"p{i}@example.test",password_hash="ficticio") for i in range(1,5)])
@@ -87,5 +88,25 @@ def test_actividad_privada_y_reacciona_a_estados():
                 assert response.status_code==200
                 assert response.headers["Cache-Control"]=="private, no-store"
                 assert response.json()["usuario_id"]==1
+                import json
+                item=next(i for i in response.json()["items"] if i["clave"]=="pedido:1")
+                key=json.dumps([item["clave"],item["version"]],separators=(",",":"))
+                assert client.post("/actividad/vistas",json={"claves":[key,"inventada"]}).status_code==204
+                assert client.get("/actividad").json()["vistos"]==[key]
+                assert client.post("/actividad/vistas",json={"claves":[key]}).status_code==204
+                assert db.query(ActividadVista).count()==1
+                db.add_all([Notificacion(usuario_id=u,area="consorcio",alcance=a,recurso_id=r,
+                    titulo="Aviso",detalle="Movimiento",ruta="/consorcios") for u,a,r in
+                    [(1,"consorcio",1),(1,"consorcio",3),(2,"consorcio",1),(1,"unidad",3),(1,"consorcio_admin",2)]])
+                db.commit()
+                history=client.get("/actividad/historial").json()
+                assert [i["id"] for i in history["items"]]==[5,1]
+                assert history["sin_leer"]==2
+                assert client.post("/actividad/historial/leer",json={"ids":[1,3]}).status_code==204
+                assert db.get(Notificacion,3).leida_en is None
+                assert client.get("/actividad/historial").json()["sin_leer"]==1
+                db.query(UsuarioConsorcio).filter_by(usuario_id=1,consorcio_id=2).delete()
+                db.commit()
+                assert [i["id"] for i in client.get("/actividad/historial").json()["items"]]==[1]
     finally:
         engine.dispose()
