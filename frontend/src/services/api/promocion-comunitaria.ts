@@ -6,9 +6,12 @@ export interface PromocionVisible {
   condiciones: string;
   desde: string;
   hasta: string;
+  minimo_pedidos: number;
+  version: number;
+  pedidos_entregados_propios?: number | null;
 }
 export interface PromocionComunitaria extends PromocionVisible { publicada: boolean }
-export type PromocionCreate = Omit<PromocionVisible, "comercio_id">;
+export type PromocionCreate = Omit<PromocionVisible, "comercio_id" | "version" | "pedidos_entregados_propios">;
 
 async function consultar(id: number, method: "GET" | "PUT" | "PATCH", data?: PromocionCreate, signal?: AbortSignal): Promise<PromocionComunitaria | null> {
   const token = localStorage.getItem("access_token");

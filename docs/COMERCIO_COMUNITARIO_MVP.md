@@ -188,3 +188,48 @@ local son el caso más simple de demostración.
    revisar el recorrido y las condiciones en móvil y escritorio.
 6. No usar ofertas de clientes reales hasta validar condiciones comerciales,
    atención de reclamos y política de lanzamiento.
+
+## Hito C07 — Fidelidad por pedidos entregados
+
+La oferta comunitaria puede seguir siendo general (requisito cero) o pedir entre
+1 y 20 pedidos online ya entregados en ese comercio. El contador usa únicamente
+el historial del usuario autenticado, no expensas, importe gastado, ventas
+presenciales ni datos de otros vecinos. Entregado no equivale a pagado.
+
+El vecino de la zona con acceso vigente ve su avance, y cuando cumple el
+requisito puede solicitar un código opaco de uso único. Se genera una sola
+credencial por usuario, comercio y versión de la publicación, aunque el vecino
+pertenezca a varios consorcios de la zona. Reintentar devuelve el mismo código.
+El código es al portador y debe compartirse solo con el comercio para canjearlo.
+
+El dueño del comercio puede verificar el código y, tras confirmar el beneficio
+presencial, marcarlo canjeado. La confirmación repetida se rechaza y se registra
+la fecha del canje. No recibe identidad, datos del consorcio ni historial del
+vecino. Las publicaciones, solicitudes y canjes se serializan mediante bloqueo
+del comercio. No se genera pago, descuento automático ni movimiento de stock.
+
+Una modificación de título, condiciones, fechas o requisito crea otra versión e
+invalida los códigos anteriores; publicar los mismos datos o pausar y reactivar
+no reinicia el uso único. Vencimiento, pausa, comercio o zona inactivos bloquean
+el canje. La elegibilidad y pertenencia se verifican al emitir el código; una vez
+emitido no se vuelve a solicitar datos del vecino al comerciante. Antes de
+modificar una oferta vigente se debe considerar el compromiso con los vecinos.
+No existe reversión de canjes, conciliación ni gestión fiscal en esta versión.
+
+### Aceptación C07 (datos ficticios)
+
+1. Aplicar migración c06a48d35b79. Las promociones previas conservan sus datos y
+   quedan en modalidad general.
+2. Publicar un obsequio por dos pedidos entregados. Con un pedido entregado,
+   uno cancelado y un pendiente, el vecino ve 1/2 y no obtiene código.
+3. Entregar el segundo pedido; solicitar el código desde el directorio.
+   Reintentar o solicitarlo desde otro consorcio de la misma zona devuelve el mismo.
+4. En el comercio, validar el código y confirmar el canje; un segundo intento de
+   confirmación debe rechazarse aun si se produce simultáneamente.
+5. Verificar que otro comerciante y un usuario no elegible no puedan canjear.
+   El administrador solo ve su propio progreso, no el de los vecinos.
+6. Editar la promoción y comprobar que el código de la versión anterior deje de
+   servir. Pausar o dejar vencer una publicación y comprobar el rechazo.
+7. Revisar flujos móviles, pérdida de red y estados del código; ante respuesta
+   incierta de confirmación verificar el código antes de entregar otro beneficio.
+8. Verificar que precios, stock, pedidos, expensas y saldos no cambien por el canje.

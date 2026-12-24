@@ -1,3 +1,4 @@
+import models.canje_comunitario
 import models.promocion_comunitaria
 import models.venta_presencial
 import models.zona

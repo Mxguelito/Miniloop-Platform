@@ -44,8 +44,10 @@ class PromocionComunitariaService:
                 raise HTTPException(409, "El comercio necesita estar activo y pertenecer a una zona activa")
             promocion = self.db.get(PromocionComunitaria, comercio_id)
             if promocion is None:
-                promocion = PromocionComunitaria(comercio_id=comercio_id)
+                promocion = PromocionComunitaria(comercio_id=comercio_id, version=1)
                 self.db.add(promocion)
+            elif any(getattr(promocion, campo) != valor for campo, valor in data.model_dump().items()):
+                promocion.version += 1
             for campo, valor in data.model_dump().items():
                 setattr(promocion, campo, valor)
             promocion.publicada = True

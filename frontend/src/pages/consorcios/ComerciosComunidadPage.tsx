@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin, Search, Store, ShoppingBag, Tag } from "lucide-react
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
+import BeneficioFidelidad from "../../components/commerce/BeneficioFidelidad";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
 import { configurarZonaComercial, listarComerciosComunitarios, type ComercioComunitario } from "../../services/api/comercio-comunitario";
 import "../../styles/components/comercio-comunitario.css";
@@ -93,6 +94,7 @@ function Directorio({ id }: { id: number }) {
             <small>{comercio.nombre} · Canje en el local</small>
             <h3>{p.titulo}</h3><p>{p.condiciones}</p>
             <small>Hasta el {p.hasta.split("-").reverse().join("/")} inclusive · No aplica automáticamente a pedidos online.</small>
+            <BeneficioFidelidad key={`${p.comercio_id}-${p.version}`} consorcio={id} promocion={p}/>
             <Link className="ui-button ui-button--secondary" to={`/comercios/${comercio.id}`} state={{consorcioId:id}}>Ver comercio</Link>
           </article>;
         })}</div>

@@ -10,3 +10,8 @@
 .promocion-tarjeta small{color:#b9e6d2}
 .promocion-tarjeta .ui-button{justify-self:start}
 @media(max-width:420px){.promocion-fechas{grid-template-columns:1fr}}
+
+.fidelidad-progreso{display:grid;gap:8px;min-width:0}
+.fidelidad-progreso progress{width:100%;height:10px;accent-color:#83d9b5}
+.fidelidad-progreso label{display:grid;gap:8px}
+.fidelidad-progreso input{width:100%;min-width:0;box-sizing:border-box;background:#20172e;color:white;border:1px solid #ffffff44;border-radius:8px;padding:10px;font:inherit}

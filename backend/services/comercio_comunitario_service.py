@@ -1,10 +1,12 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from models.promocion_comunitaria import PromocionComunitaria
 from services.venta_presencial_service import ahora, fecha_local
 from models.comercio import Comercio
+from models.pedido import Pedido
+from schemas.promocion_comunitaria import PromocionVisible
 from models.consorcio import Consorcio
 from models.usuario_consorcio import UsuarioConsorcio
 from models.zona import Zona
@@ -56,8 +58,15 @@ class ComercioComunitarioService:
                        Comercio.estado == "ACTIVO", PromocionComunitaria.publicada.is_(True),
                        PromocionComunitaria.desde <= hoy, PromocionComunitaria.hasta >= hoy)
                 .order_by(PromocionComunitaria.hasta, Comercio.nombre, Comercio.id)).all()
+        ids_fidelidad = [p.comercio_id for p in promociones if p.minimo_pedidos > 0]
+        conteos = dict(self.db.execute(select(Pedido.comercio_id, func.count(Pedido.id))
+            .where(Pedido.usuario_id == usuario_id, Pedido.estado == "ENTREGADO",
+                   Pedido.comercio_id.in_(ids_fidelidad)).group_by(Pedido.comercio_id)).all()) if ids_fidelidad else {}
+        visibles = [PromocionVisible.model_validate(p).model_copy(update={
+            "pedidos_entregados_propios": conteos.get(p.comercio_id, 0) if p.minimo_pedidos > 0 else None,
+        }) for p in promociones]
         return ComercioComunitarioResponse(es_administrador=admin, zona=zona,
-            zonas_disponibles=zonas, comercios=comercios, promociones=promociones)
+            zonas_disponibles=zonas, comercios=comercios, promociones=visibles)
 
     def configurar(self, consorcio_id: int, usuario_id: int, zona_id: int | None):
         if not self._acceso(consorcio_id, usuario_id):

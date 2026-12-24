@@ -17,6 +17,7 @@ from models.pedido import Pedido
 from models.pedido_item import PedidoItem
 from models.producto import Producto
 from models.promocion_comunitaria import PromocionComunitaria
+from models.canje_comunitario import CanjeComunitario
 from models.unidad import Unidad
 from models.usuario import Usuario
 from models.usuario_comercio import UsuarioComercio
@@ -34,7 +35,7 @@ def db():
                            connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Consorcio, Unidad, UsuarioConsorcio, Zona, Comercio,
-        ZonaComercialConsorcio, UsuarioComercio, Producto, Pedido, PedidoItem, PromocionComunitaria,
+        ZonaComercialConsorcio, UsuarioComercio, Producto, Pedido, PedidoItem, PromocionComunitaria, CanjeComunitario,
     )])
     try:
         with Session(engine) as session, patch("services.comercio_comunitario_service.SuscripcionService"):
@@ -250,6 +251,7 @@ def test_promocion_comunitaria_vigencia_zona_y_privacidad(db, monkeypatch):
     assert [p.comercio_id for p in directorio.listar(2, 3).promociones] == [4]
     assert set(directorio.listar(1, 2).promociones[0].model_dump()) == {
         "comercio_id", "titulo", "condiciones", "desde", "hasta",
+        "minimo_pedidos", "version", "pedidos_entregados_propios",
     }
     assert promo.pausar(1, 4).publicada is False
     assert directorio.listar(1, 2).promociones == []
@@ -312,3 +314,139 @@ def test_promocion_comunitaria_api_permisos_y_validacion(db, monkeypatch):
         db.commit()
         assert client.put(url, json=data).status_code == 409
         assert client.patch(url + "/pausar").status_code == 200
+
+
+def test_fidelidad_canje_unico_privacidad_y_version(db, monkeypatch):
+    from datetime import UTC, datetime
+    from controllers.promocion_comunitaria_controller import router as promo_router
+    from controllers.canje_comunitario_controller import router as canje_router
+
+    instante = datetime(2026, 12, 24, 15, tzinfo=UTC)
+    for modulo in ("promocion_comunitaria_service", "comercio_comunitario_service", "canje_comunitario_service"):
+        monkeypatch.setattr(f"services.{modulo}.ahora", lambda: instante)
+    directorio = ComercioComunitarioService(db)
+    directorio.configurar(1, 1, 1)
+    directorio.configurar(2, 3, 1)
+    db.add(UsuarioConsorcio(usuario_id=2, consorcio_id=2, rol="MIEMBRO"))
+    for usuario, comercio, estado in [(2, 1, "ENTREGADO"), (2, 1, "CANCELADO"), (2, 1, "PENDIENTE"),
+                                     (1, 1, "ENTREGADO"), (2, 4, "ENTREGADO")]:
+        db.add(Pedido(usuario_id=usuario, comercio_id=comercio, estado=estado, total=Decimal("125.50")))
+    db.commit()
+    app = FastAPI()
+    for r in (router, promo_router, canje_router):
+        app.include_router(r)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 4)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    promo_url = "/comercios/1/promocion-comunitaria"
+    solicitud = "/consorcios/1/comercios/1/beneficio"
+    validar = "/comercios/1/beneficio/validar"
+    canjear = "/comercios/1/beneficio/canjear"
+    datos = {"titulo":"Obsequio de fidelidad", "condiciones":"Beneficio presencial, un canje por publicación.",
+             "desde":"2026-12-24", "hasta":"2026-12-28", "minimo_pedidos":2}
+    with TestClient(app) as client:
+        assert client.put(promo_url, json={**datos, "minimo_pedidos":21}).status_code == 422
+        p = client.put(promo_url, json=datos).json()
+        assert p["version"] == 1
+        usuario = db.get(Usuario, 2)
+        visible = client.get("/consorcios/1/comercios").json()["promociones"][0]
+        assert visible["pedidos_entregados_propios"] == 1
+        assert "usuario_id" not in visible and "codigo" not in visible
+        assert client.post(solicitud, json={"version":1}).status_code == 403
+        db.add(Pedido(usuario_id=2, comercio_id=1, estado="ENTREGADO", total=Decimal("125.50")))
+        db.commit()
+        r = client.post(solicitud, json={"version":1})
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        codigo = r.json()["codigo"]
+        assert len(codigo) == 22 and not r.json()["canjeado"]
+        assert client.post(solicitud, json={"version":1}).json()["codigo"] == codigo
+        assert client.post("/consorcios/2/comercios/1/beneficio", json={"version":1}).json()["codigo"] == codigo
+        assert client.post(canjear, json={"codigo":codigo}).status_code == 403
+        usuario = db.get(Usuario, 1)
+        assert client.get("/consorcios/1/comercios").json()["promociones"][0]["pedidos_entregados_propios"] == 1
+        assert client.post(solicitud, json={"version":1}).status_code == 403
+        usuario = db.get(Usuario, 5)
+        assert client.post(validar, json={"codigo":codigo}).status_code == 403
+        assert client.post("/comercios/4/beneficio/canjear", json={"codigo":codigo}).status_code == 409
+        usuario = db.get(Usuario, 4)
+        r = client.post(validar, json={"codigo":codigo})
+        assert r.json() == {"titulo":"Obsequio de fidelidad", "canjeado":False}
+        assert client.post(canjear, json={"codigo":codigo}).json()["canjeado"]
+        assert client.post(canjear, json={"codigo":codigo}).status_code == 409
+        assert client.post(validar, json={"codigo":codigo}).json()["canjeado"]
+        assert client.put(promo_url, json=datos).json()["version"] == 1
+        usuario = db.get(Usuario, 2)
+        assert client.post(solicitud, json={"version":1}).json()["canjeado"]
+        usuario = db.get(Usuario, 4)
+        assert client.put(promo_url, json={**datos, "titulo":"Nuevo beneficio"}).json()["version"] == 2
+        assert client.post(validar, json={"codigo":codigo}).status_code == 404
+        usuario = db.get(Usuario, 2)
+        assert client.post(solicitud, json={"version":1}).status_code == 409
+        codigo2 = client.post(solicitud, json={"version":2}).json()["codigo"]
+        assert codigo2 != codigo
+        usuario = db.get(Usuario, 4)
+        assert client.patch(promo_url+"/pausar").status_code == 200
+        assert client.post(canjear, json={"codigo":codigo2}).status_code == 409
+        assert client.put(promo_url, json={**datos, "titulo":"Nuevo beneficio"}).json()["version"] == 2
+        instante = datetime(2026, 12, 29, 3, tzinfo=UTC)
+        assert client.post(canjear, json={"codigo":codigo2}).status_code == 409
+    assert len(db.scalars(select(CanjeComunitario)).all()) == 2
+    assert db.get(Producto, 1).stock == 3
+    assert db.get(Producto, 1).precio == Decimal("125.50")
+
+
+def test_doble_canje_simultaneo_postgresql():
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from uuid import uuid4
+    from sqlalchemy import text
+    from services.canje_comunitario_service import CanjeComunitarioService
+    from services.venta_presencial_service import ahora, fecha_local
+
+    url = os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("PostgreSQL de integración no configurado")
+    engine = create_engine(url)
+    if engine.dialect.name != "postgresql" or engine.url.database != "miniloop_test":
+        engine.dispose()
+        pytest.fail("Se requiere PostgreSQL miniloop_test")
+    schema = "canje_" + uuid4().hex
+    scoped = engine.execution_options(schema_translate_map={None: schema})
+    codigo = "codigo_ficticio_prueba"
+    try:
+        with engine.begin() as c:
+            c.execute(text(f"CREATE SCHEMA {schema}"))
+        Base.metadata.create_all(scoped, tables=[m.__table__ for m in (
+            Usuario, Zona, Comercio, UsuarioComercio, PromocionComunitaria, CanjeComunitario,
+        )])
+        with Session(scoped) as session:
+            session.add_all([Usuario(id=i, nombre=f"Usuario {i}", email=f"canje{i}@example.test",
+                                    password_hash="ficticio") for i in (1,2)])
+            session.add(Zona(id=1, nombre="Zona"))
+            session.flush()
+            session.add(Comercio(id=1, nombre="Comercio", categoria="Almacén", direccion="Ficticia", zona_id=1))
+            session.flush()
+            session.add(UsuarioComercio(usuario_id=1, comercio_id=1, rol="PROPIETARIO"))
+            session.add(PromocionComunitaria(comercio_id=1, titulo="Obsequio prueba",
+                condiciones="Condiciones ficticias", desde=fecha_local(ahora()), hasta=fecha_local(ahora()),
+                publicada=True, minimo_pedidos=1, version=1, actualizado_en=ahora()))
+            session.add(CanjeComunitario(comercio_id=1, usuario_id=2, version=1, codigo=codigo, creado_en=ahora()))
+            session.commit()
+        inicio = Barrier(2, timeout=10)
+        def canjear(_):
+            with Session(scoped) as session:
+                inicio.wait()
+                try:
+                    CanjeComunitarioService(session).validar(1, 1, codigo, True)
+                    return 200
+                except HTTPException as exc:
+                    return exc.status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert sorted(pool.map(canjear, (1,2))) == [200,409]
+        with Session(scoped) as session:
+            assert session.scalar(select(CanjeComunitario)).canjeado_en is not None
+    finally:
+        with engine.begin() as c:
+            c.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        engine.dispose()

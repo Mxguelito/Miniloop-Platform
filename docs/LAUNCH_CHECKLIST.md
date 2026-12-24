@@ -214,3 +214,16 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   en SQLite y SQL PostgreSQL generado; prueba PostgreSQL incluida para CI.
 - Pendiente CI de este hito, revisión funcional y visual con datos ficticios.
   Sin descuentos integrados ni autorización de lanzamiento comercial.
+
+### 24/12/2026 — Fidelidad C07
+
+- C06: commit f94088e, Backend CI y Frontend CI exitosos.
+- Oferta general o beneficio de fidelidad según número de pedidos online entregados
+  del cliente; progreso privado y código de un solo uso por versión de publicación.
+- Validación y confirmación solo del dueño; bloqueo del comercio y rechazo de
+  canje duplicado. No se registran pagos ni descuentos automáticos.
+- Validación local: 436 pruebas aprobadas, 15 omitidas por falta de PostgreSQL
+  de integración. Frontend compilado; SQL PostgreSQL de migración c06a48d35b79
+  generado. Pruebas de migración y carrera de canje incluidas para CI.
+- Pendiente CI del hito y prueba integral con navegador, móvil y datos ficticios.
+  No constituye autorización de puesta en producción.
