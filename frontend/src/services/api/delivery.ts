@@ -126,6 +126,8 @@ export interface Zona {
 export interface EntregaDisponible {
   id: number;
   pedido_id: number;
+  comercio_nombre: string;
+  comercio_direccion: string;
   zona_id: number;
   estado: string;
   costo_delivery: number;
@@ -137,6 +139,8 @@ export interface EntregaDisponible {
 export interface EntregaActiva {
   id: number;
   pedido_id: number;
+  comercio_nombre: string;
+  comercio_direccion: string;
   repartidor_id: number | null;
   zona_id: number;
   estado: string;
@@ -276,7 +280,7 @@ export async function terminarJornadaDelivery(): Promise<Repartidor> {
   return response.json();
 }
 
-export async function listarEntregasDisponibles():
+export async function listarEntregasDisponibles(signal?: AbortSignal):
   Promise<EntregaDisponible[]> {
 
   const token = localStorage.getItem("access_token");
@@ -284,6 +288,7 @@ export async function listarEntregasDisponibles():
   const response = await fetch(
     `${API_URL}/entregas/disponibles`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

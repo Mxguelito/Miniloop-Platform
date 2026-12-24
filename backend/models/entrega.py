@@ -9,7 +9,7 @@ from sqlalchemy import (
     String,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -251,3 +251,13 @@ class Entrega(Base):
         DateTime(timezone=True),
         nullable=True
     )
+
+    pedido = relationship("Pedido")
+
+    @property
+    def comercio_nombre(self):
+        return self.pedido.comercio.nombre
+
+    @property
+    def comercio_direccion(self):
+        return self.pedido.comercio.direccion

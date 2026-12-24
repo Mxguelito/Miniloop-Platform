@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from models.pedido import Pedido
 from models.entrega import Entrega
 from models.producto import Producto
+from models.zona import Zona
 from strategies.delivery_strategy import COSTO_DELIVERY
 
 from repositories.entrega_repository import EntregaRepository
@@ -38,6 +39,21 @@ class EntregaService:
     # =========================
     # GENERAR CÓDIGO
     # =========================
+
+    @staticmethod
+    def _utc(fecha):
+        return fecha if fecha.tzinfo is not None else fecha.replace(tzinfo=timezone.utc)
+
+    def _restaurar_stock(self, pedido):
+        ids = {item.producto_id for item in pedido.items}
+        productos = {p.id: p for p in self.db.query(Producto).filter(
+            Producto.id.in_(ids), Producto.comercio_id == pedido.comercio_id
+        ).order_by(Producto.id).with_for_update().populate_existing().all()}
+        for item in pedido.items:
+            producto = productos.get(item.producto_id)
+            if producto is None or producto.stock + item.cantidad > 2147483647:
+                raise HTTPException(409, "No se pudo restaurar stock de forma segura")
+            producto.stock += item.cantidad
 
     def _generar_codigo(self) -> str:
         caracteres = string.ascii_uppercase + string.digits
@@ -82,7 +98,7 @@ class EntregaService:
 
         hay_repartidor = (
             self.repartidor_repository.existe_disponible_en_zona(
-                pedido.comercio.zona_id
+                pedido.comercio.zona_id, pedido.usuario_id, pedido.comercio_id
             )
         )
 
@@ -147,9 +163,11 @@ class EntregaService:
                 detail="Tenés que iniciar tu jornada para ver entregas"
             )
 
-        entregas = self.repository.listar_pendientes_por_zona(
-            repartidor.zona_id
-        )
+        zona = self.db.get(Zona, repartidor.zona_id)
+        if (zona is None or zona.estado != "ACTIVA" or repartidor.disponibilidad != "DISPONIBLE"
+                or self.repository.buscar_activa_por_repartidor(repartidor.id) is not None):
+            return []
+        entregas = self.repository.listar_pendientes_por_zona(repartidor.zona_id, usuario_id)
 
         entregas_disponibles = []
         hubo_cambios = False
@@ -258,6 +276,13 @@ class EntregaService:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Tu perfil de repartidor no está activo"
                 )
+
+            zona = self.db.get(Zona, repartidor.zona_id)
+            if zona is None or zona.estado != "ACTIVA":
+                raise HTTPException(409, "Tu zona Delivery no está activa")
+            if (repartidor.disponibilidad != "DISPONIBLE"
+                    or self.repository.buscar_activa_por_repartidor(repartidor.id) is not None):
+                raise HTTPException(409, "No estás disponible para aceptar entregas")
 
             # Bloqueamos también la entrega.
             # Evita que dos repartidores acepten la misma.
@@ -383,6 +408,18 @@ class EntregaService:
             # ASIGNAR ENTREGA
             # =========================
 
+            if entrega.cantidad_liberaciones > 0:
+                # Una nueva asignación no debe heredar códigos ni plazos del repartidor anterior.
+                for etapa in ("llegada", "retiro", "final", "devolucion"):
+                    anterior = getattr(entrega, f"codigo_{etapa}")
+                    nuevo = self._generar_codigo()
+                    while nuevo == anterior:
+                        nuevo = self._generar_codigo()
+                    setattr(entrega, f"codigo_{etapa}", nuevo)
+                    setattr(entrega, f"intentos_codigo_{etapa}", 0)
+                entrega.extension_llegada_usada = 0
+                entrega.fecha_llegada_comercio = None
+                entrega.fecha_llegada_confirmada = None
             entrega.repartidor_id = repartidor.id
             entrega.estado = "ASIGNADA"
 
@@ -489,7 +526,7 @@ class EntregaService:
             ahora = datetime.now(timezone.utc)
 
             limite_inicial = (
-                entrega.fecha_asignacion
+                self._utc(entrega.fecha_asignacion)
                 + timedelta(minutes=15)
             )
 
@@ -516,7 +553,7 @@ class EntregaService:
                 )
 
             limite_final = (
-                entrega.fecha_asignacion
+                self._utc(entrega.fecha_asignacion)
                 + timedelta(minutes=30)
             )
 
@@ -613,12 +650,12 @@ class EntregaService:
             ahora = datetime.now(timezone.utc)
 
             limite_inicial = (
-                entrega.fecha_asignacion
+                self._utc(entrega.fecha_asignacion)
                 + timedelta(minutes=15)
             )
 
             limite_final = (
-                entrega.fecha_asignacion
+                self._utc(entrega.fecha_asignacion)
                 + timedelta(minutes=30)
             )
 
@@ -1119,7 +1156,7 @@ class EntregaService:
                 detail="Tu perfil de repartidor no está activo"
             )
 
-        entrega = self.repository.buscar_por_id(
+        entrega = self.repository.buscar_para_liberar(
             entrega_id
         )
 
@@ -1179,7 +1216,7 @@ class EntregaService:
                 detail="Tu perfil de repartidor no está activo"
             )
 
-        entrega = self.repository.buscar_por_id(
+        entrega = self.repository.buscar_para_liberar(
             entrega_id
         )
 
@@ -1233,7 +1270,7 @@ class EntregaService:
             detail="Tu perfil de repartidor no está activo"
         )
  
-         entrega = self.repository.buscar_por_id(
+         entrega = self.repository.buscar_para_liberar(
           entrega_id
     )
 
@@ -1262,7 +1299,7 @@ class EntregaService:
             )
 
          ahora = datetime.now(timezone.utc)
-         limite_espera = entrega.fecha_llegada_cliente + timedelta(minutes=10)
+         limite_espera = self._utc(entrega.fecha_llegada_cliente) + timedelta(minutes=10)
 
          if ahora < limite_espera:
           minutos_restantes = max(
@@ -1312,7 +1349,7 @@ class EntregaService:
             detail="Tu perfil de repartidor no está activo"
         )
 
-     entrega = self.repository.buscar_por_id(
+     entrega = self.repository.buscar_para_liberar(
      entrega_id
     )
 
@@ -1756,7 +1793,7 @@ class EntregaService:
                 ahora = datetime.now(timezone.utc)
 
                 limite_demora = (
-                    entrega.fecha_llegada_confirmada
+                    self._utc(entrega.fecha_llegada_confirmada)
                     + timedelta(minutes=20)
                 )
 
@@ -2241,8 +2278,7 @@ class EntregaService:
 
             # El pedido volvió correctamente al comercio,
             # por lo tanto restauramos el stock reservado.
-            for item in pedido.items:
-                item.producto.stock += item.cantidad
+            self._restaurar_stock(pedido)
 
             entrega.estado = "DEVUELTO"
             pedido.estado = "CANCELADO"
@@ -2550,8 +2586,7 @@ class EntregaService:
 
             if resolucion_limpia == "DEVOLUCION_OK":
 
-                for item in pedido.items:
-                    item.producto.stock += item.cantidad
+                self._restaurar_stock(pedido)
 
                 entrega.estado = "DEVUELTO"
                 pedido.estado = "CANCELADO"
@@ -2621,7 +2656,7 @@ class EntregaService:
         tipo: str,
         descripcion: str | None = None
     ):
-        entrega = self.repository.buscar_por_id(entrega_id)
+        entrega = self.repository.buscar_para_liberar(entrega_id)
 
         if not entrega:
             raise HTTPException(

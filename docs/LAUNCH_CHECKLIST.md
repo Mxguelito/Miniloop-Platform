@@ -280,3 +280,20 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   (entorno sin Chromium), aceptación integrada con PostgreSQL y datos ficticios,
   cobertura de destino y recorrido completo de Delivery, soporte y pagos, y
   requisitos de lanzamiento. No se ha desplegado en producción.
+
+### 24/12/2026 — Operación Delivery C09A
+
+- C08C (`db40018`) publicado en main; Backend CI (51573470832) y Frontend CI
+  (51573470736) exitosos.
+- Cotización con elegibilidad por comprador, comercio, zona y repartidor;
+  protección de jornada/asignación concurrente, códigos renovados en reasignación,
+  transiciones bloqueadas y restauración de stock con bloqueos.
+- Confirmación de zona declarada en checkout (compatible con API anterior);
+  datos de retiro comercial para repartidores, sin domicilio en ofertas;
+  actualización de oportunidades y no almacenamiento en caché de códigos.
+- Validación local: 447 pruebas aprobadas, 19 omitidas por falta de PostgreSQL de
+  integración. Cinco pruebas frontend y compilación exitosas. Sin migración nueva.
+  Prueba completa de API y devolución local exitosa; carrera PostgreSQL incluida.
+- Pendiente aprobación de commit, CI de C09A, revisión visual en navegador real,
+  prueba integral en tres dispositivos/sesiones, cobertura efectiva, sostenibilidad
+  de tarifas, incidencias adicionales, soporte, pagos y requisitos de producción.

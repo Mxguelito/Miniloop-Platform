@@ -7,6 +7,8 @@ from pydantic import BaseModel
 class EntregaResponse(BaseModel):
     id: int
     pedido_id: int
+    comercio_nombre: str
+    comercio_direccion: str
     repartidor_id: int | None
     zona_id: int
     estado: str
@@ -25,6 +27,8 @@ class EntregaResponse(BaseModel):
 class EntregaDisponibleResponse(BaseModel):
     id: int
     pedido_id: int
+    comercio_nombre: str
+    comercio_direccion: str
     zona_id: int
     estado: str
     costo_delivery: Decimal

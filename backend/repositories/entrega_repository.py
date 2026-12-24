@@ -1,4 +1,6 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import select
+from models.usuario_comercio import UsuarioComercio
 
 from models.entrega import Entrega
 from models.pedido import Pedido
@@ -84,9 +86,12 @@ class EntregaRepository:
 
     def listar_pendientes_por_zona(
         self,
-        zona_id: int
+        zona_id: int, usuario_id: int
     ):
 
+        propietario = select(UsuarioComercio.usuario_id).where(
+            UsuarioComercio.usuario_id == usuario_id, UsuarioComercio.comercio_id == Pedido.comercio_id,
+            UsuarioComercio.rol == "PROPIETARIO").exists()
         return (
             self.db.query(Entrega)
             .join(
@@ -95,6 +100,7 @@ class EntregaRepository:
             )
             .filter(
                 Entrega.zona_id == zona_id,
+                Pedido.usuario_id != usuario_id, ~propietario,
                 Entrega.estado == "PENDIENTE",
                 Entrega.repartidor_id.is_(None),
                 Pedido.estado.in_({
@@ -102,6 +108,7 @@ class EntregaRepository:
                     "LISTO"
                 })
             )
+            .options(joinedload(Entrega.pedido).joinedload(Pedido.comercio))
             .order_by(Entrega.id.asc())
             .all()
         )

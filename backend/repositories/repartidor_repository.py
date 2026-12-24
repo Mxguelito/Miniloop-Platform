@@ -1,6 +1,12 @@
 from sqlalchemy.orm import Session
 
 from models.repartidor import Repartidor
+from models.entrega import Entrega
+from models.usuario import Usuario
+from models.usuario_comercio import UsuarioComercio
+from sqlalchemy import select
+
+ESTADOS_FINALES_ENTREGA = {"ENTREGADO", "CANCELADA", "CANCELADO", "DEVUELTO", "CONVERTIDA_A_RETIRO"}
 
 
 class RepartidorRepository:
@@ -84,21 +90,18 @@ class RepartidorRepository:
 
         return repartidor
 
-    def existe_disponible_en_zona(
-        self,
-        zona_id: int
-        ) -> bool:
-
-        return (
-        self.db.query(Repartidor)
-        .filter(
-            Repartidor.zona_id == zona_id,
-            Repartidor.estado == "ACTIVO",
-            Repartidor.disponibilidad == "DISPONIBLE"
-        )
-        .first()
-        is not None
-    )
+    def existe_disponible_en_zona(self, zona_id: int, cliente_id: int, comercio_id: int) -> bool:
+        # Disponibilidad real de negocio: excluye comprador, propietario y usuarios inactivos.
+        propietario = select(UsuarioComercio.usuario_id).where(
+            UsuarioComercio.usuario_id == Repartidor.usuario_id,
+            UsuarioComercio.comercio_id == comercio_id, UsuarioComercio.rol == "PROPIETARIO"
+        ).exists()
+        activa = select(Entrega.id).where(Entrega.repartidor_id == Repartidor.id,
+            Entrega.estado.notin_(ESTADOS_FINALES_ENTREGA)).exists()
+        return self.db.scalar(select(Repartidor.id).join(Usuario, Usuario.id == Repartidor.usuario_id).where(
+            Repartidor.zona_id == zona_id, Repartidor.estado == "ACTIVO", Usuario.estado == "ACTIVO",
+            Repartidor.disponibilidad == "DISPONIBLE", Repartidor.usuario_id != cliente_id,
+            ~propietario, ~activa).limit(1)) is not None
 
     def buscar_por_usuario_para_aceptar(
     self,
@@ -109,6 +112,6 @@ class RepartidorRepository:
         .filter(
             Repartidor.usuario_id == usuario_id
         )
-        .with_for_update()
+        .with_for_update().populate_existing()
         .first()
     )

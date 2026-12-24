@@ -3,7 +3,7 @@ import { API_URL, obtenerMensajeError } from "./client";
 export type OrdenCatalogo = "nombre" | "precio_asc" | "precio_desc";
 export interface ProductoCatalogo { producto_id:number; nombre:string; precio:string; comercio_id:number; comercio:string; categoria:string; zona:string; categoria_producto?:string|null; presentacion?:string|null; descripcion?:string|null; foto_version?:string|null; favorito:boolean; disponible:boolean }
 export interface CatalogoCliente { productos:ProductoCatalogo[]; pagina:number; hay_mas:boolean; categorias:string[] }
-export interface CotizacionDelivery { disponible:boolean; costo:string; zona:string|null; motivo:string|null }
+export interface CotizacionDelivery { disponible:boolean; costo:string; zona:string|null; zona_id:number|null; motivo:string|null }
 async function get<T>(path:string, signal?:AbortSignal):Promise<T> {
   const token=localStorage.getItem("access_token");
   if(!token)throw new Error("Iniciá sesión nuevamente.");

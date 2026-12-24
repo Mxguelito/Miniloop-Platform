@@ -46,9 +46,11 @@ router = APIRouter(
     response_model=list[EntregaDisponibleResponse]
 )
 def listar_entregas_disponibles(
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.listar_disponibles_para_repartidor(
@@ -65,9 +67,11 @@ def listar_entregas_disponibles(
     response_model=EntregaResponse | None
 )
 def obtener_entrega_activa(
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.obtener_activa_del_repartidor(
@@ -83,9 +87,11 @@ def obtener_entrega_activa(
     response_model=MisGananciasResponse
 )
 def listar_mis_ganancias(
+    response: Response,
     db: Session = Depends(get_db),
     usuario=Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.listar_mis_ganancias(
@@ -174,9 +180,11 @@ def regenerar_codigo_admin(
 )
 def obtener_codigo_llegada(
     entrega_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.obtener_codigo_llegada(
@@ -193,9 +201,11 @@ def obtener_codigo_llegada(
 )
 def obtener_codigo_retiro(
     entrega_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.obtener_codigo_retiro(
@@ -212,9 +222,11 @@ def obtener_codigo_retiro(
 )
 def obtener_codigo_final(
     entrega_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.obtener_codigo_final(
@@ -231,9 +243,11 @@ def obtener_codigo_final(
 )
 def obtener_codigo_devolucion(
     entrega_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     service = EntregaService(db)
 
     return service.obtener_codigo_devolucion(

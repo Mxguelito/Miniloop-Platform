@@ -21,6 +21,8 @@ from models.venta_presencial import VentaPresencial, VentaPresencialItem
 from models.pedido import Pedido
 from models.pedido_item import PedidoItem
 from models.entrega import Entrega
+from models.incidencia_entrega import IncidenciaEntrega
+from models.ganancia_repartidor import GananciaRepartidor
 from models.repartidor import Repartidor
 from schemas.venta_presencial import VentaCreate
 from schemas.pedido import PedidoCreate
@@ -36,7 +38,7 @@ def db():
         connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Zona, Comercio, Producto, UsuarioComercio, VentaPresencial, VentaPresencialItem,
-        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto)])
+        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto, IncidenciaEntrega, GananciaRepartidor)])
     try:
         with Session(engine) as session:
             session.add_all([Usuario(id=i, nombre=f"Usuario {i}", email=f"v{i}@example.test", password_hash="ficticio") for i in (1,2,3)])
@@ -509,3 +511,158 @@ def test_ficha_y_foto_de_producto_publica_sin_stock_ni_metadatos(db):
         assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==409
         assert client.delete(url+"/foto").status_code==200
     assert db.get(FotoProducto,1) is None
+
+
+def test_delivery_flujo_integral_api_y_codigos_privados(db):
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    from controllers.entrega_controller import router as entregas_router
+    from controllers.pedido_controller import router as pedido_router
+    from services.repartidor_service import RepartidorService
+    from strategies.delivery_strategy import COSTO_DELIVERY
+    db.add_all([Repartidor(usuario_id=i,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE") for i in (1,3)])
+    db.commit()
+    usuario=db.get(Usuario,3)
+    app=FastAPI();app.include_router(catalogo_router);app.include_router(entregas_router);app.include_router(pedido_router)
+    app.dependency_overrides[get_db]=lambda:db
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    payload={"operacion_id":str(uuid4()),"items":[{"producto_id":1,"cantidad":2,"precio_unitario":"25.50"}],
+             "tipo_entrega":"DELIVERY","destino":"Destino privado ficticio","costo_delivery_esperado":str(COSTO_DELIVERY),"zona_destino_id":1}
+    with TestClient(app) as client:
+        assert not client.get("/comercios/1/cotizacion-delivery").json()["disponible"]
+        assert client.post("/comercios/1/pedidos",json=payload).status_code==400
+        assert db.get(Producto,1).stock==5
+        db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE"));db.commit()
+        cot=client.get("/comercios/1/cotizacion-delivery").json();assert cot["disponible"] and cot["zona_id"]==1
+        assert client.post("/comercios/1/pedidos",json={**payload,"zona_destino_id":2}).status_code==409
+        respuesta=client.post("/comercios/1/pedidos",json=payload);assert respuesta.status_code==201,respuesta.text
+        pid=respuesta.json()["id"];ent=db.scalar(select(Entrega).where(Entrega.pedido_id==pid));eid=ent.id
+        assert client.post("/comercios/1/pedidos",json={**payload,"zona_destino_id":2}).status_code==409
+        base=f"/entregas/{eid}"
+        assert client.get(base+"/codigo-final").status_code==409
+        usuario=db.get(Usuario,2)
+        assert client.get("/entregas/disponibles").json()==[]
+        usuario=db.get(Usuario,1)
+        assert client.patch(f"/pedidos/{pid}/estado",json={"estado":"PREPARANDO"}).status_code==200
+        assert client.get("/entregas/disponibles").json()==[] # dueño no puede repartir
+        usuario=db.get(Usuario,3)
+        assert client.get("/entregas/disponibles").json()==[] # comprador no puede repartir
+        usuario=db.get(Usuario,2)
+        r=client.get("/entregas/disponibles");assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        oferta=r.json()[0];assert oferta["comercio_nombre"]=="Local 1" and oferta["comercio_direccion"]=="Ficticia" and "destino" not in oferta
+        r=client.patch(base+"/aceptar");assert r.status_code==200,r.text
+        assert r.json()["destino"]=="Destino privado ficticio" and r.json()["comercio_nombre"]=="Local 1"
+        assert client.patch(base+"/aceptar").status_code==409
+        with pytest.raises(HTTPException):RepartidorService(db).terminar_jornada(usuario)
+        assert client.patch(base+"/llegar-comercio").status_code==200
+        r=client.get(base+"/codigo-llegada");assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        codigo=r.json()["codigo_llegada"]
+        assert client.patch(base+"/confirmar-llegada",json={"codigo":codigo}).status_code==403
+        usuario=db.get(Usuario,1)
+        assert client.patch(base+"/confirmar-llegada",json={"codigo":codigo}).status_code==200
+        usuario=db.get(Usuario,2)
+        assert client.get(base+"/codigo-retiro").status_code==409
+        usuario=db.get(Usuario,1)
+        assert client.patch(f"/pedidos/{pid}/estado",json={"estado":"LISTO"}).status_code==200
+        usuario=db.get(Usuario,2)
+        r=client.get(base+"/codigo-retiro");assert r.status_code==200,r.text
+        codigo=r.json()["codigo_retiro"]
+        usuario=db.get(Usuario,1)
+        assert client.patch(base+"/confirmar-retiro",json={"codigo":codigo}).status_code==200
+        usuario=db.get(Usuario,2)
+        assert client.patch(base+"/iniciar-camino").status_code==200
+        assert client.get(base+"/codigo-final").status_code==403
+        assert client.patch(base+"/llegar-cliente").status_code==200
+        usuario=db.get(Usuario,3)
+        r=client.get(base+"/codigo-final");assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        codigo=r.json()["codigo_final"]
+        usuario=db.get(Usuario,2)
+        r=client.patch(base+"/confirmar-final",json={"codigo":codigo});assert r.status_code==200,r.text
+        assert client.patch(base+"/confirmar-final",json={"codigo":codigo}).status_code==409
+        assert client.get("/entregas/activa").json() is None
+        assert db.get(Pedido,pid).estado=="ENTREGADO" and db.get(Producto,1).stock==3
+        ganancias=db.scalars(select(GananciaRepartidor)).all();assert len(ganancias)==1 and ganancias[0].monto==COSTO_DELIVERY*Decimal("0.50")
+        assert db.scalar(select(Repartidor).where(Repartidor.usuario_id==2)).disponibilidad=="DISPONIBLE"
+
+
+def test_delivery_reasignacion_reinicia_codigo_y_plazos(db):
+    from services.entrega_service import EntregaService
+    db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE"));db.commit()
+    pedidos=PedidoService(db);entregas=EntregaService(db)
+    p=pedidos.crear(3,1,PedidoCreate(items=[{"producto_id":1,"cantidad":1}],tipo_entrega="DELIVERY",destino="Ficticio"))
+    pedidos.cambiar_estado(p.id,"PREPARANDO",1)
+    e=db.scalar(select(Entrega).where(Entrega.pedido_id==p.id));eid=e.id
+    entregas.aceptar(eid,2);entregas.llegar_al_comercio(eid,2)
+    e=db.get(Entrega,eid);codigo=e.codigo_llegada;e.extension_llegada_usada=1;db.commit()
+    entregas.liberar(eid,2,"OTRO")
+    e=entregas.aceptar(eid,2)
+    assert e.codigo_llegada!=codigo and e.extension_llegada_usada==0 and e.fecha_llegada_comercio is None
+    assert e.cantidad_liberaciones==1
+    assert db.get(Producto,1).stock==4
+
+
+def test_delivery_devolucion_inspeccion_y_stock_una_vez(db):
+    from datetime import UTC, datetime
+    from services.entrega_service import EntregaService
+    db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE"));db.commit()
+    ps=PedidoService(db);es=EntregaService(db)
+    p=ps.crear(3,1,PedidoCreate(items=[{"producto_id":1,"cantidad":2}],tipo_entrega="DELIVERY",destino="Ficticio"))
+    ps.cambiar_estado(p.id,"PREPARANDO",1);eid=db.scalar(select(Entrega.id).where(Entrega.pedido_id==p.id))
+    es.aceptar(eid,2);es.llegar_al_comercio(eid,2);es.confirmar_llegada(eid,1,es.obtener_codigo_llegada(eid,2)["codigo_llegada"])
+    ps.cambiar_estado(p.id,"LISTO",1);es.confirmar_retiro(eid,1,es.obtener_codigo_retiro(eid,2)["codigo_retiro"])
+    es.iniciar_camino(eid,2);es.llegar_al_cliente(eid,2)
+    with pytest.raises(HTTPException) as exc:es.iniciar_devolucion(eid,2)
+    assert exc.value.status_code==409
+    db.rollback();e=db.get(Entrega,eid);e.fecha_llegada_cliente=datetime.now(UTC)-timedelta(minutes=11);db.commit()
+    es.iniciar_devolucion(eid,2);es.llegar_devolucion_al_comercio(eid,2)
+    es.confirmar_devolucion(eid,1,es.obtener_codigo_devolucion(eid,2)["codigo_devolucion"])
+    assert db.get(Producto,1).stock==3
+    es.inspeccionar_devolucion(eid,1,"OK")
+    assert db.get(Producto,1).stock==5 and db.get(Pedido,p.id).estado=="CANCELADO"
+    with pytest.raises(HTTPException):es.inspeccionar_devolucion(eid,1,"OK")
+    assert db.get(Producto,1).stock==5 and db.scalars(select(GananciaRepartidor)).all()==[]
+
+
+def test_delivery_aceptacion_y_jornada_concurrentes_postgresql():
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+    from threading import Barrier
+    from sqlalchemy import text
+    from services.entrega_service import EntregaService
+    from services.repartidor_service import RepartidorService
+    url=os.getenv("TEST_DATABASE_URL")
+    if not url:pytest.skip("PostgreSQL de integración no configurado")
+    engine=create_engine(url)
+    if engine.dialect.name!="postgresql" or engine.url.database!="miniloop_test":
+        engine.dispose();pytest.fail("Se requiere PostgreSQL miniloop_test")
+    schema="jornada_"+uuid4().hex;scoped=engine.execution_options(schema_translate_map={None:schema})
+    try:
+        with engine.begin() as conn:conn.execute(text(f"CREATE SCHEMA {schema}"))
+        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+        with Session(scoped) as session:
+            session.add_all([Usuario(id=i,nombre=f"Usuario {i}",email=f"v{i}@example.test",password_hash="ficticio") for i in (1,2)])
+            session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
+            session.add(Comercio(id=1,nombre="Local",categoria="Almacén",direccion="Ficticia",zona_id=1));session.flush()
+            session.add(Repartidor(id=1,usuario_id=2,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE"))
+            for i in (1,2):
+                session.add(Pedido(id=i,usuario_id=1,comercio_id=1,estado="PREPARANDO",tipo_entrega="DELIVERY",total=Decimal("2025.50")))
+                session.flush();session.add(Entrega(id=i,pedido_id=i,zona_id=1,destino="Ficticio",estado="PENDIENTE",costo_delivery=2000,ganancia_repartidor=1000,fecha_publicacion=datetime.now(UTC)))
+            session.commit()
+        barrera=Barrier(3,timeout=10)
+        def operar(operacion):
+            with Session(scoped) as session:
+                barrera.wait()
+                try:
+                    if operacion==0:RepartidorService(session).terminar_jornada(session.get(Usuario,2))
+                    else:EntregaService(session).aceptar(operacion,2)
+                    return 200
+                except HTTPException as exc:return exc.status_code
+        with ThreadPoolExecutor(max_workers=3) as pool:resultados=list(pool.map(operar,(0,1,2)))
+        assert resultados.count(200)==1 and resultados.count(409)==2
+        with Session(scoped) as session:
+            asignadas=session.scalars(select(Entrega).where(Entrega.repartidor_id==1)).all()
+            assert len(asignadas)<=1
+            assert session.get(Repartidor,1).disponibilidad==("OCUPADO" if asignadas else "NO_DISPONIBLE")
+    finally:
+        with engine.begin() as conn:conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        engine.dispose()

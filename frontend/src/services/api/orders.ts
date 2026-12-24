@@ -16,6 +16,7 @@ export interface PedidoCreate {
   tipo_entrega: "RETIRO" | "DELIVERY";
 destino: string | null;
   costo_delivery_esperado?: string;
+  zona_destino_id?: number;
 }
 
 

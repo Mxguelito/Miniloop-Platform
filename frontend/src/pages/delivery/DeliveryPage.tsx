@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { MapPin, RefreshCw } from "lucide-react";
+import "../../styles/components/delivery-operacion.css";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -42,6 +44,9 @@ function DeliveryPage() {
 
   const [cargando, setCargando] = useState(true);
   const [procesando, setProcesando] = useState(false);
+  const [buscandoEntregas,setBuscandoEntregas]=useState(false);
+  const [errorDisponibles,setErrorDisponibles]=useState("");
+  const [consultaEntregas,setConsultaEntregas]=useState(0);
 
   const [repartidor, setRepartidor] =
     useState<Repartidor | null>(null);
@@ -206,6 +211,24 @@ const tiempoRestante = `${String(
 
     cargarPerfil();
   }, []);
+
+  const puedeConsultar=repartidor?.disponibilidad==="DISPONIBLE"&&!entregaActiva&&!cargando&&!procesando;
+  useEffect(()=>{
+    if(!puedeConsultar)return;
+    let ctrl:AbortController|null=null;
+    async function actualizarDisponibles(){
+      if(document.visibilityState!=="visible"||ctrl)return;
+      const nueva=new AbortController();ctrl=nueva;setBuscandoEntregas(true);
+      try{const disponibles=await listarEntregasDisponibles(nueva.signal);if(!nueva.signal.aborted){setEntregasDisponibles(disponibles);setErrorDisponibles("");}}
+      catch{if(!nueva.signal.aborted)setErrorDisponibles("No pudimos actualizar las oportunidades. Consultá nuevamente antes de aceptar.");}
+      finally{if(ctrl===nueva){ctrl=null;if(!nueva.signal.aborted)setBuscandoEntregas(false);}}
+    }
+    void actualizarDisponibles();
+    const intervalo=window.setInterval(()=>void actualizarDisponibles(),20000);
+    const visible=()=>{if(document.visibilityState==="visible")void actualizarDisponibles();else ctrl?.abort();};
+    document.addEventListener("visibilitychange",visible);
+    return()=>{window.clearInterval(intervalo);document.removeEventListener("visibilitychange",visible);ctrl?.abort();setBuscandoEntregas(false);};
+  },[puedeConsultar,consultaEntregas]);
 
   // =========================
   // INICIAR JORNADA
@@ -1022,9 +1045,8 @@ const handleActualizarEntrega = async () => {
       {repartidor.disponibilidad ===
         "DISPONIBLE" && (
         <section className="delivery-section">
-          <h2 className="delivery-section__title">
-            Entregas disponibles
-          </h2>
+          <div className="delivery-oportunidades-cabecera"><h2 className="delivery-section__title">Entregas disponibles</h2><Button variant="secondary" disabled={buscandoEntregas||procesando} onClick={()=>setConsultaEntregas(n=>n+1)}><RefreshCw size={16}/> {buscandoEntregas?"Consultando…":"Actualizar"}</Button></div>
+          {errorDisponibles&&<p role="status" className="delivery-oportunidades-error">{errorDisponibles}</p>}
 
           {entregasDisponibles.length === 0 ? (
             <EmptyState
@@ -1043,6 +1065,7 @@ const handleActualizarEntrega = async () => {
                       <span>
                         Pedido #{entrega.pedido_id}
                       </span>
+                      <div className="delivery-punto-retiro"><MapPin size={18}/><div><b>{entrega.comercio_nombre}</b><small>{entrega.comercio_direccion}</small></div></div>
 
                       <strong>
                         $
@@ -1060,7 +1083,7 @@ const handleActualizarEntrega = async () => {
 
                     <Button
                       fullWidth
-                      disabled={procesando}
+                      disabled={procesando||Boolean(errorDisponibles)}
                       onClick={() =>
                         handleAceptarEntrega(
                           entrega.id
@@ -1116,14 +1139,8 @@ const handleActualizarEntrega = async () => {
               />
             </div>
 
+            <div className="delivery-ruta"><div><MapPin size={20}/><span>Retiro en el comercio</span><strong>{entregaActiva.comercio_nombre}</strong><small>{entregaActiva.comercio_direccion}</small></div><div><MapPin size={20}/><span>Destino privado del pedido</span><strong>{entregaActiva.destino}</strong></div></div>
             <div className="delivery-profile-grid">
-              <div className="delivery-info-item">
-                <span>Destino</span>
-                <strong>
-                  {entregaActiva.destino}
-                </strong>
-              </div>
-
               <div className="delivery-info-item">
                 <span>Tu ganancia</span>
                 <strong>

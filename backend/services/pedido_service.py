@@ -206,6 +206,8 @@ class PedidoService:
                 }
                 if data.costo_delivery_esperado is not None:
                     huella_datos["costo_delivery"] = format(data.costo_delivery_esperado, ".2f")
+                if data.zona_destino_id is not None:
+                    huella_datos["zona_destino_id"] = data.zona_destino_id
                 huella_operacion = sha256(json.dumps(huella_datos, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
                 existente = self.db.query(Pedido).filter(
                     Pedido.usuario_id == usuario_id, Pedido.comercio_id == comercio_id,
@@ -263,12 +265,14 @@ class PedidoService:
 
 
             if tipo_entrega == "DELIVERY":
-                cotizacion = CotizacionDeliveryService(self.db).para_comercio(comercio)
+                cotizacion = CotizacionDeliveryService(self.db).para_comercio(comercio, usuario_id)
+                if data.zona_destino_id is not None and data.zona_destino_id != cotizacion.zona_id:
+                    raise HTTPException(409, "El destino declarado está fuera de la zona de entrega del comercio.")
                 if not cotizacion.disponible:
                     raise HTTPException(400, cotizacion.motivo)
                 if data.costo_delivery_esperado is not None and data.costo_delivery_esperado != COSTO_DELIVERY:
                     raise HTTPException(409, "Cambió el costo del envío. Revisá la cotización antes de confirmar.")
-            elif data.costo_delivery_esperado is not None:
+            elif data.costo_delivery_esperado is not None or data.zona_destino_id is not None:
                 raise HTTPException(422, "El retiro no tiene costo de envío")
 
 

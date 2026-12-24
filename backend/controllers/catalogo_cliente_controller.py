@@ -35,7 +35,7 @@ def catalogo_comunidad(consorcio_id: int, response: Response, texto: str = Query
 def cotizacion(comercio_id: int, response: Response, db: Session = Depends(get_db),
                usuario: Usuario = Depends(get_current_user)):
     response.headers["Cache-Control"] = "private, no-store"
-    return CotizacionDeliveryService(db).obtener(comercio_id)
+    return CotizacionDeliveryService(db).obtener(comercio_id, usuario.id)
 
 
 @router.delete("/catalogo/favoritos/inactivos")

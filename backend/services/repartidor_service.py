@@ -5,6 +5,7 @@ from models.repartidor import Repartidor
 from models.usuario import Usuario
 from models.zona import Zona
 from repositories.repartidor_repository import RepartidorRepository
+from repositories.entrega_repository import EntregaRepository
 from schemas.repartidor import RepartidorCreate
 from decimal import Decimal
 
@@ -107,58 +108,29 @@ class RepartidorService:
     # INICIAR JORNADA
     # =========================
 
-    def iniciar_jornada(
-        self,
-        usuario: Usuario
-    ) -> Repartidor:
+    def _cambiar_jornada(self, usuario: Usuario, anterior: str, nuevo: str) -> Repartidor:
+        try:
+            repartidor = self.repository.buscar_por_usuario_para_aceptar(usuario.id)
+            if repartidor is None:
+                raise HTTPException(404, "El usuario no tiene un perfil de repartidor")
+            if repartidor.estado != "ACTIVO" or repartidor.disponibilidad != anterior:
+                raise HTTPException(409, "No podés cambiar la jornada en el estado actual")
+            if EntregaRepository(self.db).buscar_activa_por_repartidor(repartidor.id) is not None:
+                raise HTTPException(409, "Tenés una entrega activa. Terminala antes de cambiar la jornada.")
+            if nuevo == "DISPONIBLE":
+                zona = self.db.get(Zona, repartidor.zona_id)
+                if zona is None or zona.estado != "ACTIVA":
+                    raise HTTPException(409, "Tu zona Delivery no está activa")
+            return self.repository.actualizar_disponibilidad(repartidor, nuevo)
+        except Exception:
+            self.db.rollback()
+            raise
 
-        repartidor = self.obtener_mi_perfil(usuario)
+    def iniciar_jornada(self, usuario: Usuario) -> Repartidor:
+        return self._cambiar_jornada(usuario, "NO_DISPONIBLE", "DISPONIBLE")
 
-        if repartidor.estado != "ACTIVO":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="El perfil de repartidor no está activo"
-            )
-
-        if repartidor.disponibilidad != "NO_DISPONIBLE":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No podés iniciar la jornada en el estado actual"
-            )
-
-        return self.repository.actualizar_disponibilidad(
-            repartidor,
-            "DISPONIBLE"
-        )
-
-
-    # =========================
-    # TERMINAR JORNADA
-    # =========================
-
-    def terminar_jornada(
-        self,
-        usuario: Usuario
-    ) -> Repartidor:
-
-        repartidor = self.obtener_mi_perfil(usuario)
-
-        if repartidor.estado != "ACTIVO":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="El perfil de repartidor no está activo"
-            )
-
-        if repartidor.disponibilidad != "DISPONIBLE":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No podés terminar la jornada en el estado actual"
-            )
-
-        return self.repository.actualizar_disponibilidad(
-            repartidor,
-            "NO_DISPONIBLE"
-        )
+    def terminar_jornada(self, usuario: Usuario) -> Repartidor:
+        return self._cambiar_jornada(usuario, "DISPONIBLE", "NO_DISPONIBLE")
 
     def obtener_estadisticas(
         self,

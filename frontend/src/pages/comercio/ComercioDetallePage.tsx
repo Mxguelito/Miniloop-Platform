@@ -27,6 +27,7 @@ import ProductCard from "../../components/products/ProductCard";
 import { prepararRecompra } from "../../utils/repetirCompra";
 import { RotateCcw } from "lucide-react";
 import "../../styles/components/recompra.css";
+import "../../styles/components/delivery-operacion.css";
 
 interface ItemCarrito {
   producto: Producto;
@@ -56,6 +57,7 @@ function Detalle({comercioId}:{comercioId:number}) {
       .finally(()=>{if(vigente)setCargandoRecompra(false);});
     return()=>{vigente=false;};
   },[pedidoOrigen,comercioId]);
+  const [zonaConfirmada,setZonaConfirmada]=useState<number|null>(null);
   const [cotizacion,setCotizacion] = useState<CotizacionDelivery|null>(null);
   const [cotizando,setCotizando] = useState(true);
   const [actualizarCotizacion,setActualizarCotizacion] = useState(0);
@@ -283,8 +285,8 @@ const [destino, setDestino] =
         if (comercio?.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS") {
           setError("El comercio no está recibiendo pedidos."); return;
         }
-        if (tipoEntrega === "DELIVERY" && !cotizacion?.disponible) {
-          setError("Consultá una cotización de envío disponible antes de confirmar."); return;
+        if (tipoEntrega === "DELIVERY" && (!cotizacion?.disponible || !cotizacion.zona_id || zonaConfirmada !== cotizacion.zona_id)) {
+          setError("Consultá el envío y confirmá que el destino pertenece a la zona indicada."); return;
         }
         intentoPedido.current = {
           operacion_id: crypto.randomUUID(),
@@ -294,7 +296,7 @@ const [destino, setDestino] =
           })),
           tipo_entrega: tipoEntrega,
           destino: tipoEntrega === "DELIVERY" ? destino.trim() : null,
-          ...(tipoEntrega === "DELIVERY" && cotizacion ? {costo_delivery_esperado: Number(cotizacion.costo).toFixed(2)} : {}),
+          ...(tipoEntrega === "DELIVERY" && cotizacion ? {costo_delivery_esperado: Number(cotizacion.costo).toFixed(2), zona_destino_id: zonaConfirmada ?? undefined} : {}),
         };
       }
       setEnviando(true); setReintento(true);
@@ -303,7 +305,7 @@ const [destino, setDestino] =
 
       setCarrito([]);
       setTipoEntrega("RETIRO");
-setDestino("");
+setDestino("");setZonaConfirmada(null);
 
       setMensaje(`Pedido #${pedido.id} creado correctamente`);
       setPedidoConfirmado(pedido.id);
@@ -374,7 +376,7 @@ setProductos(
     if(!puedeRepetir||intentoPedido.current)return;
     if(carrito.length&&!window.confirm("¿Reemplazar el carrito actual por los productos disponibles de la compra anterior?"))return;
     setCarrito(lineasRecompra.flatMap(l=>l.producto&&l.cantidad>0?[{producto:l.producto,cantidad:l.cantidad}]:[]));
-    setRecompra(null);setTipoEntrega("RETIRO");setDestino("");setMensaje("");setPedidoConfirmado(null);setError("");
+    setRecompra(null);setTipoEntrega("RETIRO");setDestino("");setZonaConfirmada(null);setMensaje("");setPedidoConfirmado(null);setError("");
     requestAnimationFrame(()=>document.getElementById("tu-pedido")?.scrollIntoView({block:"start"}));
   }
 
@@ -552,7 +554,7 @@ setProductos(
       disabled={reintento}
       onChange={() => {
         setTipoEntrega("RETIRO");
-        setDestino("");
+        setDestino("");setZonaConfirmada(null);
       }}
     />
 
@@ -592,13 +594,12 @@ setProductos(
       type="text"
       value={destino}
       disabled={reintento}
-      onChange={(e) =>
-        setDestino(e.target.value)
-      }
+      onChange={(e) => {setDestino(e.target.value);setZonaConfirmada(null);}}
       placeholder="Ej: Av. Rivadavia 1234"
       maxLength={255}
     />
-    {cotizacion?.zona&&<small>Zona de origen del comercio: {cotizacion.zona}. Confirmá que el destino esté dentro de la zona. No se verifica distancia automáticamente.</small>}
+    {cotizacion?.zona_id&&<label className="delivery-zona-confirmacion"><input type="checkbox" disabled={reintento} checked={zonaConfirmada===cotizacion.zona_id} onChange={e=>setZonaConfirmada(e.target.checked?cotizacion.zona_id:null)}/><span>Confirmo que la dirección de entrega está dentro de <strong>{cotizacion.zona}</strong>.</span></label>}
+    <small>La zona se comprueba contra la del comercio; la dirección no se verifica por GPS. Si está fuera de la zona, elegí retiro.</small>
     {(cotizacion || intentoPedido.current?.costo_delivery_esperado) && <div className="catalogo-cotizacion">
       <div><span>Productos</span><strong>{total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
       <div><span>Envío</span><strong>{Number(intentoPedido.current?.costo_delivery_esperado ?? cotizacion?.costo).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
@@ -611,7 +612,7 @@ setProductos(
               <Button
                 fullWidth
                 onClick={confirmarPedido}
-                disabled={enviando || (!reintento && (comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || (tipoEntrega==="DELIVERY"&&!cotizacion?.disponible)))}
+                disabled={enviando || (!reintento && (comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || (tipoEntrega==="DELIVERY"&&(!cotizacion?.disponible||!cotizacion.zona_id||zonaConfirmada!==cotizacion.zona_id))))}
               >
                 {enviando ? "Enviando..." : reintento ? "Reintentar mismo pedido" : "Confirmar pedido"}
               </Button>

@@ -381,3 +381,45 @@ El alcance completo de C09 sigue pendiente.
 5. Validar el recorrido completo cliente/comercio/repartidor en C09, incluyendo
    destino dentro/fuera de cobertura, pagos y cancelaciones, asignación,
    códigos, incidencias, devoluciones y ganancias. No habilitar producción real.
+
+## Hito C09A — Operación Delivery confiable
+
+La cotización y la creación de pedidos buscan repartidores activos y disponibles
+que pertenezcan a la zona, que tengan cuenta activa y que no sean el comprador,
+propietario del comercio ni tengan una entrega activa. La oferta del repartidor
+excluye pedidos propios y de negocios propios. Se bloquea el perfil del repartidor
+al aceptar y al cambiar su jornada; no puede aceptar una segunda entrega ni apagar
+la jornada durante una entrega. Se incluyen pruebas concurrentes para PostgreSQL.
+
+El checkout muestra la zona del comercio y exige confirmación de destino al usuario
+web. El backend rechaza una zona declarada distinta de la cotizada y la incluye
+en la huella de reintento. Los clientes API antiguos que omitan `zona_destino_id`
+mantienen compatibilidad. Esto no verifica la dirección física, calles, distancias
+ni GPS; la cobertura real necesita validación operativa antes de un piloto real.
+
+Las ofertas incluyen nombre y dirección comercial de retiro, sin revelar el
+domicilio del cliente. La entrega asignada muestra origen y destino necesarios
+para el repartidor; el listado se consulta cada 20 s con la pantalla visible,
+con indicación de error y actualización manual. Los endpoints de códigos,
+trabajos y ganancias requieren sesión y envían `Cache-Control: private, no-store`.
+La tarifa y las ganancias previstas son las reglas comerciales existentes;
+no hay una liquidación de dinero real en este hito.
+
+Se bloquean las transiciones de viaje, llegada y devolución para no sobrescribir
+estados concurrentes. Una reasignación invalida los códigos de la anterior y
+reinicia sus plazos/contador de extensión. La recuperación de stock tras devolución
+normal o resuelta administrativamente bloquea los productos en orden estable,
+verifica límites y no duplica stock al repetir una operación.
+
+### Validación y aceptación
+
+- Prueba del ciclo API con tres roles: cotización, rechazo de zona distinta,
+  preparación, oferta privada, asignación, códigos, retiro, viaje, entrega final,
+  una sola ganancia registrada y stock consistente.
+- Prueba de reasignación y renovación de códigos/plazos; devolución por ausencia
+  del cliente, inspección y recuperación de stock exactamente una vez.
+- Carrera entre aceptación de dos trabajos y cierre de jornada incluida para
+  PostgreSQL; requiere CI o base de integración para ejecutarla.
+- Pendiente prueba en dispositivos reales de tres sesiones y verificación física
+  de cobertura, horarios, capacidad, tarifas, costos, soporte e incidentes. El
+  despliegue online de demostración y el lanzamiento siguen sujetos a revisión.

@@ -30,4 +30,5 @@ class CotizacionDelivery(BaseModel):
     disponible: bool
     costo: Decimal
     zona: str | None = None
+    zona_id: int | None = None
     motivo: str | None = None
