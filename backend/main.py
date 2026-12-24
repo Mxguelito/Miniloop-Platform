@@ -4,7 +4,10 @@ from controllers.solicitud_consorcio_controller import router as solicitud_conso
 from controllers.comprobante_expensa_controller import router as comprobante_expensa_router
 import models.comprobante_expensa
 from time import perf_counter
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
+from sqlalchemy.orm import Session
+from database import get_db
+from services.readiness_service import base_lista
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from controllers.usuario_controller import router as usuario_router
@@ -103,6 +106,15 @@ def root():
         "message": "MiniLoop API",
         "status": "online"
     }
+
+
+@app.get("/ready")
+def ready(response: Response, db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "no-store"
+    lista = base_lista(db)
+    if not lista:
+        response.status_code = 503
+    return {"status": "ready" if lista else "not_ready"}
 
 
 @app.get("/health")

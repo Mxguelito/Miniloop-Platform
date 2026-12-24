@@ -552,3 +552,32 @@ def test_favoritos_limite_por_cuenta_y_repeticion_idempotente(db):
     assert service.cambiar_favorito(3,201,True)=={"favorito":True}
     service.cambiar_favorito(2,1,False)
     assert service.cambiar_favorito(2,201,True)=={"favorito":True}
+
+
+def test_directorio_general_solo_publica_comercios_activos_en_zonas_activas(db):
+    from services.comercio_service import ComercioService
+    servicio = ComercioService(db)
+    assert [c.id for c in servicio.listar()] == [1, 2, 4]
+    assert servicio.listar()[1].disponibilidad_pedidos == "PAUSADO"
+    # Una tienda histórica sin zona conserva su acceso de gestión.
+    db.add(UsuarioComercio(usuario_id=4, comercio_id=6, rol="PROPIETARIO"))
+    db.add(UsuarioComercio(usuario_id=4, comercio_id=4, rol="COLABORADOR"))
+    db.commit()
+    assert {c.id for c in servicio.listar_del_usuario(db.get(Usuario,4))} == {1, 6}
+    with pytest.raises(HTTPException) as error:
+        servicio.actualizar_disponibilidad_pedidos(4, 4, "PAUSADO")
+    assert error.value.status_code == 403
+    assert servicio.actualizar_disponibilidad_pedidos(1, 4, "PAUSADO").disponibilidad_pedidos == "PAUSADO"
+
+
+@pytest.mark.parametrize("campo,valor", [
+    ("nombre", "   "), ("categoria", "x"*81), ("direccion", "x"*201), ("zona_id", 0),
+])
+def test_crear_comercio_valida_datos(campo, valor):
+    from pydantic import ValidationError
+    from schemas.comercio import ComercioCreate
+    datos = dict(nombre="  Almacén  ", categoria="Alimentos", direccion="Ficticia", zona_id=1)
+    assert ComercioCreate(**datos).nombre == "Almacén"
+    datos[campo] = valor
+    with pytest.raises(ValidationError):
+        ComercioCreate(**datos)

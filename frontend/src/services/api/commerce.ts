@@ -22,7 +22,7 @@ export interface ComercioCreate {
 }
 
 export async function listarComercios(): Promise<Comercio[]> {
-  const response = await fetch(`${API_URL}/comercios`);
+  const response = await fetch(`${API_URL}/comercios`, { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error("Error al obtener los comercios");
@@ -39,17 +39,15 @@ export async function listarMisComercios(): Promise<Comercio[]> {
   }
 
   const response = await fetch(`${API_URL}/comercios/mios`, {
+    cache: "no-store",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 
   if (!response.ok) {
-    const error = await response.json();
-
-    throw new Error(
-      error.detail || "Error al obtener tus comercios"
-    );
+    const error = await response.json().catch(() => null);
+    throw new Error(obtenerMensajeError(error, "Error al obtener tus comercios"));
   }
 
   return response.json();
@@ -90,11 +88,8 @@ export async function crearComercio(
   });
 
   if (!response.ok) {
-    const error = await response.json();
-
-    throw new Error(
-      error.detail || "Error al crear el comercio"
-    );
+    const error = await response.json().catch(() => null);
+    throw new Error(obtenerMensajeError(error, "Error al crear el comercio"));
   }
 
   return response.json();

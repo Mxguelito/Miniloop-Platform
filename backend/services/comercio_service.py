@@ -105,15 +105,8 @@ class ComercioService:
             # VALIDAR PROPIEDAD
             # =========================
 
-            comercios_usuario = (
-                self.repository.listar_por_usuario(
-                    usuario_id
-                )
-            )
-
-            es_propietario = any(
-                comercio_usuario.id == comercio.id
-                for comercio_usuario in comercios_usuario
+            es_propietario = self.repository.es_propietario(
+                comercio.id, usuario_id
             )
 
             if not es_propietario:

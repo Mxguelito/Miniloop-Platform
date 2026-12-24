@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from models.comercio import Comercio
 from models.usuario_comercio import UsuarioComercio
+from models.zona import Zona
 
 
 class ComercioRepository:
@@ -54,6 +55,9 @@ class ComercioRepository:
 
         return (
             self.db.query(Comercio)
+            .join(Zona, Zona.id == Comercio.zona_id)
+            .filter(Comercio.estado == "ACTIVO", Zona.estado == "ACTIVA")
+            .order_by(Comercio.nombre, Comercio.id)
             .all()
         )
 
@@ -92,7 +96,8 @@ class ComercioRepository:
             )
             .filter(
                 UsuarioComercio.usuario_id
-                == usuario_id
+                == usuario_id,
+                UsuarioComercio.rol == "PROPIETARIO",
             )
             .all()
         )

@@ -28,17 +28,27 @@ correspondiente al código en uso. Si falla la migración de una base vacía,
 detenerse y registrar el error, no usar stamp para ocultarlo.
 
 ```powershell
-docker compose --env-file .env.demo -p miniloop-demo up -d
+docker compose --env-file .env.demo -p miniloop-demo up -d --wait
 docker compose --env-file .env.demo -p miniloop-demo ps
 ```
 
 Frontend: http://localhost:8080. Backend: http://localhost:8001/health
-(solo confirma que el proceso responde; no comprueba base, migraciones ni negocio).
+(solo confirma que el proceso responde).
+
+Desde C11, http://localhost:8001/ready comprueba conexión y coincidencia de
+las revisiones aplicadas con las del código. HTTP 200 indica que la base está
+lista a nivel de revisiones; HTTP 503 indica que no lo está. No divulga errores
+de conexión, credenciales ni revisiones. Compose espera ese estado para arrancar
+el frontend. No ejecuta migraciones automáticamente. Si falla, revisar logs y
+migraciones explícitamente; no saltar el control. No sustituye una prueba de
+negocio, integridad de datos, seguridad o disponibilidad de pagos.
 Los puertos de Compose están ligados a localhost. Si están ocupados, resolver
 el conflicto antes de continuar. No abrir acceso público en esta fase.
 Las instrucciones de Docker y la cadena completa desde una base vacía están
 pendientes de verificación práctica; no se ejecutaron en el entorno de desarrollo
-de C10.
+de C10/C11. En C11 se generó correctamente el SQL PostgreSQL de toda la
+cadena y se agregó una prueba automatizada para ejecutarla en una base
+descartable separada en CI; requiere un rol de pruebas con permiso CREATEDB.
 
 ## Datos de demostración y recorrido
 
@@ -52,7 +62,7 @@ existente, sin comprar una suscripción real.
 |---|---|
 | Consorcio | Expensa, vencimiento, saldo, recargo manual y pago anotado de prueba; el histórico de liquidación permanece consistente y no se muestra deuda ajena. |
 | Comunidad | Miembro encuentra el directorio de su zona, no comercios fuera de ella en ese directorio; promoción y canje conforme a reglas del MVP. |
-| Catálogo | Tienda con tres productos ficticios (pan, fruta, bebidas), fotos propias/de prueba, precios y existencias; búsqueda, favoritos y agotados correctos. |
+| Catálogo | Tienda con tres productos ficticios (pan, fruta, bebidas), fotos propias/de prueba, precios y existencias; búsqueda automática, categorías reales, filtros, favoritos y agotados correctos. |
 | Pedido | Confirmar importes y cantidades antes de comprar; no duplicar pedido por reintento; controlar stock y separar el envío. |
 | Delivery | Repartidor elegible, oferta sin domicilio del comprador, asignación exclusiva, validación de códigos, retiro y entrega. |
 | Incidente | Ausencia/retorno según flujo permitido; recuperar stock una sola vez; revisar reasignación y códigos anteriores. |

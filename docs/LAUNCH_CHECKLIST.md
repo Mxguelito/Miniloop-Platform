@@ -313,3 +313,49 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   aprobación y publicación de C10, CI PostgreSQL, prueba de migración completa
   desde una base vacía, revisión visual real y recorrido integrado por roles.
   No hay despliegue online ni habilitación de pagos reales.
+
+### 24/12/2026 — Descubrimiento móvil y preparación de piloto C11
+
+- C10 publicado en main: adcb045. Backend CI (51596197621) y Frontend CI
+  (51596197800) completos y exitosos.
+- Catálogo móvil: búsqueda automática con espera de 400 ms, cancelación de
+  consultas anteriores, categorías rápidas obtenidas del catálogo, selector
+  completo cuando existe más variedad, estados de carga y controles táctiles.
+  Guardar favoritos desde Explorar conserva la página actual.
+- API: /health sigue siendo liveness; /ready devuelve 200 solamente cuando
+  la base responde y las revisiones corresponden al código, 503 en caso contrario,
+  sin información sensible ni caché. Compose espera el backend saludable para
+  arrancar el frontend. No aplica migraciones automáticamente.
+- Se generó la cadena completa de SQL PostgreSQL hasta f39d81a2b602. Se agregó
+  una prueba de migración desde cero en base temporal separada para CI, con
+  limpieza al finalizar. No modifica la base miniloop_test original.
+- Validación local: 457 pruebas aprobadas, 21 omitidas (incluida la nueva
+  migración desde cero). Cinco pruebas frontend aprobadas; compilación y
+  validación sintáctica de Compose exitosas. Se intentó levantar PostgreSQL
+  temporal, pero el entorno no permite crear los sockets necesarios.
+- Pendiente: aprobación, publicación y CI de C11; migraciones completas reales,
+  prueba Docker Compose, revisión visual en dispositivos, recorrido integrado
+  ficticio y acceso restringido antes de una demostración online.
+
+### C11 — Revisión móvil del Mercado (capturas del fundador)
+
+- Rediseño acotado a /comercios: navegación de tres vistas (Productos,
+  Comercios, Mi negocio), acceso a pedidos, cabecera compacta, tarjetas
+  horizontales, estados vacíos sin ilustraciones gigantes y estética
+  consistente con el catálogo. Conserva fotos reales de productos.
+- Directorio, zonas y gestión del dueño se consultan independientemente.
+  No se hacen consultas de pedidos del comerciante al explorar como cliente;
+  un fallo de pedidos no se convierte en cero. Los formularios informan si no
+  hay zonas activas o si falla la consulta; el registro bloquea envíos repetidos
+  mientras está en curso.
+- El directorio general publica negocios activos en zonas activas, incluidos
+  negocios que pausaron pedidos. Los comercios históricos sin zona no aparecen
+  en la exploración, pero conservan gestión propia. No se borraron datos ni se
+  tocaron permisos de consorcios; se exige rol PROPIETARIO para modificar
+  disponibilidad y para la lista privada de gestión. No se verificó la base
+  de Render ni se diagnosticó la causa concreta de las pantallas vacías.
+- Validación local conjunta de C11: 462 pruebas backend aprobadas, 21 omitidas
+  por falta de PostgreSQL de integración; siete pruebas frontend aprobadas
+  (incluye búsqueda sin acentos y combinación de filtros). Compilación exitosa.
+  Pendiente aprobación, CI, revisión visual en el iPhone y prueba de datos
+  ficticios en un entorno aislado. No se realizó despliegue.

@@ -114,7 +114,12 @@ Para cada cambio:
 3. Implementar la solución más simple adecuada.
 4. Realizar las verificaciones necesarias.
 5. Revisar los cambios.
-6. Obtener aprobación antes de realizar commits o despliegues comerciales.
+6. El fundador autorizó el 24/12/2026 la publicación de cambios de código
+   verificados en GitHub sin solicitar confirmación para cada commit. Revisar
+   las pruebas y el diff antes de publicar; no forzar ramas ni sobrescribir
+   cambios ajenos. La autorización no incluye despliegues comerciales, cobros
+   reales, cambios destructivos sobre datos ni gastos: requieren aprobación
+   específica.
 7. Registrar el avance.
 
 Los mensajes de commit deberán escribirse en inglés siguiendo Conventional Commits.
