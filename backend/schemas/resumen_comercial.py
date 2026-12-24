@@ -37,6 +37,8 @@ class ResumenComercialResponse(BaseModel):
     pedidos_entregados: int
     pedidos_cancelados: int
     clientes_atendidos: int
+    clientes_recurrentes: int
+    productos_mas_pedidos: list[ProductoVendido]
     importe_pedidos_entregados: Decimal
     pedidos_abiertos: int
     productos_activos: int

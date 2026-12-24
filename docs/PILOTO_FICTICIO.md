@@ -1,0 +1,77 @@
+# MiniLoop — Aceptación del piloto ficticio
+
+Objetivo: verificar el recorrido completo de Consorcios, Comercio y Delivery
+antes de decidir cualquier exposición online. No es una autorización de producción.
+
+## Preparación aislada
+
+- Utilizar una máquina de desarrollo y una base PostgreSQL nueva o una copia
+  exclusivamente ficticia y respaldada. No reutilizar una base de clientes.
+- Si se utiliza Docker Compose, copiar .env.example a .env.demo en la raíz.
+  Elegir un nombre de base exclusivo (miniloop_demo), credenciales aleatorias
+  propias del entorno (contraseña alfanumérica para la URL de conexión)
+  y una SECRET_KEY aleatoria fuerte. APP_ENV=development.
+  No subir .env.demo ni compartir sus secretos.
+- No configurar credenciales reales de pagos; no hacer transacciones reales.
+  Cualquier prueba de simulación de pago requiere un entorno aislado explícito.
+- Desde la raíz, con Docker instalado, ejecutar los comandos de preparación:
+
+```powershell
+docker compose --env-file .env.demo -p miniloop-demo up -d db
+docker compose --env-file .env.demo -p miniloop-demo build backend frontend
+docker compose --env-file .env.demo -p miniloop-demo run --rm backend python -m alembic upgrade head
+docker compose --env-file .env.demo -p miniloop-demo run --rm backend python -m alembic current
+```
+
+Esperar la revisión f39d81a2b602 (head) para C10, o la revisión posterior
+correspondiente al código en uso. Si falla la migración de una base vacía,
+detenerse y registrar el error, no usar stamp para ocultarlo.
+
+```powershell
+docker compose --env-file .env.demo -p miniloop-demo up -d
+docker compose --env-file .env.demo -p miniloop-demo ps
+```
+
+Frontend: http://localhost:8080. Backend: http://localhost:8001/health
+(solo confirma que el proceso responde; no comprueba base, migraciones ni negocio).
+Los puertos de Compose están ligados a localhost. Si están ocupados, resolver
+el conflicto antes de continuar. No abrir acceso público en esta fase.
+Las instrucciones de Docker y la cadena completa desde una base vacía están
+pendientes de verificación práctica; no se ejecutaron en el entorno de desarrollo
+de C10.
+
+## Datos de demostración y recorrido
+
+Crear únicamente cuentas y domicilios inventados, con contraseñas distintas por
+rol. Usar tres sesiones de comprador, una de administración de consorcio, una de
+comerciante y una de repartidor, y una segunda tienda/zona ficticia de control.
+Activar el acceso de prueba al consorcio mediante el procedimiento de desarrollo
+existente, sin comprar una suscripción real.
+
+| Caso | Evidencia esperada |
+|---|---|
+| Consorcio | Expensa, vencimiento, saldo, recargo manual y pago anotado de prueba; el histórico de liquidación permanece consistente y no se muestra deuda ajena. |
+| Comunidad | Miembro encuentra el directorio de su zona, no comercios fuera de ella en ese directorio; promoción y canje conforme a reglas del MVP. |
+| Catálogo | Tienda con tres productos ficticios (pan, fruta, bebidas), fotos propias/de prueba, precios y existencias; búsqueda, favoritos y agotados correctos. |
+| Pedido | Confirmar importes y cantidades antes de comprar; no duplicar pedido por reintento; controlar stock y separar el envío. |
+| Delivery | Repartidor elegible, oferta sin domicilio del comprador, asignación exclusiva, validación de códigos, retiro y entrega. |
+| Incidente | Ausencia/retorno según flujo permitido; recuperar stock una sola vez; revisar reasignación y códigos anteriores. |
+| Confianza | Tres compradores entregados califican; el promedio y umbral son correctos; retirar una valoración. No se revelan identidades. |
+| Comercio | Ventas presenciales separadas de pedidos online; resumen de productos más pedidos, recurrencia y períodos; comprobar acceso por roles. |
+| Recompra | Proponer cantidades y precio actuales; el cliente decide confirmar el nuevo pedido. |
+| Presentación | Revisar en móvil estrecho y escritorio, teclado, contraste, carga, vacío, errores, recuperación, importes y mensajes. |
+
+Cada caso se registra como aprobado, fallido o pendiente, junto a versión, rol,
+dispositivo y evidencia ficticia. No registrar códigos, contraseñas ni datos reales.
+
+## Decisión posterior
+
+Medir en la prueba: pedidos completados, cancelaciones/devoluciones, errores,
+tiempo de completar compra, consultas de soporte y tareas que no pudieron
+terminarse sin asistencia. No confundir volumen de pedidos con cobros ni rentabilidad.
+
+Antes de exponer incluso una demo: validar la configuración, autenticación,
+permisos, respaldos/restauración y acceso restringido para invitados; usar
+infraestructura aislada y HTTPS. La apertura a clientes reales, pagos reales,
+cobertura física, costos/tarifas, soporte, seguridad y requisitos legales/fiscales
+dependen de validación posterior conforme a AGENTS.md y LAUNCH_CHECKLIST.md.

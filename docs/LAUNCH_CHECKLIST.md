@@ -297,3 +297,19 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Pendiente aprobación de commit, CI de C09A, revisión visual en navegador real,
   prueba integral en tres dispositivos/sesiones, cobertura efectiva, sostenibilidad
   de tarifas, incidencias adicionales, soporte, pagos y requisitos de producción.
+
+### 24/12/2026 — Confianza y análisis comercial C10
+
+- C09A publicado en main: f814d1c; Backend CI (51577676048) y Frontend CI
+  (51577675934) completos y exitosos.
+- Valoración numérica de pedidos entregados, control de titularidad, edición
+  y retiro, promedio por comprador y umbral de tres compradores distintos.
+- Resumen comercial privado con recurrencia y productos más pedidos online,
+  separados de ventas presenciales y de cobros confirmados.
+- Validación local: 449 pruebas backend aprobadas, 20 omitidas por falta de
+  PostgreSQL de integración; cinco pruebas frontend aprobadas, compilación
+  exitosa. Migración f39d81a2b602 probada en SQLite y SQL PostgreSQL generado.
+- Protocolo de aceptación ficticia en docs/PILOTO_FICTICIO.md. Pendientes:
+  aprobación y publicación de C10, CI PostgreSQL, prueba de migración completa
+  desde una base vacía, revisión visual real y recorrido integrado por roles.
+  No hay despliegue online ni habilitación de pagos reales.

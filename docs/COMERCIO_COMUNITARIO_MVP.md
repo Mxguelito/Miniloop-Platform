@@ -423,3 +423,27 @@ verifica límites y no duplica stock al repetir una operación.
 - Pendiente prueba en dispositivos reales de tres sesiones y verificación física
   de cobertura, horarios, capacidad, tarifas, costos, soporte e incidentes. El
   despliegue online de demostración y el lanzamiento siguen sujetos a revisión.
+
+## C10 — Confianza de compra y análisis comercial
+
+- Cada pedido entregado admite una valoración de 1 a 5 por su comprador.
+  Puede editarla o retirarla; no se permiten pedidos ajenos, cancelados, pendientes
+  ni compras en un comercio propio. No se modifica el pedido ni el stock.
+- El comercio muestra el promedio de los promedios de cada comprador distinto,
+  con un decimal. No se publica ni el promedio ni el número de compradores hasta
+  alcanzar tres compradores distintos. No hay comentarios, nombres ni listados
+  individuales. El umbral reduce exposición, pero no garantiza anonimato matemático.
+- El propietario del comercio puede consultar el agregado y, para el período
+  seleccionado, los compradores recurrentes (al menos dos pedidos entregados
+  creados en ese período) y los productos más pedidos online por cantidad.
+  El subtotal de productos excluye el envío; estos datos no son un registro de
+  cobros ni se suman como efectivo a las ventas presenciales.
+- Migración nueva: f39d81a2b602. Prueba de migración en SQLite y caso previsto
+  para PostgreSQL. La reversión destructiva se bloquea si hay valoraciones.
+- Aceptación: tres compradores independientes completan pedidos ficticios,
+  puntúan 5, 3 y 4; se muestra 4,0. Un comprador repite y cambia su nota:
+  cada comprador conserva el mismo peso. Retirar todas las valoraciones de uno
+  vuelve a ocultar el agregado. Verificar restricciones, edición y errores
+  en teléfono y escritorio, así como el resumen privado del comercio.
+- MVP deliberadamente sin reseñas de texto, recompensas por calificar, ranking
+  público ni recomendaciones automáticas. Ver docs/PILOTO_FICTICIO.md.

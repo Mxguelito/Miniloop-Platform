@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from models.pedido import Pedido
+from models.pedido_item import PedidoItem
 from models.producto import Producto
 from models.venta_presencial import VentaPresencial, VentaPresencialItem
 from repositories.comercio_repository import ComercioRepository
@@ -70,6 +71,14 @@ class ResumenComercialService:
                                      .where(*rango_pedidos).group_by(Pedido.estado)).all())
         clientes, importe = self.db.execute(select(func.count(func.distinct(Pedido.usuario_id)),
             func.coalesce(func.sum(Pedido.total), 0)).where(*rango_pedidos, Pedido.estado == "ENTREGADO")).one()
+        entregados = (*rango_pedidos, Pedido.estado == "ENTREGADO")
+        recurrentes_por_cliente = select(Pedido.usuario_id).where(*entregados).group_by(Pedido.usuario_id).having(func.count(Pedido.id) >= 2).subquery()
+        recurrentes = self.db.scalar(select(func.count()).select_from(recurrentes_por_cliente))
+        unidades_online = func.sum(PedidoItem.cantidad)
+        ranking_online = self.db.execute(select(Producto.id, Producto.nombre, unidades_online, func.sum(PedidoItem.subtotal))
+            .join(PedidoItem, PedidoItem.producto_id == Producto.id).join(Pedido, Pedido.id == PedidoItem.pedido_id)
+            .where(*entregados, Producto.comercio_id == comercio_id).group_by(Producto.id, Producto.nombre)
+            .order_by(unidades_online.desc(), Producto.id).limit(10)).all()
         abiertos = self.db.scalar(select(func.count(Pedido.id)).where(Pedido.comercio_id == comercio_id,
             Pedido.estado.in_(["PENDIENTE", "PREPARANDO", "LISTO"])))
 
@@ -91,6 +100,8 @@ class ResumenComercialService:
             pedidos_creados=sum(estados.values()), pedidos_entregados=estados.get("ENTREGADO", 0),
             pedidos_cancelados=estados.get("CANCELADO", 0), clientes_atendidos=clientes,
             importe_pedidos_entregados=importe, pedidos_abiertos=abiertos,
+            clientes_recurrentes=recurrentes,
+            productos_mas_pedidos=[{"producto_id": p, "nombre": n, "unidades": u, "total": t} for p,n,u,t in ranking_online],
             productos_activos=n_activos, productos_agotados=agotados, productos_stock_bajo=bajos,
             umbral_stock=umbral_stock,
             alertas_stock=[{"producto_id": p, "nombre": n, "stock": s} for p,n,s in alertas],

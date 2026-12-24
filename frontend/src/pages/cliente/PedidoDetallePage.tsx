@@ -13,6 +13,7 @@ import type {
   PedidoDetalle,
 } from "../../services/api";
 
+import { ValorarCompra } from "../../components/commerce/ValoracionesComercio";
 import { RotateCcw } from "lucide-react";
 import { etapasDelivery, etapaDelivery } from "../../utils/seguimientoDelivery";
 import "../../styles/components/recompra.css";
@@ -378,6 +379,7 @@ const handleCalificarRepartidor = async () => {
       </section>
 
 
+      {pedido.estado==="ENTREGADO"&&<ValorarCompra pedidoId={pedido.id}/>}
       {pedido.estado==="ENTREGADO"&&<section className="recompra-panel recompra-acceso"><div><h2>¿Querés volver a comprar?</h2><p>Revisá disponibilidad y precios actuales antes de confirmar.</p></div><Link className="recompra-link" to={`/comercios/${pedido.comercio_id}`} state={{repetirPedidoId:pedido.id}}><RotateCcw size={18}/> Repetir compra</Link></section>}
       {/* =====================
           COMERCIO

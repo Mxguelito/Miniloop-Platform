@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, BarChart3, Package, ShoppingBag } from "lucide-react";
+import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import PageContainer from "../../components/ui/PageContainer";
 import Button from "../../components/ui/Button";
 import LoadingState from "../../components/ui/LoadingState";
@@ -57,6 +58,7 @@ function Resumen({ id }: { id: number }) {
         {cargando && <LoadingState message="Calculando actividad..." />}
         {error && <p role="alert" className="ventas-error">{error}</p>}
         {resumen && <>
+          <ValoracionComercio comercioId={id} propietario/>
           <section className="ventas-card">
             <div className="ventas-nav"><h2>Cobros presenciales registrados</h2><Link className="back-link" to={`/mis-comercios/${id}/ventas`}>Ver ventas</Link></div>
             <small>{fechaCorta(resumen.desde)} al {fechaCorta(resumen.hasta)}</small>
@@ -86,10 +88,15 @@ function Resumen({ id }: { id: number }) {
               <div><span>Entregados</span><strong>{resumen.pedidos_entregados}</strong></div>
               <div><span>Cancelados</span><strong>{resumen.pedidos_cancelados}</strong></div>
               <div><span>Clientes atendidos</span><strong>{resumen.clientes_atendidos}</strong></div>
+              <div><span>Clientes con 2 o más compras</span><strong>{resumen.clientes_recurrentes}</strong></div>
               <div><span>Importe de entregados</span><strong>{moneda(resumen.importe_pedidos_entregados)}</strong></div>
               <div><span>Por atender (actual)</span><strong>{resumen.pedidos_abiertos}</strong></div>
             </div>
             <small>Estado actual de pedidos creados dentro del período seleccionado; el importe no confirma cobros. Los pendientes incluyen todas las fechas.</small>
+            <h3>Productos más pedidos online</h3>
+            {resumen.productos_mas_pedidos.length===0&&<p>No hay productos de pedidos entregados en este período.</p>}
+            {resumen.productos_mas_pedidos.map(p=><div className="ventas-fila" key={p.producto_id}><div><strong>{p.nombre}</strong><small>{p.unidades} unidades entregadas</small></div><strong>{moneda(p.total)}</strong></div>)}
+            <small>Importes de productos en pedidos entregados, sin costo de envío. No equivalen a cobros confirmados.</small>
           </section>
           <section className="ventas-card">
             <div className="ventas-nav"><h2><Package size={20} /> Inventario actual</h2><Link className="back-link" to={`/mis-comercios/${id}/productos`}>Administrar productos</Link></div>

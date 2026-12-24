@@ -23,6 +23,7 @@ from controllers.liquidacion_controller import (    router as liquidacion_router
 from controllers.expensa_controller import router as expensa_router
 from controllers.resumen_comercial_controller import router as resumen_comercial_router
 from controllers.venta_presencial_controller import router as venta_presencial_router
+from controllers.valoracion_comercio_controller import router as valoracion_comercio_router
 from controllers.catalogo_cliente_controller import router as catalogo_cliente_router
 from controllers.canje_comunitario_controller import router as canje_comunitario_router
 from controllers.promocion_comunitaria_controller import router as promocion_comunitaria_router
@@ -84,6 +85,7 @@ app.include_router(comercio_comunitario_router)
 app.include_router(promocion_comunitaria_router)
 app.include_router(canje_comunitario_router)
 app.include_router(catalogo_cliente_router)
+app.include_router(valoracion_comercio_router)
 app.include_router(venta_presencial_router)
 app.include_router(resumen_comercial_router)
 app.include_router(comprobante_expensa_router)

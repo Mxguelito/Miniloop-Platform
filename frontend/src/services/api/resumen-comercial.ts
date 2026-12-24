@@ -7,7 +7,7 @@ export interface ResumenComercial {
   cobros_por_dia: {fecha:string;cantidad:number;total:string}[];
   productos_mas_vendidos: {producto_id:number;nombre:string;unidades:number;total:string}[];
   pedidos_creados:number; pedidos_entregados:number; pedidos_cancelados:number;
-  clientes_atendidos:number; importe_pedidos_entregados:string; pedidos_abiertos:number;
+  clientes_atendidos:number; clientes_recurrentes:number; productos_mas_pedidos:{producto_id:number;nombre:string;unidades:number;total:string}[]; importe_pedidos_entregados:string; pedidos_abiertos:number;
   productos_activos:number; productos_agotados:number; productos_stock_bajo:number; umbral_stock:number;
   alertas_stock:{producto_id:number;nombre:string;stock:number}[];
 }

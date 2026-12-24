@@ -23,6 +23,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/catalogo-cliente";
 import "../../styles/components/catalogo-cliente.css";
+import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import ProductCard from "../../components/products/ProductCard";
 import { prepararRecompra } from "../../utils/repetirCompra";
 import { RotateCcw } from "lucide-react";
@@ -402,6 +403,7 @@ setProductos(
           }
         />
 
+        <ValoracionComercio comercioId={comercioId}/>
         {cargandoRecompra&&<p role="status">Cargando tu compra anterior…</p>}
         {errorRecompra&&<p className="error-message" role="alert">{errorRecompra}</p>}
         {recompra&&<section className="recompra-panel" aria-label="Repetir compra">

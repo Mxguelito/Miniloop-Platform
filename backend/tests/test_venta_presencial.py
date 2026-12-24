@@ -23,6 +23,7 @@ from models.pedido_item import PedidoItem
 from models.entrega import Entrega
 from models.incidencia_entrega import IncidenciaEntrega
 from models.ganancia_repartidor import GananciaRepartidor
+from models.valoracion_comercio import ValoracionComercio
 from models.repartidor import Repartidor
 from schemas.venta_presencial import VentaCreate
 from schemas.pedido import PedidoCreate
@@ -38,7 +39,7 @@ def db():
         connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Zona, Comercio, Producto, UsuarioComercio, VentaPresencial, VentaPresencialItem,
-        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto, IncidenciaEntrega, GananciaRepartidor)])
+        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto, IncidenciaEntrega, GananciaRepartidor, ValoracionComercio)])
     try:
         with Session(engine) as session:
             session.add_all([Usuario(id=i, nombre=f"Usuario {i}", email=f"v{i}@example.test", password_hash="ficticio") for i in (1,2,3)])
@@ -250,7 +251,9 @@ def test_resumen_comercial_cobros_pedidos_y_stock(db, monkeypatch):
         (1, 3, "PENDIENTE", datetime(2026, 12, 23, 3, tzinfo=UTC)),
         (2, 3, "ENTREGADO", datetime(2026, 12, 21, 12, tzinfo=UTC)),
     ]:
-        db.add(Pedido(comercio_id=comercio, usuario_id=usuario, estado=estado, fecha_creacion=fecha, total=Decimal("25.50")))
+        pedido=Pedido(comercio_id=comercio, usuario_id=usuario, estado=estado, fecha_creacion=fecha, total=Decimal("25.50"))
+        db.add(pedido);db.flush()
+        db.add(PedidoItem(pedido_id=pedido.id, producto_id=comercio, cantidad=1, precio_unitario=Decimal("25.50"), subtotal=Decimal("25.50")))
     db.get(Producto, 1).precio = Decimal("100")
     db.commit()
 
@@ -265,6 +268,8 @@ def test_resumen_comercial_cobros_pedidos_y_stock(db, monkeypatch):
     assert r.productos_mas_vendidos[0].total == Decimal("76.50")
     assert r.pedidos_creados == 3 and r.pedidos_entregados == 2 and r.pedidos_cancelados == 1
     assert r.clientes_atendidos == 1 and r.importe_pedidos_entregados == Decimal("51.00")
+    assert r.clientes_recurrentes == 1
+    assert [(p.producto_id,p.unidades,p.total) for p in r.productos_mas_pedidos] == [(1,2,Decimal("51.00"))]
     assert r.pedidos_abiertos == 2
     assert (r.productos_activos, r.productos_agotados, r.productos_stock_bajo) == (3, 1, 1)
     assert [(a.producto_id, a.stock) for a in r.alertas_stock] == [(3, 0), (1, 2)]
@@ -666,3 +671,47 @@ def test_delivery_aceptacion_y_jornada_concurrentes_postgresql():
     finally:
         with engine.begin() as conn:conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
         engine.dispose()
+
+
+def test_valoraciones_comercio_compra_verificada_privacidad_y_promedio(db):
+    from controllers.valoracion_comercio_controller import router
+    db.add(Usuario(id=4,nombre="Usuario 4",email="v4@example.test",password_hash="ficticio"));db.flush()
+    # Dos compras de un mismo comprador no deben inflar su peso en el promedio.
+    for i,usuario_id,comercio_id,estado in [(1,2,1,"ENTREGADO"),(2,3,1,"ENTREGADO"),(3,3,1,"ENTREGADO"),
+        (4,4,1,"ENTREGADO"),(5,1,1,"ENTREGADO"),(6,3,1,"CANCELADO"),(7,3,2,"ENTREGADO"),(8,3,1,"PENDIENTE")]:
+        db.add(Pedido(id=i,usuario_id=usuario_id,comercio_id=comercio_id,estado=estado,total=100))
+    db.commit()
+    app=FastAPI();app.include_router(router);app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,2);app.dependency_overrides[get_current_user]=lambda:usuario
+    def ruta(i):return f"/pedidos/{i}/valoracion-comercio"
+    with TestClient(app) as client:
+        url="/comercios/1/valoraciones"
+        oculto={"promedio":None,"compras_valoradas":None}
+        assert client.get(url).json()==oculto
+        assert client.get(ruta(2)).status_code==404
+        assert client.put(ruta(2),json={"puntuacion":5}).status_code==404
+        assert client.delete(ruta(2)).status_code==404
+        for puntuacion in (0,6,True,1.5,"5"):
+            assert client.put(ruta(1),json={"puntuacion":puntuacion}).status_code==422
+        assert client.get(ruta(1)).json()=={"puntuacion":None,"puede_valorar":True}
+        r=client.put(ruta(1),json={"puntuacion":5});assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        assert client.put(ruta(1),json={"puntuacion":5}).status_code==200
+        assert len(db.scalars(select(ValoracionComercio)).all())==1
+        assert client.get(url).json()==oculto
+        usuario=db.get(Usuario,3)
+        for i in (6,8):assert client.put(ruta(i),json={"puntuacion":4}).status_code==409
+        for i,v in ((2,1),(3,3),(7,5)):assert client.put(ruta(i),json={"puntuacion":v}).status_code==200
+        assert client.get(url).json()==oculto # dos compradores aunque tres valoraciones
+        usuario=db.get(Usuario,1)
+        assert client.get(ruta(5)).json()=={"puntuacion":None,"puede_valorar":False}
+        assert client.put(ruta(5),json={"puntuacion":5}).status_code==409
+        assert client.get(ruta(3)).status_code==404
+        usuario=db.get(Usuario,4)
+        assert client.put(ruta(4),json={"puntuacion":4}).status_code==200
+        assert client.get(url).json()=={"promedio":3.7,"compras_valoradas":4}
+        assert client.get("/comercios/2/valoraciones").json()==oculto
+        assert client.put(ruta(4),json={"puntuacion":2}).status_code==200
+        assert client.get(url).json()=={"promedio":3.0,"compras_valoradas":4}
+        assert client.delete(ruta(4)).json()=={"puntuacion":None,"puede_valorar":True}
+        assert client.delete(ruta(4)).status_code==200 and client.get(url).json()==oculto
+        assert db.get(Producto,1).stock==5 and db.get(Pedido,4).estado=="ENTREGADO"
