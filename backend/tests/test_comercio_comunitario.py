@@ -16,6 +16,7 @@ from models.consorcio import Consorcio
 from models.pedido import Pedido
 from models.pedido_item import PedidoItem
 from models.producto import Producto
+from models.promocion_comunitaria import PromocionComunitaria
 from models.unidad import Unidad
 from models.usuario import Usuario
 from models.usuario_comercio import UsuarioComercio
@@ -33,7 +34,7 @@ def db():
                            connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Consorcio, Unidad, UsuarioConsorcio, Zona, Comercio,
-        ZonaComercialConsorcio, UsuarioComercio, Producto, Pedido, PedidoItem,
+        ZonaComercialConsorcio, UsuarioComercio, Producto, Pedido, PedidoItem, PromocionComunitaria,
     )])
     try:
         with Session(engine) as session, patch("services.comercio_comunitario_service.SuscripcionService"):
@@ -136,7 +137,7 @@ def test_api_privada_no_comparte_datos_de_vecinos(db):
         r = client.get("/consorcios/1/comercios")
         assert r.status_code == 200
         assert r.headers["Cache-Control"] == "private, no-store"
-        assert set(r.json()) == {"es_administrador", "zona", "zonas_disponibles", "comercios"}
+        assert set(r.json()) == {"es_administrador", "zona", "zonas_disponibles", "comercios", "promociones"}
         assert set(r.json()["comercios"][0]) == {
             "id", "nombre", "categoria", "direccion", "zona_id", "estado", "disponibilidad_pedidos",
         }
@@ -226,3 +227,88 @@ def test_dos_clientes_ultimo_producto_postgresql():
         with engine.begin() as conn:
             conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
         engine.dispose()
+
+
+def test_promocion_comunitaria_vigencia_zona_y_privacidad(db, monkeypatch):
+    from datetime import UTC, date, datetime
+    from schemas.promocion_comunitaria import PromocionCreate
+    from services.promocion_comunitaria_service import PromocionComunitariaService
+
+    instante = datetime(2026, 12, 24, 15, tzinfo=UTC)
+    monkeypatch.setattr("services.promocion_comunitaria_service.ahora", lambda: instante)
+    monkeypatch.setattr("services.comercio_comunitario_service.ahora", lambda: instante)
+    promo = PromocionComunitariaService(db)
+    directorio = ComercioComunitarioService(db)
+    directorio.configurar(1, 1, 1)
+    directorio.configurar(2, 3, 2)
+    data = PromocionCreate(titulo="10% en pan", condiciones="Canje en el local, productos seleccionados.",
+                           desde=date(2026, 12, 24), hasta=date(2026, 12, 26))
+    assert promo.obtener(1, 4) is None
+    promo.publicar(1, 4, data)
+    promo.publicar(4, 5, data.model_copy(update={"titulo": "Oferta de otro barrio"}))
+    assert [p.comercio_id for p in directorio.listar(1, 2).promociones] == [1]
+    assert [p.comercio_id for p in directorio.listar(2, 3).promociones] == [4]
+    assert set(directorio.listar(1, 2).promociones[0].model_dump()) == {
+        "comercio_id", "titulo", "condiciones", "desde", "hasta",
+    }
+    assert promo.pausar(1, 4).publicada is False
+    assert directorio.listar(1, 2).promociones == []
+    promo.publicar(1, 4, data)
+    assert len(directorio.listar(1, 2).promociones) == 1
+    db.get(Comercio, 1).disponibilidad_pedidos = "PAUSADO"
+    db.commit()
+    assert len(directorio.listar(1, 2).promociones) == 1  # la oferta es presencial
+    db.get(Comercio, 1).estado = "INACTIVO"
+    db.commit()
+    assert directorio.listar(1, 2).promociones == []
+    db.get(Comercio, 1).estado = "ACTIVO"
+    db.commit()
+    instante = datetime(2026, 12, 27, 2, 59, tzinfo=UTC)
+    assert len(directorio.listar(1, 2).promociones) == 1  # todavía 26/12 en Buenos Aires
+    instante = datetime(2026, 12, 27, 3, tzinfo=UTC)
+    assert directorio.listar(1, 2).promociones == []
+    assert db.get(Producto, 1).precio == Decimal("125.50")
+    assert db.get(Producto, 1).stock == 3
+
+
+def test_promocion_comunitaria_api_permisos_y_validacion(db, monkeypatch):
+    from datetime import UTC, datetime
+    from controllers.promocion_comunitaria_controller import router as promo_router
+
+    instante = datetime(2026, 12, 24, 15, tzinfo=UTC)
+    monkeypatch.setattr("services.promocion_comunitaria_service.ahora", lambda: instante)
+    monkeypatch.setattr("services.comercio_comunitario_service.ahora", lambda: instante)
+    app = FastAPI()
+    app.include_router(router)
+    app.include_router(promo_router)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 4)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    url = "/comercios/1/promocion-comunitaria"
+    data = {"titulo": "Beneficio del barrio", "condiciones": "Válido para compras presenciales.",
+            "desde": "2026-12-25", "hasta": "2026-12-26"}
+    with TestClient(app) as client:
+        assert client.get(url).json() is None
+        for cambio in [{"titulo": "  "}, {"condiciones": "x"}, {"hasta": "2026-12-23"},
+                       {"hasta": "2027-12-24"}, {"comercio_id": 4}]:
+            assert client.put(url, json={**data, **cambio}).status_code == 422
+        assert client.put("/comercios/4/promocion-comunitaria", json=data).status_code == 403
+        r = client.put(url, json=data)
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        usuario = db.get(Usuario, 1)
+        assert client.put("/consorcios/1/comercios/zona", json={"zona_id": 1}).status_code == 200
+        assert client.get("/consorcios/1/comercios").json()["promociones"] == []
+        usuario = db.get(Usuario, 2)
+        assert client.get(url).status_code == 403
+        assert client.put(url, json=data).status_code == 403
+        assert client.patch(url + "/pausar").status_code == 403
+        instante = datetime(2026, 12, 25, 15, tzinfo=UTC)
+        assert len(client.get("/consorcios/1/comercios").json()["promociones"]) == 1
+        usuario = db.get(Usuario, 5)
+        assert client.get("/consorcios/1/comercios").status_code == 403
+        assert client.patch(url + "/pausar").status_code == 403
+        usuario = db.get(Usuario, 4)
+        db.get(Zona, 1).estado = "INACTIVA"
+        db.commit()
+        assert client.put(url, json=data).status_code == 409
+        assert client.patch(url + "/pausar").status_code == 200

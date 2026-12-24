@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+from schemas.promocion_comunitaria import PromocionVisible
 from schemas.comercio import ComercioResponse
 from schemas.zona import ZonaResponse
 
@@ -13,3 +14,4 @@ class ComercioComunitarioResponse(BaseModel):
     zona: ZonaResponse | None
     zonas_disponibles: list[ZonaResponse]
     comercios: list[ComercioResponse]
+    promociones: list[PromocionVisible] = Field(default_factory=list)

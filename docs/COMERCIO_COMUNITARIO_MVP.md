@@ -150,3 +150,41 @@ persistente. No requiere una nueva migración.
 No incluye costos, margen, contabilidad, conciliación bancaria, exportación
 fiscal ni gestión avanzada de inventario. No debe usarse como evidencia de
 cobro electrónico ni de rentabilidad.
+
+## Hito C06 — Beneficios del barrio
+
+Cada propietario de comercio activo y con zona activa puede publicar una oferta
+presencial a la vez, con título, condiciones y vigencia de hasta 90 días. Puede
+editarla (reemplaza la anterior) o pausarla. La publicación se oculta al vencer,
+pausarse o quedar inactivo el comercio o su zona; puede programarse con
+anticipación. La fecha se calcula del lado servidor en Buenos Aires.
+
+Los miembros con acceso vigente ven exclusivamente ofertas de comercios activos
+de su zona comunitaria, mediante el directorio existente. El dueño no accede a
+listas de residentes, expensas ni historial de quién leyó la promoción. Los
+beneficios siguen visibles cuando solo se pausan pedidos online, porque se
+canjean en el local. No se requiere identificación de residencia ni se afirma
+que la oferta sea exclusiva de un consorcio.
+
+No se aplican descuentos en pedidos ni en las ventas presenciales registradas
+en MiniLoop; tampoco hay códigos de canje, conteos, verificación de condiciones,
+historial de versiones ni notificaciones automáticas. Si se pacta un descuento
+fuera de la app, no registrar un importe superior al dinero recibido. Antes de
+ofrecer descuentos integrados, implementar importes descontados trazables y
+validación de extremo a extremo. Por ahora los beneficios no monetarios en el
+local son el caso más simple de demostración.
+
+### Aceptación manual (datos ficticios)
+
+1. Aplicar migración b95f37c24a68 sobre base de desarrollo.
+2. El dueño de un negocio activo de la zona A publica un beneficio para hoy,
+   por ejemplo un obsequio con una compra, con condiciones explícitas.
+3. El vecino de la zona A lo ve en Beneficios del barrio y puede abrir el
+   comercio. El de zona B no lo ve.
+4. Programar una oferta futura, pausar y volver a publicar; verificar que solo
+   aparezca durante la vigencia. Deshabilitar la zona o el comercio y verificar
+   que desaparezca. Probar que un usuario ajeno no pueda editarla.
+5. Comprobar que la publicación no altere los precios, stock, pedidos o cobros;
+   revisar el recorrido y las condiciones en móvil y escritorio.
+6. No usar ofertas de clientes reales hasta validar condiciones comerciales,
+   atención de reclamos y política de lanzamiento.

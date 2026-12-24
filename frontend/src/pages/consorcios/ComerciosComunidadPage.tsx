@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, MapPin, Search, Store, ShoppingBag } from "lucide-react";
+import { ArrowLeft, MapPin, Search, Store, ShoppingBag, Tag } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
 import { configurarZonaComercial, listarComerciosComunitarios, type ComercioComunitario } from "../../services/api/comercio-comunitario";
 import "../../styles/components/comercio-comunitario.css";
+import "../../styles/components/promocion-comunitaria.css";
 
 export default function ComerciosComunidadPage() {
   const { id } = useParams();
@@ -83,6 +84,19 @@ function Directorio({ id }: { id: number }) {
       <p>{datos.es_administrador ? "Configurá una zona activa para habilitar la búsqueda comunitaria." : "Tu administración puede configurar la zona comercial del consorcio."}</p>
       <Link to="/comercios" className="ui-button ui-button--secondary">Explorar todos los comercios</Link>
     </div> : <>
+      {!!datos.promociones?.length && <section className="promociones-comunidad">
+        <h2><Tag size={22}/> Beneficios del barrio</h2>
+        <div className="promociones-grid">{datos.promociones.map(p => {
+          const comercio = comercios.find(c => c.id === p.comercio_id);
+          if (!comercio) return null;
+          return <article className="promocion-tarjeta" key={p.comercio_id}>
+            <small>{comercio.nombre} · Canje en el local</small>
+            <h3>{p.titulo}</h3><p>{p.condiciones}</p>
+            <small>Hasta el {p.hasta.split("-").reverse().join("/")} inclusive · No aplica automáticamente a pedidos online.</small>
+            <Link className="ui-button ui-button--secondary" to={`/comercios/${comercio.id}`} state={{consorcioId:id}}>Ver comercio</Link>
+          </article>;
+        })}</div>
+      </section>}
       <div className="comunidad-comercial__filters">
         <label><Search size={18}/><input aria-label="Buscar comercio" type="search" placeholder="Buscar negocio o categoría" value={busqueda} onChange={e=>setBusqueda(e.target.value)}/></label>
         <select aria-label="Categoría" value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Todas las categorías</option>{categorias.map(c=><option key={c}>{c}</option>)}</select>

@@ -1,3 +1,4 @@
+import models.promocion_comunitaria
 import models.venta_presencial
 import models.zona
 import models.zona_comercial_consorcio

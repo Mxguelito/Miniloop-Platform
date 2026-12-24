@@ -202,3 +202,15 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   no configurado); compilación frontend exitosa. Sin nuevas migraciones.
 - Pendiente: CI de este hito y aceptación manual de la nueva pantalla con datos
   ficticios. No habilita clientes reales ni acredita preparación comercial.
+
+### 24/12/2026 — Beneficios del barrio C06
+
+- C04-C05: commit 36f3a28, Backend CI y Frontend CI exitosos.
+- Publicación de una oferta presencial por comercio con fechas, condiciones y
+  pausa; visible solo a miembros autorizados de la zona activa correspondiente.
+- No se alteran precios, pedidos ni cobros; sin datos privados de residentes.
+- Validación local: 435 pruebas aprobadas, 13 omitidas por falta de PostgreSQL
+  de integración; compilación frontend exitosa. Migración b95f37c24a68 probada
+  en SQLite y SQL PostgreSQL generado; prueba PostgreSQL incluida para CI.
+- Pendiente CI de este hito, revisión funcional y visual con datos ficticios.
+  Sin descuentos integrados ni autorización de lanzamiento comercial.

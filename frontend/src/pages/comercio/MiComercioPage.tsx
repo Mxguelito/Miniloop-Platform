@@ -274,6 +274,7 @@ const handleActualizarDisponibilidad = async () => {
         ===================== */}
 
         <Link className="ui-button ui-button--primary" to={`/mis-comercios/${id}/ventas`}>Registrar ventas presenciales y consultar cobros</Link>
+        <Link className="ui-button ui-button--secondary" to={`/mis-comercios/${id}/promocion`}>Publicar beneficio para los vecinos</Link>
         {resumen && <section className="merchant-performance" aria-label="Resumen comercial">
           <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Últimos 7 días · inventario actual</span></div>
           <div className="merchant-performance__grid">

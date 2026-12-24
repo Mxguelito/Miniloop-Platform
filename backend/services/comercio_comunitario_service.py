@@ -2,6 +2,8 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from models.promocion_comunitaria import PromocionComunitaria
+from services.venta_presencial_service import ahora, fecha_local
 from models.comercio import Comercio
 from models.consorcio import Consorcio
 from models.usuario_consorcio import UsuarioConsorcio
@@ -39,14 +41,23 @@ class ComercioComunitarioService:
         zonas = self.db.scalars(select(Zona).where(Zona.estado == "ACTIVA")
                                 .order_by(Zona.nombre, Zona.id)).all() if admin else []
         comercios = []
+        promociones = []
         if zona is not None and zona.estado == "ACTIVA":
             comercios = self.db.scalars(select(Comercio).join(Zona, Zona.id == Comercio.zona_id)
                 .where(Comercio.zona_id == zona.id, Zona.estado == "ACTIVA",
                        Comercio.estado == "ACTIVO")
                 .order_by((Comercio.disponibilidad_pedidos == "RECIBIENDO_PEDIDOS").desc(),
                           Comercio.nombre, Comercio.id)).all()
+            hoy = fecha_local(ahora())
+            promociones = self.db.scalars(select(PromocionComunitaria)
+                .join(Comercio, Comercio.id == PromocionComunitaria.comercio_id)
+                .join(Zona, Zona.id == Comercio.zona_id)
+                .where(Comercio.zona_id == zona.id, Zona.estado == "ACTIVA",
+                       Comercio.estado == "ACTIVO", PromocionComunitaria.publicada.is_(True),
+                       PromocionComunitaria.desde <= hoy, PromocionComunitaria.hasta >= hoy)
+                .order_by(PromocionComunitaria.hasta, Comercio.nombre, Comercio.id)).all()
         return ComercioComunitarioResponse(es_administrador=admin, zona=zona,
-            zonas_disponibles=zonas, comercios=comercios)
+            zonas_disponibles=zonas, comercios=comercios, promociones=promociones)
 
     def configurar(self, consorcio_id: int, usuario_id: int, zona_id: int | None):
         if not self._acceso(consorcio_id, usuario_id):

@@ -1,4 +1,5 @@
 import { API_URL, obtenerMensajeError } from "./client";
+import type { PromocionVisible } from "./promocion-comunitaria";
 import type { Comercio } from "./commerce";
 
 export interface ZonaComercial { id: number; nombre: string; estado: string }
@@ -7,6 +8,7 @@ export interface ComercioComunitario {
   zona: ZonaComercial | null;
   zonas_disponibles: ZonaComercial[];
   comercios: Comercio[];
+  promociones: PromocionVisible[];
 }
 
 async function consultar(id: number, signal?: AbortSignal, cambio?: { zona_id: number | null }): Promise<ComercioComunitario> {

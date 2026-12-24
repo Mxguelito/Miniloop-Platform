@@ -1,0 +1,12 @@
+.promocion-editor textarea{background:#20172e;border:1px solid #ffffff44;border-radius:8px;padding:12px;color:#fff;font:inherit;resize:vertical;min-width:0}
+.promocion-fechas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.promocion-estado{color:#b9f2d5;font-size:.85rem;font-weight:700}
+.promociones-comunidad{display:grid;gap:12px}
+.promociones-comunidad h2{display:flex;align-items:center;gap:8px;margin:0;font-size:1.25rem}
+.promociones-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.promocion-tarjeta{background:linear-gradient(135deg,#243d36,#251e36 70%);border:1px solid #b9f2d54a;border-radius:16px;padding:18px;display:grid;gap:10px;color:#f8f5ff;overflow-wrap:anywhere}
+.promocion-tarjeta h3,.promocion-tarjeta p{margin:0}
+.promocion-tarjeta p{white-space:pre-wrap;line-height:1.5}
+.promocion-tarjeta small{color:#b9e6d2}
+.promocion-tarjeta .ui-button{justify-self:start}
+@media(max-width:420px){.promocion-fechas{grid-template-columns:1fr}}
