@@ -1298,3 +1298,13 @@ export async function regenerarCodigoEntregaAdmin(
  // =========================
  // SUPER ADMIN - ANALYTICS
  // =========================
+
+export async function resolverSinRepartidor(entregaId:number,opcion:"RETIRO"|"CANCELAR"):Promise<EntregaActiva>{
+  const token=localStorage.getItem("access_token");
+  if(!token)throw new Error("Iniciá sesión nuevamente.");
+  const r=await fetch(`${API_URL}/entregas/${entregaId}/resolver-sin-repartidor`,{
+    method:"PATCH",cache:"no-store",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({opcion})
+  });
+  if(!r.ok){const data=await r.json().catch(()=>null);throw new Error(typeof data?.detail==="string"?data.detail:"No pudimos actualizar la entrega.");}
+  return r.json();
+}

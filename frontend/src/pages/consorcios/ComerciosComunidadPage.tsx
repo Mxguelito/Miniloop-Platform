@@ -5,6 +5,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
 import BeneficioFidelidad from "../../components/commerce/BeneficioFidelidad";
+import CatalogoExplorador from "../../components/commerce/CatalogoExplorador";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
 import { configurarZonaComercial, listarComerciosComunitarios, type ComercioComunitario } from "../../services/api/comercio-comunitario";
 import "../../styles/components/comercio-comunitario.css";
@@ -99,6 +100,7 @@ function Directorio({ id }: { id: number }) {
           </article>;
         })}</div>
       </section>}
+      <CatalogoExplorador key={datos.zona?.id} consorcio={id}/>
       <div className="comunidad-comercial__filters">
         <label><Search size={18}/><input aria-label="Buscar comercio" type="search" placeholder="Buscar negocio o categoría" value={busqueda} onChange={e=>setBusqueda(e.target.value)}/></label>
         <select aria-label="Categoría" value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Todas las categorías</option>{categorias.map(c=><option key={c}>{c}</option>)}</select>

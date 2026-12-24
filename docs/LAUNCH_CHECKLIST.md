@@ -227,3 +227,19 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   generado. Pruebas de migración y carrera de canje incluidas para CI.
 - Pendiente CI del hito y prueba integral con navegador, móvil y datos ficticios.
   No constituye autorización de puesta en producción.
+
+### 24/12/2026 — Experiencia de compra y Delivery C08A
+
+- C07 publicado en main: 893898c. CI pendiente de confirmar al cierre de esta revisión.
+- Catálogo agregado por producto con búsqueda, orden y paginación; directorio
+  comunitario aislado por zona y permisos. Navegación al producto y carrito.
+- Cotización previa con costo explícito, protección contra cambio de tarifa,
+  disponibilidad orientativa, total consistente entre pedido y entrega.
+- Cerrado acceso a detalles de entregas de terceros; estado de envío para el dueño
+  del pedido y resolución ante falta de repartidor, con bloqueos y control de stock.
+- Validación local: 439 pruebas aprobadas, 16 omitidas por falta de PostgreSQL
+  de integración; frontend compilado. Sin migraciones nuevas.
+- Pendiente CI, prueba funcional visual, cobertura de destino, recorrido completo
+  del repartidor e incidencias, política de precios, gestión de medios de pago
+  y revisión de requisitos de lanzamiento. Piloto online solo con datos ficticios
+  y entorno de pruebas, previa aprobación; no producción.

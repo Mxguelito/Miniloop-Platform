@@ -8,6 +8,7 @@ import producto3d from "../../assets/productos/producto-3d.webp";
 interface ProductCardProps {
   producto: Producto;
   cantidad: number;
+  bloqueado?: boolean;
   onAgregar: (producto: Producto) => void;
   onQuitar: (productoId: number) => void;
 }
@@ -15,6 +16,7 @@ interface ProductCardProps {
 function ProductCard({
   producto,
   cantidad,
+  bloqueado=false,
   onAgregar,
   onQuitar,
 }: ProductCardProps) {
@@ -23,7 +25,7 @@ function ProductCard({
     producto.stock > 0;
 
   const puedeAgregar =
-    disponible &&
+    disponible && !bloqueado &&
     cantidad < producto.stock;
 
   return (
@@ -48,7 +50,7 @@ function ProductCard({
           </h2>
 
           <p className="product-card__price">
-            ${Number(producto.precio).toFixed(2)}
+            {Number(producto.precio).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}
           </p>
 
           <p className="product-card__stock">
@@ -60,6 +62,7 @@ function ProductCard({
 
         {disponible && cantidad === 0 && (
           <Button
+            disabled={bloqueado}
             onClick={() =>
               onAgregar(producto)
             }
@@ -77,6 +80,7 @@ function ProductCard({
           >
             <Button
               variant="secondary"
+              disabled={bloqueado}
               aria-label={
                 `Quitar una unidad de ${producto.nombre}`
               }

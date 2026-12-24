@@ -289,3 +289,169 @@ def test_resumen_comercial_permisos_periodo_y_cache(db):
         assert client.get(url).status_code == 403
         usuario = db.get(Usuario, 3)
         assert client.get(url).status_code == 403
+
+
+def test_cotizacion_delivery_y_costo_confirmado(db):
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    from controllers.pedido_controller import router as pedido_router
+    from strategies.delivery_strategy import COSTO_DELIVERY
+
+    app=FastAPI()
+    app.include_router(catalogo_router)
+    app.include_router(pedido_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,3)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    url="/comercios/1/cotizacion-delivery"
+    pedido_url="/comercios/1/pedidos"
+    payload={"operacion_id":str(uuid4()),"items":[{"producto_id":1,"cantidad":2,"precio_unitario":"25.50"}],
+             "tipo_entrega":"DELIVERY","destino":"Dirección ficticia","costo_delivery_esperado":str(COSTO_DELIVERY)}
+    with TestClient(app) as client:
+        r=client.get(url)
+        assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        assert not r.json()["disponible"]
+        assert client.post(pedido_url,json=payload).status_code==400
+        assert db.get(Producto,1).stock==5
+        db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICICLETA",disponibilidad="DISPONIBLE"))
+        db.commit()
+        r=client.get(url).json()
+        assert r["disponible"] and Decimal(r["costo"])==COSTO_DELIVERY
+        assert client.post(pedido_url,json={**payload,"costo_delivery_esperado":"1"}).status_code==409
+        assert db.get(Producto,1).stock==5
+        r=client.post(pedido_url,json=payload)
+        assert r.status_code==201, r.text
+        assert Decimal(r.json()["total"])==Decimal("51.00")+COSTO_DELIVERY
+        pedido_id=r.json()["id"]
+        entrega=db.scalar(select(Entrega).where(Entrega.pedido_id==pedido_id))
+        assert entrega.costo_delivery==COSTO_DELIVERY and db.get(Producto,1).stock==3
+        assert client.post(pedido_url,json=payload).json()["id"]==pedido_id
+        assert db.get(Producto,1).stock==3 and len(db.scalars(select(Entrega)).all())==1
+        assert client.post(pedido_url,json={**payload,"costo_delivery_esperado":"1"}).status_code==409
+        db.get(Zona,1).estado="INACTIVA"
+        db.commit()
+        assert not client.get(url).json()["disponible"]
+        assert client.post(pedido_url,json={**payload,"operacion_id":str(uuid4())}).status_code==400
+        assert client.post(pedido_url,json=payload).json()["id"]==pedido_id
+        assert db.get(Producto,1).stock==3
+
+
+def test_delivery_privacidad_y_fallback_sin_repartidor(db):
+    from datetime import UTC, datetime
+    from controllers.entrega_controller import router as entregas_router
+    from controllers.pedido_controller import router as pedido_router
+    from strategies.delivery_strategy import COSTO_DELIVERY
+
+    db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICICLETA",disponibilidad="DISPONIBLE"))
+    db.commit()
+    repartidor=db.scalar(select(Repartidor))
+    service=PedidoService(db)
+    def crear():
+        p=service.crear(3,1,PedidoCreate(items=[{"producto_id":1,"cantidad":1}],
+            tipo_entrega="DELIVERY",destino="Dirección ficticia privada",costo_delivery_esperado=COSTO_DELIVERY))
+        service.cambiar_estado(p.id,"PREPARANDO",1)
+        e=db.scalar(select(Entrega).where(Entrega.pedido_id==p.id))
+        e.fecha_publicacion=datetime.now(UTC)-timedelta(minutes=11)
+        db.commit()
+        return p.id,e.id
+    pedido_id,entrega_id=crear()
+    app=FastAPI()
+    app.include_router(entregas_router)
+    app.include_router(pedido_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,2)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    entrega_url=f"/entregas/{entrega_id}"
+    pedido_url=f"/pedidos/{pedido_id}"
+    resolver=entrega_url+"/resolver-sin-repartidor"
+    with TestClient(app) as client:
+        assert client.get(entrega_url).status_code==403
+        assert client.patch(resolver,json={"opcion":"RETIRO"}).status_code==403
+        usuario=db.get(Usuario,1)
+        assert client.get(entrega_url).status_code==200
+        usuario=db.get(Usuario,3)
+        r=client.get(pedido_url)
+        assert r.status_code==200 and r.headers["Cache-Control"]=="private, no-store"
+        assert r.json()["estado_entrega"]=="SIN_REPARTIDOR"
+        assert Decimal(r.json()["costo_envio"])==COSTO_DELIVERY
+        assert db.get(Entrega,entrega_id).estado=="PENDIENTE"  # solo lectura
+        r=client.patch(resolver,json={"opcion":"RETIRO"})
+        assert r.status_code==200, r.text
+        assert client.patch(resolver,json={"opcion":"RETIRO"}).status_code==409
+        p=client.get(pedido_url).json()
+        assert p["tipo_entrega"]=="RETIRO" and Decimal(p["total"])==Decimal("25.50")
+        assert db.get(Producto,1).stock==4
+        assert client.patch(pedido_url+"/cancelar").status_code==200
+        assert db.get(Producto,1).stock==5
+        pedido2,entrega2=crear()
+        url2=f"/entregas/{entrega2}/resolver-sin-repartidor"
+        assert client.patch(url2,json={"opcion":"CANCELAR"}).status_code==200
+        assert client.patch(url2,json={"opcion":"CANCELAR"}).status_code==409
+        assert db.get(Producto,1).stock==5
+        assert db.get(Pedido,pedido2).estado=="CANCELADO"
+        pedido3,entrega3=crear()
+        e=db.get(Entrega,entrega3)
+        e.estado="ASIGNADA";e.repartidor_id=repartidor.id
+        db.commit()
+        usuario=db.get(Usuario,2)
+        assert client.get(f"/entregas/{entrega3}").status_code==200
+        usuario=db.get(Usuario,3)
+        assert client.patch(f"/entregas/{entrega3}/resolver-sin-repartidor",json={"opcion":"CANCELAR"}).status_code==409
+        assert db.get(Producto,1).stock==4
+
+
+def test_cancelacion_y_fallback_simultaneos_postgresql():
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+    from threading import Barrier
+    from sqlalchemy import text
+    from services.entrega_service import EntregaService
+
+    url=os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("PostgreSQL de integración no configurado")
+    engine=create_engine(url)
+    if engine.dialect.name!="postgresql" or engine.url.database!="miniloop_test":
+        engine.dispose();pytest.fail("Se requiere PostgreSQL miniloop_test")
+    schema="fallback_"+uuid4().hex
+    scoped=engine.execution_options(schema_translate_map={None:schema})
+    try:
+        with engine.begin() as conn:
+            conn.execute(text(f"CREATE SCHEMA {schema}"))
+        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (
+            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+        with Session(scoped) as session:
+            session.add(Usuario(id=1,nombre="Cliente",email="fallback@example.test",password_hash="ficticio"))
+            session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
+            session.add(Comercio(id=1,nombre="Local",categoria="Almacén",direccion="Ficticia",zona_id=1));session.flush()
+            session.add(Producto(id=1,comercio_id=1,nombre="Reservado",precio=Decimal("25.50"),stock=0))
+            session.add(Pedido(id=1,usuario_id=1,comercio_id=1,estado="PREPARANDO",tipo_entrega="DELIVERY",total=Decimal("2025.50")))
+            session.flush()
+            session.add(PedidoItem(pedido_id=1,producto_id=1,cantidad=1,precio_unitario=Decimal("25.50"),subtotal=Decimal("25.50")))
+            session.add(Entrega(id=1,pedido_id=1,zona_id=1,destino="Ficticio",estado="PENDIENTE",
+                costo_delivery=Decimal("2000"),ganancia_repartidor=Decimal("1000"),
+                fecha_publicacion=datetime.now(UTC)-timedelta(minutes=11)))
+            session.commit()
+        barrera=Barrier(2,timeout=10)
+        def operar(fallback):
+            with Session(scoped) as session:
+                barrera.wait()
+                try:
+                    if fallback:
+                        EntregaService(session).resolver_sin_repartidor(1,1,"CANCELAR")
+                    else:
+                        PedidoService(session).cancelar(1,1)
+                    return 200
+                except HTTPException as exc:
+                    return exc.status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            resultados=list(pool.map(operar,(True,False)))
+        assert resultados.count(200)==1 and any(r in (400,409) for r in resultados)
+        with Session(scoped) as session:
+            assert session.get(Producto,1).stock==1
+            assert session.get(Pedido,1).estado=="CANCELADO"
+            assert session.get(Entrega,1).estado=="CANCELADA"
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
+        engine.dispose()

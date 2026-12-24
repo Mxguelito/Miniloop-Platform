@@ -6,6 +6,7 @@ import {
   obtenerPedido,
   obtenerCodigoFinal,
   calificarRepartidor,
+  resolverSinRepartidor,
 } from "../../services/api";
 
 import type {
@@ -19,12 +20,18 @@ import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
 import StatusBadge from "../../components/ui/StatusBadge";
 
+import "../../styles/components/catalogo-cliente.css";
 import miniloopOrderStore from "../../assets/orders/miniloop-order-store.webp";
 
 
 function PedidoDetallePage() {
 
   const { id } = useParams();
+  return <DetallePedido key={id} id={Number(id)}/>;
+}
+function DetallePedido({id}:{id:number}) {
+  const [actualizando,setActualizando]=useState(false);
+  const [resolviendo,setResolviendo]=useState(false);
 
   const [pedido, setPedido] =
     useState<PedidoDetalle | null>(null);
@@ -74,6 +81,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
         await obtenerPedido(pedidoId);
 
       setPedido(data);
+      if(!["EN_CAMINO","ESPERANDO_AL_CLIENTE"].includes(data.estado_entrega??""))setCodigoFinal(null);
 
     } catch (err) {
 
@@ -256,9 +264,28 @@ const handleCalificarRepartidor = async () => {
   // PRESENTACIÓN
   // =========================
 
-  const puedeCancelar =
-    pedido.estado === "PENDIENTE" ||
-    pedido.estado === "PREPARANDO";
+  const puedeCancelar = (pedido.estado === "PENDIENTE" || pedido.estado === "PREPARANDO")
+    && (pedido.tipo_entrega !== "DELIVERY" || pedido.estado_entrega === "PENDIENTE");
+  const etiquetasEntrega: Record<string,string> = {
+    PENDIENTE: "Esperando asignación", ASIGNADA: "Repartidor asignado", EN_COMERCIO: "Repartidor en el comercio",
+    LLEGADA_CONFIRMADA:"Preparando retiro", RETIRADO:"Pedido retirado", EN_CAMINO:"En camino",
+    ESPERANDO_AL_CLIENTE:"El repartidor llegó", SIN_REPARTIDOR:"No se consiguió repartidor",
+    ENTREGADO:"Entregado", CANCELADA:"Cancelada", EN_DEVOLUCION:"En devolución",
+    CONVERTIDA_A_RETIRO:"Convertida a retiro",
+  };
+  const monto=(v:number|string)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+  async function refrescar() {
+    if(actualizando||resolviendo)return;
+    setActualizando(true);try{await cargarPedido()}finally{setActualizando(false)}
+  }
+  async function resolver(opcion:"RETIRO"|"CANCELAR") {
+    if(!pedido?.entrega_id||resolviendo)return;
+    if(!window.confirm(opcion==="RETIRO"?"¿Cambiar el pedido a retiro en el local? Se descontará el costo de envío.":"¿Cancelar este pedido sin repartidor?"))return;
+    setResolviendo(true);setError("");
+    try{await resolverSinRepartidor(pedido.entrega_id,opcion);await cargarPedido()}
+    catch(e){setError(e instanceof Error?e.message:"No pudimos actualizar la entrega.")}
+    finally{setResolviendo(false)}
+  }
 
 
   const fecha =
@@ -449,6 +476,10 @@ const handleCalificarRepartidor = async () => {
         </div>
 
 
+        {pedido.tipo_entrega==="DELIVERY"&&pedido.costo_envio!=null&&<div className="catalogo-cotizacion">
+          <div><span>Productos</span><strong>{monto(pedido.items.reduce((n,i)=>n+Math.round(Number(i.subtotal)*100),0)/100)}</strong></div>
+          <div><span>Costo de envío registrado</span><strong>{monto(pedido.costo_envio)}</strong></div>
+        </div>}
         <div className="order-detail__total">
 
           <div>
@@ -488,8 +519,19 @@ const handleCalificarRepartidor = async () => {
     CÓDIGO FINAL DELIVERY
 ===================== */}
 
+{pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id&&<Card className="customer-order-delivery-code">
+  <h2>Seguimiento del envío</h2>
+  <p role="status">{etiquetasEntrega[pedido.estado_entrega??""] || (pedido.estado_entrega ? pedido.estado_entrega.replaceAll("_"," ").toLowerCase() : "Estado no disponible")}</p>
+  {pedido.estado_entrega==="SIN_REPARTIDOR"&&pedido.estado!=="CANCELADO"&&<>
+    <p>Podés retirar tu pedido en el comercio sin costo de envío o cancelarlo.</p>
+    <Button disabled={resolviendo||actualizando||cancelando} onClick={()=>void resolver("RETIRO")}>Retirar en el local</Button>
+    <Button variant="secondary" disabled={resolviendo||actualizando||cancelando} onClick={()=>void resolver("CANCELAR")}>Cancelar pedido</Button>
+  </>}
+  <Button variant="secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}>{actualizando?"Actualizando...":"Actualizar estado"}</Button>
+</Card>}
 {pedido.tipo_entrega === "DELIVERY" &&
   pedido.entrega_id &&
+  ["EN_CAMINO","ESPERANDO_AL_CLIENTE"].includes(pedido.estado_entrega??"") &&
   pedido.estado !== "ENTREGADO" &&
   pedido.estado !== "CANCELADO" && (
 
@@ -658,7 +700,7 @@ const handleCalificarRepartidor = async () => {
 
             <Button
               variant="danger"
-              disabled={cancelando}
+              disabled={cancelando||resolviendo||actualizando}
               onClick={
                 handleCancelarPedido
               }

@@ -72,16 +72,11 @@ class EntregaRepository:
     # BUSCAR POR PEDIDO
     # =========================
 
-    def buscar_por_pedido(
-        self,
-        pedido_id: int
-    ) -> Entrega | None:
-
-        return (
-            self.db.query(Entrega)
-            .filter(Entrega.pedido_id == pedido_id)
-            .first()
-        )
+    def buscar_por_pedido(self, pedido_id: int, bloquear: bool = False) -> Entrega | None:
+        consulta = self.db.query(Entrega).filter(Entrega.pedido_id == pedido_id)
+        if bloquear:
+            consulta = consulta.with_for_update().populate_existing()
+        return consulta.first()
 
     # =========================
     # LISTAR PENDIENTES POR ZONA
@@ -125,7 +120,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -172,7 +167,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -190,7 +185,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -208,7 +203,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -226,7 +221,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -244,7 +239,7 @@ class EntregaRepository:
             .filter(
                 Entrega.id == entrega_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
@@ -255,6 +250,6 @@ class EntregaRepository:
         return (
             self.db.query(Entrega)
             .filter(Entrega.id == entrega_id)
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )

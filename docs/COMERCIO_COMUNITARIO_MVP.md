@@ -233,3 +233,66 @@ No existe reversión de canjes, conciliación ni gestión fiscal en esta versió
 7. Revisar flujos móviles, pérdida de red y estados del código; ante respuesta
    incierta de confirmación verificar el código antes de entregar otro beneficio.
 8. Verificar que precios, stock, pedidos, expensas y saldos no cambien por el canje.
+
+## Hito C08A — Experiencia del cliente y cotización Delivery
+
+El catálogo agregado permite buscar productos por nombre, comercio, categoría
+comercial o zona, ordenar por precio o nombre, y recorrer páginas de 24 resultados.
+El directorio de consorcio limita estrictamente la consulta a su zona configurada
+y exige membresía y suscripción vigente. El catálogo general permite filtrar por
+zona sin geolocalizar al usuario. Solo muestra productos activos con stock positivo,
+de comercios activos que reciben pedidos y de zonas activas. No divulga
+cantidades de stock, propietarios ni datos de consorcios. Los resultados no
+son recomendaciones de calidad ni distancia: son inventario declarado por el
+comercio. El precio y el stock real se revalidan al confirmar.
+
+Desde un resultado se abre el comercio con el producto buscado. Se mantiene un
+carrito por comercio y se evita añadir productos de un negocio pausado. No hay
+carrito multicomercio ni fotografías reales de productos en esta fase.
+
+Antes de confirmar un pedido Delivery, la interfaz consulta la disponibilidad
+actual y el costo de envío configurado, mostrando el subtotal y total con envío.
+La misma constante tarifaria se utiliza para el cálculo de pedido y registro de
+entrega. El backend verifica costo esperado, comercio, zona activa y disponibilidad.
+Los clientes API antiguos que omitan el costo esperado conservan compatibilidad
+pero no tienen la protección frente al cambio de tarifa. La cotización no reserva
+un repartidor ni confirma alcance geográfico del domicilio; no usa distancia
+ni ETA. La tarifa y participación del repartidor existentes no se modifican.
+
+El detalle del pedido incluye estado de entrega y costo registrado para el cliente
+autorizado. La consulta individual de entregas ahora exige que sea el cliente,
+dueño del comercio o repartidor asignado; la lista de entregas disponibles no
+expone domicilios particulares. Cuando vence la ventana ya existente de diez
+minutos sin asignación, se deriva el estado SIN_REPARTIDOR aun si ningún repartidor
+consulta la lista. El cliente puede convertir a retiro (descontando el envío) o
+cancelar (restaurando stock con bloqueos de pedido, entrega y productos).
+Una segunda resolución no aplica cambios. La cancelación normal y publicación
+bloquean la entrega y el vencimiento desde la lista no sobrescribe una aceptación
+concurrente. No se procesa dinero ni reembolsos.
+
+### Aceptación C08A (datos ficticios)
+
+1. Crear productos similares en dos negocios y zonas distintas, incluyendo algunos
+   agotados, inactivos o con pedidos pausados. Comprobar búsqueda, filtros,
+   ordenamiento y paginación; verificar que el directorio vecinal no mezcle zonas.
+2. Abrir un producto desde el catálogo, revisar precio, cantidades y carrito;
+   confirmar retiro y comprobar detalle e historial.
+3. Activar un repartidor de prueba de la zona. Consultar el costo de envío, ver
+   subtotal/total y confirmar un pedido. Verificar que el costo del pedido y
+   entrega coincidan. Simular precio de envío obsoleto o falta de repartidores:
+   la operación debe rechazarse sin descontar stock.
+4. Preparar un pedido y esperar o simular vencimiento de publicación. El cliente
+   ve el estado al actualizar, elige retiro o cancela. Reintentar la decisión:
+   no se duplica el descuento de envío ni se restaura dos veces el stock.
+5. Intentar consultar una entrega ajena; debe rechazarse. Solo las partes
+   autorizadas deben ver información necesaria para su operación.
+6. Probar el recorrido de un repartidor desde aceptación hasta códigos y entrega,
+   devoluciones, incidencias, ganancias, cancelaciones y recuperación ante
+   pérdida de conexión; revisar las transiciones concurrentes en PostgreSQL.
+7. Probar escritorio y móvil con datos ficticios; no habilitar pedidos ni cobros
+   reales hasta completar los requisitos de lanzamiento.
+
+Pendiente C08B: enriquecer catálogo con descripciones, presentaciones y fotos
+aportadas por comerciantes; verificar cobertura de destino, reglas de asignación,
+disponibilidad real, tarifas sostenibles y validación completa del ciclo Delivery.
+No afirmar que la infraestructura está publicada o apta para producción.

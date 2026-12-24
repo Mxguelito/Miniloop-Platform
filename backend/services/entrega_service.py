@@ -4,9 +4,13 @@ import string
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from models.pedido import Pedido
+from models.entrega import Entrega
+from models.producto import Producto
+from strategies.delivery_strategy import COSTO_DELIVERY
 
 from repositories.entrega_repository import EntregaRepository
 from repositories.repartidor_repository import RepartidorRepository
@@ -88,7 +92,7 @@ class EntregaService:
                 detail="No hay repartidores disponibles en esta zona"
             )
 
-        costo_delivery = Decimal("2000.00")
+        costo_delivery = COSTO_DELIVERY
         ganancia_repartidor = (costo_delivery * Decimal("0.50"))
 
         codigo_llegada = self._generar_codigo()
@@ -147,34 +151,23 @@ class EntregaService:
             repartidor.zona_id
         )
 
-        ahora = datetime.now(timezone.utc)
         entregas_disponibles = []
         hubo_cambios = False
-
         for entrega in entregas:
-
-            # Si todavía no fue publicada por el comercio,
-            # no debe aparecer para los repartidores.
             if entrega.fecha_publicacion is None:
                 continue
-
-            limite_aceptacion = (
-                entrega.fecha_publicacion
-                + timedelta(minutes=10)
-            )
-
-            # Si vencieron los 10 minutos sin aceptación,
-            # deja de publicarse y pasa al fallback.
-            if ahora >= limite_aceptacion:
-                entrega.estado = "SIN_REPARTIDOR"
-                hubo_cambios = True
+            if self.estado_efectivo(entrega) == "SIN_REPARTIDOR":
+                # No sobrescribir una aceptación concurrente ni una republicación.
+                r = self.db.execute(update(Entrega).where(
+                    Entrega.id == entrega.id, Entrega.estado == "PENDIENTE",
+                    Entrega.repartidor_id.is_(None),
+                    Entrega.fecha_publicacion == entrega.fecha_publicacion,
+                ).values(estado="SIN_REPARTIDOR").execution_options(synchronize_session=False))
+                hubo_cambios = hubo_cambios or bool(r.rowcount)
                 continue
-
             entregas_disponibles.append(entrega)
-
         if hubo_cambios:
             self.db.commit()
-
         return entregas_disponibles
 
     # =========================
@@ -211,21 +204,31 @@ class EntregaService:
     # OBTENER ENTREGA POR ID
     # =========================
 
-    def obtener_por_id(
-        self,
-        entrega_id: int
-    ):
-        entrega = self.repository.buscar_por_id(
-            entrega_id
-        )
+    @staticmethod
+    def estado_efectivo(entrega):
+        if (entrega.estado == "PENDIENTE" and entrega.repartidor_id is None
+                and entrega.fecha_publicacion is not None):
+            publicada = entrega.fecha_publicacion
+            if publicada.tzinfo is None:
+                publicada = publicada.replace(tzinfo=timezone.utc)
+            if datetime.now(timezone.utc) >= publicada + timedelta(minutes=10):
+                return "SIN_REPARTIDOR"
+        return entrega.estado
 
-        if not entrega:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Entrega no encontrada"
-            )
+    def obtener_por_id(self, entrega_id: int, usuario_id: int):
+        entrega = self.repository.buscar_por_id(entrega_id)
+        if entrega is None:
+            raise HTTPException(404, "Entrega no encontrada")
+        pedido = self.pedido_repository.buscar_por_id(entrega.pedido_id)
+        if pedido is None:
+            raise HTTPException(404, "Pedido asociado no encontrado")
+        if pedido.usuario_id == usuario_id or self.comercio_repository.es_propietario(pedido.comercio_id, usuario_id):
+            return entrega
+        repartidor = self.repartidor_repository.buscar_por_usuario(usuario_id)
+        if repartidor is not None and repartidor.id == entrega.repartidor_id:
+            return entrega
+        raise HTTPException(403, "No tenés permiso para consultar esta entrega")
 
-        return entrega
         # =========================
     # ACEPTAR ENTREGA
     # =========================
@@ -293,15 +296,7 @@ class EntregaService:
                     )
                 )
 
-            ahora = datetime.now(timezone.utc)
-
-            limite_aceptacion = (
-                entrega.fecha_publicacion
-                + timedelta(minutes=10)
-            )
-
-            # Si ya venció la ventana, nadie puede tomarla.
-            if ahora >= limite_aceptacion:
+            if self.estado_efectivo(entrega) == "SIN_REPARTIDOR":
                 entrega.estado = "SIN_REPARTIDOR"
 
                 # Este commit es intencional:
@@ -1880,42 +1875,20 @@ class EntregaService:
             )
 
         try:
-            entrega = self.repository.buscar_para_liberar(
-                entrega_id
-            )
-
-            if not entrega:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Entrega no encontrada"
-                )
-
-            pedido = self.pedido_repository.buscar_por_id(
-                entrega.pedido_id
-            )
-
-            if not pedido:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Pedido asociado no encontrado"
-                )
-
-            # Solamente el cliente dueño del pedido
-            # puede decidir qué hacer.
+            inicial = self.repository.buscar_por_id(entrega_id)
+            if inicial is None:
+                raise HTTPException(404, "Entrega no encontrada")
+            # Mismo orden que la cancelación normal: pedido, entrega, productos.
+            pedido = self.pedido_repository.buscar_por_id(inicial.pedido_id, bloquear=True)
+            if pedido is None:
+                raise HTTPException(404, "Pedido asociado no encontrado")
             if pedido.usuario_id != usuario_id:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="No podés resolver esta entrega"
-                )
-
-            if entrega.estado != "SIN_REPARTIDOR":
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=(
-                        "Esta entrega no está esperando "
-                        "una decisión del cliente"
-                    )
-                )
+                raise HTTPException(403, "No podés resolver esta entrega")
+            entrega = self.repository.buscar_para_liberar(entrega_id)
+            if entrega is None or pedido.tipo_entrega != "DELIVERY" or pedido.estado not in {"PREPARANDO", "LISTO"}:
+                raise HTTPException(409, "El pedido ya no admite esta operación")
+            if self.estado_efectivo(entrega) != "SIN_REPARTIDOR" or entrega.repartidor_id is not None:
+                raise HTTPException(409, "Esta entrega no está esperando una decisión del cliente")
 
             # =========================
             # OPCIÓN: CANCELAR
@@ -1925,8 +1898,15 @@ class EntregaService:
 
                 # Restauramos TODO el stock reservado
                 # por el pedido.
+                ids = {item.producto_id for item in pedido.items}
+                productos = {p.id: p for p in self.db.query(Producto)
+                    .filter(Producto.id.in_(ids), Producto.comercio_id == pedido.comercio_id)
+                    .order_by(Producto.id).with_for_update().populate_existing().all()}
                 for item in pedido.items:
-                    item.producto.stock += item.cantidad
+                    producto = productos[item.producto_id]
+                    if producto.stock + item.cantidad > 2147483647:
+                        raise HTTPException(409, "El stock excede el límite permitido")
+                    producto.stock += item.cantidad
 
                 pedido.estado = "CANCELADO"
                 entrega.estado = "CANCELADA"

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -72,11 +72,13 @@ def listar_mis_pedidos(
 )
 def obtener_mi_pedido(
     pedido_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
     service = PedidoService(db)
 
+    response.headers["Cache-Control"] = "private, no-store"
     return service.obtener_del_usuario(
         pedido_id=pedido_id,
         usuario_id=usuario.id

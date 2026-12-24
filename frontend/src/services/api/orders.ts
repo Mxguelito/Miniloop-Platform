@@ -15,6 +15,7 @@ export interface PedidoCreate {
   items: PedidoItemCreate[];
   tipo_entrega: "RETIRO" | "DELIVERY";
 destino: string | null;
+  costo_delivery_esperado?: string;
 }
 
 
@@ -79,6 +80,8 @@ export interface Pedido {
 
 export interface PedidoDetalle extends Pedido {
   items: PedidoItem[];
+  estado_entrega?: string | null;
+  costo_envio?: number | string | null;
 }
 
 

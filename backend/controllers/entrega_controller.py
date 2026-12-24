@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -102,14 +102,15 @@ def listar_mis_ganancias(
 )
 def obtener_entrega_por_id(
     entrega_id: int,
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
     service = EntregaService(db)
 
-    return service.obtener_por_id(
-        entrega_id=entrega_id
-    )
+    response.headers["Cache-Control"] = "private, no-store"
+    entrega = service.obtener_por_id(entrega_id=entrega_id, usuario_id=usuario.id)
+    return EntregaResponse.model_validate(entrega).model_copy(update={"estado": service.estado_efectivo(entrega)})
 
 # =========================
 # SUPER ADMIN - INCIDENCIAS

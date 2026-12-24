@@ -18,6 +18,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/FormField";
+import CatalogoExplorador from "../../components/commerce/CatalogoExplorador";
 import CommerceWorldCard from "../../components/commerce/CommerceWorldCard";
 import miComercio3d from "../../assets/comercios/mi-comercio-3d.webp";
 
@@ -88,6 +89,8 @@ function ComerciosPage() {
     setComercios(todos);
     setMisComercios(mios);
     setZonas(zonasDisponibles);
+    // No demorar la exploración del cliente por métricas de sus propios locales.
+    setCargando(false);
 
     const resultados = await Promise.all(
   mios.map(async (comercio) => {
@@ -336,6 +339,7 @@ setPedidosPorComercio(Object.fromEntries(resultados));
 
             <section className="commerce-section">
 
+              <CatalogoExplorador zonas={zonas}/>
               <div className="commerce-section__header">
 
                 <h2>
@@ -343,8 +347,7 @@ setPedidosPorComercio(Object.fromEntries(resultados));
                 </h2>
 
                 <p>
-                  Encontrá productos y
-                  servicios cerca tuyo.
+                  Explorá el directorio por nombre y categoría.
                 </p>
 
               </div>
@@ -375,7 +378,7 @@ setPedidosPorComercio(Object.fromEntries(resultados));
       id="buscar-comercio"
       type="text"
       className="commerce-search-panel__input"
-      placeholder="Buscá un comercio, producto o categoría..."
+      placeholder="Buscá un comercio o categoría..."
       value={busqueda}
       onChange={(e) =>
         setBusqueda(e.target.value)
@@ -519,6 +522,7 @@ setPedidosPorComercio(Object.fromEntries(resultados));
                       direccion={
                         comercio.direccion
                       }
+                      disponibilidad={comercio.disponibilidad_pedidos}
                     />
 
                   ))}

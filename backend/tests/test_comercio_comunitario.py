@@ -450,3 +450,44 @@ def test_doble_canje_simultaneo_postgresql():
         with engine.begin() as c:
             c.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
         engine.dispose()
+
+
+def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    directorio = ComercioComunitarioService(db)
+    directorio.configurar(1, 1, 1)
+    directorio.configurar(2, 3, 2)
+    db.add_all([
+        Producto(id=2, comercio_id=1, nombre="Pan integral", precio=Decimal("100"), stock=2),
+        Producto(id=3, comercio_id=4, nombre="Pan de campo", precio=Decimal("80"), stock=3),
+        Producto(id=4, comercio_id=1, nombre="Pan agotado", precio=Decimal("1"), stock=0),
+        Producto(id=5, comercio_id=1, nombre="Pan inactivo", precio=Decimal("1"), stock=2, estado="INACTIVO"),
+        Producto(id=6, comercio_id=2, nombre="Pan pausado", precio=Decimal("1"), stock=2),
+        Producto(id=7, comercio_id=3, nombre="Pan comercio inactivo", precio=Decimal("1"), stock=2),
+        Producto(id=8, comercio_id=5, nombre="Pan zona inactiva", precio=Decimal("1"), stock=2),
+    ])
+    db.commit()
+    app = FastAPI()
+    app.include_router(catalogo_router)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 2)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    with TestClient(app) as client:
+        r = client.get("/catalogo/productos?texto=PAN&orden=precio_asc")
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        assert [p["producto_id"] for p in r.json()["productos"]] == [3,2]
+        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona"}
+        r = client.get("/consorcios/1/catalogo/productos?texto=pan")
+        assert [p["producto_id"] for p in r.json()["productos"]] == [2]
+        assert client.get("/consorcios/2/catalogo/productos").status_code == 403
+        assert client.get("/catalogo/productos?texto=%25").json()["productos"] == []
+        assert client.get("/catalogo/productos?texto=pan&zona_id=2").json()["productos"][0]["producto_id"] == 3
+        assert client.get("/catalogo/productos?orden=otro").status_code == 422
+        assert client.get("/catalogo/productos?pagina=0").status_code == 422
+        for i in range(25):
+            db.add(Producto(comercio_id=1,nombre=f"Queso {i:02}",precio=5,stock=1))
+        db.commit()
+        r=client.get("/consorcios/1/catalogo/productos?texto=queso").json()
+        assert len(r["productos"])==24 and r["hay_mas"]
+        r=client.get("/consorcios/1/catalogo/productos?texto=queso&pagina=2").json()
+        assert len(r["productos"])==1 and not r["hay_mas"]

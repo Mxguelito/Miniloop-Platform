@@ -34,7 +34,8 @@ from schemas.pedido import PedidoCreate
 
 from services.entrega_service import EntregaService
 from strategies.retiro_strategy import RetiroStrategy
-from strategies.delivery_strategy import DeliveryStrategy
+from strategies.delivery_strategy import DeliveryStrategy, COSTO_DELIVERY
+from services.cotizacion_delivery_service import CotizacionDeliveryService
 
 
 
@@ -196,13 +197,16 @@ class PedidoService:
 
             huella_operacion = None
             if data.operacion_id is not None:
-                huella_operacion = sha256(json.dumps({
+                huella_datos = {
                     "tipo": tipo_entrega,
                     "destino": data.destino.strip() if tipo_entrega == "DELIVERY" and data.destino else None,
                     "items": sorted((item.producto_id, item.cantidad,
                         format(item.precio_unitario, ".2f") if item.precio_unitario is not None else "")
                         for item in data.items),
-                }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                }
+                if data.costo_delivery_esperado is not None:
+                    huella_datos["costo_delivery"] = format(data.costo_delivery_esperado, ".2f")
+                huella_operacion = sha256(json.dumps(huella_datos, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
                 existente = self.db.query(Pedido).filter(
                     Pedido.usuario_id == usuario_id, Pedido.comercio_id == comercio_id,
                     Pedido.operacion_id == str(data.operacion_id),
@@ -259,57 +263,13 @@ class PedidoService:
 
 
             if tipo_entrega == "DELIVERY":
-
-                if comercio.zona_id is None:
-
-                    raise HTTPException(
-
-                        status_code=status.HTTP_400_BAD_REQUEST,
-
-                        detail=(
-
-                            "El comercio no tiene una zona "
-
-                            "Delivery configurada"
-
-                        )
-
-                    )
-
-
-
-                hay_repartidor = (
-
-                    self.entrega_service
-
-                    .repartidor_repository
-
-                    .existe_disponible_en_zona(
-
-                        comercio.zona_id
-
-                    )
-
-                )
-
-
-
-                if not hay_repartidor:
-
-                    raise HTTPException(
-
-                        status_code=status.HTTP_400_BAD_REQUEST,
-
-                        detail=(
-
-                            "No hay repartidores disponibles "
-
-                            "en esta zona"
-
-                        )
-
-                    )
-
+                cotizacion = CotizacionDeliveryService(self.db).para_comercio(comercio)
+                if not cotizacion.disponible:
+                    raise HTTPException(400, cotizacion.motivo)
+                if data.costo_delivery_esperado is not None and data.costo_delivery_esperado != COSTO_DELIVERY:
+                    raise HTTPException(409, "Cambió el costo del envío. Revisá la cotización antes de confirmar.")
+            elif data.costo_delivery_esperado is not None:
+                raise HTTPException(422, "El retiro no tiene costo de envío")
 
 
             # =========================
@@ -673,6 +633,8 @@ class PedidoService:
 
 
 
+        pedido.estado_entrega = self.entrega_service.estado_efectivo(entrega) if entrega else None
+        pedido.costo_envio = entrega.costo_delivery if entrega and pedido.tipo_entrega == "DELIVERY" else Decimal("0.00")
         return pedido
 
 
@@ -763,17 +725,13 @@ class PedidoService:
 
         entrega = (
 
-            self.entrega_service.repository.buscar_por_pedido(
-
-                pedido.id
-
-            )
+            self.entrega_service.repository.buscar_por_pedido(pedido.id, bloquear=True)
 
         )
 
 
 
-        if entrega:
+        if entrega and pedido.tipo_entrega == "DELIVERY":
 
             # Si un repartidor ya tomó la entrega,
 
@@ -839,7 +797,7 @@ class PedidoService:
 
         # también la cerramos.
 
-        if entrega:
+        if entrega and pedido.tipo_entrega == "DELIVERY":
 
             entrega.estado = "CANCELADA"
 
@@ -1193,11 +1151,7 @@ class PedidoService:
 
                 entrega = (
 
-                    self.entrega_service.repository.buscar_por_pedido(
-
-                        pedido.id
-
-                    )
+                    self.entrega_service.repository.buscar_por_pedido(pedido.id, bloquear=True)
 
                 )
 
@@ -1408,11 +1362,7 @@ class PedidoService:
 
             entrega = (
 
-                self.entrega_service.repository.buscar_por_pedido(
-
-                    pedido.id
-
-                )
+                self.entrega_service.repository.buscar_por_pedido(pedido.id, bloquear=True)
 
             )
 
