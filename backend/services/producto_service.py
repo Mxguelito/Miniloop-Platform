@@ -92,6 +92,9 @@ class ProductoService:
                 detail="El producto está inactivo"
             )
 
+        if producto.stock != data.stock_esperado:
+            raise HTTPException(409, "El stock cambió. Actualizá el listado antes de editar.")
+
         return self.repository.actualizar(
             producto=producto,
             nombre=data.nombre,

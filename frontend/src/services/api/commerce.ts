@@ -169,6 +169,7 @@ export async function crearProducto(
 }
 
 export interface ProductoUpdate {
+  stock_esperado: number;
   nombre: string;
   precio: number;
   stock: number;

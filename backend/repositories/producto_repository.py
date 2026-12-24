@@ -51,6 +51,7 @@ class ProductoRepository:
         return (
             self.db.query(Producto)
             .filter(Producto.id == producto_id)
+            .with_for_update()
             .first()
         )
 

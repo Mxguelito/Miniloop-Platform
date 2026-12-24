@@ -7,9 +7,11 @@ import { API_URL } from "./client";
 export interface PedidoItemCreate {
   producto_id: number;
   cantidad: number;
+  precio_unitario?: string;
 }
 
 export interface PedidoCreate {
+  operacion_id?: string;
   items: PedidoItemCreate[];
   tipo_entrega: "RETIRO" | "DELIVERY";
 destino: string | null;

@@ -5,15 +5,16 @@ from pydantic import BaseModel, Field
 
 
 class ProductoCreate(BaseModel):
-    nombre: str
-    precio: Decimal = Field(gt=0)
-    stock: int = Field(ge=0)
+    nombre: str = Field(min_length=1, max_length=120)
+    precio: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    stock: int = Field(ge=0, le=2147483647)
 
 
 class ProductoUpdate(BaseModel):
-    nombre: str
-    precio: Decimal = Field(gt=0)
-    stock: int = Field(ge=0)
+    stock_esperado: int = Field(ge=0, le=2147483647)
+    nombre: str = Field(min_length=1, max_length=120)
+    precio: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    stock: int = Field(ge=0, le=2147483647)
 
 
 class ProductoResponse(BaseModel):

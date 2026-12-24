@@ -172,6 +172,7 @@ function ProductosComercioPage() {
         comercioId,
         productoEditando.id,
         {
+          stock_esperado: productoEditando.stock,
           nombre: nombreEditar.trim(),
           precio: precioNumero,
           stock: stockNumero,

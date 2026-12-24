@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -9,18 +10,20 @@ from pydantic import BaseModel, Field
 
 class PedidoItemCreate(BaseModel):
     producto_id: int
-    cantidad: int = Field(gt=0)
+    cantidad: int = Field(gt=0, le=100000)
+    precio_unitario: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
 
 
 class PedidoCreate(BaseModel):
+    operacion_id: UUID | None = None
 
     items: list[PedidoItemCreate] = Field(
-        min_length=1
+        min_length=1, max_length=100
     )
 
     tipo_entrega: str = "RETIRO"
 
-    destino: str | None = None
+    destino: str | None = Field(default=None, max_length=255)
 
 
 # =========================

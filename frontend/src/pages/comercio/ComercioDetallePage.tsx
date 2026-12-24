@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import {
@@ -10,6 +10,7 @@ import {
 import type {
   Comercio,
   Producto,
+  PedidoCreate,
 } from "../../services/api";
 
 import Button from "../../components/ui/Button";
@@ -38,6 +39,9 @@ function ComercioDetallePage() {
   const [productos, setProductos] =
     useState<Producto[]>([]);
 
+  const intentoPedido = useRef<PedidoCreate|null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [reintento, setReintento] = useState(false);
   const [carrito, setCarrito] =
     useState<ItemCarrito[]>([]);
 
@@ -125,6 +129,7 @@ const [destino, setDestino] =
   const agregarProducto = (
     producto: Producto
   ) => {
+    if (intentoPedido.current) return;
     setMensaje("");
 
     setCarrito((actual) => {
@@ -167,6 +172,7 @@ const [destino, setDestino] =
   const quitarProducto = (
     productoId: number
   ) => {
+    if (intentoPedido.current) return;
     setCarrito((actual) =>
       actual
         .map((item) =>
@@ -215,6 +221,7 @@ const [destino, setDestino] =
   // =========================
 
   const confirmarPedido = async () => {
+    if (enviando) return;
     try {
       setError("");
       setMensaje("");
@@ -236,22 +243,20 @@ const [destino, setDestino] =
   return;
 }
 
-      const pedido = await crearPedido(
-  comercioId,
-  {
-    items: carrito.map((item) => ({
-      producto_id: item.producto.id,
-      cantidad: item.cantidad,
-    })),
-    tipo_entrega: tipoEntrega,
-    destino:
-      tipoEntrega === "DELIVERY"
-        ? destino.trim()
-        : null,
-  }
-);
-
-
+      if (!intentoPedido.current) {
+        intentoPedido.current = {
+          operacion_id: crypto.randomUUID(),
+          items: carrito.map(item => ({
+            producto_id: item.producto.id, cantidad: item.cantidad,
+            precio_unitario: Number(item.producto.precio).toFixed(2),
+          })),
+          tipo_entrega: tipoEntrega,
+          destino: tipoEntrega === "DELIVERY" ? destino.trim() : null,
+        };
+      }
+      setEnviando(true); setReintento(true);
+      const pedido = await crearPedido(comercioId, intentoPedido.current);
+      intentoPedido.current = null; setReintento(false);
 
       setCarrito([]);
       setTipoEntrega("RETIRO");
@@ -279,6 +284,8 @@ setProductos(
       if (err instanceof Error) {
         setError(err.message);
       }
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -455,7 +462,7 @@ setProductos(
               </div>
 
               <div className="cart-card__total">
-                <span>Total</span>
+                <span>{tipoEntrega === "DELIVERY" ? "Subtotal de productos (delivery adicional)" : "Total"}</span>
 
                 <strong>
                   ${total.toFixed(2)}
@@ -478,6 +485,7 @@ setProductos(
       name="tipo-entrega"
       value="RETIRO"
       checked={tipoEntrega === "RETIRO"}
+      disabled={reintento}
       onChange={() => {
         setTipoEntrega("RETIRO");
         setDestino("");
@@ -493,6 +501,7 @@ setProductos(
       name="tipo-entrega"
       value="DELIVERY"
       checked={tipoEntrega === "DELIVERY"}
+      disabled={reintento}
       onChange={() =>
         setTipoEntrega("DELIVERY")
       }
@@ -514,6 +523,7 @@ setProductos(
       id="direccion-delivery"
       type="text"
       value={destino}
+      disabled={reintento}
       onChange={(e) =>
         setDestino(e.target.value)
       }
@@ -527,9 +537,11 @@ setProductos(
               <Button
                 fullWidth
                 onClick={confirmarPedido}
+                disabled={enviando}
               >
-                Confirmar pedido
+                {enviando ? "Enviando..." : reintento ? "Reintentar mismo pedido" : "Confirmar pedido"}
               </Button>
+              {reintento && <><p>Ante un error de conexión, reintentá la misma operación para evitar duplicados.</p><Button variant="secondary" disabled={enviando} onClick={async()=>{if(!window.confirm("¿Descartar el intento? Revisá Mis pedidos antes de volver a comprar."))return;intentoPedido.current=null;setReintento(false);setCarrito([]);try{setProductos((await listarProductos(comercioId)).filter(p=>p.estado==="ACTIVO"))}catch{setError("No pudimos actualizar los productos.")}}}>Descartar intento y actualizar</Button><Link to="/mis-pedidos">Revisar mis pedidos</Link></>}
 
             </Card>
           )}

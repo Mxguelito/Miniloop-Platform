@@ -62,3 +62,54 @@ Se bloquean las nuevas ventas del mismo comercio y sus productos al crear pedido
 Pendiente validar concurrencia integral de cancelaciones, cambios de stock,
 idempotencia de nuevos pedidos, precios mostrados frente a precios de confirmación
 y recuperación frente a fallos de red. El foco del piloto es retiro en el local.
+
+## Hito C02-C03 — Operación cotidiana del comerciante
+
+Se agrega un registro de ventas presenciales íntegramente cobradas, separado de
+los pedidos online, las expensas y la facturación fiscal. El propietario del
+comercio selecciona productos del catálogo, cantidades y medio de pago recibido.
+El backend coteja precios, calcula importes a partir de los ítems validados,
+bloquea stock y registra el detalle histórico en una transacción. El historial
+filtra por día local de Buenos Aires y muestra montos por medio de pago. No hay
+cobro electrónico ni integración fiscal; los pedidos entregados no son cobros.
+
+El registro puede anularse solo el mismo día, con motivo y confirmación de que
+fue un error o que el dinero y los productos ya fueron restituidos. Conserva el
+historial y restaura existencias sin ejecutar reembolsos. Las correcciones
+posteriores, pagos parciales, crédito, gastos de caja, cierres y conciliación
+bancaria quedan pendientes, no se simulan ni se declaran completados.
+
+Las mutaciones de productos ahora requieren autenticación y propiedad del
+comercio; los cambios de stock se rechazan cuando la cantidad cambió desde que
+se abrió la edición. Los pedidos online del frontend incluyen identificador de
+operación y precio esperado por producto; el backend rechaza reutilización con
+otros datos y precios desactualizados. Los clientes API antiguos que omiten el
+identificador no tienen esa protección. Los reintentos de la interfaz conservan
+el identificador mientras se mantenga abierta la pantalla; tras recargar o
+cambiar de dispositivo, revisar el historial antes de repetir un cobro o pedido.
+
+### Prueba de aceptación (datos ficticios)
+
+1. Aplicar migración a84e26b13f57 en base de desarrollo. Registrar dos comercios
+   y un producto de $25,50 con stock 5; usar datos ficticios.
+2. Como dueño del primer comercio, ir a Registrar ventas presenciales, seleccionar
+   dos unidades y confirmar recepción de $51 en efectivo. El stock queda en 3.
+3. Ver resumen del día: una venta válida, total cobrado $51 y efectivo $51.
+   Abrir historial y verificar detalle de producto, cantidad, precio y medio.
+4. Cambiar el nombre o precio del producto: el detalle histórico no cambia.
+5. Desde un vecino crear un pedido de retiro por las tres unidades restantes.
+   Stock llega a 0; una venta o pedido adicional no debe registrarse.
+6. Cancelar el pedido una sola vez: stock vuelve a 3. Crear otro y completar
+   preparación, listo y entrega; ningún pedido online suma al cobro presencial.
+7. Anular la venta del paso 2 (solo el día de la venta y si corresponde revertir
+   su registro y existencias): el resumen baja $51, conserva la venta anulada y
+   restaura dos unidades. Segundo intento de anulación debe fallar.
+8. Como otro comerciante o vecino, intentar modificar productos o consultar
+   ventas ajenas: debe rechazarse. El catálogo público sigue consultable.
+9. Verificar la edición de stock antigua y el pedido con precio desactualizado:
+   se rechazan, sin venta duplicada ni alteración del stock.
+10. Probar pérdida de conexión, reintento de misma operación, navegación móvil
+    y accesibilidad. No registrar dinero real.
+
+Pendiente: revisión manual del navegador, CI PostgreSQL, revisión integral de
+Delivery (incluido importe final), pagos online reales y gestión formal de caja.

@@ -1,7 +1,10 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database import get_db
+from dependencies.auth_dependency import get_current_user
+from models.usuario import Usuario
+from repositories.comercio_repository import ComercioRepository
 from schemas.producto import (
     ProductoCreate,
     ProductoResponse,
@@ -24,8 +27,11 @@ router = APIRouter(
 def crear_producto(
     comercio_id: int,
     data: ProductoCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)
 ):
+    if not ComercioRepository(db).es_propietario(comercio_id, usuario.id):
+        raise HTTPException(403, "No podés modificar los productos de este comercio")
     service = ProductoService(db)
 
     return service.crear(
@@ -57,8 +63,11 @@ def actualizar_producto(
     comercio_id: int,
     producto_id: int,
     data: ProductoUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)
 ):
+    if not ComercioRepository(db).es_propietario(comercio_id, usuario.id):
+        raise HTTPException(403, "No podés modificar los productos de este comercio")
     service = ProductoService(db)
 
     return service.actualizar(
@@ -75,8 +84,11 @@ def actualizar_producto(
 def desactivar_producto(
     comercio_id: int,
     producto_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user)
 ):
+    if not ComercioRepository(db).es_propietario(comercio_id, usuario.id):
+        raise HTTPException(403, "No podés modificar los productos de este comercio")
     service = ProductoService(db)
 
     return service.desactivar(

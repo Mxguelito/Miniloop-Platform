@@ -1,4 +1,6 @@
 import logging
+import json
+from hashlib import sha256
 
 from datetime import datetime, timezone
 
@@ -192,6 +194,24 @@ class PedidoService:
 
 
 
+            huella_operacion = None
+            if data.operacion_id is not None:
+                huella_operacion = sha256(json.dumps({
+                    "tipo": tipo_entrega,
+                    "destino": data.destino.strip() if tipo_entrega == "DELIVERY" and data.destino else None,
+                    "items": sorted((item.producto_id, item.cantidad,
+                        format(item.precio_unitario, ".2f") if item.precio_unitario is not None else "")
+                        for item in data.items),
+                }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                existente = self.db.query(Pedido).filter(
+                    Pedido.usuario_id == usuario_id, Pedido.comercio_id == comercio_id,
+                    Pedido.operacion_id == str(data.operacion_id),
+                ).first()
+                if existente is not None:
+                    if existente.huella_operacion != huella_operacion:
+                        raise HTTPException(409, "La operación ya fue usada con otros datos")
+                    return self.repository.buscar_por_id(existente.id)
+
             if comercio.estado != "ACTIVO":
 
                 raise HTTPException(
@@ -312,6 +332,10 @@ class PedidoService:
 
 
 
+            if data.operacion_id is not None:
+                pedido.operacion_id = str(data.operacion_id)
+                pedido.huella_operacion = huella_operacion
+
             total_productos = Decimal("0.00")
 
 
@@ -372,6 +396,9 @@ class PedidoService:
                     )
 
 
+
+                if item_data.precio_unitario is not None and item_data.precio_unitario != producto.precio:
+                    raise HTTPException(409, "Cambió un precio. Revisá los productos antes de confirmar.")
 
                 if producto.stock < item_data.cantidad:
 
@@ -672,7 +699,7 @@ class PedidoService:
 
         pedido = self.repository.buscar_por_id(
 
-            pedido_id
+            pedido_id, bloquear=True
 
         )
 
@@ -800,9 +827,7 @@ class PedidoService:
 
 
 
-        for item in pedido.items:
-
-            item.producto.stock += item.cantidad
+        self._restaurar_stock(pedido)
 
 
 
@@ -1036,7 +1061,7 @@ class PedidoService:
 
             pedido = self.repository.buscar_por_id(
 
-                pedido_id
+                pedido_id, bloquear=True
 
             )
 
@@ -1339,7 +1364,7 @@ class PedidoService:
 
             pedido = self.repository.buscar_por_id(
 
-                pedido_id
+                pedido_id, bloquear=True
 
             )
 
@@ -1453,9 +1478,7 @@ class PedidoService:
 
 
 
-            for item in pedido.items:
-
-                item.producto.stock += item.cantidad
+            self._restaurar_stock(pedido)
 
 
 
@@ -1614,6 +1637,17 @@ class PedidoService:
     # =========================
 
 
+
+    def _restaurar_stock(self, pedido):
+        ids = {item.producto_id for item in pedido.items}
+        productos = {p.id: p for p in self.db.query(Producto)
+                     .filter(Producto.id.in_(ids), Producto.comercio_id == pedido.comercio_id)
+                     .order_by(Producto.id).with_for_update().populate_existing().all()}
+        for item in pedido.items:
+            producto = productos[item.producto_id]
+            if producto.stock + item.cantidad > 2147483647:
+                raise HTTPException(409, "El stock excede el límite permitido")
+            producto.stock += item.cantidad
 
     def _verificar_propietario(
 

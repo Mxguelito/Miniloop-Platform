@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Numeric, String, text
+from sqlalchemy import DateTime, ForeignKey, Numeric, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -15,6 +15,10 @@ if TYPE_CHECKING:
 
 class Pedido(Base):
     __tablename__ = "pedidos"
+    __table_args__ = (UniqueConstraint("usuario_id", "comercio_id", "operacion_id", name="uq_pedido_operacion"),)
+
+    operacion_id: Mapped[str | None] = mapped_column(String(36))
+    huella_operacion: Mapped[str | None] = mapped_column(String(64))
 
     id: Mapped[int] = mapped_column(
         primary_key=True,

@@ -277,6 +277,7 @@ const handleActualizarDisponibilidad = async () => {
             ADMINISTRAR
         ===================== */}
 
+        <Link className="ui-button ui-button--primary" to={`/mis-comercios/${id}/ventas`}>Registrar ventas presenciales y consultar cobros</Link>
         <section className="merchant-performance" aria-label="Resumen histórico de pedidos">
           <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Historial de pedidos</span></div>
           <div className="merchant-performance__grid">

@@ -64,10 +64,11 @@ class PedidoRepository:
 
     def buscar_por_id(
         self,
-        pedido_id: int
+        pedido_id: int,
+        bloquear: bool = False
     ) -> Pedido | None:
 
-        return (
+        consulta = (
             self.db.query(Pedido)
             .options(
                 selectinload(Pedido.usuario),
@@ -76,8 +77,10 @@ class PedidoRepository:
                 .selectinload(PedidoItem.producto)
             )
             .filter(Pedido.id == pedido_id)
-            .first()
         )
+        if bloquear:
+            consulta = consulta.with_for_update().populate_existing()
+        return consulta.first()
 
     # =========================
     # PEDIDOS DEL CLIENTE
