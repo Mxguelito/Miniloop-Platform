@@ -102,7 +102,7 @@ function Directorio({zonas,abrirProductos,abrirNegocio}:{zonas:Zona[];abrirProdu
             <p><MapPin size={14}/>{c.direccion}</p>
             <span className="market-shop-status" data-active={c.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"}><i/>{c.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"?"Recibe pedidos":"Pedidos pausados"}</span>
           </div>
-          <Link to={`/comercios/${c.id}`} className="market-shop-link" aria-label={`Ver comercio ${c.nombre}`}><ArrowRight size={22}/></Link>
+          <Link to={`/comercios/${c.id}`} state={{desdeDirectorio:true}} className="market-shop-link" aria-label={`Ver comercio ${c.nombre}`}><ArrowRight size={22}/></Link>
         </article>)}</div>}
       <button className="market-secondary" onClick={abrirProductos}><ShoppingBag size={18}/>Buscar productos</button>
     </>}

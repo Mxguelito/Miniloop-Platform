@@ -20,13 +20,14 @@ import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
 import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/catalogo-cliente";
 import "../../styles/components/catalogo-cliente.css";
 import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import ProductCard from "../../components/products/ProductCard";
 import { prepararRecompra } from "../../utils/repetirCompra";
-import { RotateCcw } from "lucide-react";
+import { refrescarCatalogo } from "../../utils/refrescarCatalogo";
+import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag } from "lucide-react";
+import "../../styles/components/commerce-shop-detail.css";
 import "../../styles/components/recompra.css";
 import "../../styles/components/delivery-operacion.css";
 
@@ -42,7 +43,7 @@ function ComercioDetallePage() {
 function Detalle({comercioId}:{comercioId:number}) {
   const { state } = useLocation();
   const origen = Number(state?.consorcioId);
-  const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : "/comercios";
+  const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : state?.desdeDirectorio ? "/comercios?vista=comercios" : "/comercios";
 
   const productoInicial = Number(state?.productoId);
   const pedidoOrigen = Number(state?.repetirPedidoId);
@@ -84,6 +85,17 @@ function Detalle({comercioId}:{comercioId:number}) {
 
   const [mensaje, setMensaje] =
     useState("");
+  const [avisoStock,setAvisoStock]=useState("");
+  const [recargar,setRecargar]=useState(0);
+  const [carritoVisible,setCarritoVisible]=useState(false);
+  const carritoRef=useRef<HTMLElement|null>(null);
+  useEffect(()=>{
+    const nodo=carritoRef.current;
+    if(!nodo||typeof IntersectionObserver==="undefined")return;
+    const observer=new IntersectionObserver(([entrada])=>setCarritoVisible(entrada.isIntersecting));
+    observer.observe(nodo);
+    return()=>observer.disconnect();
+  },[cargando,comercio]);
 
   const [busqueda, setBusqueda] =
     useState("");
@@ -114,6 +126,7 @@ const [destino, setDestino] =
     const cargarDatos = async () => {
       try {
         setError("");
+        setCargando(true);
 
         const [
           comercioData,
@@ -139,9 +152,7 @@ const [destino, setDestino] =
 
 
       } catch (err) {
-        if (vigente && err instanceof Error) {
-          setError(err.message);
-        }
+        if (vigente) setError(err instanceof Error?err.message:"No pudimos cargar el comercio.");
       } finally {
         if(vigente)setCargando(false);
       }
@@ -149,7 +160,7 @@ const [destino, setDestino] =
 
     cargarDatos();
     return()=>{vigente=false};
-  }, [comercioId,productoInicial]);
+  }, [comercioId,productoInicial,recargar]);
 
   // =========================
   // BUSCAR PRODUCTOS
@@ -168,7 +179,7 @@ const [destino, setDestino] =
   const agregarProducto = (
     producto: Producto
   ) => {
-    if (intentoPedido.current || comercio?.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || producto.stock<=0) return;
+    if (enviando || avisoStock || intentoPedido.current || comercio?.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || producto.stock<=0) return;
     setMensaje("");setPedidoConfirmado(null);
 
     setCarrito((actual) => {
@@ -313,22 +324,16 @@ setDestino("");setZonaConfirmada(null);
 
 
 
-      const productosActualizados =
-  await listarProductos(comercioId);
-
-setProductos(
-  productosActualizados.filter(
-    (producto) =>
-      producto.estado === "ACTIVO"
-  )
-);
-
-
+      const inventario=await refrescarCatalogo(()=>listarProductos(comercioId));
+      if(inventario.ok){
+        setProductos(inventario.productos);
+        setAvisoStock("");
+      }else{
+        setAvisoStock("Tu pedido fue creado. No pudimos actualizar las existencias; actualizá el catálogo antes de volver a comprar.");
+      }
 
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      }
+      setError(err instanceof Error?err.message:"No pudimos confirmar el resultado del pedido.");
     } finally {
       setEnviando(false);
     }
@@ -356,6 +361,7 @@ setProductos(
           description={error}
         />
 
+        <Button variant="secondary" onClick={()=>setRecargar(n=>n+1)}>Reintentar</Button>
         <Link
           className="back-link"
           to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}
@@ -371,7 +377,7 @@ setProductos(
   }
 
   const lineasRecompra=recompra?prepararRecompra(recompra,comercioId,productos):[];
-  const puedeRepetir=comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"&&!reintento&&lineasRecompra.some(l=>l.cantidad>0);
+  const puedeRepetir=comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"&&!reintento&&!enviando&&!avisoStock&&lineasRecompra.some(l=>l.cantidad>0);
   const monedaRecompra=(v:number)=>v.toLocaleString("es-AR",{style:"currency",currency:"ARS"});
   function cargarRecompra(){
     if(!puedeRepetir||intentoPedido.current)return;
@@ -386,22 +392,21 @@ setProductos(
   // =========================
 
   return (
-    <div className="commerce-detail-world">
+    <div className="commerce-detail-world shop-detail-market">
       <PageContainer>
 
-        <Link
-          className="back-link"
-          to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}
-        >
-          {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"← Volver a mis compras":"← Volver a comercios"}
-        </Link>
-
-        <PageHeader
-          title={comercio.nombre}
-          description={
-            `${comercio.categoria} · ${comercio.direccion}`
-          }
-        />
+        <nav className="shop-detail-nav">
+          <Link to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}><ArrowLeft size={19}/> {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"Mis compras":"Mercado"}</Link>
+          <Link to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
+        </nav>
+        <header className="shop-detail-heading">
+          <span>{comercio.categoria}</span>
+          <h1>{comercio.nombre}</h1>
+          <p><MapPin size={16}/>{comercio.direccion}</p>
+          <span className="shop-detail-status" data-active={comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"}>
+            {comercio.estado!=="ACTIVO"?"Comercio no activo":comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"?"Recibe pedidos":"Pedidos pausados"}
+          </span>
+        </header>
 
         <ValoracionComercio comercioId={comercioId}/>
         {cargandoRecompra&&<p role="status">Cargando tu compra anterior…</p>}
@@ -410,7 +415,7 @@ setProductos(
           <header><RotateCcw size={25}/><div><h2>Volvé a comprar</h2><p>Pedido #{recompra.id}. Revisá los precios y cantidades disponibles hoy.</p></div></header>
           <div className="recompra-lista">{lineasRecompra.map(l=><div className="recompra-linea" key={l.id}><div><strong>{l.nombre}</strong><small>{l.solicitada} solicitadas · {l.cantidad} para agregar</small>{l.cantidad<l.solicitada&&<small className="recompra-alerta">{l.cantidad===0?"No disponible":"Stock insuficiente: cantidad reducida"}</small>}</div><div>{l.producto&&<strong>{monedaRecompra(Number(l.producto.precio))} / u.</strong>}{l.cambioPrecio&&<small className="recompra-alerta">Precio actualizado (antes {monedaRecompra(l.precioAnterior)})</small>}</div></div>)}</div>
           <div className="recompra-total"><span>Subtotal actual de productos</span><strong>{monedaRecompra(lineasRecompra.reduce((n,l)=>n+l.cantidad*Number(l.producto?.precio??0),0))}</strong></div>
-          <small>No se crea ningún pedido ni se cobra nada hasta que confirmes. Elegí nuevamente retiro o delivery.</small>
+          <small>Esto solo prepara el carrito. Elegí nuevamente retiro o delivery; el pedido se crea al confirmar y no se procesa un pago en esta pantalla.</small>
           <div className="recompra-acciones"><Button variant="secondary" onClick={()=>setRecompra(null)}>Cancelar</Button><Button disabled={!puedeRepetir} onClick={cargarRecompra}>Cargar disponibles al carrito</Button></div>
         </section>}
         {/* =====================
@@ -418,9 +423,15 @@ setProductos(
         ===================== */}
 
         <section className="products-section">
-          <h2>¿Qué necesitás?</h2>
+          <h2>Elegí tus productos</h2>
           {comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" ? <p role="status">Este comercio no recibe pedidos por el momento.</p>:null}
-          {carrito.length>0&&<a className="ui-button ui-button--secondary" href="#tu-pedido">Ver mi pedido ({carrito.reduce((n,i)=>n+i.cantidad,0)})</a>}
+          {avisoStock&&<div className="shop-stock-warning" role="status">{avisoStock}<Button variant="secondary" disabled={enviando} onClick={async()=>{
+            setEnviando(true);
+            const inventario=await refrescarCatalogo(()=>listarProductos(comercioId));
+            if(inventario.ok){setProductos(inventario.productos);setAvisoStock("");}
+            else setAvisoStock("Tu pedido sigue confirmado. No pudimos actualizar las existencias.");
+            setEnviando(false);
+          }}>Actualizar catálogo</Button></div>}
 
           {productos.length > 0 && (
             <div className="ficha-buscador">
@@ -430,8 +441,8 @@ setProductos(
 
               <input
                 id="buscar-producto"
-                type="text"
-                placeholder="Nombre, categoría o presentación..."
+                type="search"
+                placeholder="Nombre o categoría"
                 value={busqueda}
                 onChange={(e) =>
                   setBusqueda(e.target.value)
@@ -464,7 +475,7 @@ setProductos(
                 (producto) => (
                   <ProductCard
                     key={producto.id}
-                    bloqueado={reintento || comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS"}
+                    bloqueado={enviando || Boolean(avisoStock) || reintento || comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS"}
                     producto={producto}
                     cantidad={
                       obtenerCantidad(
@@ -488,17 +499,12 @@ setProductos(
             TU PEDIDO
         ===================== */}
 
-        <section className="cart-section" id="tu-pedido">
+        <section className="cart-section" id="tu-pedido" ref={carritoRef}>
           <h2>Tu pedido</h2>
 
           {carrito.length === 0 &&
             !mensaje && (
-              <EmptyState
-                title="Tu pedido está vacío"
-                description={
-                  "Elegí un producto y tocá Agregar."
-                }
-              />
+              <div className="shop-empty-cart"><ShoppingBag size={24}/><p>Elegí productos para armar tu pedido.</p></div>
             )}
 
           {carrito.length > 0 && (
@@ -533,7 +539,7 @@ setProductos(
                 <span>{tipoEntrega === "DELIVERY" ? "Subtotal de productos (delivery adicional)" : "Total"}</span>
 
                 <strong>
-                  ${total.toFixed(2)}
+                  {total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}
                 </strong>
               </div>
 
@@ -560,7 +566,7 @@ setProductos(
       }}
     />
 
-    RETIRO
+    Retiro en el local
   </label>
 
   <label>
@@ -575,7 +581,7 @@ setProductos(
       }
     />
 
-    DELIVERY {cotizacion?.disponible ? `· ${Number(cotizacion.costo).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}` : "· No disponible"}
+    Delivery {cotizacion?.disponible ? `· ${Number(cotizacion.costo).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}` : "· No disponible"}
   </label>
   <div className="catalogo-cotizacion">
     {cotizando ? <small>Consultando repartidores...</small> : <small>{errorCotizacion || cotizacion?.motivo || "Disponibilidad orientativa; la asignación se realiza después de preparar el pedido."}</small>}
@@ -647,6 +653,10 @@ setProductos(
           </div>
         )}
 
+        {carrito.length>0&&!carritoVisible&&<aside className="shop-cart-bar" aria-label="Resumen de tu pedido">
+          <div><small>{carrito.reduce((n,i)=>n+i.cantidad,0)} unidades · Subtotal</small><strong>{total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
+          <a href="#tu-pedido"><ShoppingBag size={18}/> Ver pedido <ArrowRight size={17}/></a>
+        </aside>}
       </PageContainer>
     </div>
   );

@@ -359,3 +359,19 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   (incluye búsqueda sin acentos y combinación de filtros). Compilación exitosa.
   Pendiente aprobación, CI, revisión visual en el iPhone y prueba de datos
   ficticios en un entorno aislado. No se realizó despliegue.
+
+### C12 — Detalle comercial y compra móvil
+
+- C11 publicado en main: 699c6a0. Backend CI (51598800947) y Frontend CI
+  (51598800945) exitosos; 483 pruebas PostgreSQL aprobadas sin omisiones;
+  migración desde base vacía aprobada.
+- Cabecera compacta consistente con Mercado, acceso a pedidos, retorno al
+  directorio, estado real de recepción y barra de subtotal visible mientras
+  el carrito queda fuera de pantalla. La barra no incluye el envío.
+- Se mantiene la confirmación explícita, cotización y protección de reintentos.
+  Si falla la actualización de existencias tras crear un pedido, se conserva
+  la confirmación y se bloquean nuevas compras en esa vista hasta refrescar
+  el catálogo. Un fallo de carga inicial ofrece reintento.
+- Validación local: nueve pruebas frontend aprobadas, incluidas dos de actualización
+  segura del catálogo; compilación exitosa. Pendiente CI y revisión visual en
+  iPhone. No se realizó despliegue comercial.
