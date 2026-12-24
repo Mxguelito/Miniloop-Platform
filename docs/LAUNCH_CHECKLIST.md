@@ -386,3 +386,18 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Validación local: 463 pruebas backend aprobadas, 22 omitidas sin PostgreSQL;
   nueve pruebas frontend aprobadas y compilación exitosa. Pendiente publicación,
   CI y revisión del panel en dispositivo real; no se modificó ninguna base desplegada.
+
+### C14 — Centro de control del propietario de MiniLoop
+
+- C13 publicado en main: 161136e. Backend y Frontend CI exitosos;
+  485 pruebas backend aprobadas en PostgreSQL.
+- Resumen operativo privado para el rol SUPER_ADMIN, estadísticas existentes
+  preservadas y accesos a zonas e incidencias. Cobros de suscripción separados
+  de fondos de consorcios y de ganancias netas.
+- Comando offline con simulación para habilitar la primera cuenta del dueño;
+  no crea una cuenta ni modifica roles en una base desplegada. Sin migración.
+- Guía de acceso y alcance: docs/ADMINISTRACION_PLATAFORMA.md.
+- Pendiente revisión visual y prueba del acceso en un entorno autorizado.
+- Validación local: 465 pruebas backend aprobadas; 23 pruebas de PostgreSQL
+  de integración pendientes (incluye concurrencia de alta del primer dueño).
+  Nueve pruebas frontend aprobadas y compilación exitosa.

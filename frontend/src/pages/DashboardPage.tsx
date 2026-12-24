@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
+  obtenerMiPerfil,
   listarMisPedidos,
   listarMisComercios,
   listarPedidosComercio,
@@ -25,6 +26,13 @@ function DashboardPage() {
 
   const [pedidosComercioActivos, setPedidosComercioActivos] =
     useState(0);
+
+  const [esAdminPlataforma,setEsAdminPlataforma]=useState(false);
+  useEffect(()=>{
+    let vigente=true;
+    obtenerMiPerfil().then(u=>{if(vigente)setEsAdminPlataforma(u.estado==="ACTIVO"&&u.rol_global==="SUPER_ADMIN");}).catch(()=>{});
+    return()=>{vigente=false;};
+  },[]);
 
   const [menuAbierto, setMenuAbierto] = useState(false);
 
@@ -224,6 +232,7 @@ function DashboardPage() {
                   Mi perfil
                 </button>
 
+                {esAdminPlataforma&&<button type="button" className="dashboard-user-option" onClick={()=>{setMenuAbierto(false);navigate("/admin");}}>Centro de control</button>}
                 <div className="dashboard-user-divider" />
 
                 <button

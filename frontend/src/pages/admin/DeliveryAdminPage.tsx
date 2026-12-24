@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 import {
@@ -148,6 +149,7 @@ const handleRegenerarCodigo = async (
 
   return (
     <PageContainer>
+      <Link to="/admin" className="back-link">← Centro de control</Link>
       <PageHeader
         title="Administración Delivery"
         description="Gestioná las incidencias del sistema de entregas."

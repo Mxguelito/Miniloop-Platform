@@ -247,8 +247,8 @@ export default function AdminDashboardPage() {
     <PageContainer className="admin-page-container">
       <section className="admin-dashboard">
         {/* NAVEGACIÓN */}
-        <Link className="back-link" to="/app">
-          ← Volver al inicio
+        <Link className="back-link" to="/admin">
+          ← Centro de control
         </Link>
         <header className="analytics-hero">
   <div className="analytics-hero__top">
@@ -261,7 +261,7 @@ export default function AdminDashboardPage() {
     </span>
   </div>
 
-  <h1>MiniLoop Control Center</h1>
+  <h1>Estadísticas de MiniLoop</h1>
 
   <p>
     Monitoreo de operaciones, análisis estadístico
