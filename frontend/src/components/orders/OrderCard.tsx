@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 
 import type { Pedido } from "../../services/api";
 
+import { RotateCcw } from "lucide-react";
+import "../../styles/components/recompra.css";
 import Card from "../ui/Card";
 import StatusBadge from "../ui/StatusBadge";
 
@@ -86,7 +88,7 @@ function OrderCard({
       >
         Ver mi pedido
       </Link>
-
+      {pedido.estado==="ENTREGADO"&&<Link className="recompra-link" to={`/comercios/${pedido.comercio_id}`} state={{repetirPedidoId:pedido.id}}><RotateCcw size={17}/> Repetir compra</Link>}
     </Card>
   );
 }

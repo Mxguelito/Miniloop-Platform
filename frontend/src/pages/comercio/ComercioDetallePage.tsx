@@ -5,12 +5,14 @@ import {
   crearPedido,
   listarProductos,
   obtenerComercio,
+  obtenerPedido,
 } from "../../services/api";
 
 import type {
   Comercio,
   Producto,
   PedidoCreate,
+  PedidoDetalle,
 } from "../../services/api";
 
 import Button from "../../components/ui/Button";
@@ -22,6 +24,9 @@ import PageHeader from "../../components/ui/PageHeader";
 import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/catalogo-cliente";
 import "../../styles/components/catalogo-cliente.css";
 import ProductCard from "../../components/products/ProductCard";
+import { prepararRecompra } from "../../utils/repetirCompra";
+import { RotateCcw } from "lucide-react";
+import "../../styles/components/recompra.css";
 
 interface ItemCarrito {
   producto: Producto;
@@ -38,6 +43,19 @@ function Detalle({comercioId}:{comercioId:number}) {
   const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : "/comercios";
 
   const productoInicial = Number(state?.productoId);
+  const pedidoOrigen = Number(state?.repetirPedidoId);
+  const [recompra,setRecompra]=useState<PedidoDetalle|null>(null);
+  const [errorRecompra,setErrorRecompra]=useState("");
+  const [cargandoRecompra,setCargandoRecompra]=useState(false);
+  useEffect(()=>{
+    setRecompra(null);setErrorRecompra("");setCargandoRecompra(false);
+    if(!Number.isSafeInteger(pedidoOrigen)||pedidoOrigen<=0)return;
+    let vigente=true;setCargandoRecompra(true);
+    obtenerPedido(pedidoOrigen).then(p=>{if(!vigente)return;if(p.comercio_id!==comercioId||p.estado!=="ENTREGADO")throw new Error("Solo podés repetir compras entregadas de este comercio.");setRecompra(p);})
+      .catch(e=>{if(vigente)setErrorRecompra(e instanceof Error?e.message:"No pudimos abrir la compra anterior.");})
+      .finally(()=>{if(vigente)setCargandoRecompra(false);});
+    return()=>{vigente=false;};
+  },[pedidoOrigen,comercioId]);
   const [cotizacion,setCotizacion] = useState<CotizacionDelivery|null>(null);
   const [cotizando,setCotizando] = useState(true);
   const [actualizarCotizacion,setActualizarCotizacion] = useState(0);
@@ -337,9 +355,9 @@ setProductos(
 
         <Link
           className="back-link"
-          to={volver}
+          to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}
         >
-          ← Volver a comercios
+          {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"← Volver a mis compras":"← Volver a comercios"}
         </Link>
       </PageContainer>
     );
@@ -347,6 +365,17 @@ setProductos(
 
   if (!comercio) {
     return null;
+  }
+
+  const lineasRecompra=recompra?prepararRecompra(recompra,comercioId,productos):[];
+  const puedeRepetir=comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"&&!reintento&&lineasRecompra.some(l=>l.cantidad>0);
+  const monedaRecompra=(v:number)=>v.toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+  function cargarRecompra(){
+    if(!puedeRepetir||intentoPedido.current)return;
+    if(carrito.length&&!window.confirm("¿Reemplazar el carrito actual por los productos disponibles de la compra anterior?"))return;
+    setCarrito(lineasRecompra.flatMap(l=>l.producto&&l.cantidad>0?[{producto:l.producto,cantidad:l.cantidad}]:[]));
+    setRecompra(null);setTipoEntrega("RETIRO");setDestino("");setMensaje("");setPedidoConfirmado(null);setError("");
+    requestAnimationFrame(()=>document.getElementById("tu-pedido")?.scrollIntoView({block:"start"}));
   }
 
   // =========================
@@ -359,9 +388,9 @@ setProductos(
 
         <Link
           className="back-link"
-          to={volver}
+          to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}
         >
-          ← Volver a comercios
+          {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"← Volver a mis compras":"← Volver a comercios"}
         </Link>
 
         <PageHeader
@@ -371,6 +400,15 @@ setProductos(
           }
         />
 
+        {cargandoRecompra&&<p role="status">Cargando tu compra anterior…</p>}
+        {errorRecompra&&<p className="error-message" role="alert">{errorRecompra}</p>}
+        {recompra&&<section className="recompra-panel" aria-label="Repetir compra">
+          <header><RotateCcw size={25}/><div><h2>Volvé a comprar</h2><p>Pedido #{recompra.id}. Revisá los precios y cantidades disponibles hoy.</p></div></header>
+          <div className="recompra-lista">{lineasRecompra.map(l=><div className="recompra-linea" key={l.id}><div><strong>{l.nombre}</strong><small>{l.solicitada} solicitadas · {l.cantidad} para agregar</small>{l.cantidad<l.solicitada&&<small className="recompra-alerta">{l.cantidad===0?"No disponible":"Stock insuficiente: cantidad reducida"}</small>}</div><div>{l.producto&&<strong>{monedaRecompra(Number(l.producto.precio))} / u.</strong>}{l.cambioPrecio&&<small className="recompra-alerta">Precio actualizado (antes {monedaRecompra(l.precioAnterior)})</small>}</div></div>)}</div>
+          <div className="recompra-total"><span>Subtotal actual de productos</span><strong>{monedaRecompra(lineasRecompra.reduce((n,l)=>n+l.cantidad*Number(l.producto?.precio??0),0))}</strong></div>
+          <small>No se crea ningún pedido ni se cobra nada hasta que confirmes. Elegí nuevamente retiro o delivery.</small>
+          <div className="recompra-acciones"><Button variant="secondary" onClick={()=>setRecompra(null)}>Cancelar</Button><Button disabled={!puedeRepetir} onClick={cargarRecompra}>Cargar disponibles al carrito</Button></div>
+        </section>}
         {/* =====================
             PRODUCTOS
         ===================== */}

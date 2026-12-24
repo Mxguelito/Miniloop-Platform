@@ -260,3 +260,23 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   prueba integral con datos ficticios, límites de almacenamiento/carga para
   producción, moderación, soporte, respaldo/restauración y requisitos de lanzamiento.
 - Hito preparado para revisión y aprobación, no publicado ni desplegado.
+
+### 24/12/2026 — Compras recurrentes y seguimiento C08C
+
+- C08B publicado en main: `180d962`; Backend CI (51522592573) y Frontend CI
+  (51522592513) completos y exitosos.
+- Favoritos privados por cuenta, filtro de catálogo y visibilidad de stock agotado
+  para productos activos guardados, límite y limpieza voluntaria de inactivos.
+- Recompra de pedidos entregados: propuesta explícita de cantidades y precio
+  vigentes, sin crear pedidos ni reutilizar dirección automáticamente.
+- Seguimiento del envío por etapas y actualización cada 15 s en pantalla visible;
+  sin ubicaciones, temporizadores de entrega ficticios ni confirmación de cobertura.
+- Validación local: 444 pruebas de backend aprobadas, 18 omitidas por falta de
+  PostgreSQL de integración; cinco pruebas frontend aprobadas y compilación exitosa.
+  Migración e28c70f3a591 verificada en SQLite y SQL PostgreSQL generado; caso
+  PostgreSQL incluido para CI. Frontend CI incorpora pruebas unitarias de recompra
+  y mapeo de etapas de entrega.
+- Pendiente publicación de este hito previa aprobación, CI, prueba visual real
+  (entorno sin Chromium), aceptación integrada con PostgreSQL y datos ficticios,
+  cobertura de destino y recorrido completo de Delivery, soporte y pagos, y
+  requisitos de lanzamiento. No se ha desplegado en producción.

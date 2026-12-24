@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -13,6 +13,9 @@ import type {
   PedidoDetalle,
 } from "../../services/api";
 
+import { RotateCcw } from "lucide-react";
+import { etapasDelivery, etapaDelivery } from "../../utils/seguimientoDelivery";
+import "../../styles/components/recompra.css";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
@@ -32,6 +35,9 @@ function PedidoDetallePage() {
 function DetallePedido({id}:{id:number}) {
   const [actualizando,setActualizando]=useState(false);
   const [resolviendo,setResolviendo]=useState(false);
+  const [ultimaConsulta,setUltimaConsulta]=useState<Date|null>(null);
+  const [seguimientoInterrumpido,setSeguimientoInterrumpido]=useState(false);
+  const revisionConsulta=useRef(0);
 
   const [pedido, setPedido] =
     useState<PedidoDetalle | null>(null);
@@ -68,6 +74,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
   // =========================
 
   const cargarPedido = async () => {
+    const revision=++revisionConsulta.current;
     try {
       setError("");
 
@@ -80,7 +87,8 @@ const [calificacionEnviada, setCalificacionEnviada] =
       const data =
         await obtenerPedido(pedidoId);
 
-      setPedido(data);
+      if(revision!==revisionConsulta.current)return;
+      setPedido(data);setUltimaConsulta(new Date());setSeguimientoInterrumpido(false);
       if(!["EN_CAMINO","ESPERANDO_AL_CLIENTE"].includes(data.estado_entrega??""))setCodigoFinal(null);
 
     } catch (err) {
@@ -97,7 +105,29 @@ const [calificacionEnviada, setCalificacionEnviada] =
 
   useEffect(() => {
     cargarPedido();
+    return()=>{revisionConsulta.current++;};
   }, [id]);
+
+  const seguimientoActivo=pedido?.tipo_entrega==="DELIVERY"&&Boolean(pedido.entrega_id)&&!["ENTREGADO","CANCELADO"].includes(pedido.estado);
+  useEffect(()=>{
+    if(!seguimientoActivo||actualizando||resolviendo||cancelando)return;
+    let solicitud:AbortController|null=null;
+    async function consultar(){
+      if(document.visibilityState!=="visible"||solicitud)return;
+      const ctrl=new AbortController();solicitud=ctrl;const revision=revisionConsulta.current;
+      try{
+        const data=await obtenerPedido(id,ctrl.signal);
+        if(ctrl.signal.aborted||revision!==revisionConsulta.current)return;
+        setPedido(data);setUltimaConsulta(new Date());setSeguimientoInterrumpido(false);
+        if(!["EN_CAMINO","ESPERANDO_AL_CLIENTE"].includes(data.estado_entrega??""))setCodigoFinal(null);
+      }catch{if(!ctrl.signal.aborted&&revision===revisionConsulta.current)setSeguimientoInterrumpido(true);}
+      finally{if(solicitud===ctrl)solicitud=null;}
+    }
+    const intervalo=window.setInterval(()=>void consultar(),15000);
+    const visibilidad=()=>{if(document.visibilityState==="visible")void consultar();else solicitud?.abort();};
+    document.addEventListener("visibilitychange",visibilidad);
+    return()=>{window.clearInterval(intervalo);document.removeEventListener("visibilitychange",visibilidad);solicitud?.abort();};
+  },[id,seguimientoActivo,actualizando,resolviendo,cancelando]);
 
 
   // =========================
@@ -271,8 +301,12 @@ const handleCalificarRepartidor = async () => {
     LLEGADA_CONFIRMADA:"Preparando retiro", RETIRADO:"Pedido retirado", EN_CAMINO:"En camino",
     ESPERANDO_AL_CLIENTE:"El repartidor llegó", SIN_REPARTIDOR:"No se consiguió repartidor",
     ENTREGADO:"Entregado", CANCELADA:"Cancelada", EN_DEVOLUCION:"En devolución",
-    CONVERTIDA_A_RETIRO:"Convertida a retiro",
+    CONVERTIDA_A_RETIRO:"Convertida a retiro", DEVOLUCION_EN_COMERCIO:"Devolución en el comercio",
+    DEVOLUCION_CONFIRMADA:"Devolución confirmada", DEVUELTO:"Devuelto al comercio", DEVOLUCION_CON_PROBLEMA:"Incidencia en la devolución",
+    BLOQUEADA_CODIGO_LLEGADA:"Incidencia de verificación de llegada", BLOQUEADA_CODIGO_RETIRO:"Incidencia de verificación de retiro",
+    BLOQUEADA_CODIGO_FINAL:"Incidencia de verificación de entrega", BLOQUEADA_CODIGO_DEVOLUCION:"Incidencia de verificación de devolución",
   };
+  const etapaActual=etapaDelivery(pedido.estado_entrega);
   const monto=(v:number|string)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
   async function refrescar() {
     if(actualizando||resolviendo)return;
@@ -344,6 +378,7 @@ const handleCalificarRepartidor = async () => {
       </section>
 
 
+      {pedido.estado==="ENTREGADO"&&<section className="recompra-panel recompra-acceso"><div><h2>¿Querés volver a comprar?</h2><p>Revisá disponibilidad y precios actuales antes de confirmar.</p></div><Link className="recompra-link" to={`/comercios/${pedido.comercio_id}`} state={{repetirPedidoId:pedido.id}}><RotateCcw size={18}/> Repetir compra</Link></section>}
       {/* =====================
           COMERCIO
       ===================== */}
@@ -521,7 +556,10 @@ const handleCalificarRepartidor = async () => {
 
 {pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id&&<Card className="customer-order-delivery-code">
   <h2>Seguimiento del envío</h2>
-  <p role="status">{etiquetasEntrega[pedido.estado_entrega??""] || (pedido.estado_entrega ? pedido.estado_entrega.replaceAll("_"," ").toLowerCase() : "Estado no disponible")}</p>
+  <p className="seguimiento-estado" role="status">{etiquetasEntrega[pedido.estado_entrega??""] || (pedido.estado_entrega ? pedido.estado_entrega.replaceAll("_"," ").toLowerCase() : "Estado no disponible")}</p>
+  {etapaActual>=0&&<ol className="seguimiento-etapas" aria-label="Etapas de envío">{etapasDelivery.map((e,i)=><li className={i<etapaActual?"seguimiento-hecho":i===etapaActual?"seguimiento-actual":""} key={e.titulo} aria-current={i===etapaActual?"step":undefined}><span aria-hidden="true">{i<etapaActual?"✓":i+1}</span>{e.titulo}</li>)}</ol>}
+  {ultimaConsulta&&<small className="seguimiento-consulta">Última consulta: {ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}{seguimientoActivo?" · actualización automática cada 15 s con la pantalla visible":""}.</small>}
+  {seguimientoInterrumpido&&<p role="status" className="recompra-alerta">No pudimos actualizar el envío. Mostramos el último estado conocido; reintentaremos cuando haya conexión.</p>}
   {pedido.estado_entrega==="SIN_REPARTIDOR"&&pedido.estado!=="CANCELADO"&&<>
     <p>Podés retirar tu pedido en el comercio sin costo de envío o cancelarlo.</p>
     <Button disabled={resolviendo||actualizando||cancelando} onClick={()=>void resolver("RETIRO")}>Retirar en el local</Button>

@@ -16,6 +16,7 @@ from models.consorcio import Consorcio
 from models.pedido import Pedido
 from models.pedido_item import PedidoItem
 from models.producto import Producto
+from models.producto_favorito import ProductoFavorito
 from models.promocion_comunitaria import PromocionComunitaria
 from models.canje_comunitario import CanjeComunitario
 from models.unidad import Unidad
@@ -35,7 +36,7 @@ def db():
                            connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Consorcio, Unidad, UsuarioConsorcio, Zona, Comercio,
-        ZonaComercialConsorcio, UsuarioComercio, Producto, Pedido, PedidoItem, PromocionComunitaria, CanjeComunitario,
+        ZonaComercialConsorcio, UsuarioComercio, Producto, ProductoFavorito, Pedido, PedidoItem, PromocionComunitaria, CanjeComunitario,
     )])
     try:
         with Session(engine) as session, patch("services.comercio_comunitario_service.SuscripcionService"):
@@ -476,7 +477,7 @@ def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
         r = client.get("/catalogo/productos?texto=PAN&orden=precio_asc")
         assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
         assert [p["producto_id"] for p in r.json()["productos"]] == [3,2]
-        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona","categoria_producto","presentacion","descripcion","foto_version"}
+        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona","categoria_producto","presentacion","descripcion","foto_version","favorito","disponible"}
         r = client.get("/consorcios/1/catalogo/productos?texto=pan")
         assert [p["producto_id"] for p in r.json()["productos"]] == [2]
         assert "Panificados" in r.json()["categorias"]
@@ -494,3 +495,60 @@ def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
         assert len(r["productos"])==24 and r["hay_mas"]
         r=client.get("/consorcios/1/catalogo/productos?texto=queso&pagina=2").json()
         assert len(r["productos"])==1 and not r["hay_mas"]
+
+
+def test_favoritos_privados_idempotentes_y_respetan_zona(db):
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    directorio=ComercioComunitarioService(db)
+    directorio.configurar(1,1,1)
+    directorio.configurar(2,3,2)
+    db.add(Producto(id=2,comercio_id=4,nombre="Otro barrio",precio=100,stock=1))
+    db.commit()
+    app=FastAPI();app.include_router(catalogo_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,2)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    with TestClient(app) as client:
+        for i in (1,1,2):
+            r=client.put(f"/catalogo/favoritos/{i}")
+            assert r.status_code==200 and r.json()=={"favorito":True}
+        assert len(db.scalars(select(ProductoFavorito)).all())==2
+        assert client.put("/catalogo/favoritos/999").status_code==404
+        r=client.get("/catalogo/productos?favoritos=true").json()
+        assert {p["producto_id"] for p in r["productos"]}=={1,2}
+        assert all(p["favorito"] and p["disponible"] for p in r["productos"])
+        assert [p["producto_id"] for p in client.get("/consorcios/1/catalogo/productos?favoritos=true").json()["productos"]]==[1]
+        assert client.get("/consorcios/2/catalogo/productos?favoritos=true").status_code==403
+        # Favoritos activos permanecen visibles si se agotan, sin divulgar cantidad.
+        p=db.get(Producto,1);p.stock=0;db.commit()
+        r=client.get("/catalogo/productos?favoritos=true").json()["productos"]
+        agotado=next(p for p in r if p["producto_id"]==1)
+        assert agotado["favorito"] and not agotado["disponible"] and "stock" not in agotado
+        assert 1 not in [p["producto_id"] for p in client.get("/catalogo/productos").json()["productos"]]
+        # Otra cuenta no ve ni elimina la selección privada.
+        usuario=db.get(Usuario,3)
+        assert client.get("/catalogo/productos?favoritos=true").json()["productos"]==[]
+        assert client.delete("/catalogo/favoritos/1").status_code==200
+        assert len(db.scalars(select(ProductoFavorito)).all())==2
+        usuario=db.get(Usuario,2)
+        p=db.get(Producto,1);p.estado="INACTIVO";db.commit()
+        assert client.delete("/catalogo/favoritos/inactivos").json()=={"eliminados":1}
+        for _ in range(2):assert client.delete("/catalogo/favoritos/2").json()=={"favorito":False}
+        assert db.scalars(select(ProductoFavorito)).all()==[]
+        assert db.get(Producto,1).stock==0 and db.get(Producto,2).stock==1
+
+
+def test_favoritos_limite_por_cuenta_y_repeticion_idempotente(db):
+    from services.catalogo_cliente_service import CatalogoClienteService
+    service=CatalogoClienteService(db)
+    for i in range(2,202):
+        db.add(Producto(id=i,comercio_id=1,nombre=f"Producto {i}",precio=1,stock=1))
+    db.flush()
+    db.add_all([ProductoFavorito(usuario_id=2,producto_id=i) for i in range(1,201)])
+    db.commit()
+    assert service.cambiar_favorito(2,1,True)=={"favorito":True}
+    with pytest.raises(HTTPException) as exc:service.cambiar_favorito(2,201,True)
+    assert exc.value.status_code==409
+    assert service.cambiar_favorito(3,201,True)=={"favorito":True}
+    service.cambiar_favorito(2,1,False)
+    assert service.cambiar_favorito(2,201,True)=={"favorito":True}

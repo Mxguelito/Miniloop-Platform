@@ -337,3 +337,47 @@ verificar restauración de base de datos incluyendo fotos.
   primeras compras, repetición, pedidos entregados, incidencias y disposición
   de los comercios y consorcios a pagar. No anunciar producción antes de cumplir
   las condiciones de lanzamiento.
+
+## Hito C08C — Compras recurrentes y seguimiento al cliente
+
+El catálogo general y comunitario incorpora Explorar y Mis favoritos. Los
+favoritos se guardan en PostgreSQL por cuenta, con clave compuesta usuario/producto,
+operaciones idempotentes y máximo 200 por usuario. El catálogo sigue respetando
+zona, membresía y suscripción, y no divulga cantidades de stock ni favoritos de
+otras cuentas. Un favorito activo sin stock o con pedidos pausados permanece
+visible, indicado como no disponible; los productos, comercios y zonas inactivos
+se ocultan y el usuario puede limpiar esos favoritos desde el catálogo general.
+No se publican preferencias a comercios ni a otros usuarios.
+
+Desde un pedido entregado, el cliente puede abrir el catálogo del mismo comercio
+y revisar una propuesta de recompra. La pantalla consulta el pedido autenticado
+y el catálogo actual, compara precio y cantidad, informa faltantes y limita las
+cantidades al stock consultado (sin reservarlo). Se requiere acción expresa para
+cargar los disponibles al carrito y otra acción para confirmar el pedido; no se
+copian domicilios, forma de entrega ni pagos. Los precios y las cantidades se
+revalidan en el backend de creación existente; el identificador de operación
+protege los reintentos. No hay suscripciones de compras ni cargos automáticos.
+
+El seguimiento Delivery del cliente muestra etapas derivadas de los estados
+reales registrados por el servidor, pausa actualizaciones con la pestaña oculta
+y consulta cada 15 s al estar visible mientras el pedido sigue abierto. En caso
+de error se muestra la última consulta y no se simula información nueva. Los
+estados de incidencia y devolución se muestran sin dibujar progreso normal.
+No se ofrecen ubicación GPS, distancia ni ETA, ni se confirma cobertura real.
+El alcance completo de C09 sigue pendiente.
+
+### Aceptación C08C (datos ficticios)
+
+1. Guardar y quitar favoritos en catálogo general y comunitario; cambiar de
+   sesión y confirmar aislamiento por cuenta. Intentar exceder 200 favoritos.
+2. Agotar, pausar y desactivar un producto guardado: se mantiene como no disponible
+   si sigue activo, se oculta si está inactivo, y la limpieza solo afecta al usuario.
+3. Repetir una compra entregada con cambios de precio, stock y disponibilidad.
+   Revisar cantidades propuestas; verificar que cargar al carrito no cree pedido,
+   que el cliente confirme una nueva modalidad y que no se duplique un reintento.
+4. Revisar seguimiento en móvil y escritorio. Hacer avanzar una entrega ficticia,
+   ocultar/reabrir la pestaña, simular una desconexión, cancelación y devolución.
+   La vista debe distinguir estados normales e incidencias sin prometer horarios.
+5. Validar el recorrido completo cliente/comercio/repartidor en C09, incluyendo
+   destino dentro/fuera de cobertura, pagos y cancelaciones, asignación,
+   códigos, incidencias, devoluciones y ganancias. No habilitar producción real.

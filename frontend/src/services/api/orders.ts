@@ -275,7 +275,7 @@ export async function cancelarPedido(
 // =========================
 
 export async function obtenerPedido(
-  pedidoId: number
+  pedidoId: number, signal?: AbortSignal
 ): Promise<PedidoDetalle> {
   const token = localStorage.getItem("access_token");
 
@@ -286,6 +286,7 @@ export async function obtenerPedido(
   const response = await fetch(
     `${API_URL}/pedidos/${pedidoId}`,
     {
+      signal, cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
