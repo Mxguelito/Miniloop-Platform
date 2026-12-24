@@ -33,3 +33,27 @@ test("only a new incoming merchant order triggers the sale sound",async()=>{
   assert.equal(isIncomingSale({...item,detalle:"Estado: LISTO"}),false);
   assert.equal(isIncomingSale({...item,titulo:"Entrega de pedido #42"}),false);
 });
+
+test("la bandeja prioriza tareas pendientes antes que el historial sin leer",async()=>{
+  const {initialActivityView}=await import("../src/utils/activity.ts");
+  assert.equal(initialActivityView(2,10),"current");
+  assert.equal(initialActivityView(0,10),"history");
+  assert.equal(initialActivityView(0,0),"current");
+});
+test("el filtro sirve tanto para novedades operativas como para movimientos históricos",async()=>{
+  const {filterActivity}=await import("../src/utils/activity.ts");
+  const events=[{id:1,area:"comercio"},{id:2,area:"pedidos"},{id:3,area:"consorcio"}];
+  assert.deepEqual(filterActivity(events,"consorcio"),[events[2]]);
+  assert.deepEqual(filterActivity(events,"todo"),events);
+  assert.deepEqual(filterActivity(events,"delivery"),[]);
+  assert.deepEqual(filterActivity([pending,news],"comercio"),[pending]);
+});
+test("las acciones vistas siguen primero y las listas originales no se modifican",async()=>{
+  const {operationalActivity}=await import("../src/utils/activity.ts");
+  const recent={...news,clave:"aviso:2"};
+  const original=[news,recent,pending];
+  const seen=new Set([activityKey(news),activityKey(pending)]);
+  assert.deepEqual(operationalActivity(original,seen,"todo"),[pending,recent,news]);
+  assert.deepEqual(operationalActivity(original,seen,"consorcio"),[recent,news]);
+  assert.deepEqual(original,[news,recent,pending]);
+});

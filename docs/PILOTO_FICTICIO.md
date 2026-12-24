@@ -85,3 +85,22 @@ permisos, respaldos/restauración y acceso restringido para invitados; usar
 infraestructura aislada y HTTPS. La apertura a clientes reales, pagos reales,
 cobertura física, costos/tarifas, soporte, seguridad y requisitos legales/fiscales
 dependen de validación posterior conforme a AGENTS.md y LAUNCH_CHECKLIST.md.
+
+## Recorrido de actividad (C20)
+
+Con las cuentas ficticias del piloto, comprobar:
+1. Abrir Inicio en móvil estrecho y escritorio: logotipo, cuatro tarjetas
+   alineadas, menú de cuenta y acceso a Actividad.
+2. Abrir Actividad con y sin movimientos: el diálogo no tapa sus propios controles,
+   se puede desplazar la lista, cambiar de vista y filtrar por cada módulo.
+3. Crear un pedido de prueba desde otra sesión: el comercio recibe el aviso y
+   acción pendiente; el cliente recibe cambios de estado propios. Activar sonido
+   expresamente, probar aviso y venta, y comprobar que leer no resuelve el pedido.
+4. Leer desde otro dispositivo y verificar sincronización; revisar historial
+   anterior y la ausencia de datos de cuentas ajenas.
+5. Abrir Preferencias, volver a la bandeja, cerrar con Escape o con el botón,
+   y verificar foco y desplazamiento. Con carrito abierto, no perder su contenido.
+6. Probar Web Push únicamente en un piloto autorizado con VAPID y worker
+   configurados según NOTIFICACIONES.md. Comprobar permiso, recepción con app
+   cerrada, desactivación y sesión cerrada. No dar el caso por aprobado por
+   detectar un service worker sin recibir un mensaje real.

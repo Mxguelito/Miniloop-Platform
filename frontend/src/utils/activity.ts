@@ -25,3 +25,18 @@ export function worldForPath(path: string) {
 export function isIncomingSale(item: NotificationItem) {
   return item.area==="comercio" && /^Pedido #\d+$/.test(item.titulo) && item.detalle==="Estado: PENDIENTE";
 }
+
+export type ActivityFilter = ActivityArea | "todo";
+export function filterActivity<T extends {area: ActivityArea}>(items: T[], filter: ActivityFilter): T[] {
+  return items.filter(item => filter === "todo" || item.area === filter);
+}
+
+// Keep operational tasks distinct from read receipts; neither replaces the other.
+export function initialActivityView(actions: number, unread: number) {
+  return actions === 0 && unread > 0 ? "history" : "current";
+}
+export function operationalActivity(items: ActivityItem[], seen: Set<string>, filter: ActivityFilter) {
+  return filterActivity(items, filter).sort((a,b) =>
+    Number(b.accion)-Number(a.accion) ||
+    Number(!seen.has(activityKey(b)))-Number(!seen.has(activityKey(a))));
+}

@@ -1185,3 +1185,27 @@
   }
 }
 
+
+/* Home: original MiniLoop brand, compact navigation and aligned 3D worlds. */
+.dashboard-page .dashboard-topbar { margin-bottom: clamp(1.2rem, 3vw, 2rem); }
+.dashboard-page .dashboard-brand { align-items: center; gap: .45rem; color: #fff; font-size: clamp(1.5rem, 4.8vw, 2.05rem); font-weight: 800; letter-spacing: -.065em; }
+.dashboard-brand img { width: clamp(40px, 10vw, 56px); height: clamp(40px, 10vw, 56px); object-fit: contain; filter: drop-shadow(0 5px 12px #925cff60); }
+.dashboard-brand > span > span { color: #b79aff; }
+.dashboard-page .dashboard-header { padding: clamp(1rem, 4vw, 1.65rem); border: 1px solid #b999ff38; border-radius: 22px; background: radial-gradient(ellipse at 100% 0%, #9e6cf52b, transparent 70%), linear-gradient(130deg,#241a42,#1a142e); box-shadow: inset 0 1px 0 #ffffff12; }
+.dashboard-page .dashboard-title { font-size: clamp(1.75rem, 5.5vw, 3.25rem); text-shadow: none; letter-spacing: -.045em; }
+.dashboard-page .dashboard-title span { color: #c6aeff; }
+.dashboard-page .dashboard-description { color: #ddd3f2; max-width: 45ch; margin-top: .55rem; }
+.dashboard-page .dashboard-grid { align-items: stretch; }
+.dashboard-page .game-menu-card { height: 100%; display: grid; grid-template-rows: auto auto 1fr; align-content: center; justify-items: center; align-items: center; }
+.dashboard-page .game-menu-card__description { align-self: start; }
+.dashboard-page .game-menu-card__title { align-self: end; }
+.dashboard-page .game-menu-card:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .dashboard-page .game-menu-card:hover:not(:disabled),
+  .dashboard-page .game-menu-card:hover:not(:disabled) .game-menu-card__icon { transform: none; }
+}
+@media (max-width: 650px) {
+  .dashboard-page .dashboard-topbar { margin-bottom: 1rem; }
+  .dashboard-page .dashboard-header { margin-bottom: 1.2rem; }
+  .dashboard-page .game-menu-card { min-height: 194px; }
+}

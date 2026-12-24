@@ -11,6 +11,7 @@ import {
 import PageContainer from "../components/ui/PageContainer";
 import GameMenuCard from "../components/dashboard/GameMenuCard";
 
+import infinity3d from "../assets/landing/miniloop-infinity-3d.webp";
 import comprar3d from "../assets/dashboard/comprar-3d.webp";
 import pedidos3d from "../assets/dashboard/pedidos-3d.webp";
 import consorcio3d from "../assets/dashboard/consorcio-3d.webp";
@@ -95,9 +96,10 @@ function DashboardPage() {
         {/* BARRA SUPERIOR */}
 
         <div className="dashboard-topbar">
-          <span className="dashboard-brand">
-            MINILOOP
-          </span>
+          <div className="dashboard-brand" aria-label="MiniLoop">
+            <img src={infinity3d} alt="" decoding="async" />
+            <span aria-hidden="true">miniloop<span>.</span></span>
+          </div>
 
           <div
             className="dashboard-user-menu"
@@ -183,12 +185,11 @@ function DashboardPage() {
 
         <header className="dashboard-header">
           <h1 className="dashboard-title">
-            Tu barrio, más cerca.
+            Tu barrio, <span>más cerca.</span>
           </h1>
 
           <p className="dashboard-description">
-            Comprá, pedí y conectate con los
-            servicios de tu comunidad.
+            Comprá local, seguí tus pedidos y gestioná tu comunidad.
           </p>
         </header>
 

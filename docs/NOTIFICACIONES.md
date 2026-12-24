@@ -19,3 +19,19 @@
 - En pantalla bloqueada se utiliza un texto genérico sin datos del negocio ni del vecino. El sonido del sistema operativo no se personaliza mediante Web Push; el efecto de venta se reproduce dentro de MiniLoop abierto.
 - Para un piloto **autorizado**, instalar `python -m pip install -r requirements-push.txt` además de las dependencias del backend, aplicar la migración en la base de prueba y generar un par VAPID P-256 con una herramienta del paquete py-vapid. Conservar la clave privada fuera de Git. Configurar `MINILOOP_PUSH_ENABLED=1`, `MINILOOP_VAPID_PUBLIC_KEY` (base64url sin padding de 65 bytes no comprimidos); en el worker añadir `MINILOOP_VAPID_PRIVATE_KEY` (base64url) y `MINILOOP_VAPID_SUBJECT` (mailto: de contacto). Ejecutar `python -m scripts.enviar_notificaciones_push --once` para una tanda o sin --once para el proceso continuo. No habilitar en producción sin comprobar la entrega real, revocación y costos de alojamiento. En iOS/iPadOS, probar desde la app añadida a pantalla de inicio, con permiso explícito (WebKit 16.4+).
 - Antes de habilitar comercialmente, revisar limpieza de suscripciones vencidas, retención y observabilidad de entregas sin exponer claves.
+
+## C20 — Inicio y bandeja de actividad
+
+- Inicio reutiliza el logotipo 3D oficial de la landing, mantiene las cuatro
+  tarjetas y alinea la cuadrícula sin desplazamientos por hover táctil.
+- Actividad abre un diálogo modal nativo, con cierre por Escape, botón y
+  pulsación fuera del diálogo; foco contenido en el diálogo y retorno al acceso.
+  Una sola región desplazable para los avisos, con cabecera y navegación fijas.
+- Se distinguen acciones pendientes y movimientos históricos sin leer. Al abrir
+  se priorizan las acciones, y si solo hay novedades históricas se abre Historial.
+  Ambos listados admiten el filtro por módulo; si se filtra un historial paginado,
+  solo se muestran coincidencias de las páginas cargadas.
+- Preferencias separadas para sonido, pruebas de audio y Web Push. Se conservan
+  los permisos, la lectura persistente y las rutas a las operaciones originales.
+- Sin migración ni cambios en entrega de mensajes. Falta validación de interacción
+  en iPhone/Android, prueba con varias cuentas y habilitación autorizada de Web Push.
