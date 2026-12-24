@@ -4,6 +4,7 @@ type GameMenuCardProps = {
   icon: React.ReactNode;
   variant: "blue" | "orange" | "green" | "purple";
   badge?: number;
+  badgeOverflow?: boolean;
   disabled?: boolean;
   onClick?: () => void;
 };
@@ -16,6 +17,7 @@ export default function GameMenuCard({
   icon,
   variant,
   badge,
+  badgeOverflow = false,
   disabled = false,
   onClick,
 }: GameMenuCardProps) {
@@ -31,7 +33,7 @@ export default function GameMenuCard({
 
       {badge !== undefined && badge > 0 && (
   <span className="game-menu-card__badge">
-    {badge}
+    {badge}{badgeOverflow?"+":""}
   </span>
 )}
       <div className="game-menu-card__icon">{icon}</div>

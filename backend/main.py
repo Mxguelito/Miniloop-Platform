@@ -40,6 +40,7 @@ from controllers.analytics_controller import (router as analytics_router,)
 from controllers.plan_controller import router as plan_router
 from controllers.webhook_controller import router as webhook_router
 from controllers.control_plataforma_controller import router as control_plataforma_router
+from controllers.actividad_controller import router as actividad_router
 from core.config import obtener_configuracion
 
 config = obtener_configuracion()
@@ -99,6 +100,7 @@ app.include_router(entrega_router)
 app.include_router(calificacion_repartidor_router)
 app.include_router(analytics_router)
 app.include_router(control_plataforma_router)
+app.include_router(actividad_router)
 app.include_router(plan_router)
 app.include_router(webhook_router)
 

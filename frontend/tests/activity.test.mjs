@@ -1,0 +1,26 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {activityKey,unseen,changed,countArea,worldForPath} from "../src/utils/activity.ts";
+const pending={area:"comercio",clave:"venta:1",version:"PENDIENTE",titulo:"Pedido",detalle:"",ruta:"/mis-comercios/1/pedidos/1",accion:true,contexto:1};
+const news={...pending,clave:"solicitud:1",area:"consorcio",accion:false,contexto:2};
+test("un aviso visto no oculta una acción aún pendiente",()=>{
+  const seen=new Set([activityKey(pending),activityKey(news)]);
+  assert.equal(unseen([pending,news],seen).length,0);
+  assert.equal(countArea([pending,news],seen,"comercio",1),1);
+  assert.equal(countArea([pending,news],seen,"comercio",2),0);
+  assert.equal(countArea([pending,news],seen,"consorcio"),0);
+});
+test("cambio real de estado vuelve a ser nuevo y no se repite el mismo",()=>{
+  const seen=new Set([activityKey(pending)]);
+  assert.equal(changed([pending],seen).length,0);
+  const update={...pending,version:"PREPARANDO"};
+  assert.deepEqual(changed([update],seen),[update]);
+  assert.deepEqual(unseen([update],seen),[update]);
+});
+test("identidad por área sin coincidir rutas públicas o prefijos incorrectos",()=>{
+  for(const [path,world] of [["/comercios/5","comercio"],["/mis-comercios/1/pedidos","comercio"],["/mis-pedidos/1","pedidos"],["/consorcios/5/cuentas-corrientes","consorcio"],["/delivery/activar","delivery"],["/admin/zonas","admin"],["/soluciones/consorcios","inicio"],["/delivery-falso","inicio"]])assert.equal(worldForPath(path),world);
+});
+test("un pedido en curso sigue visible después de leer el aviso",()=>{
+  const item={...pending,area:"pedidos",accion:false,seguimiento:true};
+  assert.equal(countArea([item],new Set([activityKey(item)]),"pedidos"),1);
+});

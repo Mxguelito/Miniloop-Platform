@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SuperAdminRoute from "./components/SuperAdminRoute";
+import { ActivityShell } from "./components/activity/ActivityCenter";
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -57,6 +58,7 @@ const MiSuscripcionPage = lazy(() => import("./pages/consorcios/MiSuscripcionPag
 function App() {
   return (
     <BrowserRouter>
+      <ActivityShell>
       <Suspense fallback={<div role="status" style={{ minHeight: "100vh", display: "grid", placeItems: "center", background: "#100c20", color: "#fff" }}>Cargando…</div>}>
       <Routes>
         {/* Públicas */}
@@ -396,6 +398,7 @@ function App() {
 />
       </Routes>
       </Suspense>
+    </ActivityShell>
     </BrowserRouter>
   );
 }

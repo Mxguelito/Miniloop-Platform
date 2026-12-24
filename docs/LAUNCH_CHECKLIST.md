@@ -428,3 +428,32 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   backend aprobadas, 24 omitidas (integración PostgreSQL); 13 pruebas frontend
   aprobadas y compilación exitosa. Revisión visual con navegador local no
   disponible (ejecutable Chromium ausente); pendiente prueba en el dispositivo.
+
+### C17 — Identidades de módulos y centro de actividad
+
+- C16 publicado en main: 5e9e30a, Backend y Frontend CI exitosos.
+- Centro de actividad de solo lectura con GET /actividad autenticado y
+  Cache-Control privado: estados de pedidos propios y de comercios donde se
+  es propietario, ventas presenciales recientes, avisos comunitarios sin leer,
+  solicitudes autorizadas, expensas propias y cobranza del administrador,
+  entrega activa y oportunidades elegibles. No devuelve direcciones, cuerpos
+  de avisos, datos personales de terceros, códigos ni importes.
+- Consulta cada 30 segundos con la app visible, también al volver al foco.
+  Avisos vistos se recuerdan por cuenta en ese navegador; las tareas pendientes
+  no desaparecen por marcar visto. Sonido original generado, corto, opt-in,
+  sin reproducción al cargar el historial y con intervalo de cortesía.
+- MVP de estado operativo, no un registro de eventos persistente: se incluyen
+  estados abiertos y resultados recientes (30 días según creación/actualización
+  disponible), hasta 100 por consulta de tipo, con aviso si se supera el límite.
+  No hay push de fondo ni garantía de estados intermedios entre consultas,
+  sincronización de lecturas entre dispositivos ni histórico independiente.
+  Pendiente: eventos transaccionales persistentes, lecturas servidor y Web Push
+  con consentimiento, pruebas de permisos, iOS y entrega real.
+- Identidad azul (comercio), naranja (pedidos), verde (consorcio), magenta
+  (delivery); navegación consistente, imágenes 3D existentes y secciones
+  reorganizadas. Se conserva el carrito y las rutas originales.
+- Sin migración ni cambios en la base desplegada. Pruebas locales: 468 backend
+  aprobadas, 24 omitidas (integración PostgreSQL), 17 frontend aprobadas,
+  compilación exitosa. No fue posible renderizar en Chromium local (binario
+  ausente), pendiente revisión en iPhone; sonido decodificado y niveles
+  medidos, escucha humana no verificada en este entorno.

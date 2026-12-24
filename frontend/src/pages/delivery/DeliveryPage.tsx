@@ -1,3 +1,4 @@
+import delivery3d from "../../assets/dashboard/delivery-3d.webp";
 import { useEffect, useState } from "react";
 import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft } from "lucide-react";
 import "../../styles/components/delivery-operacion.css";
@@ -792,7 +793,7 @@ const handleActualizarEntrega = async () => {
         <PageHeader title="Repartí en tu barrio" description="Tu espacio para recibir y realizar entregas."/>
 
         <Card className="delivery-welcome-card">
-          <div className="delivery-welcome-icon"><Bike size={34}/></div>
+          <img className="delivery-hero-art" src={delivery3d} alt=""/>
           <div><h2>Empezá a repartir</h2><p>Activá tu perfil para recibir oportunidades en tu zona cuando inicies tu jornada.</p></div>
           <div className="delivery-welcome-steps">
             <div><MapPin size={19}/><span><strong>Elegí una zona</strong><small>Seleccioná dónde vas a trabajar.</small></span></div>

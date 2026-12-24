@@ -1,3 +1,5 @@
+import { useActivity } from "../../components/activity/ActivityCenter";
+import comprar3d from "../../assets/dashboard/comprar-3d.webp";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, MapPin, Package, Plus, Search, ShoppingBag, Store, X } from "lucide-react";
@@ -27,6 +29,7 @@ function Estado({ titulo, texto, accion, onClick, error=false }:
 }
 
 export default function ComerciosPage() {
+  const actividad=useActivity();
   const [params,setParams]=useSearchParams();
   const vista:Vista=params.get("vista")==="comercios"?"comercios":params.get("vista")==="negocio"?"negocio":"productos";
   const cambiarVista=(v:Vista)=>setParams(prev=>{const siguiente=new URLSearchParams(prev); if(v==="productos")siguiente.delete("vista");else siguiente.set("vista",v);return siguiente;});
@@ -44,17 +47,17 @@ export default function ComerciosPage() {
   return <div className="commerce-world market-world"><PageContainer className="market-container">
     <header className="market-header">
       <nav className="market-nav" aria-label="Navegación principal">
-        <Link to="/app" className="market-home"><ArrowLeft size={19}/><span>MiniLoop</span></Link>
-        <Link to="/mis-pedidos" className="market-orders"><Package size={18}/>Mis pedidos</Link>
+        <Link to="/app" className="market-home"><ArrowLeft size={19}/><span>Inicio</span></Link>
+        <Link to="/mis-pedidos" className="market-orders"><Package size={18}/>Mis pedidos{actividad.count("pedidos")>0&&<b className="module-count">{actividad.count("pedidos")}</b>}</Link>
       </nav>
-      <div className="market-heading">
+      <div className="market-heading module-hero"><img src={comprar3d} alt=""/><div>
         <h1>Mercado MiniLoop</h1>
         <p>Descubrí productos y negocios por zona, y comprá local.</p>
-      </div>
+      </div></div>
     </header>
     <nav className="market-tabs" aria-label="Secciones del mercado">
       {tabs.map(({id,etiqueta,icono:Icono})=><button key={id} type="button" aria-pressed={vista===id}
-        onClick={()=>cambiarVista(id)}><Icono size={19} aria-hidden="true"/><span>{etiqueta}</span></button>)}
+        onClick={()=>cambiarVista(id)}><Icono size={19} aria-hidden="true"/><span>{etiqueta}</span>{id==="negocio"&&actividad.count("comercio")>0&&<b className="module-count">{actividad.count("comercio")}</b>}</button>)}
     </nav>
     {vista==="productos"&&<>
       <CatalogoExplorador zonas={zonas.estado==="lista"?zonas.datos:[]} onBrowseShops={()=>cambiarVista("comercios")}/>

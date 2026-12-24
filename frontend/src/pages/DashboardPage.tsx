@@ -1,13 +1,10 @@
 import AccountAvatar from "../components/ui/AccountAvatar";
 import { useEffect, useRef, useState } from "react";
+import { useActivity } from "../components/activity/ActivityCenter";
 import { useNavigate } from "react-router-dom";
 
 import {
   obtenerMiPerfil,
-  listarMisPedidos,
-  listarMisComercios,
-  listarPedidosComercio,
-  type Pedido,
 } from "../services/api";
 
 import PageContainer from "../components/ui/PageContainer";
@@ -21,11 +18,7 @@ import delivery3d from "../assets/dashboard/delivery-3d.webp";
 function DashboardPage() {
   const navigate = useNavigate();
 
-  const [pedidosActivos, setPedidosActivos] =
-    useState<Pedido[]>([]);
-
-  const [pedidosComercioActivos, setPedidosComercioActivos] =
-    useState(0);
+  const actividad=useActivity();
 
   const [esAdminPlataforma,setEsAdminPlataforma]=useState(false);
   useEffect(()=>{
@@ -38,76 +31,6 @@ function DashboardPage() {
 
   const menuRef = useRef<HTMLDivElement>(null);
   const botonMenuRef = useRef<HTMLButtonElement>(null);
-
-  // PEDIDOS ACTIVOS
-
-  useEffect(() => {
-    const cargarPedidosActivos = async () => {
-      try {
-        const pedidos = await listarMisPedidos();
-
-        const activos = pedidos.filter(
-          (pedido) =>
-            pedido.estado !== "ENTREGADO" &&
-            pedido.estado !== "CANCELADO"
-        );
-
-        setPedidosActivos(activos);
-      } catch {
-        setPedidosActivos([]);
-      }
-    };
-
-    cargarPedidosActivos();
-  }, []);
-
-  // PEDIDOS DE COMERCIOS
-
-  useEffect(() => {
-    let activo = true;
-
-    const cargarPedidosComercios = async () => {
-      if (document.hidden) return;
-      try {
-        const comercios = await listarMisComercios();
-
-        const resultados = await Promise.all(
-          comercios.map((comercio) =>
-            listarPedidosComercio(comercio.id)
-          )
-        );
-
-        const cantidad = resultados
-          .flat()
-          .filter(
-            (pedido) =>
-              pedido.estado === "PENDIENTE" ||
-              pedido.estado === "PREPARANDO"
-          ).length;
-
-        if (activo) {
-          setPedidosComercioActivos(cantidad);
-        }
-      } catch (error) {
-        console.error(
-          "Error al cargar pedidos de comercios:",
-          error
-        );
-      }
-    };
-
-    cargarPedidosComercios();
-
-    const intervalo = window.setInterval(
-      cargarPedidosComercios,
-      60000
-    );
-
-    return () => {
-      activo = false;
-      window.clearInterval(intervalo);
-    };
-  }, []);
 
   // MENÚ DE USUARIO
 
@@ -275,7 +198,8 @@ function DashboardPage() {
             <GameMenuCard
               title="COMPRAR"
               description="Encontrá productos y comercios cerca"
-              badge={pedidosComercioActivos}
+              badge={actividad.count("comercio")}
+              badgeOverflow={actividad.limited("comercio")}
               icon={
                 <img
                   src={comprar3d}
@@ -291,7 +215,8 @@ function DashboardPage() {
             <GameMenuCard
               title="MIS PEDIDOS"
               description="Revisá y seguí tus compras"
-              badge={pedidosActivos.length}
+              badge={actividad.count("pedidos")}
+              badgeOverflow={actividad.limited("pedidos")}
               icon={
                 <img
                   src={pedidos3d}
@@ -306,6 +231,8 @@ function DashboardPage() {
 
             <GameMenuCard
               title="CONSORCIO"
+              badge={actividad.count("consorcio")}
+              badgeOverflow={actividad.limited("consorcio")}
               description="Información y servicios de tu comunidad"
               icon={
                 <img
@@ -322,6 +249,8 @@ function DashboardPage() {
 
             <GameMenuCard
               title="DELIVERY"
+              badge={actividad.count("delivery")}
+              badgeOverflow={actividad.limited("delivery")}
               description="Repartí pedidos y generá ganancias"
               icon={
                 <img

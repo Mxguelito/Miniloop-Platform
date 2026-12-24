@@ -1,3 +1,4 @@
+import { useActivity } from "../../components/activity/ActivityCenter";
 import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
 import "../../styles/components/community-grid.css";
@@ -50,6 +51,7 @@ type OpcionConsorcio = {
 
 function ConsorcioDetallePage() {
   const { id } = useParams();
+  const actividad=useActivity();
 
   const [consorcio, setConsorcio] =
     useState<Consorcio | null>(null);
@@ -287,6 +289,7 @@ const contratarSuscripcion = async () => {
     <div className="consortium-hub__grid">
       {opciones.map((opcion) => {
         const Icono = opcion.icono;
+        const cantidad=actividad.items.filter(a=>a.area==="consorcio"&&a.contexto===consorcio.id&&a.accion&&a.ruta===base+"/"+opcion.ruta).length;
 
         const contenido = (
           <>
@@ -298,7 +301,7 @@ const contratarSuscripcion = async () => {
             </span>
 
             <div className="consortium-hub__option-content">
-              <strong>{opcion.titulo}</strong>
+              <strong>{opcion.titulo}{cantidad>0&&<span className="module-count" aria-label={cantidad+" pendientes"}>{cantidad}{actividad.limited("consorcio")?"+":""}</span>}</strong>
               <span>{opcion.descripcion}</span>
             </div>
 
@@ -338,6 +341,7 @@ const contratarSuscripcion = async () => {
           <Link
             key={opcion.ruta}
             className="consortium-hub__option"
+            data-route={opcion.ruta}
             to={`${base}/${opcion.ruta}`}
           >
             {contenido}
@@ -402,43 +406,6 @@ const contratarSuscripcion = async () => {
         </header>
 
         {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
-        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
-
-        {/* =========================
-    MI SUSCRIPCION
-========================= */}
-
-{esAdministrador && (
-  <section className="consortium-hub__section">
-    <h2>Mi suscripción</h2>
-
-    <div className="consortium-hub__grid">
-      <Link
-        className="consortium-hub__option"
-        to={`${base}/suscripcion`}
-      >
-        <span
-          className="consortium-hub__icon"
-          aria-hidden="true"
-        >
-          <CreditCard size={23} strokeWidth={2} />
-        </span>
-
-        <div className="consortium-hub__option-content">
-          <strong>Gestionar suscripción</strong>
-
-          <span>Plan, vigencia e historial de pagos</span>
-        </div>
-
-        <ChevronRight
-          className="consortium-hub__arrow"
-          size={17}
-          aria-hidden="true"
-        />
-      </Link>
-    </div>
-  </section>
-)}
 
 
         {!suscripcionVigente && (
@@ -494,31 +461,68 @@ const contratarSuscripcion = async () => {
         )}
 
 
-        <section className="
-          consortium-hub__section
-          consortium-hub__section--community
-        ">
-          <h2>Comunidad</h2>
-          {renderOpciones(comunidad)}
+        {esAdministrador && <section className="consortium-hub__section consortium-hub__section--admin">
+          <h2>Cobranza y expensas</h2>
+          {renderOpciones(administracion.filter(o=>["cuentas-corrientes","expensas"].includes(o.ruta)))}
+        </section>}
+        <section className="consortium-hub__section consortium-hub__section--community">
+          <h2>Mi comunidad</h2>
+          {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones"].includes(o.ruta)))}
         </section>
-
-        <section className="
-          consortium-hub__section
-          consortium-hub__section--economic
-        ">
+        <section className="consortium-hub__section consortium-hub__section--personal">
+          <h2>Mis pagos</h2>
+          {renderOpciones(comunidad.filter(o=>["mis-expensas","cuentas-corrientes"].includes(o.ruta)))}
+        </section>
+        <section className="consortium-hub__section consortium-hub__section--economic">
           <h2>Transparencia económica</h2>
           {renderOpciones(economia)}
         </section>
-
-        {esAdministrador && (
-          <section className="
-            consortium-hub__section
-            consortium-hub__section--admin
-          ">
-            <h2>Administración</h2>
-            {renderOpciones(administracion)}
+        {esAdministrador&&<>
+          <section className="consortium-hub__section consortium-hub__section--movements">
+            <h2>Registrar movimientos</h2>
+            {renderOpciones(administracion.filter(o=>["ingresos/nuevo","gastos/nuevo"].includes(o.ruta)))}
           </section>
-        )}
+          <section className="consortium-hub__section consortium-hub__section--liquidations">
+            <h2>Liquidaciones</h2>
+            {renderOpciones(administracion.filter(o=>o.ruta.startsWith("liquidaciones")))}
+          </section>
+          <section className="consortium-hub__section consortium-hub__section--management">
+            <h2>Organización del consorcio</h2>
+            {renderOpciones([...administracion.filter(o=>o.ruta==="unidades"),...comunidad.filter(o=>o.ruta==="invitaciones")])}
+          </section>
+        </>}
+        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
+        {esAdministrador && (
+  <section className="consortium-hub__section">
+    <h2>Mi suscripción</h2>
+
+    <div className="consortium-hub__grid">
+      <Link
+        className="consortium-hub__option"
+        to={`${base}/suscripcion`}
+      >
+        <span
+          className="consortium-hub__icon"
+          aria-hidden="true"
+        >
+          <CreditCard size={23} strokeWidth={2} />
+        </span>
+
+        <div className="consortium-hub__option-content">
+          <strong>Gestionar suscripción</strong>
+
+          <span>Plan, vigencia e historial de pagos</span>
+        </div>
+
+        <ChevronRight
+          className="consortium-hub__arrow"
+          size={17}
+          aria-hidden="true"
+        />
+      </Link>
+    </div>
+  </section>
+)}
 
       </section>
     </PageContainer>
