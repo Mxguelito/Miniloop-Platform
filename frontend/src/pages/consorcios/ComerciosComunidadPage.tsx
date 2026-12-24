@@ -59,7 +59,7 @@ function Directorio({ id }: { id: number }) {
   return <div className="commerce-world"><PageContainer className="mobile-workspace"><section className="commerce-page comunidad-comercial">
     <nav className="comunidad-comercial__nav">
       <Link className="flow-back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link>
-      <Link className="flow-back" to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
+      <Link className="flow-back" data-destination="pedidos" to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
     </nav>
     <header className="comunidad-comercial__hero">
       <span className="flow-icon"><Store size={24}/></span>
@@ -85,7 +85,7 @@ function Directorio({ id }: { id: number }) {
     {datos && (datos.zona?.estado !== "ACTIVA" ? <div className="comunidad-comercial__empty">
       <span className="flow-icon"><MapPin size={25}/></span><h2>{datos.es_administrador&&!datos.zonas_disponibles.length?"Todavía no hay zonas habilitadas":"El barrio aún no está vinculado"}</h2>
       <p>{datos.es_administrador ? (datos.zonas_disponibles.length?"Elegí una zona arriba para ver los comercios del barrio.":"La administración de MiniLoop debe habilitar una zona para poder vincularla.") : "Tu administración podrá vincular el barrio cuando esté disponible."}</p>
-      <Link to="/comercios" className="ui-button ui-button--secondary">Explorar todos los comercios</Link>
+      <Link to="/comercios" data-destination="comercio" className="ui-button ui-button--secondary">Explorar todos los comercios</Link>
     </div> : <>
       {!!datos.promociones?.length && <section className="promociones-comunidad">
         <h2><Tag size={22}/> Beneficios del barrio</h2>
@@ -110,7 +110,7 @@ function Directorio({ id }: { id: number }) {
       {visibles.length ? <div className="commerce-grid">{visibles.map(c => <CommerceWorldCard key={c.id}
         id={c.id} nombre={c.nombre} categoria={c.categoria} direccion={c.direccion}
         disponibilidad={c.disponibilidad_pedidos} consorcioId={id}/>)}</div> : <div className="comunidad-comercial__empty"><Store size={28}/><h2>{comercios.length ? "No encontramos coincidencias" : "Aún no hay comercios en esta zona"}</h2><p>{comercios.length ? "Probá con otra búsqueda." : "Cuando se registren negocios activos de esta zona, aparecerán aquí."}</p></div>}
-      <Link to="/comercios" className="flow-back">Explorar otros comercios</Link>
+      <Link to="/comercios" data-destination="comercio" className="flow-back">Explorar otros comercios</Link>
     </>)}
     </section></PageContainer></div>;
 }

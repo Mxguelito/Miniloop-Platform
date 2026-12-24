@@ -5,6 +5,7 @@ from typing import Annotated
 from database import get_db
 from dependencies.auth_dependency import get_current_user
 from services.notificacion_service import actividad_con_vistas, guardar_vistas, historial, leer
+from services import push_service
 
 router = APIRouter(tags=["Actividad"])
 
@@ -40,3 +41,36 @@ def actividad_historial(response: Response, antes: int | None = Query(None, gt=0
 @router.post("/actividad/historial/leer", status_code=204)
 def actividad_leer(body: Lecturas, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
     leer(db, usuario.id, body.ids, body.hasta)
+
+
+
+
+class PushEndpoint(BaseModel):
+    endpoint: str = Field(min_length=1, max_length=2048)
+
+
+class PushAlta(PushEndpoint):
+    p256dh: str = Field(min_length=1, max_length=100)
+    auth: str = Field(min_length=1, max_length=32)
+
+
+@router.get("/actividad/push/config")
+def push_config(response: Response, usuario=Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return push_service.configuracion()
+
+
+@router.post("/actividad/push/estado")
+def push_estado(body: PushEndpoint, response: Response, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"activo": push_service.estado(db, usuario.id, body.endpoint)}
+
+
+@router.post("/actividad/push/suscribir", status_code=204)
+def push_suscribir(body: PushAlta, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    push_service.suscribir(db, usuario.id, body.endpoint, body.p256dh, body.auth)
+
+
+@router.post("/actividad/push/desuscribir", status_code=204)
+def push_desuscribir(body: PushEndpoint, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    push_service.desuscribir(db, usuario.id, body.endpoint)

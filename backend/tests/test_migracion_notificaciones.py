@@ -23,6 +23,10 @@ def test_notificaciones_transaccionales_postgresql():
         Path(__file__).resolve().parents[1] / "alembic/versions/a71d92e4c308_persist_operational_notifications.py")
     migration = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(migration)
+    push_spec = importlib.util.spec_from_file_location("migration_push",
+        Path(__file__).resolve().parents[1] / "alembic/versions/b82e03f5d419_push_delivery_queue.py")
+    push = importlib.util.module_from_spec(push_spec)
+    push_spec.loader.exec_module(push)
     try:
         with engine.connect() as c:
             tx = c.begin()
@@ -53,16 +57,21 @@ def test_notificaciones_transaccionales_postgresql():
                 c.execute(text("INSERT INTO repartidores VALUES (1,4,'ACTIVO')"))
                 with Operations.context(MigrationContext.configure(c)):
                     migration.upgrade()
+                    push.upgrade()
+                c.execute(text("INSERT INTO push_suscripciones(usuario_id,huella,endpoint,p256dh,auth,vence_en) VALUES (2,'a','test','key','auth',now()+interval '1 day'),(1,'b','test','key','auth',now()-interval '1 day')"))
                 def recipients():
                     return c.execute(text("SELECT usuario_id FROM notificaciones ORDER BY id")).scalars().all()
                 c.execute(text("INSERT INTO pedidos VALUES (1,1,1,'PENDIENTE')"))
                 assert sorted(recipients()) == [1,2]
+                assert c.scalar(text("SELECT count(*) FROM push_envios")) == 1
                 c.execute(text("UPDATE pedidos SET estado='PENDIENTE'"))
                 assert len(recipients()) == 2
                 with c.begin_nested() as savepoint:
                     c.execute(text("UPDATE pedidos SET estado='LISTO'"))
                     assert len(recipients()) == 4
+                    assert c.scalar(text("SELECT count(*) FROM push_envios")) == 2
                     savepoint.rollback()
+                assert c.scalar(text("SELECT count(*) FROM push_envios")) == 1
                 assert len(recipients()) == 2
                 c.execute(text("UPDATE pedidos SET estado='PREPARANDO'"))
                 c.execute(text("UPDATE pedidos SET estado='LISTO'"))
@@ -84,6 +93,7 @@ def test_notificaciones_transaccionales_postgresql():
                 assert c.scalar(text("SELECT count(*) FROM notificaciones WHERE detalle LIKE '%PRIVADO%'")) == 0
                 assert len(recipients()) == 15
                 with Operations.context(MigrationContext.configure(c)):
+                    push.downgrade()
                     migration.downgrade()
                 assert c.scalar(text("SELECT count(*) FROM pedidos")) == 1
             finally:

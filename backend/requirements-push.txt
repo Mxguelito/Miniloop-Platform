@@ -1,0 +1,2 @@
+# Optional separate delivery worker. Install alongside requirements.txt.
+pywebpush==2.0.3

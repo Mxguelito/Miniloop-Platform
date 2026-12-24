@@ -24,3 +24,12 @@ test("un pedido en curso sigue visible después de leer el aviso",()=>{
   const item={...pending,area:"pedidos",accion:false,seguimiento:true};
   assert.equal(countArea([item],new Set([activityKey(item)]),"pedidos"),1);
 });
+
+test("only a new incoming merchant order triggers the sale sound",async()=>{
+  const {isIncomingSale}=await import("../src/utils/activity.ts");
+  const item={id:1,area:"comercio",titulo:"Pedido #42",detalle:"Estado: PENDIENTE",ruta:"/mis-comercios/1/pedidos/42",creada_en:"",leida:false};
+  assert.equal(isIncomingSale(item),true);
+  assert.equal(isIncomingSale({...item,area:"pedidos"}),false);
+  assert.equal(isIncomingSale({...item,detalle:"Estado: LISTO"}),false);
+  assert.equal(isIncomingSale({...item,titulo:"Entrega de pedido #42"}),false);
+});

@@ -20,3 +20,8 @@ export function worldForPath(path: string) {
   if(/^\/admin(?:\/|$)/.test(path))return "admin";
   return "inicio";
 }
+
+// Distinguish a newly received sale from an order status or a delivery update.
+export function isIncomingSale(item: NotificationItem) {
+  return item.area==="comercio" && /^Pedido #\d+$/.test(item.titulo) && item.detalle==="Estado: PENDIENTE";
+}

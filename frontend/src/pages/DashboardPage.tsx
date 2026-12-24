@@ -1,3 +1,4 @@
+import { disablePush } from "../utils/push";
 import AccountAvatar from "../components/ui/AccountAvatar";
 import { useEffect, useRef, useState } from "react";
 import { useActivity } from "../components/activity/ActivityCenter";
@@ -78,7 +79,9 @@ function DashboardPage() {
 
   // CERRAR SESIÓN
 
-  const cerrarSesion = () => {
+  const cerrarSesion = async () => {
+    const token=localStorage.getItem("access_token");
+    if(token)await disablePush(token).catch(()=>{});
     localStorage.removeItem("access_token");
     localStorage.removeItem("usuario");
 
