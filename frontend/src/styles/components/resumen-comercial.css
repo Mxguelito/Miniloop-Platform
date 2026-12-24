@@ -1,0 +1,12 @@
+.resumen-comercial .resumen-filtros { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }
+.resumen-comercial .resumen-filtros input { width:100%; min-width:0; }
+.resumen-comercial .resumen-metricas { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }
+.resumen-comercial h2 { display:flex; align-items:center; gap:.5rem; }
+.resumen-comercial h3 { margin:.6rem 0 .2rem; font-size:1rem; }
+.resumen-diario { display:grid; gap:.65rem; max-height:360px; overflow:auto; padding:.25rem; }
+.resumen-dia { display:grid; grid-template-columns:85px minmax(24px,1fr) minmax(90px,auto); gap:.55rem; align-items:center; font-size:.8rem; }
+.resumen-dia strong { text-align:right; font-variant-numeric:tabular-nums; }
+.resumen-barra { height:10px; background:rgba(100,116,139,.18); border-radius:10px; overflow:hidden; }
+.resumen-barra i { display:block; height:100%; background:#0d9488; border-radius:10px; }
+.resumen-alerta { color:#c2410c; font-weight:700; }
+@media(max-width:460px) { .resumen-comercial .resumen-filtros { grid-template-columns:1fr; } }

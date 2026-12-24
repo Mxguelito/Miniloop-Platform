@@ -191,3 +191,14 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Guía y límites: [COMERCIO_COMUNITARIO_MVP.md](COMERCIO_COMUNITARIO_MVP.md).
 - Verificación local: 430 pruebas aprobadas, 12 omitidas (PostgreSQL no configurado), compilación frontend exitosa. Revisión a84e26b13f57.
 - Pendiente: CI PostgreSQL (migración y carrera entre pedido y venta), validación funcional visual, revisión de Delivery y requisitos comerciales/fiscales antes de clientes reales.
+
+### 24/12/2026 — Resumen y stock C04-C05
+
+- C02-C03: commit 0d147fc, Backend CI y Frontend CI exitosos.
+- Resumen por período con cobros presenciales, medios, ticket promedio, evolución
+  diaria y productos más vendidos; pedidos online separados de dinero recibido.
+- Alertas de stock actual con umbral ajustable y acceso exclusivo del propietario.
+- Validación local: 432 pruebas aprobadas, 12 omitidas (PostgreSQL de integración
+  no configurado); compilación frontend exitosa. Sin nuevas migraciones.
+- Pendiente: CI de este hito y aceptación manual de la nueva pantalla con datos
+  ficticios. No habilita clientes reales ni acredita preparación comercial.

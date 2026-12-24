@@ -216,3 +216,76 @@ def test_venta_y_pedido_ultimo_stock_postgresql():
         with engine.begin() as c:
             c.execute(text(f"DROP SCHEMA IF EXISTS {schema} CASCADE"))
         engine.dispose()
+
+
+def test_resumen_comercial_cobros_pedidos_y_stock(db, monkeypatch):
+    from datetime import UTC, date, datetime
+    from services.resumen_comercial_service import ResumenComercialService
+
+    instante = datetime(2026, 12, 20, 12, tzinfo=UTC)
+    monkeypatch.setattr("services.venta_presencial_service.ahora", lambda: instante)
+    monkeypatch.setattr("services.resumen_comercial_service.ahora", lambda: instante)
+    ventas = VentaPresencialService(db)
+    ventas.crear(1, 1, datos(cantidad=2))
+    ventas.crear(2, 2, datos(id=2, cantidad=2))
+    instante = datetime(2026, 12, 21, 12, tzinfo=UTC)
+    ventas.crear(1, 1, datos(cantidad=1, medio="TRANSFERENCIA"))
+    anulada = ventas.crear(1, 1, datos(cantidad=1))
+    ventas.anular(1, 1, anulada.id, "Registro equivocado")
+    instante = datetime(2026, 12, 22, 12, tzinfo=UTC)
+    db.add_all([
+        Producto(id=3, comercio_id=1, nombre="Agotado", precio=5, stock=0),
+        Producto(id=4, comercio_id=1, nombre="Inactivo", precio=5, stock=0, estado="INACTIVO"),
+        Producto(id=5, comercio_id=1, nombre="Disponible", precio=5, stock=10),
+    ])
+    for comercio, usuario, estado, fecha in [
+        (1, 3, "ENTREGADO", datetime(2026, 12, 20, 2, 59, tzinfo=UTC)),
+        (1, 3, "ENTREGADO", datetime(2026, 12, 20, 3, tzinfo=UTC)),
+        (1, 3, "ENTREGADO", datetime(2026, 12, 21, 12, tzinfo=UTC)),
+        (1, 3, "CANCELADO", datetime(2026, 12, 21, 12, tzinfo=UTC)),
+        (1, 3, "PENDIENTE", datetime(2026, 12, 19, 12, tzinfo=UTC)),
+        (1, 3, "PENDIENTE", datetime(2026, 12, 23, 3, tzinfo=UTC)),
+        (2, 3, "ENTREGADO", datetime(2026, 12, 21, 12, tzinfo=UTC)),
+    ]:
+        db.add(Pedido(comercio_id=comercio, usuario_id=usuario, estado=estado, fecha_creacion=fecha, total=Decimal("25.50")))
+    db.get(Producto, 1).precio = Decimal("100")
+    db.commit()
+
+    s = ResumenComercialService(db)
+    r = s.obtener(1, 1, date(2026, 12, 20), date(2026, 12, 22), 2)
+    assert r.ventas_presenciales == 2 and r.ventas_anuladas == 1
+    assert r.cobros_presenciales == Decimal("76.50")
+    assert r.ticket_promedio == Decimal("38.25")
+    assert r.por_medio == {"EFECTIVO": Decimal("51.00"), "TRANSFERENCIA": Decimal("25.50")}
+    assert [d.total for d in r.cobros_por_dia] == [Decimal("51.00"), Decimal("25.50"), 0]
+    assert r.productos_mas_vendidos[0].unidades == 3
+    assert r.productos_mas_vendidos[0].total == Decimal("76.50")
+    assert r.pedidos_creados == 3 and r.pedidos_entregados == 2 and r.pedidos_cancelados == 1
+    assert r.clientes_atendidos == 1 and r.importe_pedidos_entregados == Decimal("51.00")
+    assert r.pedidos_abiertos == 2
+    assert (r.productos_activos, r.productos_agotados, r.productos_stock_bajo) == (3, 1, 1)
+    assert [(a.producto_id, a.stock) for a in r.alertas_stock] == [(3, 0), (1, 2)]
+    assert len(s.obtener(1, 1, umbral_stock=0).alertas_stock) == 1
+
+
+def test_resumen_comercial_permisos_periodo_y_cache(db):
+    from controllers.resumen_comercial_controller import router
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db] = lambda: db
+    usuario = db.get(Usuario, 1)
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    url = "/comercios/1/resumen-comercial"
+    with TestClient(app) as client:
+        r = client.get(url)
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        assert len(r.json()["cobros_por_dia"]) == 7
+        assert Decimal(r.json()["cobros_presenciales"]) == 0
+        assert client.get(url + "?desde=2020-01-01").status_code == 422
+        assert client.get(url + "?desde=2020-01-01&hasta=2020-04-01").status_code == 422
+        assert client.get(url + "?desde=2020-01-02&hasta=2020-01-01").status_code == 422
+        assert client.get(url + "?umbral_stock=-1").status_code == 422
+        usuario = db.get(Usuario, 2)
+        assert client.get(url).status_code == 403
+        usuario = db.get(Usuario, 3)
+        assert client.get(url).status_code == 403

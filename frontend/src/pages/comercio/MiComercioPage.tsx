@@ -4,12 +4,12 @@ import { Link, useParams } from "react-router-dom";
 import {
    obtenerComercio,
    actualizarDisponibilidadPedidos,
-   listarPedidosComercio,
  } from "../../services/api";
 
 
-import type { Comercio, Pedido } from "../../services/api";
+import type { Comercio } from "../../services/api";
 
+import { obtenerResumenComercial, type ResumenComercial } from "../../services/api/resumen-comercial";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import EmptyState from "../../components/ui/EmptyState";
@@ -38,13 +38,9 @@ function MiComercioPage() {
     const [actualizandoDisponibilidad, setActualizandoDisponibilidad] =
   useState(false);
 
-  const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const pedidosPendientes = pedidos.filter(p => p.estado === "PENDIENTE" || p.estado === "PREPARANDO" || p.estado === "LISTO").length;
-  const entregados = pedidos.filter(p => p.estado === "ENTREGADO");
-  const clientes = new Set(entregados.map(p => p.usuario_id)).size;
-  const totalEntregado = entregados.reduce((total, p) => total + Math.round(Number(p.total) * 100), 0) / 100;
-  const moneda = (valor: number) => valor.toLocaleString("es-AR", {style:"currency",currency:"ARS"});
-
+  const [resumen, setResumen] = useState<ResumenComercial | null>(null);
+  const pedidosPendientes = resumen?.pedidos_abiertos ?? 0;
+  const moneda = (valor: string) => Number(valor).toLocaleString("es-AR", {style:"currency",currency:"ARS"});
 
   // =========================
   // CARGAR COMERCIO
@@ -57,7 +53,7 @@ function MiComercioPage() {
         setError("");
         setCargando(true);
         setComercio(null);
-        setPedidos([]);
+        setResumen(null);
 
         const comercioId = Number(id);
 
@@ -65,14 +61,14 @@ function MiComercioPage() {
           throw new Error("Comercio inválido");
         }
 
-       const [data, pedidos] = await Promise.all([
+       const [data, resumen] = await Promise.all([
   obtenerComercio(comercioId),
-  listarPedidosComercio(comercioId),
+  obtenerResumenComercial(comercioId),
 ]);
 
 if (!vigente) return;
 setComercio(data);
-setPedidos(pedidos);
+setResumen(resumen);
 
       } catch (err) {
         if (vigente && err instanceof Error) {
@@ -278,16 +274,16 @@ const handleActualizarDisponibilidad = async () => {
         ===================== */}
 
         <Link className="ui-button ui-button--primary" to={`/mis-comercios/${id}/ventas`}>Registrar ventas presenciales y consultar cobros</Link>
-        <section className="merchant-performance" aria-label="Resumen histórico de pedidos">
-          <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Historial de pedidos</span></div>
+        {resumen && <section className="merchant-performance" aria-label="Resumen comercial">
+          <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Últimos 7 días · inventario actual</span></div>
           <div className="merchant-performance__grid">
-            <div><span>Por atender</span><strong>{pedidosPendientes}</strong></div>
-            <div><span>Entregados</span><strong>{entregados.length}</strong></div>
-            <div><span>Clientes atendidos</span><strong>{clientes}</strong></div>
-            <div><span>Importe de pedidos entregados</span><strong>{moneda(totalEntregado)}</strong></div>
+            <div><span>Pedidos por atender</span><strong>{pedidosPendientes}</strong></div>
+            <div><span>Ventas presenciales</span><strong>{resumen.ventas_presenciales}</strong></div>
+            <div><span>Cobros presenciales registrados</span><strong>{moneda(resumen.cobros_presenciales)}</strong></div>
+            <div><span>Alertas de stock</span><strong>{resumen.productos_agotados + resumen.productos_stock_bajo}</strong></div>
           </div>
-          <p>Incluye todos los pedidos entregados registrados en MiniLoop; el importe no acredita cobros ni ingresos netos.</p>
-        </section>
+          <Link className="back-link" to={`/mis-comercios/${id}/resumen`}>Ver resumen comercial y alertas →</Link>
+        </section>}
 
         <section className="merchant-dashboard">
 

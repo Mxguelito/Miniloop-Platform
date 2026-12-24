@@ -113,3 +113,40 @@ cambiar de dispositivo, revisar el historial antes de repetir un cobro o pedido.
 
 Pendiente: revisión manual del navegador, CI PostgreSQL, revisión integral de
 Delivery (incluido importe final), pagos online reales y gestión formal de caja.
+
+## Hito C04-C05 — Resumen comercial y reposición
+
+El propietario dispone de un resumen agregado (por defecto últimos siete días
+locales, hasta 90 días inclusive). Los cobros presenciales válidos se muestran por
+día y medio de pago, junto al ticket promedio, ventas anuladas y los diez
+productos más vendidos por unidades. Se emplea el precio histórico de cada ítem,
+aunque el nombre mostrado en el ranking es el nombre actual del catálogo.
+
+Los pedidos online se agrupan por fecha de creación y estado actual: recibidos,
+entregados, cancelados, clientes únicos atendidos e importe de entregados. No se
+suman a los cobros presenciales. Los pendientes por atender abarcan todas las
+fechas. No se exponen nombres de clientes ni datos de consorcios.
+
+Las alertas reflejan inventario actual de productos activos, agotados o con saldo
+positivo menor o igual al umbral elegido (por defecto cinco). Se muestran hasta
+50 alertas, ordenadas por stock; se puede revisar el catálogo completo. No se
+envían notificaciones automáticas ni se crea una configuración persistente.
+El endpoint agregado exige propiedad del comercio y no permite caché privada
+persistente. No requiere una nueva migración.
+
+### Aceptación manual (datos ficticios)
+
+1. Registrar ventas cobradas en efectivo y transferencia; anular una en el día.
+   Verificar que las anuladas no se sumen, y que el ranking use precios de venta.
+2. Consultar el período y comprobar totales, medios, promedio y días sin ventas.
+3. Entregar un pedido online: su importe figura separado, sin elevar los cobros.
+4. Agotar un producto, dejar otro con dos unidades y desactivar un tercero.
+   Consultar umbral dos: deben aparecer los dos primeros, no el desactivado.
+5. Cambiar el umbral a cero: deben quedar solo los agotados. Cambiar de período:
+   el inventario y los pedidos pendientes actuales no deben variar por ese filtro.
+6. Consultar otro comercio con acceso no autorizado y verificar el rechazo.
+7. Revisar legibilidad, filtros y navegación en escritorio y móvil.
+
+No incluye costos, margen, contabilidad, conciliación bancaria, exportación
+fiscal ni gestión avanzada de inventario. No debe usarse como evidencia de
+cobro electrónico ni de rentabilidad.

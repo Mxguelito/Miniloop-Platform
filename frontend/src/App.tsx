@@ -10,6 +10,7 @@ const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 
 const ComerciosPage = lazy(() => import("./pages/comercio/ComerciosPage"));
 const ComercioDetallePage = lazy(() => import("./pages/comercio/ComercioDetallePage"));
+const ResumenComercialPage = lazy(() => import("./pages/comercio/ResumenComercialPage"));
 const VentasPresencialesPage = lazy(() => import("./pages/comercio/VentasPresencialesPage"));
 const MiComercioPage = lazy(() => import("./pages/comercio/MiComercioPage"));
 const ProductosComercioPage = lazy(() => import("./pages/comercio/ProductosComercioPage"));
@@ -113,6 +114,7 @@ function App() {
   }
 />
 
+<Route path="/mis-comercios/:id/resumen" element={<ProtectedRoute><ResumenComercialPage /></ProtectedRoute>} />
 <Route path="/mis-comercios/:id/ventas" element={<ProtectedRoute><VentasPresencialesPage /></ProtectedRoute>} />
 <Route
   path="/mis-comercios/:id/pedidos"
