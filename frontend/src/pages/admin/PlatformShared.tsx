@@ -22,6 +22,7 @@ export function PlatformNavigation({actual}:{actual:string}){
     <Link to="/admin" aria-current={actual==="inicio"?"page":undefined}><LayoutDashboard size={16}/> Resumen</Link>
     {areas.map(({id,titulo,icono:Icono})=><Link key={id} to={`/admin/gestion/${id}`} aria-current={actual===id?"page":undefined}><Icono size={16}/>{titulo}</Link>)}
     <Link to="/admin/zonas"><MapPin size={16}/> Zonas</Link>
+    <Link to="/admin/soporte" aria-current={actual==="soporte"?"page":undefined}><ReceiptText size={16}/> Soporte</Link>
     <Link to="/admin/delivery"><Truck size={16}/> Incidencias</Link>
     <Link to="/admin/estadisticas" aria-current={actual==="estadisticas"?"page":undefined}><BarChart3 size={16}/> Estadísticas</Link>
   </nav>;

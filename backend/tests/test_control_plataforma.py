@@ -17,6 +17,7 @@ from models.comercio import Comercio
 from models.consorcio import Consorcio
 from models.entrega import Entrega
 from models.incidencia_entrega import IncidenciaEntrega
+from models.reclamo_pedido import ReclamoPedido
 from models.pedido import Pedido
 from models.plan import Plan
 from models.repartidor import Repartidor
@@ -34,7 +35,7 @@ def test_control_plataforma_periodos_cobertura_y_permisos():
     try:
         Base.metadata.create_all(engine,tables=[m.__table__ for m in (
             Usuario,Zona,Comercio,Consorcio,ZonaComercialConsorcio,Pedido,Repartidor,
-            Entrega,IncidenciaEntrega,Plan,Suscripcion,CobroSuscripcion)])
+            Entrega,IncidenciaEntrega,ReclamoPedido,Plan,Suscripcion,CobroSuscripcion)])
         with Session(engine) as db:
             admin=Usuario(id=1,nombre="Admin",email="admin@example.test",password_hash="ficticio",rol_global="SUPER_ADMIN")
             normal=Usuario(id=2,nombre="Vecino",email="vecino@example.test",password_hash="ficticio")
@@ -171,7 +172,7 @@ def test_directorios_periodo_y_privacidad():
     try:
         Base.metadata.create_all(engine,tables=[m.__table__ for m in (
             Usuario,Zona,Comercio,Consorcio,ZonaComercialConsorcio,Pedido,Repartidor,
-            Entrega,IncidenciaEntrega,Plan,Suscripcion,CobroSuscripcion,Producto,Unidad,UsuarioConsorcio,PedidoItem)])
+            Entrega,IncidenciaEntrega,ReclamoPedido,Plan,Suscripcion,CobroSuscripcion,Producto,Unidad,UsuarioConsorcio,PedidoItem)])
         with Session(engine) as db:
             admin=Usuario(id=1,nombre="Dueño",email="dueño@example.test",password_hash="NO_PUBLICAR",rol_global="SUPER_ADMIN")
             vecino=Usuario(id=2,nombre="Vecino",email="vecino@example.test",password_hash="NO_PUBLICAR")

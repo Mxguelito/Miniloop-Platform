@@ -24,6 +24,7 @@ export default function ControlPlataformaPage(){
   },[revision]);
 
   const alertas=datos?[
+    {nombre:"Reclamos de pedidos pendientes",valor:datos.reclamos_pendientes,link:"/admin/soporte"},
     {nombre:"Incidencias abiertas",valor:datos.incidencias_abiertas,link:"/admin/delivery"},
     {nombre:"Entregas sin asignar",valor:datos.entregas_sin_repartidor,link:"/admin/gestion/entregas?mes=todo&estado=SIN_ASIGNAR"},
     {nombre:"Comercios sin zona activa",valor:datos.comercios_sin_zona_activa,link:"/admin/gestion/comercios?estado=SIN_ZONA_ACTIVA"},
@@ -47,6 +48,7 @@ export default function ControlPlataformaPage(){
     <nav className="platform-nav" aria-label="Herramientas del propietario">
       {[
         {titulo:"Zonas comerciales",texto:"Cobertura y altas",link:"/admin/zonas",icono:MapPin},
+        {titulo:"Atención al cliente",texto:"Reclamos y seguimiento",link:"/admin/soporte",icono:CircleAlert},
         {titulo:"Delivery",texto:"Incidencias y atención",link:"/admin/delivery",icono:Bike},
         {titulo:"Estadísticas",texto:"Análisis y evolución",link:"/admin/estadisticas",icono:BarChart3},
       ].map(({titulo,texto,link,icono:Icono})=><Link key={link} to={link}><span className="platform-nav-icon"><Icono size={22}/></span><span><strong>{titulo}</strong><small>{texto}</small></span><ArrowRight size={18}/></Link>)}

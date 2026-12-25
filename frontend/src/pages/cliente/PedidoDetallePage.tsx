@@ -1,3 +1,4 @@
+import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -824,6 +825,7 @@ const handleCalificarRepartidor = async () => {
 
       )}
 
+      <ReclamosPedido key={pedido.id} pedidoId={pedido.id} rol="CLIENTE"/>
     </PageContainer>
   );
 }

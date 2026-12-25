@@ -7,6 +7,7 @@ from sqlalchemy import select, and_, or_
 from models.pedido import Pedido
 from models.usuario import Usuario
 from models.incidencia_entrega import IncidenciaEntrega
+from models.reclamo_pedido import ReclamoPedido
 from models.entrega import Entrega
 from models.usuario_comercio import UsuarioComercio
 from models.usuario_consorcio import UsuarioConsorcio
@@ -133,4 +134,8 @@ def listar_actividad(db, usuario_id, ahora=None):
             IncidenciaEntrega.estado == "ABIERTA").order_by(IncidenciaEntrega.id), "delivery"):
             agregar("delivery", f"incidencia-admin:{caso.id}", "ABIERTA", f"Incidencia #{caso.id}",
                     "Requiere revisión administrativa", f"/admin/delivery?entrega={caso.entrega_id}", True)
+        for caso in filas(select(ReclamoPedido.id, ReclamoPedido.pedido_id, ReclamoPedido.estado).where(
+            ReclamoPedido.estado != "RESUELTA").order_by(ReclamoPedido.id), "pedidos"):
+            agregar("pedidos", f"reclamo-admin:{caso.id}", caso.estado, f"Reclamo #{caso.id}",
+                    "Requiere atención de soporte", f"/admin/soporte?pedido={caso.pedido_id}", True)
     return {"usuario_id": usuario_id, "items": items, "limitados": sorted(limitados)}

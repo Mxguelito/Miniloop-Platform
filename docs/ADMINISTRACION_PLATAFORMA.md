@@ -103,3 +103,26 @@ No hay migración de esquema para este hito.
 - Pendiente: reportar desde las interfaces del cliente y del comercio,
   comunicación de seguimiento y políticas de compensación/reintegro,
   reasignación excepcional y aceptación funcional móvil con datos ficticios.
+
+## C22 — Atención comercial por pedido
+
+- Compradores y propietarios de comercio pueden abrir un reclamo desde el
+  detalle de un pedido, con retiro o Delivery. El reportante puede consultar
+  únicamente sus propios reclamos mientras conserve acceso al pedido.
+- Un caso pendiente por pedido, autor y rol; reintentar exactamente el mismo
+  reclamo conserva su ID. La restricción parcial de base evita duplicados.
+- La bandeja de soporte del superadministrador reúne nuevos, en revisión y
+  resueltos, permite búsqueda por pedido y registra responsable/fecha y la
+  respuesta visible solo al reportante. No existe chat abierto ni intercambio
+  de datos personales entre cliente y comercio.
+- El centro de control muestra la cantidad pendiente y Actividad conserva las
+  tareas aun si ya se leyeron los avisos. Se notifican alta a administradores
+  activos y cambios al reportante autorizado; los textos del reclamo no están
+  en los avisos ni en Web Push. Se reutiliza la cola de notificaciones.
+- Se distingue soporte comercial del bloqueo operativo de Delivery. Resolver
+  no altera el stock, el pedido, los pagos, ni genera compensaciones o reintegros.
+- Migración `f71a2c9e840b` crea los casos e índices; bloquea downgrade con datos.
+  Validar en un piloto ficticio (comprador, comercio, administrador, cuenta ajena,
+  retiro y delivery), junto con notificaciones reales y pantalla móvil.
+- Pendiente: comunicación bidireccional o reapertura formal, adjuntos protegidos,
+  plazos de atención y procedimiento autorizado de devoluciones financieras.

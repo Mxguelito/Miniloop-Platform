@@ -1,3 +1,4 @@
+import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -971,6 +972,7 @@ if (
 
       )}
 
+      <ReclamosPedido key={pedido.id} pedidoId={pedido.id} rol="COMERCIO"/>
     </PageContainer>
   );
 }

@@ -10,6 +10,7 @@ from models.comercio import Comercio
 from models.consorcio import Consorcio
 from models.entrega import Entrega
 from models.incidencia_entrega import IncidenciaEntrega
+from models.reclamo_pedido import ReclamoPedido
 from models.pedido import Pedido
 from models.repartidor import Repartidor
 from models.suscripcion import Suscripcion
@@ -68,6 +69,7 @@ def obtener_control_plataforma(db: Session, ahora: datetime | None = None) -> di
         "pedidos_abiertos": contar(Pedido, Pedido.estado.in_(["PENDIENTE", "PREPARANDO", "LISTO"])),
         "entregas_sin_repartidor": contar(Entrega, Entrega.repartidor_id.is_(None),
                                          Entrega.estado.in_(["PENDIENTE", "SIN_REPARTIDOR"])),
+        "reclamos_pendientes": contar(ReclamoPedido, ReclamoPedido.estado != "RESUELTA"),
         "incidencias_abiertas": contar(IncidenciaEntrega, IncidenciaEntrega.estado == "ABIERTA"),
         "comercios_sin_zona_activa": contar(Comercio, Comercio.estado == "ACTIVO",
                                            ~select(Zona.id).where(Zona.id == Comercio.zona_id,
