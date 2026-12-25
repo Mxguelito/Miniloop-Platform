@@ -64,3 +64,6 @@ class IncidenciaEntrega(Base):
         DateTime(timezone=True),
         nullable=True
     )
+
+    resuelto_por_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", name="fk_incidencias_resuelto_por"), nullable=True)
+    nota_resolucion: Mapped[str | None] = mapped_column(Text, nullable=True)

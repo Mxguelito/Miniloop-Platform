@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Response, Query
+from typing import Literal
+from services.incidencias_delivery import listar_casos
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -127,12 +129,23 @@ def obtener_entrega_por_id(
     response_model=list[IncidenciaEntregaResponse]
 )
 def listar_incidencias_abiertas(
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_super_admin)
 ):
     service = EntregaService(db)
 
+    response.headers["Cache-Control"] = "private, no-store"
     return service.listar_incidencias_abiertas()
+
+
+@router.get("/admin/casos")
+def consultar_casos_admin(response: Response, estado: Literal["ABIERTA", "CERRADA", "TODAS"] = "ABIERTA",
+    pagina: int = Query(1, ge=1), limite: int = Query(25, ge=1, le=100),
+    entrega_id: int | None = Query(None, gt=0), db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_super_admin)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return listar_casos(db, estado, pagina, limite, entrega_id)
 
 
 @router.patch(
@@ -149,7 +162,7 @@ def resolver_incidencia_admin(
 
     return service.resolver_incidencia_admin(
         incidencia_id=incidencia_id,
-        resolucion=datos.resolucion
+        resolucion=datos.resolucion, actor_id=usuario.id, nota=datos.nota
     )
 
 @router.patch(
@@ -158,13 +171,14 @@ def resolver_incidencia_admin(
 )
 def regenerar_codigo_admin(
     entrega_id: int,
+    datos: ResolverIncidenciaRequest,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_super_admin)
 ):
     service = EntregaService(db)
 
     return service.regenerar_codigo_admin(
-        entrega_id=entrega_id
+        entrega_id=entrega_id, actor_id=usuario.id, nota=datos.nota
     )
 
 # =========================

@@ -27,6 +27,10 @@ def test_notificaciones_transaccionales_postgresql():
         Path(__file__).resolve().parents[1] / "alembic/versions/b82e03f5d419_push_delivery_queue.py")
     push = importlib.util.module_from_spec(push_spec)
     push_spec.loader.exec_module(push)
+    incident_spec = importlib.util.spec_from_file_location("migration_incident",
+        Path(__file__).resolve().parents[1] / "alembic/versions/c93f01a6b52d_delivery_incident_audit.py")
+    incident = importlib.util.module_from_spec(incident_spec)
+    incident_spec.loader.exec_module(incident)
     try:
         with engine.connect() as c:
             tx = c.begin()
@@ -92,7 +96,21 @@ def test_notificaciones_transaccionales_postgresql():
                 assert recipients()[-1:] == [2]
                 assert c.scalar(text("SELECT count(*) FROM notificaciones WHERE detalle LIKE '%PRIVADO%'")) == 0
                 assert len(recipients()) == 15
+                c.execute(text("ALTER TABLE usuarios ADD COLUMN rol_global text"))
+                c.execute(text("UPDATE usuarios SET rol_global='SUPER_ADMIN' WHERE id IN (2,5)"))
+                c.execute(text("CREATE TABLE incidencias_entrega (id integer PRIMARY KEY, entrega_id integer, estado text)"))
                 with Operations.context(MigrationContext.configure(c)):
+                    incident.upgrade()
+                c.execute(text("INSERT INTO incidencias_entrega VALUES (1,1,'ABIERTA',NULL,NULL)"))
+                assert recipients()[-1:]==[2]
+                assert c.scalar(text("SELECT count(*) FROM notificaciones WHERE alcance='plataforma_admin'"))==1
+                with c.begin_nested() as sp:
+                    c.execute(text("UPDATE incidencias_entrega SET estado='CERRADA', resuelto_por_id=2, nota_resolucion='PRIVADO'"))
+                    assert c.scalar(text("SELECT count(*) FROM notificaciones WHERE alcance='plataforma_admin'"))==2
+                    sp.rollback()
+                assert c.scalar(text("SELECT count(*) FROM notificaciones WHERE alcance='plataforma_admin'"))==1
+                with Operations.context(MigrationContext.configure(c)):
+                    incident.downgrade()
                     push.downgrade()
                     migration.downgrade()
                 assert c.scalar(text("SELECT count(*) FROM pedidos")) == 1

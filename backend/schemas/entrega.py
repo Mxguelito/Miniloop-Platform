@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class EntregaResponse(BaseModel):
@@ -55,8 +55,8 @@ class InspeccionDevolucionRequest(BaseModel):
 
 
 class CrearIncidenciaEntregaRequest(BaseModel):
-    tipo: str
-    descripcion: str | None = None
+    tipo: str = Field(min_length=1, max_length=50)
+    descripcion: str | None = Field(default=None, max_length=1000)
 
 
 class CodigoLlegadaResponse(BaseModel):

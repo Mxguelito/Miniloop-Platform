@@ -99,18 +99,22 @@ class IncidenciaEntregaRepository:
             .filter(
                 IncidenciaEntrega.id == incidencia_id
             )
-            .with_for_update()
+            .with_for_update().populate_existing()
             .first()
         )
 
     def cerrar(
         self,
         incidencia: IncidenciaEntrega,
-        resolucion: str
+        resolucion: str,
+        actor_id: int | None = None,
+        nota: str | None = None
     ) -> IncidenciaEntrega:
 
         incidencia.estado = "CERRADA"
         incidencia.resolucion = resolucion
+        incidencia.resuelto_por_id = actor_id
+        incidencia.nota_resolucion = nota
         incidencia.fecha_resolucion = datetime.now(timezone.utc)
 
         self.db.flush()
@@ -132,6 +136,6 @@ class IncidenciaEntregaRepository:
         .order_by(
             IncidenciaEntrega.fecha_creacion.desc()
         )
-        .with_for_update()
+        .with_for_update().populate_existing()
         .first()
     )

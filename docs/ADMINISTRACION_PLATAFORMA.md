@@ -78,3 +78,28 @@ No hay migración de esquema para este hito.
   requiere un registro contable propio conciliado. Fondos de consorcios y
   actividad de comercios no se suman a los ingresos propios.
 - No se agrega migración, ni se toca ningún dato desplegado.
+
+## C21 — operaciones e incidencias Delivery
+
+- Bandeja paginada de casos abiertos e historial, búsqueda por número de
+  entrega, contexto de pedido/comercio/zona/repartidor y enlace a directorios.
+- La API calcula las acciones permitidas según el caso y el estado actual.
+  Un bloqueo operativo vigente no puede cerrarse sin resolverlo. Regenerar
+  un código revoca el anterior y restablece la etapa correspondiente sin
+  confirmar artificialmente la entrega.
+- Una devolución problemática admite recuperación de productos (restaura
+  stock y conserva la regla de bono existente) o pérdida (no restaura stock).
+  Ambas cancelan el pedido y liberan al repartidor. No ordenan reintegros.
+- Motivo obligatorio y responsable/fecha persistidos. Casos históricos sin
+  esos datos se mantienen como tales; si un bloqueo quedó cerrado por el
+  flujo anterior, se puede crear un nuevo caso vinculado sin reescribirlo.
+- Un reporte manual no puede simular un bloqueo del sistema; repetir un
+  reporte abierto del mismo tipo y usuario conserva el caso original.
+- Avisos privados a superadministradores activos (alta/cierre). La bandeja
+  de pendientes sigue siendo independiente de marcar una notificación leída.
+- Migración `c93f01a6b52d`: auditoría y disparador transaccional. Actualizar
+  esquema y frontend/backend juntos en entorno de prueba: la API de
+  resolución ahora exige motivo. No se ejecuta sobre datos reales aquí.
+- Pendiente: reportar desde las interfaces del cliente y del comercio,
+  comunicación de seguimiento y políticas de compensación/reintegro,
+  reasignación excepcional y aceptación funcional móvil con datos ficticios.

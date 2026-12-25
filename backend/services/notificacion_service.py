@@ -12,6 +12,7 @@ from models.usuario_consorcio import UsuarioConsorcio as M
 from models.suscripcion import Suscripcion as S
 from models.repartidor import Repartidor as R
 from models.unidad import Unidad as U
+from models.usuario import Usuario
 from services.actividad_service import listar_actividad
 
 
@@ -22,6 +23,7 @@ def visible(usuario_id):
             S.fecha_inicio <= ahora, S.fecha_vencimiento > ahora).exists())
     return and_(N.usuario_id == usuario_id, or_(
         and_(N.alcance == "usuario", N.recurso_id == usuario_id),
+        and_(N.alcance == "plataforma_admin", select(Usuario.id).where(Usuario.id == usuario_id, Usuario.estado == "ACTIVO", Usuario.rol_global == "SUPER_ADMIN").exists()),
         and_(N.alcance == "comercio", N.recurso_id.in_(select(C.comercio_id).where(
             C.usuario_id == usuario_id, C.rol == "PROPIETARIO"))),
         and_(N.alcance == "consorcio", N.recurso_id.in_(miembros)),

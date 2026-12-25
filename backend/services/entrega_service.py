@@ -12,6 +12,7 @@ from models.entrega import Entrega
 from models.producto import Producto
 from models.zona import Zona
 from strategies.delivery_strategy import COSTO_DELIVERY
+from services.incidencias_delivery import BLOQUEOS, TIPOS_REPORTE, acciones_incidente
 
 from repositories.entrega_repository import EntregaRepository
 from repositories.repartidor_repository import RepartidorRepository
@@ -2344,310 +2345,85 @@ class EntregaService:
                 )
             )
 
-    def regenerar_codigo_admin(
-        self,
-        entrega_id: int
-    ):
+    def regenerar_codigo_admin(self, entrega_id: int, actor_id: int, nota: str):
+        # Compatibility endpoint; same policy and lock order as case actions.
         try:
-            entrega = (
-                self.repository.buscar_para_regenerar_codigo(
-                    entrega_id
-                )
-            )
-
+            entrega = self.repository.buscar_para_regenerar_codigo(entrega_id)
             if not entrega:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Entrega no encontrada"
-                )
-
-            # Cada estado bloqueado conoce:
-            # - qué tipo de incidencia lo originó
-            # - a qué estado debe regresar
-            configuracion_bloqueo = {
-                "BLOQUEADA_CODIGO_LLEGADA": {
-                    "tipo": "CODIGO_LLEGADA_BLOQUEADO",
-                    "estado_restaurado": "EN_COMERCIO",
-                },
-                "BLOQUEADA_CODIGO_RETIRO": {
-                    "tipo": "CODIGO_RETIRO_BLOQUEADO",
-                    "estado_restaurado": "LLEGADA_CONFIRMADA",
-                },
-                "BLOQUEADA_CODIGO_FINAL": {
-                    "tipo": "CODIGO_FINAL_BLOQUEADO",
-                    "estado_restaurado": "ESPERANDO_AL_CLIENTE",
-                },
-                "BLOQUEADA_CODIGO_DEVOLUCION": {
-                    "tipo": "CODIGO_DEVOLUCION_BLOQUEADO",
-                    "estado_restaurado": "DEVOLUCION_EN_COMERCIO",
-                },
-            }
-
-            configuracion = configuracion_bloqueo.get(
-                entrega.estado
-            )
-
-            if not configuracion:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=(
-                        "La entrega no tiene un código "
-                        "bloqueado para regenerar"
-                    )
-                )
-
-            # Buscamos SOLAMENTE la incidencia correspondiente
-            # al código que estamos regenerando.
-            incidencia = (
-                self.incidencia_repository
-                .buscar_abierta_por_entrega_y_tipo(
-                    entrega_id=entrega.id,
-                    tipo=configuracion["tipo"]
-                )
-            )
-
+                raise HTTPException(404, "Entrega no encontrada")
+            config = BLOQUEOS.get(entrega.estado)
+            if not config:
+                raise HTTPException(409, "La entrega no tiene un código bloqueado")
+            incidencia = self.incidencia_repository.buscar_abierta_por_entrega_y_tipo(entrega.id, config[0])
             if not incidencia:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=(
-                        "No existe una incidencia abierta "
-                        "para este bloqueo de código"
-                    )
-                )
-
-            # =========================
-            # REGENERAR CÓDIGO
-            # =========================
-
-            if entrega.estado == "BLOQUEADA_CODIGO_LLEGADA":
-                entrega.codigo_llegada = self._generar_codigo()
-                entrega.intentos_codigo_llegada = 0
-
-            elif entrega.estado == "BLOQUEADA_CODIGO_RETIRO":
-                entrega.codigo_retiro = self._generar_codigo()
-                entrega.intentos_codigo_retiro = 0
-
-            elif entrega.estado == "BLOQUEADA_CODIGO_FINAL":
-                entrega.codigo_final = self._generar_codigo()
-                entrega.intentos_codigo_final = 0
-
-            elif entrega.estado == "BLOQUEADA_CODIGO_DEVOLUCION":
-                entrega.codigo_devolucion = self._generar_codigo()
-                entrega.intentos_codigo_devolucion = 0
-
-            # Restauramos exactamente la etapa anterior al bloqueo.
-            entrega.estado = configuracion["estado_restaurado"]
-
-            # Cerramos únicamente la incidencia que fue solucionada.
-            self.incidencia_repository.cerrar(
-                incidencia=incidencia,
-                resolucion="CODIGO_REGENERADO"
-            )
-
-            # Código + intentos + estado + incidencia
-            # quedan confirmados juntos.
-            self.db.commit()
-
+                raise HTTPException(409, "No existe una incidencia abierta para este bloqueo; revisá el historial")
+            self.resolver_incidencia_admin(incidencia.id, "REGENERAR_CODIGO", actor_id, nota)
             self.db.refresh(entrega)
-            self.db.refresh(incidencia)
-
             return entrega
-
-        except HTTPException:
-            self.db.rollback()
-            raise
-
         except Exception:
             self.db.rollback()
             raise
-
 
     def listar_incidencias_abiertas(self):
         return self.incidencia_repository.listar_abiertas()
 
-    def resolver_incidencia_admin(
-        self,
-        incidencia_id: int,
-        resolucion: str
-    ):
+    def resolver_incidencia_admin(self, incidencia_id: int, resolucion: str, actor_id: int, nota: str):
         try:
-            # Bloqueamos la incidencia para evitar
-            # dos resoluciones administrativas simultáneas.
-            incidencia = (
-                self.incidencia_repository.buscar_para_resolver(
-                    incidencia_id
-                )
-            )
-
-            if not incidencia:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Incidencia no encontrada"
-                )
-
-            if incidencia.estado != "ABIERTA":
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="La incidencia ya fue resuelta"
-                )
-
-            resolucion_limpia = resolucion.strip().upper()
-
-            resoluciones_permitidas = {
-                "CERRAR_SIN_ACCION",
-                "DEVOLUCION_OK",
-                "DEVOLUCION_CON_PERDIDA",
-            }
-
-            if resolucion_limpia not in resoluciones_permitidas:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Resolución administrativa no válida"
-                )
-
-            # =========================
-            # CERRAR SIN ACCIÓN
-            # =========================
-
-            if resolucion_limpia == "CERRAR_SIN_ACCION":
-                incidencia = self.incidencia_repository.cerrar(
-                    incidencia=incidencia,
-                    resolucion=resolucion_limpia
-                )
-
-                self.db.commit()
-                self.db.refresh(incidencia)
-
-                return incidencia
-
-            # =========================
-            # RESOLUCIONES DE DEVOLUCIÓN
-            # =========================
-
-            # Estas resoluciones solamente son válidas
-            # para una incidencia de devolución problemática.
-            if incidencia.tipo != "DEVOLUCION_CON_PROBLEMA":
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=(
-                        "Esta resolución solamente puede aplicarse "
-                        "a una devolución con problema"
-                    )
-                )
-
-            # Bloqueamos también la entrega.
-            entrega = (
-                self.repository.buscar_para_regenerar_codigo(
-                    incidencia.entrega_id
-                )
-            )
-
+            nota = nota.strip()
+            if not nota or len(nota) > 1000:
+                raise HTTPException(400, "Registrá un motivo de hasta 1000 caracteres")
+            accion = resolucion.strip().upper()
+            inicial = self.incidencia_repository.buscar_por_id(incidencia_id)
+            if not inicial:
+                raise HTTPException(404, "Incidencia no encontrada")
+            # For actions changing the order, follow the order -> delivery lock
+            # order used by pedido_service. Code failures only lock the delivery.
+            pedido = None
+            if accion in {"DEVOLUCION_OK", "DEVOLUCION_CON_PERDIDA"}:
+                referencia = self.repository.buscar_por_id(inicial.entrega_id)
+                if referencia:
+                    pedido = self.pedido_repository.buscar_por_id(referencia.pedido_id, bloquear=True)
+            entrega = self.repository.buscar_para_regenerar_codigo(inicial.entrega_id)
             if not entrega:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Entrega asociada no encontrada"
-                )
-
-            if entrega.estado != "DEVOLUCION_CON_PROBLEMA":
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=(
-                        "La entrega ya no está esperando "
-                        "resolución administrativa de devolución"
-                    )
-                )
-
-            pedido = self.pedido_repository.buscar_por_id(
-                entrega.pedido_id
-            )
-
-            if not pedido:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Pedido asociado no encontrado"
-                )
-
-            repartidor = None
-
-            if entrega.repartidor_id is not None:
-                repartidor = (
-                    self.repartidor_repository.buscar_por_id(
-                        entrega.repartidor_id
-                    )
-                )
-
-            # =========================
-            # DEVOLUCIÓN OK
-            # =========================
-            #
-            # El administrador verificó que los productos
-            # regresaron correctamente al comercio.
-            # Recién acá restauramos el stock.
-
-            if resolucion_limpia == "DEVOLUCION_OK":
-
-                self._restaurar_stock(pedido)
-
+                raise HTTPException(404, "Entrega asociada no encontrada")
+            incidencia = self.incidencia_repository.buscar_para_resolver(incidencia_id)
+            if not incidencia or accion not in acciones_incidente(incidencia.estado, incidencia.tipo, entrega.estado):
+                raise HTTPException(409, "Esta acción no corresponde al estado actual. Actualizá el caso")
+            if accion == "REABRIR_BLOQUEO":
+                if self.incidencia_repository.buscar_abierta_por_entrega_y_tipo(entrega.id, incidencia.tipo):
+                    raise HTTPException(409, "Ya existe una incidencia abierta para este bloqueo")
+                # Keep the original closed record immutable; create an explicitly linked new case.
+                nueva = self.incidencia_repository.crear(entrega.id, actor_id, incidencia.tipo,
+                    f"Recuperación administrativa del caso #{incidencia.id}: {nota}")
+                self.db.commit()
+                self.db.refresh(nueva)
+                return nueva
+            if accion == "REGENERAR_CODIGO":
+                _, estado_restaurado, campo = BLOQUEOS[entrega.estado]
+                setattr(entrega, "codigo_" + campo, self._generar_codigo())
+                setattr(entrega, "intentos_codigo_" + campo, 0)
+                entrega.estado = estado_restaurado
+                accion = "CODIGO_REGENERADO"
+            elif accion in {"DEVOLUCION_OK", "DEVOLUCION_CON_PERDIDA"}:
+                if not pedido or pedido.id != entrega.pedido_id or pedido.estado not in {"PREPARANDO", "LISTO"} or pedido.tipo_entrega != "DELIVERY":
+                    raise HTTPException(409, "El pedido no admite esta resolución")
+                repartidor = (self.repartidor_repository.buscar_por_id(entrega.repartidor_id)
+                              if entrega.repartidor_id is not None else None)
+                if accion == "DEVOLUCION_OK":
+                    self._restaurar_stock(pedido)
+                    if repartidor and repartidor.bono_pendiente == Decimal("0.00"):
+                        repartidor.bono_pendiente = entrega.costo_delivery * Decimal("0.25")
                 entrega.estado = "DEVUELTO"
                 pedido.estado = "CANCELADO"
-
                 if repartidor:
                     repartidor.disponibilidad = "DISPONIBLE"
-
-                    # Mantenemos la misma regla del flujo normal:
-                    # 25% de la tarifa y sin acumulación.
-                    if repartidor.bono_pendiente == Decimal("0.00"):
-                        repartidor.bono_pendiente = (
-                            entrega.costo_delivery
-                            * Decimal("0.25")
-                        )
-
-            # =========================
-            # DEVOLUCIÓN CON PÉRDIDA
-            # =========================
-            #
-            # El pedido vuelve a cerrarse, pero NO restauramos
-            # stock porque MiniLoop no puede afirmar que los
-            # productos regresaron en condiciones vendibles.
-
-            elif resolucion_limpia == "DEVOLUCION_CON_PERDIDA":
-
-                entrega.estado = "DEVUELTO"
-                pedido.estado = "CANCELADO"
-
-                if repartidor:
-                    repartidor.disponibilidad = "DISPONIBLE"
-
-            # =========================
-            # CERRAR INCIDENCIA
-            # =========================
-
-            incidencia = self.incidencia_repository.cerrar(
-                incidencia=incidencia,
-                resolucion=resolucion_limpia
-            )
-
-            # Stock (si corresponde) + pedido + entrega
-            # + repartidor + incidencia se guardan juntos.
+            self.incidencia_repository.cerrar(incidencia, accion, actor_id, nota)
             self.db.commit()
-
             self.db.refresh(incidencia)
-            self.db.refresh(entrega)
-            self.db.refresh(pedido)
-
-            if repartidor:
-                self.db.refresh(repartidor)
-
             return incidencia
-
-        except HTTPException:
-            self.db.rollback()
-            raise
-
         except Exception:
             self.db.rollback()
             raise
-
 
     def reportar_incidencia(
         self,
@@ -2718,10 +2494,10 @@ class EntregaService:
 
         tipo_limpio = tipo.strip().upper()
 
-        if not tipo_limpio:
+        if tipo_limpio not in TIPOS_REPORTE:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="El tipo de incidencia es obligatorio"
+                detail="Seleccioná un tipo de reporte válido"
             )
 
         descripcion_limpia = (
@@ -2730,6 +2506,11 @@ class EntregaService:
             else None
         )
 
+        anterior = next((i for i in self.incidencia_repository.listar_por_entrega(entrega.id)
+                         if i.estado == "ABIERTA" and i.tipo == tipo_limpio and i.usuario_id == usuario_id), None)
+        if anterior:
+            self.db.commit()
+            return anterior
         incidencia = self.incidencia_repository.crear(
             entrega_id=entrega.id,
             usuario_id=usuario_id,

@@ -51,6 +51,8 @@ export interface IncidenciaEntrega {
   resolucion: string | null;
   fecha_creacion: string;
   fecha_resolucion: string | null;
+  resuelto_por_id: number | null;
+  nota_resolucion: string | null;
 }
 
 
@@ -1226,7 +1228,8 @@ export async function listarIncidenciasDelivery():
 
 export async function resolverIncidenciaDelivery(
   incidenciaId: number,
-  resolucion: string
+  resolucion: string,
+  nota: string
 ): Promise<IncidenciaEntrega> {
 
   const token = localStorage.getItem("access_token");
@@ -1244,7 +1247,7 @@ export async function resolverIncidenciaDelivery(
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        resolucion,
+        resolucion, nota,
       }),
     }
   );
@@ -1267,7 +1270,7 @@ export async function resolverIncidenciaDelivery(
 // =========================
 
 export async function regenerarCodigoEntregaAdmin(
-  entregaId: number
+  entregaId: number, nota: string
 ): Promise<EntregaActiva> {
 
   const token = localStorage.getItem("access_token");
@@ -1281,8 +1284,9 @@ export async function regenerarCodigoEntregaAdmin(
     {
       method: "PATCH",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`, "Content-Type":"application/json",
       },
+      body: JSON.stringify({resolucion:"REGENERAR_CODIGO", nota}),
     }
   );
 
@@ -1311,5 +1315,26 @@ export async function resolverSinRepartidor(entregaId:number,opcion:"RETIRO"|"CA
     method:"PATCH",cache:"no-store",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({opcion})
   });
   if(!r.ok){const data=await r.json().catch(()=>null);throw new Error(typeof data?.detail==="string"?data.detail:"No pudimos actualizar la entrega.");}
+  return r.json();
+}
+
+export type AccionIncidencia = "REGENERAR_CODIGO" | "DEVOLUCION_OK" | "DEVOLUCION_CON_PERDIDA" | "CERRAR_SIN_ACCION" | "REABRIR_BLOQUEO";
+export interface CasoDelivery extends IncidenciaEntrega {
+  estado_entrega: string;
+  pedido_id: number;
+  repartidor_id: number | null;
+  comercio: string;
+  zona: string;
+  acciones: AccionIncidencia[];
+}
+export interface CasosDelivery {
+  total: number; pagina: number; limite: number; abiertos: number; cerrados: number; items: CasoDelivery[];
+}
+export async function listarCasosDelivery(estado: "ABIERTA" | "CERRADA" | "TODAS", pagina:number, entrega?:number, signal?:AbortSignal):Promise<CasosDelivery>{
+  const query=new URLSearchParams({estado,pagina:String(pagina)});
+  if(entrega)query.set("entrega_id",String(entrega));
+  const token=localStorage.getItem("access_token");
+  const r=await fetch(`${API_URL}/entregas/admin/casos?${query}`,{cache:"no-store",signal,headers:{Authorization:`Bearer ${token}`}});
+  if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos cargar los casos"));
   return r.json();
 }
