@@ -12,6 +12,9 @@ export const changed = (items: ActivityItem[], previous: Set<string>) => items.f
 export function countArea(items: ActivityItem[], seen: Set<string>, area: ActivityArea, context?:number) {
   return items.filter(i=>i.area===area&&(context===undefined||i.contexto===context)&&(i.accion||i.seguimiento||!seen.has(activityKey(i)))).length;
 }
+export function activityInMerchantHeader(path:string) {
+  return /^\/mis-comercios\/\d+\/(ventas|promocion|resumen)\/?$/.test(path);
+}
 export function worldForPath(path: string) {
   if(/^\/consorcios(?:\/|$)/.test(path))return "consorcio";
   if(/^\/mis-pedidos(?:\/|$)/.test(path))return "pedidos";

@@ -503,3 +503,26 @@ apareciendo en la lista privada, pero no en la selección pública.
 - Sin modificaciones a la lógica financiera, permisos, API del backend ni datos.
   Aceptación visual pendiente en móvil y piloto con pedidos ficticios de retiro
   y delivery; verificar filtros, estados, errores y actualización tras cambios.
+
+### Continuidad visual — ventas, beneficios y resumen
+
+- Las tres pantallas privadas usan los mismos encabezados, botones azules,
+  tarjetas, estados y formularios que el panel del negocio. En estas rutas
+  Actividad se ubica en una franja superior en flujo normal (no bloquea los
+  campos ni el botón de confirmar); se mantiene el centro, contador, sonido y
+  las notificaciones existentes.
+- Ventas presenciales: nueva venta e historial separados, selección visible,
+  estado de stock, salida útil al catálogo vacío, fecha de historial explícita,
+  bloqueo de cantidades que ya no están disponibles tras refrescar y
+  confirmación/reintento con el identificador original. No se alteran montos,
+  transacciones ni reglas de anulación del servidor. El registro no ejecuta
+  cobros ni devoluciones electrónicas.
+- Beneficios: vista previa del borrador, estado de publicación diferenciado,
+  reintento de consulta y validación de vigencia. Se preserva el canje de uso
+  único y su confirmación; la vista previa nunca publica automáticamente.
+- Resumen: hoy, últimos siete días, mes actual o período personalizado (máximo
+  90 días, no futuro). Cobros, pedidos e inventario antes de valoración
+  histórica; no se presenta facturación o ganancia calculada sin datos.
+- Sin cambios de backend, migraciones o datos de producción. Pruebas locales
+  de fechas en Argentina y límites de período. Pendiente aceptación visual
+  en iOS/Android y ensayo de venta, anulación y canje con datos ficticios.

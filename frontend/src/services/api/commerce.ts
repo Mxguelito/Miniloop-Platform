@@ -119,6 +119,7 @@ export async function listarProductos(
   const response = await fetch(
     `${API_URL}/comercios/${comercioId}/productos`,
     {
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

@@ -2,7 +2,7 @@ import { createContext,useContext,useEffect,useRef,useState,type ReactNode } fro
 import { Link,useLocation } from "react-router-dom";
 import { Bell, BellOff, Check, ChevronRight, X, RefreshCw, Volume2, ShoppingBag, Package, Building2, Bike, Settings2, Inbox, Clock3, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { API_URL } from "../../services/api/client";
-import { activityKey,unseen,changed,countArea,worldForPath,isIncomingSale,filterActivity,initialActivityView,operationalActivity,type ActivityArea,type ActivitySnapshot,type ActivityItem,type NotificationHistory,type NotificationItem } from "../../utils/activity";
+import { activityKey,unseen,changed,countArea,worldForPath,activityInMerchantHeader,isIncomingSale,filterActivity,initialActivityView,operationalActivity,type ActivityArea,type ActivitySnapshot,type ActivityItem,type NotificationHistory,type NotificationItem } from "../../utils/activity";
 import {pushStatus,enablePush,disablePush,supportsPush} from "../../utils/push";
 import sound from "../../assets/audio/miniloop-notification.mp3";
 import saleSound from "../../assets/audio/miniloop-sale.mp3";
@@ -29,10 +29,10 @@ export function ActivityShell({children}:{children:ReactNode}){
   const publicPage=["/","/login","/registro","/soluciones/consorcios"].includes(location.pathname);
   const world=worldForPath(location.pathname);
   if(!token||publicPage)return <>{children}</>;
-  return <ActivityProvider key={token} token={token} world={world}>{children}</ActivityProvider>;
+  return <ActivityProvider key={token} token={token} world={world} inlineLauncher={activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;
 }
 
-function ActivityProvider({token,world,children}:{token:string;world:string;children:ReactNode}){
+function ActivityProvider({token,world,inlineLauncher,children}:{token:string;world:string;inlineLauncher:boolean;children:ReactNode}){
   const [data,setData]=useState<ActivitySnapshot|null>(null),[seen,setSeen]=useState(new Set<string>());
   const [error,setError]=useState(false),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
   const [filter,setFilter]=useState<ActivityArea|"todo">("todo"),[enabled,setEnabled]=useState(false);
@@ -196,15 +196,17 @@ function ActivityProvider({token,world,children}:{token:string;world:string;chil
     setHistoryMode(initialActivityView(acciones,history?.sin_leer??0)==="history");
     setOpen(true);refresh.current();
   };
-  return <Context.Provider value={{count,limited,ready:!!data&&!error,items}}><div className="ml-world" data-world={world}>
-    {children}
-    <audio ref={audio} src={sound} preload="none"/>
-    <button ref={button} type="button" className="activity-launch" aria-controls="ml-activity-panel" aria-expanded={open}
+  const launcher=<button ref={button} type="button" className="activity-launch" aria-controls="ml-activity-panel" aria-expanded={open}
       aria-label={data?("Actividad, "+(history?.sin_leer??0)+" movimientos sin leer y "+acciones+" acciones pendientes"):"Abrir actividad"}
       onClick={openPanel} aria-haspopup="dialog">
       <Bell size={20}/><span>Actividad</span>{totalAtencion>0&&<b className="activity-badge">{totalAtencion}{data?.limitados.length?"+":""}</b>}
       {error&&<span className="activity-warning" aria-label="Sin actualizar">!</span>}
-    </button>
+    </button>;
+  return <Context.Provider value={{count,limited,ready:!!data&&!error,items}}><div className="ml-world" data-world={world} data-activity-inline={inlineLauncher||undefined}>
+    {inlineLauncher&&<div className="activity-inline-bar">{launcher}</div>}
+    {children}
+    <audio ref={audio} src={sound} preload="none"/>
+    {!inlineLauncher&&launcher}
     {!open&&toast&&<aside className="activity-toast" data-area={toast.area} aria-live="polite"><button type="button" className="activity-toast-main" onClick={()=>{setToast(null);setOpen(true);setSettings(false);setFilter(toast.area);setHistoryMode(!!toast.historical)}}><Bell size={19}/><span><strong>{toast.titulo}</strong><small>{toast.detalle}</small></span><ChevronRight size={17}/></button><button type="button" aria-label="Descartar aviso visual" className="activity-icon-btn" onClick={()=>setToast(null)}><X size={17}/></button></aside>}
     {open&&<dialog ref={dialog} id="ml-activity-panel" className="activity-panel" aria-labelledby="activity-title"
       onCancel={e=>{e.preventDefault();closePanel()}}

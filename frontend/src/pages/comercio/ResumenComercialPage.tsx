@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, BarChart3, Package, ShoppingBag } from "lucide-react";
+import { BarChart3, Package, ShoppingBag, RefreshCw, CalendarDays } from "lucide-react";
 import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import PageContainer from "../../components/ui/PageContainer";
+import CommerceWorkspaceHeader from "../../components/commerce/CommerceWorkspaceHeader";
+import { hoyComercial, periodoComercial, rangoComercialValido } from "../../utils/fechasComercio";
 import Button from "../../components/ui/Button";
 import LoadingState from "../../components/ui/LoadingState";
 import { obtenerResumenComercial, type ResumenComercial } from "../../services/api/resumen-comercial";
@@ -20,8 +22,8 @@ export default function ResumenComercialPage() {
 
 function Resumen({ id }: { id: number }) {
   const [resumen, setResumen] = useState<ResumenComercial | null>(null);
-  const [desde, setDesde] = useState("");
-  const [hasta, setHasta] = useState("");
+  const [desde, setDesde] = useState(()=>periodoComercial(hoyComercial(),"semana").desde);
+  const [hasta, setHasta] = useState(hoyComercial);
   const [umbral, setUmbral] = useState("5");
   const [filtros, setFiltros] = useState<{ desde?: string; hasta?: string; umbral_stock: number }>({ umbral_stock: 5 });
   const [cargando, setCargando] = useState(true);
@@ -40,27 +42,28 @@ function Resumen({ id }: { id: number }) {
     return () => ctrl.abort();
   }, [id, filtros]);
 
+  const hoy=hoyComercial();
+  const consultar=(d:string,h:string)=>{if(!rangoComercialValido(d,h,hoy)||umbral.trim()===""||!Number.isInteger(Number(umbral))||Number(umbral)<0||Number(umbral)>1000){setError("Elegí un período válido de hasta 90 días y un umbral entre 0 y 1000.");return;}setDesde(d);setHasta(h);setFiltros({desde:d,hasta:h,umbral_stock:Number(umbral)});};
   const maximo = Math.max(1, ...(resumen?.cobros_por_dia.map(d => Number(d.total)) ?? []));
   return (
-    <PageContainer>
-      <section className="ventas-panel resumen-comercial">
-        <Link className="back-link" to={`/mis-comercios/${id}`}><ArrowLeft size={18} /> Mi comercio</Link>
-        <header className="ventas-hero"><BarChart3 size={32} /><div><h1>Resumen comercial</h1><p>Conocé tus cobros, pedidos y necesidades de reposición.</p></div></header>
+    <PageContainer className="merchant-workspace">
+      <section className="ventas-panel resumen-comercial merchant-console">
+        <CommerceWorkspaceHeader id={id} title="Resumen comercial" description="Cobros, pedidos e inventario en un solo lugar." icon={<BarChart3 size={28}/>}/>
         <form className="ventas-card resumen-filtros" onSubmit={e => {
           e.preventDefault();
-          setFiltros({ desde: desde || undefined, hasta: hasta || undefined, umbral_stock: Number(umbral) });
+          consultar(desde,hasta);
         }}>
-          <label>Desde<input type="date" required value={desde} disabled={cargando} onChange={e => setDesde(e.target.value)} /></label>
-          <label>Hasta<input type="date" required value={hasta} min={desde || undefined} disabled={cargando} onChange={e => setHasta(e.target.value)} /></label>
+          <div className="resumen-periodo"><h2><CalendarDays size={20}/> Período de consulta</h2><div className="commerce-workspace-tabs">{([['hoy','Hoy'],['semana','7 días'],['mes','Este mes']] as const).map(([tipo,nombre])=>{const p=periodoComercial(hoy,tipo);return <button key={tipo} type="button" disabled={cargando} aria-pressed={resumen?.desde===p.desde&&resumen?.hasta===p.hasta} onClick={()=>consultar(p.desde,p.hasta)}>{nombre}</button>})}</div></div>
+          <label>Desde<input type="date" required max={hasta||hoy} value={desde} disabled={cargando} onChange={e => setDesde(e.target.value)} /></label>
+          <label>Hasta<input type="date" required max={hoy} value={hasta} min={desde || undefined} disabled={cargando} onChange={e => setHasta(e.target.value)} /></label>
           <label>Alerta de stock (unidades)<input type="number" min={0} max={1000} step={1} required value={umbral} disabled={cargando} onChange={e => setUmbral(e.target.value)} /></label>
-          <Button type="submit" disabled={cargando}>Consultar</Button>
+          <Button type="submit" disabled={cargando}><RefreshCw size={17}/> Consultar</Button>
         </form>
         {cargando && <LoadingState message="Calculando actividad..." />}
         {error && <p role="alert" className="ventas-error">{error}</p>}
         {resumen && <>
-          <ValoracionComercio comercioId={id} propietario/>
           <section className="ventas-card">
-            <div className="ventas-nav"><h2>Cobros presenciales registrados</h2><Link className="back-link" to={`/mis-comercios/${id}/ventas`}>Ver ventas</Link></div>
+            <div className="ventas-nav"><h2>Cobros presenciales</h2><Link className="commerce-action commerce-action--outline" to={`/mis-comercios/${id}/ventas`}>Ver ventas</Link></div>
             <small>{fechaCorta(resumen.desde)} al {fechaCorta(resumen.hasta)}</small>
             <div className="ventas-metrics resumen-metricas">
               <div><span>Total cobrado</span><strong>{moneda(resumen.cobros_presenciales)}</strong></div>
@@ -82,7 +85,7 @@ function Resumen({ id }: { id: number }) {
             {resumen.productos_mas_vendidos.map(p => <div className="ventas-fila" key={p.producto_id}><div><strong>{p.nombre}</strong><small>{p.unidades} unidades vendidas</small></div><strong>{moneda(p.total)}</strong></div>)}
           </section>
           <section className="ventas-card">
-            <div className="ventas-nav"><h2><ShoppingBag size={20} /> Pedidos online</h2><Link className="back-link" to={`/mis-comercios/${id}/pedidos`}>Ver pedidos</Link></div>
+            <div className="ventas-nav"><h2><ShoppingBag size={20} /> Pedidos online</h2><Link className="commerce-action commerce-action--outline" to={`/mis-comercios/${id}/pedidos`}>Ver pedidos</Link></div>
             <div className="ventas-metrics resumen-metricas">
               <div><span>Recibidos en el período</span><strong>{resumen.pedidos_creados}</strong></div>
               <div><span>Entregados</span><strong>{resumen.pedidos_entregados}</strong></div>
@@ -99,7 +102,7 @@ function Resumen({ id }: { id: number }) {
             <small>Importes de productos en pedidos entregados, sin costo de envío. No equivalen a cobros confirmados.</small>
           </section>
           <section className="ventas-card">
-            <div className="ventas-nav"><h2><Package size={20} /> Inventario actual</h2><Link className="back-link" to={`/mis-comercios/${id}/productos`}>Administrar productos</Link></div>
+            <div className="ventas-nav"><h2><Package size={20} /> Inventario actual</h2><Link className="commerce-action commerce-action--outline" to={`/mis-comercios/${id}/productos`}>Administrar productos</Link></div>
             <div className="ventas-metrics resumen-metricas">
               <div><span>Productos activos</span><strong>{resumen.productos_activos}</strong></div>
               <div><span>Agotados</span><strong className={resumen.productos_agotados ? "resumen-alerta" : ""}>{resumen.productos_agotados}</strong></div>
@@ -110,6 +113,7 @@ function Resumen({ id }: { id: number }) {
             {resumen.productos_agotados + resumen.productos_stock_bajo > resumen.alertas_stock.length && <small>Se muestran las primeras 50 alertas. Consultá Productos para revisar el inventario completo.</small>}
             <small>Refleja el stock de hoy, independientemente de las fechas elegidas.</small>
           </section>
+          <ValoracionComercio comercioId={id} propietario/>
         </>}
       </section>
     </PageContainer>
