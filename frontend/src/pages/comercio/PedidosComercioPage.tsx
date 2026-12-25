@@ -1,401 +1,66 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
-import {
-  cambiarEstadoPedido,
-  listarPedidosComercio,
-} from "../../services/api";
-
-import type { Pedido } from "../../services/api";
-
-import Button from "../../components/ui/Button";
-import Card from "../../components/ui/Card";
-import EmptyState from "../../components/ui/EmptyState";
-import LoadingState from "../../components/ui/LoadingState";
+import { ArrowLeft, ArrowRight, Bike, Clock, Package, RefreshCw, Search, Store } from "lucide-react";
+import { cambiarEstadoPedido, listarPedidosComercio, type Pedido } from "../../services/api";
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
+import LoadingState from "../../components/ui/LoadingState";
 import StatusBadge from "../../components/ui/StatusBadge";
-
-
-function PedidosComercioPage() {
-
-  const { id } = useParams();
-
-  const comercioId = Number(id);
-
-  const [pedidos, setPedidos] =
-    useState<Pedido[]>([]);
-
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [actualizandoId, setActualizandoId] =
-    useState<number | null>(null);
-
-  const [error, setError] =
-    useState("");
-
-
-  // =========================
-  // CARGAR PEDIDOS
-  // =========================
-
-  const cargarPedidos = async () => {
-
-    try {
-
-      setError("");
-
-      if (Number.isNaN(comercioId)) {
-        throw new Error(
-          "Comercio inválido"
-        );
-      }
-
-      const data =
-        await listarPedidosComercio(
-          comercioId
-        );
-
-      setPedidos(data);
-
-    } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
-    } finally {
-      setCargando(false);
-    }
-  };
-
-
-  useEffect(() => {
-    cargarPedidos();
-  }, [comercioId]);
-
-
-  // =========================
-  // CAMBIAR ESTADO
-  // =========================
-
-  const cambiarEstado = async (
-    pedidoId: number,
-    nuevoEstado: string
-  ) => {
-
-    try {
-
-      setError("");
-      setActualizandoId(pedidoId);
-
-      await cambiarEstadoPedido(
-        pedidoId,
-        nuevoEstado
-      );
-
-      await cargarPedidos();
-
-    } catch (err) {
-
-      if (err instanceof Error) {
-        setError(err.message);
-      }
-
-    } finally {
-      setActualizandoId(null);
-    }
-  };
-
-
-  // =========================
-  // ACCIÓN DEL PEDIDO
-  // =========================
-
-  const renderAccion = (
-    pedido: Pedido
-  ) => {
-
-    const actualizando =
-      actualizandoId === pedido.id;
-
-
-    if (pedido.estado === "PENDIENTE") {
-
-      return (
-        <Button
-          fullWidth
-          disabled={actualizando}
-          onClick={() =>
-            cambiarEstado(
-              pedido.id,
-              "PREPARANDO"
-            )
-          }
-        >
-          {actualizando
-            ? "Actualizando..."
-            : "Empezar a preparar"}
-        </Button>
-      );
-    }
-
-
-    if (pedido.estado === "PREPARANDO") {
-
-      return (
-        <Button
-          fullWidth
-          disabled={actualizando}
-          onClick={() =>
-            cambiarEstado(
-              pedido.id,
-              "LISTO"
-            )
-          }
-        >
-          {actualizando
-            ? "Actualizando..."
-            : "Marcar como listo"}
-        </Button>
-      );
-    }
-
-
-    if (pedido.estado === "LISTO") {
-
-      return (
-        <Button
-          fullWidth
-          disabled={actualizando}
-          onClick={() =>
-            cambiarEstado(
-              pedido.id,
-              "ENTREGADO"
-            )
-          }
-        >
-          {actualizando
-            ? "Actualizando..."
-            : "Marcar como entregado"}
-        </Button>
-      );
-    }
-
-
-    if (pedido.estado === "ENTREGADO") {
-
-      return (
-        <div className="order-state-message order-state-message--success">
-          Pedido completado
-        </div>
-      );
-    }
-
-
-    if (pedido.estado === "CANCELADO") {
-
-      return (
-        <div className="order-state-message order-state-message--cancelled">
-          Pedido cancelado
-        </div>
-      );
-    }
-
-
-    return null;
-  };
-
-
-  // =========================
-  // PANTALLA
-  // =========================
-
-  return (
-    <PageContainer>
-
-      <Link
-        className="back-link"
-        to={`/mis-comercios/${comercioId}`}
-      >
-        ← Volver al comercio
-      </Link>
-
-
-      <PageHeader
-        title="Pedidos recibidos"
-        description={
-          "Prepará y entregá tus pedidos desde acá."
-        }
-      />
-
-
-      {/* CARGANDO */}
-
-      {cargando && (
-
-        <LoadingState
-          message="Cargando pedidos..."
-        />
-
-      )}
-
-
-      {/* ERROR */}
-
-      {!cargando && error && (
-
-        <EmptyState
-          title="No pudimos cargar los pedidos"
-          description={error}
-        />
-
-      )}
-
-
-      {/* SIN PEDIDOS */}
-
-      {!cargando &&
-        !error &&
-        pedidos.length === 0 && (
-
-          <EmptyState
-            title="Todavía no recibiste pedidos"
-            description={
-              "Cuando un cliente haga un pedido, aparecerá acá."
-            }
-          />
-
-        )}
-
-
-      {/* PEDIDOS */}
-
-      {!cargando &&
-        !error &&
-        pedidos.length > 0 && (
-
-          <section className="merchant-orders-list">
-
-            {pedidos.map((pedido) => (
-
-              <Card
-                className="merchant-order-card"
-                key={pedido.id}
-              >
-
-                <div className="merchant-order-card__header">
-
-                  <div>
-
-                    <span className="order-card__number">
-                      Pedido #{pedido.id}
-                    </span>
-
-                    <h2 className="merchant-order-card__customer">
-                      {pedido.usuario.nombre}
-                    </h2>
-
-                  </div>
-
-
-                  <StatusBadge
-                    status={pedido.estado}
-                  />
-
-                </div>
-
-
-               <div className="merchant-order-card__info">
-
-  <div className="merchant-order-card__info-item">
-
-    <span>
-      Total
-    </span>
-
-    <strong>
-      $
-      {Number(
-        pedido.total
-      ).toLocaleString(
-        "es-AR",
-        {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }
-      )}
-    </strong>
-
-  </div>
-
-
-  <div className="merchant-order-card__info-item">
-
-    <span>
-      Fecha
-    </span>
-
-    <strong>
-      {new Date(
-        pedido.fecha_creacion
-      ).toLocaleDateString(
-        "es-AR",
-        {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }
-      )}
-    </strong>
-
-  </div>
-
-</div>
-
-                <div className="merchant-order-card__actions">
-
-                  <Link
-                    className="merchant-order-card__detail"
-                    to={
-                      `/mis-comercios/${comercioId}` +
-                      `/pedidos/${pedido.id}`
-                    }
-                  >
-                    Ver pedido
-                  </Link>
-
-
-                  <div className="merchant-order-card__main-action">
-                    {renderAccion(pedido)}
-                  </div>
-
-                </div>
-
-              </Card>
-
-            ))}
-
-          </section>
-
-        )}
-
-
-      {error && pedidos.length > 0 && (
-
-        <div
-          className="error-message"
-          role="alert"
-        >
-          {error}
-        </div>
-
-      )}
-
-    </PageContainer>
-  );
+import { esPedidoAbierto, filtrarPedidos, siguienteAccionPedido, type FiltroPedido } from "../../utils/operacionComercial";
+
+const filtros: {valor:FiltroPedido;nombre:string}[]=[{valor:"ABIERTOS",nombre:"En curso"},{valor:"PENDIENTE",nombre:"Nuevos"},{valor:"PREPARANDO",nombre:"Preparando"},{valor:"LISTO",nombre:"Listos"},{valor:"HISTORIAL",nombre:"Historial"},{valor:"TODOS",nombre:"Todos"}];
+const moneda=(v:number)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+const fecha=(v:string)=>new Date(v).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const mensaje=(e:unknown)=>e instanceof Error?e.message:"No pudimos completar la operación.";
+export default function PedidosComercioPage(){const {id}=useParams();return <BandejaPedidos key={id} comercioId={Number(id)}/>;}
+function BandejaPedidos({comercioId}:{comercioId:number}){
+  const [pedidos,setPedidos]=useState<Pedido[]|null>(null);
+  const [filtro,setFiltro]=useState<FiltroPedido>("ABIERTOS");
+  const [busqueda,setBusqueda]=useState("");
+  const [cargando,setCargando]=useState(true);
+  const [error,setError]=useState("");
+  const [aviso,setAviso]=useState("");
+  const [ocupado,setOcupado]=useState<number|null>(null);
+  const [revision,setRevision]=useState(0);
+  const operando=useRef(false);
+  useEffect(()=>{
+    let vigente=true;
+    setCargando(true);setError("");
+    listarPedidosComercio(comercioId).then(p=>{if(vigente)setPedidos(p);}).catch(e=>{if(vigente){setPedidos(null);setError(mensaje(e));}}).finally(()=>{if(vigente)setCargando(false);});
+    return()=>{vigente=false;};
+  },[comercioId,revision]);
+  async function avanzar(p:Pedido){
+    const accion=siguienteAccionPedido(p);
+    if(!accion||operando.current||cargando)return;
+    if(accion.estado==="ENTREGADO"&&!window.confirm(`¿Confirmás que entregaste el pedido #${p.id} al cliente?`))return;
+    operando.current=true;setOcupado(p.id);setError("");setAviso("");
+    try{
+      const actualizado=await cambiarEstadoPedido(p.id,accion.estado);
+      setPedidos(lista=>lista?.map(item=>item.id===p.id?actualizado:item)??null);
+      setAviso(`Pedido #${p.id} actualizado.`);
+    }catch(e){setError(mensaje(e));}
+    finally{operando.current=false;setOcupado(null);}
+  }
+  const visibles=filtrarPedidos(pedidos??[],filtro,busqueda);
+  const contar=(valor:FiltroPedido)=>pedidos===null?"—":filtrarPedidos(pedidos,valor,"").length;
+  const ruta=`/mis-comercios/${comercioId}`;
+  return <PageContainer className="merchant-console merchant-console-container merchant-operaciones">
+    <nav className="merchant-console-nav"><Link className="commerce-action" to={ruta}><ArrowLeft size={19}/> Mi negocio</Link><button className="commerce-action commerce-action--outline" disabled={cargando||ocupado!==null} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={18}/> Actualizar</button></nav>
+    <header className="merchant-console-hero"><span className="merchant-console-icon"><Package size={29}/></span><div><h1>Pedidos recibidos</h1><p>Atendé los pedidos en curso y revisá el historial.</p></div></header>
+    <section className="merchant-console-panel" aria-label="Bandeja de pedidos">
+      <div className="merchant-order-filters" aria-label="Filtrar pedidos">{filtros.map(f=><button key={f.valor} type="button" aria-pressed={filtro===f.valor} onClick={()=>setFiltro(f.valor)}>{f.nombre}<strong>{contar(f.valor)}</strong></button>)}</div>
+      <label className="merchant-order-search"><Search size={18}/><input aria-label="Buscar por número de pedido o comprador" placeholder="Número de pedido o comprador" value={busqueda} onChange={e=>setBusqueda(e.target.value)}/></label>
+      {aviso&&<p role="status" className="merchant-console-success">{aviso}</p>}
+      {error&&<p role="alert" className="merchant-console-error">{error}</p>}
+      {cargando?<LoadingState message="Actualizando pedidos…"/>:pedidos===null?<div className="merchant-order-empty"><h2>No pudimos consultar los pedidos</h2><button className="commerce-action" onClick={()=>setRevision(n=>n+1)}>Reintentar</button></div>:visibles.length===0?<div className="merchant-order-empty"><Package size={32}/><h2>{pedidos.length===0?"Todavía no recibiste pedidos":filtro==="ABIERTOS"&&!busqueda?"Estás al día":"No hay coincidencias"}</h2><p>{pedidos.length===0?"Los nuevos pedidos aparecerán acá.":"Podés cambiar el filtro o consultar el historial."}</p>{pedidos.length>0&&<button className="commerce-action commerce-action--outline" onClick={()=>{setFiltro("TODOS");setBusqueda("");}}>Ver todos</button>}</div>:<>
+        <p className="merchant-order-count">{visibles.length} {visibles.length===1?"pedido":"pedidos"} · {filtro==="HISTORIAL"?"más recientes primero":"en curso, más antiguos primero"}</p>
+        <div className="merchant-order-grid">{visibles.map(p=>{const accion=siguienteAccionPedido(p);const delivery=p.tipo_entrega==="DELIVERY";return <article className="merchant-order-row" key={p.id}>
+          <div className="merchant-order-row-head"><div><span>Pedido #{p.id}</span><h2>{p.usuario.nombre}</h2></div><StatusBadge status={p.estado}/></div>
+          <div className="merchant-order-meta"><span>{delivery?<Bike size={17}/>:<Store size={17}/>} {delivery?"Delivery":p.tipo_entrega==="RETIRO"?"Retiro en local":"Tipo sin identificar"}</span><span><Clock size={17}/> {fecha(p.fecha_creacion)}</span></div>
+          <strong className="merchant-order-total">{moneda(p.total)}</strong>
+          {delivery&&esPedidoAbierto(p.estado)&&p.estado!=="PENDIENTE"&&<p className="merchant-order-handoff">Gestioná las confirmaciones del repartidor desde el detalle.</p>}
+          <div className="merchant-order-actions"><Link className={`commerce-action ${accion?"commerce-action--outline":""}`} to={`${ruta}/pedidos/${p.id}`}>Ver pedido <ArrowRight size={17}/></Link>{accion&&<button className="commerce-action" disabled={ocupado!==null} onClick={()=>void avanzar(p)}>{ocupado===p.id?"Actualizando…":accion.texto}</button>}</div>
+        </article>;})}</div>
+      </>}
+    </section>
+  </PageContainer>;
 }
-
-
-export default PedidosComercioPage;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Camera, ImagePlus, Package, Plus, Search } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Camera, ImagePlus, Package, Plus, RefreshCw, Search } from "lucide-react";
 import { actualizarProducto, crearProducto, desactivarProducto, listarProductos, type Producto } from "../../services/api";
 import { subirFotoProducto, eliminarFotoProducto } from "../../services/api/commerce";
 import PageContainer from "../../components/ui/PageContainer";
@@ -9,6 +9,8 @@ import Button from "../../components/ui/Button";
 import FotoProducto from "../../components/products/FotoProducto";
 import "../../styles/components/fichas-producto.css";
 import "../../styles/components/gestion-catalogo.css";
+
+import { coincideStock, estadoStock, UMBRAL_STOCK_BAJO, type FiltroStock } from "../../utils/operacionComercial";
 
 type Formulario = {nombre:string;precio:string;stock:string;categoria_producto:string;presentacion:string;descripcion:string};
 const vacio:Formulario={nombre:"",precio:"",stock:"",categoria_producto:"",presentacion:"",descripcion:""};
@@ -20,6 +22,11 @@ export default function ProductosComercioPage() {
 }
 
 function GestionCatalogo({comercioId}:{comercioId:number}) {
+  const [parametros,setParametros]=useSearchParams();
+  const rawStock=parametros.get("stock")?.toUpperCase();
+  const filtroStock:FiltroStock=rawStock==="ALERTAS"||rawStock==="AGOTADO"||rawStock==="BAJO"?rawStock:"TODOS";
+  const cambiarStock=(f:FiltroStock)=>{const next=new URLSearchParams(parametros);if(f==="TODOS")next.delete("stock");else next.set("stock",f.toLowerCase());setParametros(next,{replace:true});};
+  const [cargaValida,setCargaValida]=useState(false);
   const [productos,setProductos]=useState<Producto[]>([]);
   const [cargando,setCargando]=useState(true);
   const [error,setError]=useState("");
@@ -35,7 +42,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
 
   useEffect(()=>{
     let activo=true;
-    listarProductos(comercioId).then(p=>{if(activo)setProductos(p)})
+    listarProductos(comercioId).then(p=>{if(activo){setProductos(p);setCargaValida(true);}})
       .catch(e=>{if(activo)setError(e instanceof Error?e.message:"No pudimos cargar los productos.")})
       .finally(()=>{if(activo)setCargando(false)});
     return()=>{activo=false};
@@ -104,16 +111,21 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
   }
   async function actualizar(){
     if(ocupado)return;setOcupado(true);setError("");
-    try{setProductos(await listarProductos(comercioId));setForm(null);setEditando(null);setFoto(null);setArchivo(null);}
-    catch(e){setError(e instanceof Error?e.message:"No pudimos actualizar el catálogo.");}
+    try{setProductos(await listarProductos(comercioId));setCargaValida(true);}
+    catch(e){setCargaValida(false);setError(e instanceof Error?e.message:"No pudimos actualizar el catálogo.");}
     finally{setOcupado(false)}
   }
   const activos=productos.filter(p=>p.estado==="ACTIVO");
-  const visibles=productos.filter(p=>(estado==="TODOS"||p.estado===estado)&&[p.nombre,p.categoria_producto,p.presentacion].some(t=>t?.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))));
+  const visibles=productos.filter(p=>coincideStock(p,filtroStock)&&(estado==="TODOS"||p.estado===estado)&&[p.nombre,p.categoria_producto,p.presentacion].some(t=>t?.toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR"))));
   return <div className="merchant-products-world"><PageContainer><section className="gestion-catalogo">
     <Link className="gestion-volver" to={`/mis-comercios/${comercioId}`}><ArrowLeft size={18}/> Mi comercio</Link>
-    <header className="gestion-hero"><div><h1>Mi catálogo</h1><p>Productos, presentación, precios y stock.</p></div><Button disabled={ocupado||cargando} onClick={()=>abrirForm()}><Plus size={18}/> Nuevo producto</Button></header>
-    {!cargando&&<div className="gestion-metricas"><div><span>Productos activos</span><strong>{activos.length}</strong></div><div><span>Sin stock</span><strong>{activos.filter(p=>p.stock===0).length}</strong></div><div><span>Con foto</span><strong>{activos.filter(p=>p.foto_version).length}</strong></div></div>}
+    <header className="gestion-hero"><div><h1>Mi catálogo</h1><p>Productos, presentación, precios y stock.</p></div><Button disabled={ocupado||cargando||!cargaValida} onClick={()=>abrirForm()}><Plus size={18}/> Nuevo producto</Button></header>
+    <div className="gestion-metricas gestion-metricas-filtrables">
+      <button aria-pressed={filtroStock==="TODOS"&&estado==="ACTIVO"} onClick={()=>{setEstado("ACTIVO");cambiarStock("TODOS");}}><span>Productos activos</span><strong>{cargaValida?activos.length:"—"}</strong></button>
+      <button aria-pressed={filtroStock==="AGOTADO"} onClick={()=>{setEstado("ACTIVO");cambiarStock("AGOTADO");}}><span>Agotados</span><strong>{cargaValida?activos.filter(p=>estadoStock(p)==="AGOTADO").length:"—"}</strong></button>
+      <button aria-pressed={filtroStock==="BAJO"} onClick={()=>{setEstado("ACTIVO");cambiarStock("BAJO");}}><span>Stock bajo</span><strong>{cargaValida?activos.filter(p=>estadoStock(p)==="BAJO").length:"—"}</strong></button>
+    </div>
+    <p className="gestion-stock-guia">Stock bajo: de 1 a {UMBRAL_STOCK_BAJO} unidades. Las alertas incluyen productos agotados y con stock bajo.</p>
     {error&&<div className="gestion-error" role="alert">{error}<Button variant="secondary" disabled={ocupado} onClick={()=>void actualizar()}>Actualizar listado</Button></div>}
     {aviso&&<p className="gestion-aviso" role="status">{aviso}</p>}
     {form&&<form id="gestion-catalogo-editor" className="gestion-editor" onSubmit={e=>{e.preventDefault();void guardar();}}>
@@ -140,8 +152,8 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
         </div>
       </div>
     </section>}
-    <div className="gestion-filtros"><label><Search size={18}/><input aria-label="Buscar mis productos" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar en mi catálogo"/></label><select aria-label="Estado del producto" value={estado} onChange={e=>setEstado(e.target.value)}><option value="TODOS">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option></select></div>
-    {cargando?<LoadingState message="Cargando productos…"/>:visibles.length===0?<div className="gestion-vacio"><Package size={35}/><h2>{productos.length?"No encontramos coincidencias":"Tu catálogo está vacío"}</h2><p>{productos.length?"Cambiá los filtros.":"Agregá tu primer producto para empezar."}</p></div>:
+    <div className="gestion-filtros"><label><Search size={18}/><input aria-label="Buscar mis productos" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar en mi catálogo"/></label><select aria-label="Estado del producto" value={estado} onChange={e=>setEstado(e.target.value)}><option value="TODOS">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option></select><select aria-label="Filtrar por stock" value={filtroStock} onChange={e=>{setEstado("TODOS");cambiarStock(e.target.value as FiltroStock);}}><option value="TODOS">Todo el stock</option><option value="ALERTAS">Alertas de stock</option><option value="AGOTADO">Agotados</option><option value="BAJO">Stock bajo</option></select><Button variant="secondary" disabled={ocupado||cargando||editorAbierto} onClick={()=>void actualizar()}><RefreshCw size={16}/> Actualizar</Button></div>
+    {cargando?<LoadingState message="Cargando productos…"/>:!cargaValida?<div className="gestion-vacio"><h2>No pudimos verificar el catálogo</h2><p>Actualizá el listado antes de hacer cambios.</p></div>:visibles.length===0?<div className="gestion-vacio"><Package size={35}/><h2>{productos.length?"No encontramos coincidencias":"Tu catálogo está vacío"}</h2><p>{productos.length?"Cambiá los filtros.":"Agregá tu primer producto para empezar."}</p>{productos.length>0&&<Button variant="secondary" onClick={()=>{setEstado("TODOS");cambiarStock("TODOS");setBusqueda("");}}>Limpiar filtros</Button>}</div>:
       <div className="gestion-grid">{visibles.map(p=><article key={p.id} className="gestion-producto">
         <FotoProducto comercioId={p.comercio_id} productoId={p.id} nombre={p.nombre} version={p.foto_version}/>
         <div className="gestion-producto-datos">
@@ -149,7 +161,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
           <h3>{p.nombre}</h3>
           {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
           {p.categoria_producto&&<small>{p.categoria_producto}</small>}
-          <div className="gestion-precio-stock"><strong>{moneda(p.precio)}</strong><span>{p.stock} u.</span></div>
+          <div className="gestion-precio-stock"><strong>{moneda(p.precio)}</strong><span className="gestion-stock-badge" data-stock={estadoStock(p)}>{p.stock} u. · {estadoStock(p)==="AGOTADO"?"Agotado":estadoStock(p)==="BAJO"?"Stock bajo":estadoStock(p)==="INACTIVO"?"Inactivo":"Disponible"}</span></div>
           {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> Foto</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
           {p.estado!=="ACTIVO"&&p.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}>Gestionar foto</Button>}
         </div>

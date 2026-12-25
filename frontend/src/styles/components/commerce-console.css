@@ -87,3 +87,32 @@
 .ml-world[data-world=comercio] :is(.merchant-console,.shop-detail-market,.gestion-catalogo) :is(a,button,input,select):focus-visible{outline:2px solid #a8d9ff;outline-offset:3px}
 @media(max-width:650px){.merchant-console-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.merchant-console-toolsgrid{grid-template-columns:1fr}.merchant-console-status{grid-template-columns:1fr}.merchant-console-status>.commerce-action{width:100%}}
 @media(max-width:360px){.merchant-console .merchant-console-container{gap:14px}.merchant-console-metrics>a{padding:9px}.merchant-console-tool{gap:8px;padding:10px;grid-template-columns:48px minmax(0,1fr) auto}.merchant-console-tool>img,.merchant-console-tool>.merchant-console-icon{width:48px;height:48px}.merchant-console-nav,.shop-detail-nav{gap:6px}}
+
+/* Operational inbox and stock triage. */
+.merchant-console.merchant-operaciones{max-width:1100px;display:grid;gap:18px;align-content:start;padding-bottom:42px;min-width:0}
+.merchant-order-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.merchant-order-filters button,.gestion-metricas-filtrables button{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;background:#122341;border:1px solid #36557f;border-radius:10px;padding:10px;color:#d3e4ff;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.merchant-order-filters button[aria-pressed=true],.gestion-metricas-filtrables button[aria-pressed=true]{background:#235081;border-color:#77baff;color:#fff;box-shadow:inset 0 1px 0 #ffffff24}
+.merchant-order-filters strong{font-size:.82rem;color:#dceeff}
+.merchant-order-search{display:flex;align-items:center;gap:10px;color:#a8d9ff;background:#101d36;border:1px solid #36557f;border-radius:12px;padding:10px;min-width:0}
+.merchant-order-search svg{flex-shrink:0}.merchant-order-search input{width:100%;min-width:0;color:#f5f7ff;background:transparent;border:0;outline-offset:4px;font:inherit;font-size:.92rem}
+.merchant-order-empty{display:grid;justify-items:center;gap:9px;text-align:center;padding:24px 10px;color:#a8d9ff}.merchant-order-empty h2{font-size:1.1rem}
+.merchant-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.merchant-order-row{display:grid;gap:12px;min-width:0;padding:14px;background:#122341;border:1px solid #36557f;border-radius:14px}
+.merchant-order-row-head{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}.merchant-order-row-head>div{min-width:0}.merchant-order-row-head h2{font-size:1.12rem}.merchant-order-row-head>div>span,.merchant-order-meta{font-size:.8rem;color:#b3cceb}
+.merchant-order-meta{display:flex;gap:8px;flex-wrap:wrap}.merchant-order-meta span{display:flex;align-items:center;gap:5px}.merchant-order-meta svg{flex-shrink:0}
+.merchant-order-total{font-size:1.4rem;color:#f5f7ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.merchant-order-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.merchant-order-actions>.commerce-action:only-child{grid-column:1/-1}.merchant-order-actions>.commerce-action{font-size:.84rem;padding:10px;min-width:0}
+.merchant-order-handoff{background:#193b63;padding:9px;border-radius:8px}.merchant-order-count{font-size:.8rem!important}
+.gestion-metricas-filtrables button{display:grid;align-content:start;gap:7px}.gestion-metricas-filtrables button strong{color:#b3dcff}.gestion-stock-guia{font-size:.78rem;color:#c1d2ec;margin:0;line-height:1.45}
+.gestion-stock-badge{border-radius:8px;padding:5px 7px;background:#1a3d3b;color:#b9efda!important;font-size:.76rem!important;font-weight:650;overflow-wrap:anywhere}
+.gestion-stock-badge[data-stock=BAJO]{background:#493b27;color:#ffda99!important}.gestion-stock-badge[data-stock=AGOTADO]{background:#562c40;color:#ffd0d9!important}.gestion-stock-badge[data-stock=INACTIVO]{background:#263754;color:#cfdaed!important}
+@media(max-width:650px){.merchant-order-grid{grid-template-columns:1fr}.merchant-order-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.merchant-order-actions{grid-template-columns:1fr}.merchant-order-filters button{padding:9px}.gestion-metricas-filtrables button{padding:8px}}
+.ml-world[data-world=comercio] .merchant-detail-console{display:grid;gap:16px;min-width:0;padding-bottom:42px}
+.ml-world[data-world=comercio] .merchant-detail-console :is(.merchant-detail-customer,.merchant-detail-products,.merchant-detail-action,.merchant-detail-finished,.merchant-detail-total,.empty-state){background:#18294c;border:1px solid #36557f;border-radius:16px;color:#f5f7ff;box-shadow:none;margin:0;padding:16px;min-width:0}
+.ml-world[data-world=comercio] .merchant-detail-console .merchant-detail-header{margin:0;gap:10px;flex-wrap:wrap;min-width:0}.merchant-detail-console .merchant-detail-header h1{font-size:clamp(1.65rem,5vw,2.6rem);overflow-wrap:anywhere}.merchant-detail-console .merchant-detail-header__eyebrow{color:#a8d9ff}
+.ml-world[data-world=comercio] .merchant-detail-console :is(.merchant-detail-item,.merchant-detail-customer__icon,.merchant-detail-action__icon,.merchant-detail-item__icon){background:#203a63;border-color:#36557f;box-shadow:none;min-width:0}
+.ml-world[data-world=comercio] .merchant-detail-console :is(.merchant-detail-action,.merchant-detail-products) .ui-button--primary{background:linear-gradient(155deg,#226ec5,#163e87);border:1px solid #458cdd;color:#fff;box-shadow:inset 0 2px 0 #ffffff26,0 3px 0 #112f65;border-radius:12px;font-size:.92rem;white-space:normal}
+.merchant-detail-console .merchant-detail-action input{width:100%;min-width:0;padding:10px;background:#101d36;border:1px solid #4674a6;border-radius:10px;color:#fff;font:inherit}
+.merchant-detail-console .merchant-detail-item__name{overflow-wrap:anywhere}.merchant-detail-console .merchant-detail-item__left{min-width:0}
+@media(max-width:650px){.ml-world[data-world=comercio] .merchant-detail-console .merchant-detail-action{display:grid;gap:12px}.merchant-detail-console .merchant-detail-action__button{width:100%;min-width:0}.merchant-detail-console .merchant-detail-total{flex-wrap:wrap;gap:8px}.merchant-detail-console .merchant-detail-customer{gap:12px}.merchant-detail-console .merchant-detail-customer__content{min-width:0;overflow-wrap:anywhere}}

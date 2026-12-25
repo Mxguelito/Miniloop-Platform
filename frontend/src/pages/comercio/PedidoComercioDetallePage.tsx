@@ -1,5 +1,7 @@
+import { siguienteAccionPedido } from "../../utils/operacionComercial";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useState } from "react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -25,6 +27,10 @@ import cliente3d from "../../assets/pedidos/cliente-3d.webp";
 
 function PedidoComercioDetallePage() {
   const { id, pedidoId } = useParams();
+  return <DetallePedido key={`${id}:${pedidoId}`} id={id} pedidoId={pedidoId}/>;
+}
+
+function DetallePedido({id,pedidoId}:{id?:string;pedidoId?:string}) {
 
   const [pedido, setPedido] =
     useState<PedidoDetalle | null>(null);
@@ -77,6 +83,7 @@ function PedidoComercioDetallePage() {
         );
 
       setPedido(data);
+      setEntrega(null);
 
       if (data.entrega_id) {
   const entregaData =
@@ -115,9 +122,9 @@ function PedidoComercioDetallePage() {
   const cambiarEstado = async (
     nuevoEstado: string
   ) => {
-    if (!pedido) {
-      return;
-    }
+    if (!pedido || actualizando) return;
+    if (siguienteAccionPedido(pedido, entrega?.estado)?.estado !== nuevoEstado) return;
+    if (nuevoEstado === "ENTREGADO" && !window.confirm(`¿Confirmás que entregaste el pedido #${pedido.id} al cliente?`)) return;
 
     try {
       setError("");
@@ -312,7 +319,7 @@ const handleInspeccionarDevolucion = async (
 
   if (cargando) {
     return (
-      <PageContainer>
+      <PageContainer className="merchant-detail-console">
 
         <LoadingState
           message="Cargando pedido..."
@@ -329,13 +336,13 @@ const handleInspeccionarDevolucion = async (
 
   if (error && !pedido) {
     return (
-      <PageContainer>
+      <PageContainer className="merchant-detail-console">
 
         <Link
-          className="back-link"
+          className="commerce-action"
           to={`/mis-comercios/${id}/pedidos`}
         >
-          ← Volver a pedidos
+          <ArrowLeft size={19}/> Pedidos
         </Link>
 
         <EmptyState
@@ -354,13 +361,13 @@ const handleInspeccionarDevolucion = async (
 
   if (!pedido) {
     return (
-      <PageContainer>
+      <PageContainer className="merchant-detail-console">
 
         <Link
-          className="back-link"
+          className="commerce-action"
           to={`/mis-comercios/${id}/pedidos`}
         >
-          ← Volver a pedidos
+          <ArrowLeft size={19}/> Pedidos
         </Link>
 
         <EmptyState
@@ -379,34 +386,9 @@ const handleInspeccionarDevolucion = async (
   // SIGUIENTE ACCIÓN
   // =========================
 
-  let siguienteEstado: string | null = null;
-  let textoAccion = "";
-
-  if (pedido.estado === "PENDIENTE") {
-    siguienteEstado = "PREPARANDO";
-    textoAccion = "Empezar a preparar";
-  }
-
-if (
-  pedido.estado === "PREPARANDO" &&
-  (
-    pedido.tipo_entrega !== "DELIVERY" ||
-    entrega?.estado === "LLEGADA_CONFIRMADA"
-  )
-) {
-  siguienteEstado = "LISTO";
-  textoAccion = "Marcar como listo";
-}
-
-
- if (
-  pedido.estado === "LISTO" &&
-  pedido.tipo_entrega !== "DELIVERY"
-) {
-  siguienteEstado = "ENTREGADO";
-  textoAccion = "Marcar como entregado";
-}
-
+  const accion = siguienteAccionPedido(pedido, entrega?.estado);
+  const siguienteEstado = accion?.estado ?? null;
+  const textoAccion = accion?.texto ?? "";
 
   // =========================
   // FECHA
@@ -432,14 +414,11 @@ if (
   // =========================
 
   return (
-    <PageContainer>
-
-      <Link
-        className="back-link"
-        to={`/mis-comercios/${id}/pedidos`}
-      >
-        ← Volver a pedidos
-      </Link>
+    <PageContainer className="merchant-detail-console">
+      <nav className="merchant-console-nav">
+        <Link className="commerce-action" to={`/mis-comercios/${id}/pedidos`}><ArrowLeft size={19}/> Pedidos</Link>
+        <button className="commerce-action commerce-action--outline" disabled={actualizando} onClick={async()=>{setActualizando(true);try{await cargarPedido();}finally{setActualizando(false);}}}><RefreshCw size={18}/> Actualizar</button>
+      </nav>
 
 
       {/* =====================

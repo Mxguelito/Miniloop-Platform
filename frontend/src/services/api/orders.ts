@@ -177,6 +177,7 @@ export async function listarPedidosComercio(
   const response = await fetch(
     `${API_URL}/comercios/${comercioId}/pedidos`,
     {
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

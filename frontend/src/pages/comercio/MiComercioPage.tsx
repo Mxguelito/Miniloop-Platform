@@ -98,7 +98,7 @@ function PanelComercio({comercioId}:{comercioId:number}) {
         {cargandoResumen&&<p role="status">Actualizando indicadores…</p>}
         <div className="merchant-console-metrics">
           <Link to={ruta+"/pedidos"}><span>Pedidos abiertos</span><strong>{resumen?.pedidos_abiertos??"—"}</strong><small>Ver pedidos <ArrowRight size={14}/></small></Link>
-          <Link to={ruta+"/productos"}><span>Alertas de stock</span><strong>{resumen?resumen.productos_agotados+resumen.productos_stock_bajo:"—"}</strong><small>Revisar inventario <ArrowRight size={14}/></small></Link>
+          <Link to={ruta+"/productos?stock=alertas"}><span>Alertas de stock</span><strong>{resumen?resumen.productos_agotados+resumen.productos_stock_bajo:"—"}</strong><small>Revisar inventario <ArrowRight size={14}/></small></Link>
           <Link to={ruta+"/ventas"}><span>Ventas presenciales</span><strong>{resumen?.ventas_presenciales??"—"}</strong><small>Ver ventas <ArrowRight size={14}/></small></Link>
           <Link to={ruta+"/resumen"}><span>Cobros presenciales</span><strong>{resumen?moneda(resumen.cobros_presenciales):"—"}</strong><small>Ver resumen <ArrowRight size={14}/></small></Link>
         </div>

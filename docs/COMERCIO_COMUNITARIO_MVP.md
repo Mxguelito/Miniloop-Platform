@@ -485,3 +485,21 @@ apareciendo en la lista privada, pero no en la selección pública.
   Pendiente aceptación visual en iOS/Android: anchos 320–430 px, nombres largos,
   accesos sin superposición, compra normal y recompra, pausa/reactivación, error
   de resumen, estados vacíos y barra de carrito con Actividad. Usar datos ficticios.
+
+### Continuidad operativa — bandeja de pedidos e inventario
+
+- Pedidos en curso (pendientes, preparando y listos) se distinguen del historial;
+  búsquedas por número exacto o comprador, conteos por estado y orden cronológico.
+  No se muestra un cero cuando falla el listado. Actualizar permite recuperar
+  el estado sin recargar toda la aplicación.
+- El listado y el detalle comparten las reglas de acción. Delivery nunca ofrece
+  entrega manual; marcar listo exige llegada confirmada en el detalle. Retiro
+  en local pide confirmación explícita para completar. El backend sigue siendo
+  autoridad de transiciones y códigos.
+- Las alertas de inventario del panel llevan al catálogo filtrado. Productos
+  activos agotados (0) y stock bajo (1–5) coinciden con el umbral predeterminado
+  del resumen comercial; inactivos no cuentan. El catálogo diferencia fallo de
+  carga y vacío real y permite refrescar sin borrar el formulario abierto.
+- Sin modificaciones a la lógica financiera, permisos, API del backend ni datos.
+  Aceptación visual pendiente en móvil y piloto con pedidos ficticios de retiro
+  y delivery; verificar filtros, estados, errores y actualización tras cambios.
