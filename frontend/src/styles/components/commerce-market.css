@@ -77,3 +77,12 @@
   .market-shop-icon {width:40px;height:40px}
   .market-world .catalogo-cabecera h2 {font-size:1.2rem}
 }
+
+.market-world .market-shop-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.market-world .market-shop{gap:12px;padding:15px;border-radius:18px;background:linear-gradient(135deg,#20406a38,#101c35aa);border-color:#6c9bd14a}
+.market-world .market-shop h3{font-size:1.15rem;letter-spacing:-.02em}
+.market-world .market-category{font-weight:650;color:#b9d7f2}
+.market-world .market-shop-info{gap:6px}
+.market-world .market-panel,.market-world .catalogo-cliente{padding:clamp(12px,3vw,22px)}
+.market-world .market-search input::placeholder{font-size:.85rem}
+@media(max-width:480px){.market-world .market-shop{padding:12px;gap:10px}.market-world .market-shop h3{font-size:1.05rem}.market-world .market-container{gap:12px}}

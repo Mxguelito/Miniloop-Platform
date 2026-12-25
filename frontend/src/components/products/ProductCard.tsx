@@ -1,3 +1,4 @@
+import { precioVisible } from "../../utils/precioARS";
 import type { Producto } from "../../services/api";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
@@ -22,7 +23,7 @@ export default function ProductCard({producto,cantidad,bloqueado=false,onAgregar
       <h3>{producto.nombre}</h3>
       {producto.presentacion&&<span className="ficha-presentacion">{producto.presentacion}</span>}
       {producto.descripcion&&(producto.descripcion.length>100?<details className="ficha-detalles"><summary>Ver descripción</summary><p className="ficha-descripcion">{producto.descripcion}</p></details>:<p className="ficha-descripcion">{producto.descripcion}</p>)}
-      <strong className="ficha-precio">{Number(producto.precio).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong>
+      <strong className="ficha-precio">{precioVisible(producto.precio)}</strong>
       <span className={`ficha-stock ${disponible?"":"ficha-stock--agotado"}`}>{disponible?"Disponible":"Agotado"}</span>
       {cantidad>0?<div className="ficha-cantidad">
         <Button variant="secondary" disabled={bloqueado} aria-label={`Quitar una unidad de ${producto.nombre}`} onClick={()=>onQuitar(producto.id)}>−</Button>

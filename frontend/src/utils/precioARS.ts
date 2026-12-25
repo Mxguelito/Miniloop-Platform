@@ -4,7 +4,7 @@
 export function normalizarPrecioARS(texto:string):string|null {
   const s=texto.trim().replace(/^\$\s*/,"");
   let canon:string;
-  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) canon=s.replaceAll(".","").replace(",",".");
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d{1,2})?$/.test(s)) canon=s.replaceAll(".","").replace(",",".");
   else if (/^\d+(?:[,.]\d{1,2})?$/.test(s)) canon=s.replace(",",".");
   else return null;
   const [entero,decimal=""]=canon.split(".");
@@ -15,3 +15,8 @@ export function normalizarPrecioARS(texto:string):string|null {
   return unidades+"."+centavos;
 }
 export const precioVisible=(v:string|number)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+
+export function precioGuardadoCoincide(guardado:string|number, esperado:string):boolean {
+  const importe=Number(guardado);
+  return Number.isFinite(importe)&&importe.toFixed(2)===esperado;
+}

@@ -20,3 +20,13 @@
 .shop-profile-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .shop-profile-picker:focus-within{outline:2px solid #a8d9ff;outline-offset:3px}
 @media(max-width:360px){.catalogo-grupo-cabecera:has(.shop-avatar){grid-template-columns:auto minmax(0,1fr)}.shop-profile-content{grid-template-columns:1fr}.shop-profile-heading .commerce-action{width:100%}.shop-avatar--large{width:72px;height:72px}}
+
+/* Preserve the full proportions of logos and make the fallback artwork legible. */
+.shop-avatar--photo{background:#fff}
+.shop-avatar--photo img{object-fit:contain}
+.shop-avatar:not(.shop-avatar--photo) img{transform:scale(1.18)}
+.catalogo-grupo .catalogo-grupo-cabecera .shop-avatar{width:56px;height:56px;border-radius:14px}
+.market-world .market-shop .shop-avatar{width:76px;height:76px;border-radius:18px}
+.commerce-world-card__visual .shop-avatar{width:min(100%,160px);height:auto;aspect-ratio:1;max-width:160px;margin:auto}
+.shop-profile-picker:has(input:disabled){opacity:.55;cursor:not-allowed}
+@media(max-width:420px){.market-world .market-shop .shop-avatar{width:72px;height:72px}.shop-profile-content .shop-avatar{width:82px;height:82px}.shop-profile-controls .commerce-action{overflow-wrap:anywhere;white-space:normal}}

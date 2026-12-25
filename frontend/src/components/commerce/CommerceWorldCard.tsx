@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
-import kiosco3d from "../../assets/comercios/kiosco-3d.webp";
-import comercio3d from "../../assets/comercios/comercio-3d.webp";
-import panaderia3d from "../../assets/comercios/panaderia-3d.webp";
+import FotoComercio from "./FotoComercio";
 
 type CommerceWorldCardProps = {
   id: number;
@@ -9,6 +7,7 @@ type CommerceWorldCardProps = {
   categoria: string;
   direccion: string;
   disponibilidad?: string;
+  fotoVersion?: string | null;
   consorcioId?: number;
 };
 
@@ -18,34 +17,15 @@ export default function CommerceWorldCard({
   categoria,
   direccion,
   disponibilidad,
+  fotoVersion,
   consorcioId,
 }: CommerceWorldCardProps) {
 
-    const imagenesPorCategoria: Record<string, string> = {
-  kiosco: kiosco3d,
-  panaderia: panaderia3d,
-  "panadería": panaderia3d,
-};
-
-const categoriaNormalizada = categoria
-  .trim()
-  .toLowerCase();
-
-const imagen =
-  imagenesPorCategoria[categoriaNormalizada] ??
-  comercio3d;
   return (
     <article className="commerce-world-card">
 
       <div className="commerce-world-card__visual">
-  <img
-    loading="lazy"
-    decoding="async"
-    src={imagen}
-    alt=""
-    className="commerce-world-card__image"
-    aria-hidden="true"
-  />
+        <FotoComercio id={id} nombre={nombre} categoria={categoria} version={fotoVersion}/>
 </div>
 
       <div className="commerce-world-card__content">

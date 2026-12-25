@@ -570,3 +570,9 @@ apareciendo en la lista privada, pero no en la selección pública.
   backend y esquema en Render antes de verificar la función en producción.
 - Pendiente prueba visual y de cámara/galería en iOS/Android, y confirmación
   del precio de cada producto de prueba desde una cuenta compradora.
+
+#### Pulido de la versión visual
+
+- La identidad también aparece en la comparación por precios y en los comercios de cada consorcio. Las fotos se muestran completas para respetar logos.
+- Las fichas de resultados ocupan el ancho disponible en pantallas móviles, aunque un comercio tenga varios productos; se mantienen las acciones de favoritos, tienda y búsqueda.
+- Si el importe que devuelve el servidor no coincide con el ingresado, se detiene la publicación de la foto pendiente y se solicita corregir la ficha existente. Las fotos públicas solo se publican desde comercios en zonas activas.

@@ -1,3 +1,4 @@
+import { precioVisible } from "../../utils/precioARS";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
@@ -529,14 +530,11 @@ setDestino("");setZonaConfirmada(null);
                       </strong>
 
                       <p>
-                        {item.cantidad} × $
-                        {Number(
-                          item.producto.precio
-                        ).toFixed(2)}
+                        {item.cantidad} × {precioVisible(item.producto.precio)}
                       </p>
                     </div>
 
-                    <div><strong>{(Number(item.producto.precio)*item.cantidad).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong>
+                    <div><strong>{precioVisible(Number(item.producto.precio)*item.cantidad)}</strong>
                     <Button variant="secondary" disabled={reintento} aria-label={`Quitar una unidad de ${item.producto.nombre}`} onClick={()=>quitarProducto(item.producto.id)}>−</Button></div>
                   </div>
                 ))}

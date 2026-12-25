@@ -1,6 +1,7 @@
+import { precioVisible } from "../../utils/precioARS";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ArrowRight, SlidersHorizontal, ShoppingBag, X, Heart, Store, MapPin, RefreshCw } from "lucide-react";
+import { Search, ArrowRight, SlidersHorizontal, ShoppingBag, X, Heart, MapPin, RefreshCw } from "lucide-react";
 import Button from "../ui/Button";
 import FotoComercio from "./FotoComercio";
 import FotoProducto from "../products/FotoProducto";
@@ -59,10 +60,10 @@ export default function CatalogoExplorador({consorcio,zonas=[],onBrowseShops}:{c
   const tarjeta=(p:ProductoCatalogo)=><article className="catalogo-cliente-producto" key={p.producto_id}>
     <div className="catalogo-foto-wrap"><FotoProducto comercioId={p.comercio_id} productoId={p.producto_id} nombre={p.nombre} version={p.foto_version}/></div>
     <div className="catalogo-producto-contenido">
-      {!porComercio&&<small className="catalogo-producto-comercio"><Store size={13}/> {p.comercio} · {p.zona}</small>}
+      {!porComercio&&<small className="catalogo-producto-comercio"><FotoComercio id={p.comercio_id} nombre={p.comercio} categoria={p.categoria} version={p.comercio_foto_version}/><span>{p.comercio} · {p.zona}</span></small>}
       <h3>{p.nombre}</h3>
       {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
-      <div className="catalogo-producto-precio">{Number(p.precio).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</div>
+      <div className="catalogo-producto-precio">{precioVisible(p.precio)}</div>
       {!p.disponible&&<small className="catalogo-no-disponible">No disponible para pedir ahora</small>}
       <div className="catalogo-producto-acciones"><Link className="catalogo-ver-producto" to={`/comercios/${p.comercio_id}`} state={{consorcioId:consorcio,productoId:p.producto_id}}>Ver producto <ArrowRight size={16}/></Link><button className="catalogo-corazon" type="button" aria-pressed={p.favorito} aria-label={`${p.favorito?"Quitar de favoritos":"Guardar en favoritos"}: ${p.nombre}`} disabled={guardando} onClick={()=>void favorito(p.producto_id,!p.favorito)}><Heart size={19} fill={p.favorito?"currentColor":"none"}/></button></div>
     </div>

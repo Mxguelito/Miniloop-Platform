@@ -8,7 +8,7 @@ import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
 import FotoProducto from "../../components/products/FotoProducto";
 import SelectorFotoProducto from "../../components/products/SelectorFotoProducto";
-import { normalizarPrecioARS, precioVisible } from "../../utils/precioARS";
+import { normalizarPrecioARS, precioVisible, precioGuardadoCoincide } from "../../utils/precioARS";
 import { prepararFotoCatalogo } from "../../utils/fotoCatalogo";
 import "../../styles/components/fichas-producto.css";
 import "../../styles/components/gestion-catalogo.css";
@@ -84,15 +84,21 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
       const data={nombre:form.nombre.trim(),precio,stock,categoria_producto:form.categoria_producto.trim()||null,presentacion:form.presentacion.trim()||null,descripcion:form.descripcion.trim()||null};
       const p=editando?await actualizarProducto(comercioId,editando.id,{...data,stock_esperado:editando.stock}):await crearProducto(comercioId,data);
       reemplazar(p);setForm(null);setEditando(null);
-      const precioConfirmado=Number(p.precio)===Number(precio);
+      const precioConfirmado=precioGuardadoCoincide(p.precio,precio);
       const confirmacion=precioConfirmado?`Precio guardado: ${moneda(p.precio)}.`:`El servidor devolvió ${moneda(p.precio)} en lugar de ${moneda(precio)}. Revisá el producto antes de vender.`;
-      if(!precioConfirmado)setError(confirmacion);
+      if(!precioConfirmado){
+        setError(confirmacion+" No crees otro producto: corregí la ficha guardada.");
+        if(archivo)setFoto(p);
+        return;
+      }
       if(archivo){
         // El producto ya existe; si la foto falla, reintentar solo la foto.
         setFoto(p);
         try {
-          reemplazar(await subirFotoProducto(comercioId,p.id,archivo));
-          setFoto(null);setArchivo(null);setAviso("Producto y foto guardados. "+confirmacion);
+          const actualizado=await subirFotoProducto(comercioId,p.id,archivo);
+          reemplazar(actualizado);setFoto(null);setArchivo(null);
+          if(precioGuardadoCoincide(actualizado.precio,precio))setAviso("Producto y foto guardados. "+confirmacion);
+          else setError(`La foto se guardó, pero el precio cambió a ${moneda(actualizado.precio)}. Revisá la ficha antes de vender.`);
         } catch(e) {
           setAviso(confirmacion+" Falta publicar la foto; podés reintentar sin crear otro producto.");
           setErrorFoto(e instanceof Error?e.message:"No pudimos publicar la foto.");

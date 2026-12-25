@@ -20,6 +20,7 @@ export default function EditarFotoComercio({comercio,disabled,onBusy,onChange}:{
     return()=>URL.revokeObjectURL(url);
   },[archivo]);
   const bloquear=disabled||busy;
+  const publicable=comercio.estado==="ACTIVO"&&comercio.zona_id!==null;
   async function elegir(file:File){
     setError("");setAviso("");setArchivo(null);setBusy(true);onBusy(true);
     try{setArchivo(await prepararFotoCatalogo(file));}
@@ -27,7 +28,7 @@ export default function EditarFotoComercio({comercio,disabled,onBusy,onChange}:{
     finally{setBusy(false);onBusy(false);}
   }
   async function guardar(quitar=false){
-    if(bloquear||(!quitar&&!archivo))return;
+    if(bloquear||(!quitar&&(!archivo||!publicable)))return;
     if(quitar&&!window.confirm("¿Quitar la foto pública y volver al diseño 3D?"))return;
     setBusy(true);onBusy(true);setError("");setAviso("");
     try{
@@ -39,14 +40,15 @@ export default function EditarFotoComercio({comercio,disabled,onBusy,onChange}:{
   }
   return <section className="merchant-console-panel shop-profile-editor">
     <div className="shop-profile-heading"><Camera size={22}/><div><h2>Identidad de tu comercio</h2><p>La imagen que verán tus clientes en el Mercado.</p></div>
-      {!abierto&&<button className="commerce-action commerce-action--outline" disabled={disabled||(!comercio.foto_perfil_version&&comercio.estado!=="ACTIVO")} onClick={()=>{setAbierto(true);setAviso("");}}><ImagePlus size={17}/> {comercio.foto_perfil_version?"Cambiar foto":"Agregar foto"}</button>}
+      {!abierto&&<button className="commerce-action commerce-action--outline" disabled={disabled||(!comercio.foto_perfil_version&&!publicable)} onClick={()=>{setAbierto(true);setAviso("");}}><ImagePlus size={17}/> {comercio.foto_perfil_version?"Cambiar foto":"Agregar foto"}</button>}
     </div>
     {aviso&&<p role="status" className="merchant-console-success">{aviso}</p>}
     {abierto&&<div className="shop-profile-content">
       <FotoComercio id={comercio.id} nombre={comercio.nombre} categoria={comercio.categoria} version={comercio.foto_perfil_version} preview={preview} large/>
       <div className="shop-profile-controls">
-        {comercio.estado==="ACTIVO"&&<label className="commerce-action shop-profile-picker"><ImagePlus size={18}/>{busy?"Procesando…":"Elegir imagen"}<input type="file" aria-label="Elegir foto de perfil del comercio" accept="image/*,.heic,.heif" disabled={bloquear} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void elegir(f);}}/></label>}
-        <small>Usá el logo o una foto real de tu local. Evitá datos personales. JPG, PNG, WebP o HEIC compatible.</small>
+        {publicable&&<label className="commerce-action shop-profile-picker"><ImagePlus size={18}/>{busy?"Procesando…":"Elegir imagen"}<input type="file" aria-label="Elegir foto de perfil del comercio" accept="image/*,.heic,.heif" disabled={bloquear} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value="";if(f)void elegir(f);}}/></label>}
+        <small>Usá el logo o una foto real de tu local. Evitá datos personales. JPG, PNG, WebP o HEIC compatible. Hasta 25 MB.</small>
+        {!publicable&&<small>El comercio necesita una zona activa para publicar su foto.</small>}
         {error&&<p role="alert" className="merchant-console-error">{error}</p>}
         {archivo&&<button className="commerce-action" disabled={bloquear} onClick={()=>void guardar()}><Check size={17}/> Guardar foto</button>}
         {comercio.foto_perfil_version&&<button className="commerce-action commerce-action--outline" disabled={bloquear} onClick={()=>void guardar(true)}>Volver al perfil 3D</button>}
