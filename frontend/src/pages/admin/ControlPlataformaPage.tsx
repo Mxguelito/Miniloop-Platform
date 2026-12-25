@@ -47,6 +47,7 @@ export default function ControlPlataformaPage(){
     <PlatformNavigation actual="inicio"/>
     <nav className="platform-nav" aria-label="Herramientas del propietario">
       {[
+        {titulo:"Torre de control",texto:"Demoras, riesgos y calidad",link:"/admin/operaciones",icono:Activity},
         {titulo:"Zonas comerciales",texto:"Cobertura y altas",link:"/admin/zonas",icono:MapPin},
         {titulo:"Atención al cliente",texto:"Reclamos y seguimiento",link:"/admin/soporte",icono:CircleAlert},
         {titulo:"Delivery",texto:"Incidencias y atención",link:"/admin/delivery",icono:Bike},
@@ -64,6 +65,7 @@ export default function ControlPlataformaPage(){
           <p>Indicadores que requieren revisión.</p>
           <div className="platform-alerts">{alertas.map(a=><div key={a.nombre}><span>{a.nombre}</span><strong data-alert={a.valor>0}>{numero(a.valor)}</strong>{a.link&&<Link to={a.link} aria-label={`Abrir ${a.nombre}`}><ArrowRight size={17}/></Link>}</div>)}</div>
           <small>{numero(datos.pedidos_abiertos)} pedidos en preparación o pendientes de completar.</small>
+          <Link className="platform-link" to="/admin/operaciones">Abrir torre de control <ArrowRight size={16}/></Link>
         </section>
         <section className="platform-panel"><h2><CreditCard size={20}/> Suscripciones</h2>
           <div className="platform-sub-count"><strong>{numero(datos.suscripciones_vigentes)}</strong><span>Suscripciones vigentes</span></div>

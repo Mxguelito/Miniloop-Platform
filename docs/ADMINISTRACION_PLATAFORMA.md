@@ -126,3 +126,31 @@ No hay migración de esquema para este hito.
   retiro y delivery), junto con notificaciones reales y pantalla móvil.
 - Pendiente: comunicación bidireccional o reapertura formal, adjuntos protegidos,
   plazos de atención y procedimiento autorizado de devoluciones financieras.
+
+## C23 — Torre de control
+
+- Herramienta de consulta para superadministradores con nueve señales de revisión:
+  confirmación pendiente (10 min desde alta), preparación/listo con pedido
+  antiguo (60 min desde alta, no desde cambio de estado), búsqueda sin repartidor
+  agotada (10 min desde publicación o estado SIN_REPARTIDOR), llegada al comercio
+  (15 min desde asignación o 30 con extensión), espera del cliente (10 min),
+  reclamos abiertos de 24 h, incidencias abiertas, comercios sin zona activa y
+  comercios que reciben pedidos sin productos vendibles.
+- Los criterios son umbrales operativos iniciales, no SLA contractual ni medición
+  de responsabilidad. Se excluyen estados cerrados, y no se interpreta una entrega
+  aún no publicada como búsqueda agotada. Un pedido puede aparecer en varias
+  categorías; no se suman como clientes o pedidos únicos.
+- Bandeja paginada y filtro por zona, con links a registros exactos del directorio
+  y casos de soporte/Delivery. Los reclamos usan la zona actual del comercio;
+  las entregas conservan la propia. No expone direcciones, códigos ni textos
+  privados. No modifica datos ni ejecuta cancelaciones.
+- Cobertura: perfiles activos con disponibilidad declarada y cuenta activa,
+  publicaciones en su ventana de búsqueda y búsquedas agotadas. No determina
+  GPS, capacidad efectiva o elegibilidad del repartidor para un pedido concreto.
+- Calidad: cohorte de pedidos creados en el mes local de Argentina, con estados
+  actuales y pedidos distintos con algún reclamo registrado; motivos de reclamos
+  creados en ese mes (pueden corresponder a pedidos anteriores). Indicadores
+  descriptivos, no representan satisfacción, puntualidad prometida ni ganancias.
+- Actualización manual y cada 30 s con la vista visible. No genera notificaciones
+  por reloj ni reasigna automáticamente. Sin nueva migración. Validar visualmente
+  y ajustar los umbrales con datos del piloto antes de comprometer tiempos.

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from dependencies.auth_dependency import get_current_super_admin
 from services.control_plataforma_service import obtener_control_plataforma
+from services.operaciones_plataforma_service import consultar_operaciones, resumen_calidad
 from services.directorio_plataforma_service import consultar_directorio, resumen_periodo
 
 router = APIRouter(prefix="/admin/plataforma", tags=["Control de plataforma"],
@@ -26,14 +27,30 @@ def registros(
     estado: str | None = Query(None, max_length=40),
     q: str = Query("", max_length=100),
     pagina: int = Query(1, ge=1, le=100000),
+    registro_id: int | None = Query(None, gt=0),
     limite: int = Query(25, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "private, no-store"
-    return consultar_directorio(db, area, mes, estado, q, pagina, limite)
+    return consultar_directorio(db, area, mes, estado, q, pagina, limite, registro_id=registro_id)
 
 
 @router.get("/periodo")
 def periodo(response: Response, mes: str, db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "private, no-store"
     return resumen_periodo(db, mes)
+
+
+@router.get("/operaciones")
+def operaciones(response: Response,
+    tipo: Literal["CONFIRMACION","PEDIDO_ANTIGUO","SIN_REPARTIDOR","LLEGADA_COMERCIO","ESPERA_CLIENTE","RECLAMO_ANTIGUO","INCIDENCIAS","COMERCIO_SIN_ZONA","COMERCIO_SIN_CATALOGO"]="CONFIRMACION",
+    pagina: int=Query(1,ge=1,le=100000), limite:int=Query(25,ge=1,le=100),
+    zona_id:int|None=Query(None,gt=0), db:Session=Depends(get_db)):
+    response.headers["Cache-Control"]="private, no-store"
+    return consultar_operaciones(db,tipo,pagina,limite,zona_id)
+
+
+@router.get("/calidad")
+def calidad(response:Response,db:Session=Depends(get_db)):
+    response.headers["Cache-Control"]="private, no-store"
+    return resumen_calidad(db)

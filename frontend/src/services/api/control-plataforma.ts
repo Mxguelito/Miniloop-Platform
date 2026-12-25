@@ -35,12 +35,24 @@ async function consultar<T>(ruta:string, signal?:AbortSignal):Promise<T>{
   if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos consultar los registros."));
   return r.json();
 }
-export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number},signal?:AbortSignal){
+export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number;registro_id?:number},signal?:AbortSignal){
   const p=new URLSearchParams({q:filtro.q,pagina:String(filtro.pagina),limite:"25"});
   if(filtro.mes)p.set("mes",filtro.mes);
   if(filtro.estado)p.set("estado",filtro.estado);
+  if(filtro.registro_id)p.set("registro_id",String(filtro.registro_id));
   return consultar<Directorio>(`registros/${area}?${p}`,signal);
 }
 export function obtenerResumenPeriodo(mes:string,signal?:AbortSignal){
   return consultar<ResumenPeriodo>(`periodo?mes=${encodeURIComponent(mes)}`,signal);
 }
+
+export type TipoOperacion="CONFIRMACION"|"PEDIDO_ANTIGUO"|"SIN_REPARTIDOR"|"LLEGADA_COMERCIO"|"ESPERA_CLIENTE"|"RECLAMO_ANTIGUO"|"INCIDENCIAS"|"COMERCIO_SIN_ZONA"|"COMERCIO_SIN_CATALOGO";
+export interface Operacion {id:number;pedido_id:number|null;entrega_id?:number;comercio_id:number;comercio:string;zona_id:number|null;zona:string|null;estado:string;desde:string|null;minutos:number|null;detalle:string|null}
+export interface Operaciones {actualizado_en:string;tipo:TipoOperacion;total:number;pagina:number;limite:number;categorias:{tipo:TipoOperacion;titulo:string;criterio:string;cantidad:number}[];items:Operacion[]}
+export interface Calidad {actualizado_en:string;mes:string;pedidos:number;entregados:number;cancelados:number;pedidos_con_reclamo:number;motivos:{motivo:string;cantidad:number}[];zonas:{id:number;nombre:string;estado:string;disponibles:number;buscando:number;sin_repartidor:number}[]}
+export function obtenerOperaciones(tipo:TipoOperacion,pagina:number,zona:number|undefined,signal?:AbortSignal){
+  const p=new URLSearchParams({tipo,pagina:String(pagina),limite:"25"});
+  if(zona)p.set("zona_id",String(zona));
+  return consultar<Operaciones>(`operaciones?${p}`,signal);
+}
+export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("calidad",signal)}

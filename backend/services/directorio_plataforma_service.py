@@ -25,7 +25,7 @@ def _cantidad(modelo, *condiciones):
     return select(func.count()).select_from(modelo).where(*condiciones).scalar_subquery()
 
 
-def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None):
+def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None, registro_id=None):
     ahora = ahora or datetime.now(UTC)
     limites_mes(mes)  # validate even on current-state views
     vigencia = case(
@@ -96,6 +96,8 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
                 CobroSuscripcion).join(Suscripcion, Suscripcion.id == CobroSuscripcion.suscripcion_id).join(
                 Consorcio, Consorcio.id == Suscripcion.consorcio_id).where(*filtros_mes(CobroSuscripcion.fecha_aprobacion, mes))
         busqueda = [Consorcio.nombre, CobroSuscripcion.moneda]
+    if registro_id is not None:
+        consulta = consulta.where(modelo.id == registro_id)
     if q.strip():
         consulta = consulta.where(or_(*(c.icontains(q.strip(), autoescape=True) for c in busqueda),
                                       cast(modelo.id, String) == q.strip()))

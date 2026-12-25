@@ -20,6 +20,7 @@ export const etiqueta=(s:string)=>s.replaceAll("_"," ").toLowerCase().replace(/^
 export function PlatformNavigation({actual}:{actual:string}){
   return <nav className="owner-nav" aria-label="Administración de plataforma">
     <Link to="/admin" aria-current={actual==="inicio"?"page":undefined}><LayoutDashboard size={16}/> Resumen</Link>
+    <Link to="/admin/operaciones" aria-current={actual==="operaciones"?"page":undefined}><LayoutDashboard size={16}/> Operaciones</Link>
     {areas.map(({id,titulo,icono:Icono})=><Link key={id} to={`/admin/gestion/${id}`} aria-current={actual===id?"page":undefined}><Icono size={16}/>{titulo}</Link>)}
     <Link to="/admin/zonas"><MapPin size={16}/> Zonas</Link>
     <Link to="/admin/soporte" aria-current={actual==="soporte"?"page":undefined}><ReceiptText size={16}/> Soporte</Link>

@@ -27,22 +27,24 @@ function valor(r:Registro,k:string){
 }
 function DirectorioVista({area}:{area:Area}){
  const c=config[area], titulo=areas.find(x=>x.id===area)!.titulo;
- const [params]=useSearchParams();
+ const [params,setParams]=useSearchParams();
+ const registroId=Number(params.get("registro_id"))||undefined;
  const [historico,setHistorico]=useState(params.get("mes")==="todo");
  const [mes,setMes]=useState(()=>mesValido(params.get("mes"))?params.get("mes")!:mesActual()),[q,setQ]=useState(""),[busqueda,setBusqueda]=useState(""),[estado,setEstado]=useState(params.get("estado")??""),[pagina,setPagina]=useState(1),[revision,setRevision]=useState(0);
  const [datos,setDatos]=useState<Directorio|null>(null),[error,setError]=useState(""),[cargando,setCargando]=useState(true);
  useEffect(()=>{
    const ctrl=new AbortController();setCargando(true);setDatos(null);setError("");
-   obtenerDirectorio(area,{mes:c.mes&&!historico?mes:undefined,estado,q:busqueda,pagina},ctrl.signal)
+   obtenerDirectorio(area,{mes:c.mes&&!historico?mes:undefined,estado,q:busqueda,pagina,registro_id:registroId},ctrl.signal)
     .then(r=>{if(!ctrl.signal.aborted)setDatos(r);}).catch(e=>{if(!ctrl.signal.aborted)setError(e.message);})
     .finally(()=>{if(!ctrl.signal.aborted)setCargando(false);});
    return ()=>ctrl.abort();
- },[area,c.mes,mes,historico,estado,busqueda,pagina,revision]);
+ },[area,c.mes,mes,historico,estado,busqueda,pagina,revision,registroId]);
  return <div className="platform-control"><PageContainer className="platform-container">
   <OwnerHeader titulo={titulo} descripcion={c.descripcion} actual={area}/>
   {area==="entregas"&&<Link className="platform-link" to="/admin/delivery">Gestionar incidencias de entrega</Link>}
   {area==="comercios"&&<Link className="platform-link" to="/admin/zonas">Gestionar zonas comerciales</Link>}
   <section className="platform-panel">
+   {registroId&&<div className="platform-panel-title"><span>Registro exacto #{registroId}</span><button className="platform-refresh" onClick={()=>{const nuevo=new URLSearchParams(params);nuevo.delete("registro_id");setParams(nuevo);setPagina(1)}}>Ver todos los registros</button></div>}
    <form className="owner-filters" onSubmit={e=>{e.preventDefault();setBusqueda(q.trim());setEstado("");setPagina(1);}}>
      {c.mes&&<label className="owner-check"><input type="checkbox" checked={historico} onChange={e=>{setHistorico(e.target.checked);setPagina(1);setEstado("");}}/> Todo el historial</label>}
      {c.mes&&!historico&&<label>Mes de consulta<input type="month" min="2000-01" max="2099-12" value={mes} onChange={e=>{if(e.target.value){setMes(e.target.value);setPagina(1);setEstado("");}}}/></label>}
