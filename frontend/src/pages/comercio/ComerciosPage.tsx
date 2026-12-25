@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, BriefcaseBusiness, MapPin, Package, Plus, Search
 import { crearComercio, listarComercios, listarMisComercios, listarZonas } from "../../services/api";
 import type { Comercio, Zona } from "../../services/api";
 import PageContainer from "../../components/ui/PageContainer";
+import FotoComercio from "../../components/commerce/FotoComercio";
 import CatalogoExplorador from "../../components/commerce/CatalogoExplorador";
 import { obtenerResumenComercial } from "../../services/api/resumen-comercial";
 import { estadoComercio } from "../../utils/estadoComercio";
@@ -102,12 +103,12 @@ function Directorio({zonas,abrirProductos,abrirNegocio}:{zonas:Zona[];abrirProdu
       <p className="market-result-count" role="status">{visibles.length} {visibles.length===1?"comercio":"comercios"}</p>
       {!visibles.length?<Estado titulo="Sin coincidencias" texto="Probá otro nombre o ajustá los filtros." accion="Restablecer filtros" onClick={limpiar}/>:
         <div className="market-shop-grid">{visibles.map(c=><article key={c.id} className="market-shop">
-          <div className="market-shop-icon"><Store size={25}/></div>
+          <FotoComercio id={c.id} nombre={c.nombre} categoria={c.categoria} version={c.foto_perfil_version}/>
           <div className="market-shop-info"><span className="market-category">{c.categoria}</span><h3>{c.nombre}</h3>
             <p><MapPin size={14}/>{c.direccion}</p>
             <span className="market-shop-status" data-active={estadoComercio(c).recibe}><i/>{estadoComercio(c).etiqueta}</span>
           </div>
-          <Link to={`/comercios/${c.id}`} state={{desdeDirectorio:true}} className="market-shop-link" aria-label={`Ver comercio ${c.nombre}`}><ArrowRight size={22}/></Link>
+          <Link to={`/comercios/${c.id}`} state={{desdeDirectorio:true}} className="market-shop-link" aria-label={`Ver comercio ${c.nombre}`}>Ver tienda <ArrowRight size={18}/></Link>
         </article>)}</div>}
       <button className="market-secondary" onClick={abrirProductos}><ShoppingBag size={18}/>Buscar productos</button>
     </>}
@@ -159,7 +160,7 @@ function MisNegocios({zonas,reintentarZonas}:{zonas:Carga<Zona[]>;reintentarZona
     {carga.estado==="lista"&&<>
       {carga.datos.length===0&&!mostrar&&<Estado titulo="Tu negocio empieza acá" texto="Registrá tu tienda y administrá productos y pedidos desde MiniLoop." accion="Registrar comercio" onClick={()=>setMostrar(true)}/>}
       {carga.datos.length>0&&<div className="market-shop-grid">{carga.datos.map(c=><article className="market-shop market-shop-owned" key={c.id}>
-        <div className="market-shop-icon"><Store size={25}/></div><div className="market-shop-info"><span className="market-category">{c.categoria}</span><h3>{c.nombre}</h3><span className="market-shop-status" data-active={estadoComercio(c).recibe}><i/>{estadoComercio(c).etiqueta}</span>
+        <FotoComercio id={c.id} nombre={c.nombre} categoria={c.categoria} version={c.foto_perfil_version}/><div className="market-shop-info"><span className="market-category">{c.categoria}</span><h3>{c.nombre}</h3><span className="market-shop-status" data-active={estadoComercio(c).recibe}><i/>{estadoComercio(c).etiqueta}</span>
           {c.zona_id===null&&<p>Sin zona comercial asignada</p>}
           <p>{pedidos[c.id]===undefined?"Consultando pedidos…":pedidos[c.id]===null?"Pedidos no disponibles":`${pedidos[c.id]} pedidos abiertos`}</p>
         </div><Link to={`/mis-comercios/${c.id}`} className="market-shop-link market-owner-link" aria-label={`Administrar ${c.nombre}`}>Administrar <ArrowRight size={19}/></Link>

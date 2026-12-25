@@ -8,6 +8,7 @@ import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
 import FotoProducto from "../../components/products/FotoProducto";
 import SelectorFotoProducto from "../../components/products/SelectorFotoProducto";
+import { normalizarPrecioARS, precioVisible } from "../../utils/precioARS";
 import { prepararFotoCatalogo } from "../../utils/fotoCatalogo";
 import "../../styles/components/fichas-producto.css";
 import "../../styles/components/gestion-catalogo.css";
@@ -16,7 +17,7 @@ import { coincideStock, estadoStock, UMBRAL_STOCK_BAJO, type FiltroStock } from 
 
 type Formulario = {nombre:string;precio:string;stock:string;categoria_producto:string;presentacion:string;descripcion:string};
 const vacio:Formulario={nombre:"",precio:"",stock:"",categoria_producto:"",presentacion:"",descripcion:""};
-const moneda=(v:string|number)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
+const moneda=precioVisible;
 
 export default function ProductosComercioPage() {
   const {id}=useParams();
@@ -66,7 +67,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
   const reemplazar=(p:Producto)=>setProductos(lista=>lista.some(item=>item.id===p.id)?lista.map(item=>item.id===p.id?p:item):[p,...lista]);
   const abrirForm=(p?:Producto)=>{
     setFoto(null);setArchivo(null);setErrorFoto("");setError("");setAviso("");setEditando(p??null);
-    setForm(p?{nombre:p.nombre,precio:String(p.precio),stock:String(p.stock),categoria_producto:p.categoria_producto??"",presentacion:p.presentacion??"",descripcion:p.descripcion??""}:{...vacio});
+    setForm(p?{nombre:p.nombre,precio:Number(p.precio).toFixed(2).replace(".",","),stock:String(p.stock),categoria_producto:p.categoria_producto??"",presentacion:p.presentacion??"",descripcion:p.descripcion??""}:{...vacio});
   };
   const cambiar=(campo:keyof Formulario,valor:string)=>setForm(f=>f?{...f,[campo]:valor}:null);
   const abrirFoto=(p:Producto)=>{setForm(null);setEditando(null);setFoto(p);setArchivo(null);setErrorFoto("");setError("");setAviso("");};
@@ -74,26 +75,29 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
   async function guardar() {
     if(!form||ocupado||errorFoto)return;
     setError("");setAviso("");
-    const precio=Number(form.precio),stock=Number(form.stock);
-    if(!form.nombre.trim()||!form.precio.trim()||!form.stock.trim()||!Number.isFinite(precio)||precio<=0||!Number.isSafeInteger(stock)||stock<0){
-      setError("Revisá el nombre, el precio mayor a cero y el stock entero.");return;
+    const precio=normalizarPrecioARS(form.precio),stock=Number(form.stock);
+    if(!form.nombre.trim()||!precio||!form.stock.trim()||!Number.isSafeInteger(stock)||stock<0){
+      setError("Revisá el nombre, el precio (ej. 2500 o 2.500,50) y el stock entero.");return;
     }
     setOcupado(true);
     try{
       const data={nombre:form.nombre.trim(),precio,stock,categoria_producto:form.categoria_producto.trim()||null,presentacion:form.presentacion.trim()||null,descripcion:form.descripcion.trim()||null};
       const p=editando?await actualizarProducto(comercioId,editando.id,{...data,stock_esperado:editando.stock}):await crearProducto(comercioId,data);
       reemplazar(p);setForm(null);setEditando(null);
+      const precioConfirmado=Number(p.precio)===Number(precio);
+      const confirmacion=precioConfirmado?`Precio guardado: ${moneda(p.precio)}.`:`El servidor devolvió ${moneda(p.precio)} en lugar de ${moneda(precio)}. Revisá el producto antes de vender.`;
+      if(!precioConfirmado)setError(confirmacion);
       if(archivo){
         // El producto ya existe; si la foto falla, reintentar solo la foto.
         setFoto(p);
         try {
           reemplazar(await subirFotoProducto(comercioId,p.id,archivo));
-          setFoto(null);setArchivo(null);setAviso("Producto y foto guardados. La imagen ya está disponible para los clientes.");
+          setFoto(null);setArchivo(null);setAviso("Producto y foto guardados. "+confirmacion);
         } catch(e) {
-          setAviso("Producto guardado. Falta publicar la foto; podés reintentar sin crear otro producto.");
+          setAviso(confirmacion+" Falta publicar la foto; podés reintentar sin crear otro producto.");
           setErrorFoto(e instanceof Error?e.message:"No pudimos publicar la foto.");
         }
-      } else setAviso(editando?"Producto actualizado.":"Producto guardado. Podés agregar una imagen desde su ficha.");
+      } else setAviso(confirmacion);
     }catch(e){setError(e instanceof Error?e.message:"No pudimos guardar el producto.");}
     finally{setOcupado(false);}
   }
@@ -145,14 +149,14 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
       <SelectorFotoProducto producto={editando} preview={preview} archivo={archivo} ocupado={guardando} preparando={preparando} error={errorFoto} elegir={f=>void elegirArchivo(f)} limpiar={()=>{setArchivo(null);setErrorFoto("");}}/>
       <div className="gestion-campos">
         <label className="gestion-ancho">Nombre<input required maxLength={120} disabled={ocupado} value={form.nombre} onChange={e=>cambiar("nombre",e.target.value)} placeholder="Ej. Café tostado"/></label>
-        <label>Precio en ARS<input type="number" min=".01" step=".01" max="99999999.99" required disabled={ocupado} value={form.precio} onChange={e=>cambiar("precio",e.target.value)}/></label>
+        <label className="gestion-precio-campo">Precio de venta (ARS)<input type="text" inputMode="decimal" maxLength={16} required disabled={ocupado} value={form.precio} onChange={e=>cambiar("precio",e.target.value)} placeholder="Ej. 2500" aria-describedby="gestion-precio-ayuda" aria-invalid={!!form.precio&&!normalizarPrecioARS(form.precio)}/><span id="gestion-precio-ayuda">{normalizarPrecioARS(form.precio)?<strong>El cliente verá {moneda(normalizarPrecioARS(form.precio)!)} por unidad</strong>:"Ingresá 2500 o 2.500,50 (pesos argentinos)."}</span></label>
         <label>Stock (unidades)<input type="number" min="0" max="2147483647" step="1" required disabled={ocupado} value={form.stock} onChange={e=>cambiar("stock",e.target.value)}/></label>
         <label>Categoría<input maxLength={60} disabled={ocupado} value={form.categoria_producto} onChange={e=>cambiar("categoria_producto",e.target.value)} placeholder="Ej. Almacén"/></label>
         <label>Presentación<input maxLength={80} disabled={ocupado} value={form.presentacion} onChange={e=>cambiar("presentacion",e.target.value)} placeholder="Ej. Paquete de 250 g"/></label>
         <label className="gestion-ancho">Descripción<textarea rows={3} maxLength={500} disabled={ocupado} value={form.descripcion} onChange={e=>cambiar("descripcion",e.target.value)} placeholder="Características reales del producto, variedad o contenido."/></label>
       </div>
       {error&&<p className="gestion-foto-error" role="alert">{error}</p>}
-      <div className="gestion-acciones"><Button variant="secondary" type="button" disabled={ocupado} onClick={()=>{setForm(null);setEditando(null);setArchivo(null);setErrorFoto("");}}>Cancelar</Button><Button type="submit" disabled={ocupado||!!errorFoto}>{guardando?"Guardando…":preparando?"Preparando imagen…":archivo?"Guardar producto y foto":"Guardar producto"}</Button></div>
+      <div className="gestion-acciones"><Button variant="secondary" type="button" disabled={ocupado} onClick={()=>{setForm(null);setEditando(null);setArchivo(null);setErrorFoto("");}}>Cancelar</Button><Button type="submit" disabled={ocupado||!!errorFoto||!normalizarPrecioARS(form.precio)}>{guardando?"Guardando…":preparando?"Preparando imagen…":archivo?"Guardar producto y foto":"Guardar producto"}</Button></div>
     </form>}
     {foto&&<section id="gestion-catalogo-editor" className="gestion-editor">
       <h2><Camera size={22}/> Foto de {foto.nombre}</h2>
@@ -172,7 +176,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
           {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
           {p.categoria_producto&&<small>{p.categoria_producto}</small>}
           <div className="gestion-precio-stock"><strong>{moneda(p.precio)}</strong><span className="gestion-stock-badge" data-stock={estadoStock(p)}>{p.stock} u. · {estadoStock(p)==="AGOTADO"?"Agotado":estadoStock(p)==="BAJO"?"Stock bajo":estadoStock(p)==="INACTIVO"?"Inactivo":"Disponible"}</span></div>
-          {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> {p.foto_version?"Cambiar foto":"Agregar foto"}</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
+          {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar precio y datos</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> {p.foto_version?"Cambiar foto":"Agregar foto"}</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
           {p.estado!=="ACTIVO"&&p.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}>Gestionar foto</Button>}
         </div>
       </article>)}</div>}

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, BarChart3, Eye, MapPin, Pause, Play, RefreshCw, ShoppingBag, Store, Tag, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, Eye, MapPin, Pause, Play, RefreshCw, ShoppingBag, Tag, Wallet } from "lucide-react";
 import { listarMisComercios, actualizarDisponibilidadPedidos, type Comercio } from "../../services/api";
 import { obtenerResumenComercial, type ResumenComercial } from "../../services/api/resumen-comercial";
 import { estadoComercio } from "../../utils/estadoComercio";
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
+import FotoComercio from "../../components/commerce/FotoComercio";
+import EditarFotoComercio from "../../components/commerce/EditarFotoComercio";
 import productos3d from "../../assets/merchant/productos-3d.webp";
 import pedidos3d from "../../assets/merchant/mis-pedidos-3d.webp";
 
@@ -27,6 +29,7 @@ function PanelComercio({comercioId}:{comercioId:number}) {
   const [errorAccion,setErrorAccion]=useState("");
   const [aviso,setAviso]=useState("");
   const [ocupado,setOcupado]=useState(false);
+  const [fotoOcupada,setFotoOcupada]=useState(false);
   const [revision,setRevision]=useState(0);
   const [revisionResumen,setRevisionResumen]=useState(0);
 
@@ -59,7 +62,7 @@ function PanelComercio({comercioId}:{comercioId:number}) {
   const recibe=estado?.recibe??false;
   const activo=estado?.activo??false;
   async function alternar(){
-    if(!comercio||ocupado||!activo)return;
+    if(!comercio||ocupado||fotoOcupada||!activo)return;
     setOcupado(true);setErrorAccion("");setAviso("");
     try{
       const c=await actualizarDisponibilidadPedidos(comercio.id,recibe?"PAUSADO":"RECIBIENDO_PEDIDOS");
@@ -80,13 +83,14 @@ function PanelComercio({comercioId}:{comercioId:number}) {
       <button className="commerce-action" onClick={()=>setRevision(n=>n+1)}>Reintentar</button>
     </section>:<>
       <header className="merchant-console-hero">
-        <span className="merchant-console-icon"><Store size={30}/></span>
+        <FotoComercio id={comercio.id} nombre={comercio.nombre} categoria={comercio.categoria} version={comercio.foto_perfil_version} large/>
         <div><span className="merchant-console-kicker">Mi negocio · {comercio.categoria}</span><h1>{comercio.nombre}</h1><p><MapPin size={16}/>{comercio.direccion}</p></div>
       </header>
+      <EditarFotoComercio comercio={comercio} disabled={ocupado} onBusy={setFotoOcupada} onChange={c=>setComercio(prev=>prev?{...prev,foto_perfil_version:c.foto_perfil_version}:c)}/>
       <section className="merchant-console-panel merchant-console-status" aria-label="Disponibilidad del comercio">
         <div><span className="merchant-console-pill" data-open={activo&&recibe}>{estado?.etiqueta}</span>
           <p>{!activo?"El comercio no está habilitado para recibir pedidos.":recibe?"Podés pausar nuevas compras sin perder los pedidos en curso.":"Reactivá la recepción cuando estés listo para vender."}</p></div>
-        <button className={`commerce-action ${recibe?"commerce-action--outline":""}`} disabled={ocupado||!activo} onClick={()=>void alternar()}>
+        <button className={`commerce-action ${recibe?"commerce-action--outline":""}`} disabled={ocupado||fotoOcupada||!activo} onClick={()=>void alternar()}>
           {recibe?<Pause size={18}/>:<Play size={18}/>} {ocupado?"Actualizando…":recibe?"Pausar pedidos":"Recibir pedidos"}
         </button>
         {aviso&&<p className="merchant-console-success" role="status">{aviso}</p>}

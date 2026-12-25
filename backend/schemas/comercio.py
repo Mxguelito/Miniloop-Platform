@@ -17,6 +17,7 @@ class ComercioResponse(BaseModel):
     zona_id: int | None
     estado: str
     disponibilidad_pedidos: str
+    foto_perfil_version: str | None = None
 
     model_config = {
         "from_attributes": True

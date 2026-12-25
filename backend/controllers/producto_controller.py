@@ -47,10 +47,12 @@ def crear_producto(
 )
 def listar_productos(
     comercio_id: int,
+    response: Response,
     db: Session = Depends(get_db)
 ):
     service = ProductoService(db)
 
+    response.headers["Cache-Control"] = "no-store"
     return service.listar_por_comercio(
         comercio_id
     )

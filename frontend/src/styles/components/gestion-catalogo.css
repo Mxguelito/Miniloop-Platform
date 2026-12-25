@@ -51,3 +51,7 @@
 .ml-world[data-world=comercio] .gestion-catalogo .ui-button:not(.ui-button--danger){white-space:normal;min-height:44px;overflow-wrap:anywhere}
 .ml-world[data-world=comercio] .gestion-catalogo .ui-button--secondary{background:#1b3154;border:1px solid #4276ac;color:#dceeff}
 @media(max-width:540px){.gestion-foto-bloque{padding:10px}.gestion-foto-bloque .ficha-foto{aspect-ratio:16/10;max-height:200px}.gestion-editor>.gestion-acciones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+
+.gestion-precio-campo>span{font-size:.8rem;line-height:1.45;color:#b3d6f8}
+.gestion-precio-campo>span strong{color:#b9efda}
+.gestion-precio-campo input[aria-invalid=true]{border-color:#e198a8}

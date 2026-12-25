@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, UploadFile, File, Response, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -10,6 +10,9 @@ from schemas.comercio import (
     ComercioDisponibilidadUpdate,
 )
 from services.comercio_service import ComercioService
+from services.foto_comercio_service import FotoComercioService
+from services.foto_producto_service import MAX_BYTES
+from repositories.comercio_repository import ComercioRepository
 
 
 router = APIRouter(
@@ -115,3 +118,26 @@ def obtener_comercio(
     return service.buscar_por_id(
         comercio_id
     )
+
+@router.put("/{comercio_id}/foto-perfil", response_model=ComercioResponse)
+def subir_foto_comercio(comercio_id: int, archivo: UploadFile = File(...),
+                        db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    if not ComercioRepository(db).es_propietario(comercio_id, usuario.id):
+        raise HTTPException(403, "No podés modificar la foto de este comercio")
+    return FotoComercioService(db).cambiar(comercio_id, usuario.id, archivo.file.read(MAX_BYTES + 1))
+
+
+@router.delete("/{comercio_id}/foto-perfil", response_model=ComercioResponse)
+def quitar_foto_comercio(comercio_id: int, db: Session = Depends(get_db),
+                         usuario: Usuario = Depends(get_current_user)):
+    return FotoComercioService(db).cambiar(comercio_id, usuario.id, None)
+
+
+@router.get("/{comercio_id}/foto-perfil")
+def obtener_foto_comercio(comercio_id: int, db: Session = Depends(get_db)):
+    contenido, version = FotoComercioService(db).obtener(comercio_id)
+    return Response(content=contenido, media_type="image/webp", headers={
+        "Cache-Control": "public, max-age=60, must-revalidate",
+        "ETag": f'"{version}"',
+        "X-Content-Type-Options": "nosniff",
+    })

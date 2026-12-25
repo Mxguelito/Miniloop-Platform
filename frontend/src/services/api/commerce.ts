@@ -12,6 +12,7 @@ export interface Comercio {
   zona_id: number | null;
   estado: string;
   disponibilidad_pedidos: string;
+  foto_perfil_version?: string | null;
 }
 
 export interface ComercioCreate {
@@ -56,7 +57,7 @@ export async function listarMisComercios(): Promise<Comercio[]> {
 export async function obtenerComercio(
   id: number
 ): Promise<Comercio> {
-  const response = await fetch(`${API_URL}/comercios/${id}`);
+  const response = await fetch(`${API_URL}/comercios/${id}`, {cache:"no-store"});
 
   if (!response.ok) {
     const error = await response.json();
@@ -105,7 +106,7 @@ export interface Producto extends DetallesProducto {
   id: number;
   comercio_id: number;
   nombre: string;
-  precio: number;
+  precio: number | string;
   stock: number;
   estado: string;
   foto_version?: string | null;
@@ -138,7 +139,7 @@ export async function listarProductos(
 }
 export interface ProductoCreate extends DetallesProducto {
   nombre: string;
-  precio: number;
+  precio: string | number;
   stock: number;
 }
 
@@ -161,11 +162,8 @@ export async function crearProducto(
   );
 
   if (!response.ok) {
-    const error = await response.json();
-
-    throw new Error(
-      error.detail || "Error al crear el producto"
-    );
+    const error = await response.json().catch(()=>null);
+    throw new Error(obtenerMensajeError(error,"Error al crear el producto"));
   }
 
   return response.json();
@@ -174,7 +172,7 @@ export async function crearProducto(
 export interface ProductoUpdate extends DetallesProducto {
   stock_esperado: number;
   nombre: string;
-  precio: number;
+  precio: string | number;
   stock: number;
 }
 
@@ -202,11 +200,8 @@ export async function actualizarProducto(
   );
 
   if (!response.ok) {
-    const error = await response.json();
-
-    throw new Error(
-      error.detail || "Error al actualizar el producto"
-    );
+    const error = await response.json().catch(()=>null);
+    throw new Error(obtenerMensajeError(error,"Error al actualizar el producto"));
   }
 
   return response.json();
@@ -303,3 +298,15 @@ async function cambiarFotoProducto(comercioId:number,productoId:number,archivo?:
 }
 export const subirFotoProducto=(comercioId:number,productoId:number,archivo:File)=>cambiarFotoProducto(comercioId,productoId,archivo);
 export const eliminarFotoProducto=(comercioId:number,productoId:number)=>cambiarFotoProducto(comercioId,productoId);
+
+
+export const urlFotoComercio=(id:number,version?:string|null)=>version?`${API_URL}/comercios/${id}/foto-perfil?v=${encodeURIComponent(version)}`:null;
+export async function cambiarFotoComercio(id:number,archivo?:File):Promise<Comercio>{
+  const token=localStorage.getItem("access_token");
+  if(!token)throw new Error("Iniciá sesión nuevamente.");
+  const body=archivo?new FormData():undefined;
+  if(archivo)body?.append("archivo",archivo);
+  const r=await fetch(`${API_URL}/comercios/${id}/foto-perfil`,{method:archivo?"PUT":"DELETE",headers:{Authorization:`Bearer ${token}`},body,cache:"no-store"});
+  if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos guardar la foto del comercio."));
+  return r.json();
+}

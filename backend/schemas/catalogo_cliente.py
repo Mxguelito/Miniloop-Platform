@@ -15,6 +15,7 @@ class ProductoCatalogo(BaseModel):
     presentacion: str | None = None
     descripcion: str | None = None
     foto_version: str | None = None
+    comercio_foto_version: str | None = None
     favorito: bool = False
     disponible: bool = True
 

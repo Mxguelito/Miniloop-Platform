@@ -74,3 +74,24 @@
 .ml-world[data-world=comercio] .catalogo-cliente .catalogo-producto-precio{color:#f1f7ff}
 .ml-world[data-world=comercio] .catalogo-cliente .catalogo-corazon{background:#122341ed;border-color:#477bb1}
 @media(max-width:360px){.catalogo-grupo-cabecera{grid-template-columns:36px minmax(0,1fr)}.catalogo-grupo-icono{width:36px;height:36px}.catalogo-grupo-link{grid-column:2;justify-self:start}.catalogo-cliente-grid{grid-template-columns:1fr}}
+
+/* A single result uses the available width instead of leaving an empty column. */
+.catalogo-cliente-grid--single{grid-template-columns:1fr}
+.catalogo-cliente-grid--single .catalogo-cliente-producto{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1fr);align-items:center;gap:12px;padding:12px}
+.catalogo-cliente-grid--single .ficha-foto{aspect-ratio:1}
+.catalogo-cliente-grid--single .catalogo-producto-contenido{align-self:stretch;justify-content:center}
+.catalogo-cliente-grid--single .catalogo-producto-precio{margin-top:0}
+.catalogo-actualizar{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:10px;border:1px solid #4678ad;background:#1b3154;color:#a8d9ff;cursor:pointer}
+.catalogo-actualizar:disabled{opacity:.6}
+.ml-world[data-world=comercio] .catalogo-categorias button{background:#152b4c;border-color:#365c8e;color:#c4daf7}
+.ml-world[data-world=comercio] .catalogo-categorias button[aria-pressed=true]{background:#27578d;border-color:#79baff;color:#fff}
+.ml-world[data-world=comercio] :is(.catalogo-filtros select,.catalogo-busqueda label){background:#101e39;border-color:#365c8e}
+.catalogo-cliente .catalogo-producto-precio{font-size:clamp(1.12rem,4.6vw,1.45rem);line-height:1.2}
+.catalogo-cliente .catalogo-corazon{width:40px;height:40px;top:5px;right:5px}
+@media(max-width:360px){.catalogo-cliente-grid--single .catalogo-cliente-producto{grid-template-columns:1fr}.catalogo-cliente-grid--single .ficha-foto{aspect-ratio:4/3}}
+.catalogo-cliente .catalogo-producto-acciones{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch;min-width:0}
+.catalogo-cliente .catalogo-producto-acciones .catalogo-corazon{position:static;width:44px;height:44px;border-radius:10px;align-self:center}
+.catalogo-producto-acciones .catalogo-ver-producto svg{flex-shrink:0}
+.catalogo-cliente-grid--single .catalogo-cliente-producto{grid-template-columns:minmax(0,min(42%,210px)) minmax(0,1fr)}
+@media(max-width:540px){.catalogo-cliente-producto:not(:only-child) .catalogo-producto-acciones{grid-template-columns:1fr 44px}.catalogo-producto-acciones .catalogo-ver-producto svg{display:none}}
+@media(max-width:360px){.catalogo-cliente-grid--single .catalogo-cliente-producto{grid-template-columns:1fr}}

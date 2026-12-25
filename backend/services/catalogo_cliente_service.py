@@ -30,7 +30,7 @@ class CatalogoClienteService:
         disponible = and_(Producto.stock > 0, Comercio.disponibilidad_pedidos == "RECIBIENDO_PEDIDOS")
         q = (select(Producto.id, Producto.nombre, Producto.precio, Comercio.id,
                     Comercio.nombre, Comercio.categoria, Zona.nombre, Producto.categoria_producto,
-                    Producto.presentacion, Producto.descripcion, Producto.foto_version, favorito, disponible)
+                    Producto.presentacion, Producto.descripcion, Producto.foto_version, Comercio.foto_perfil_version, favorito, disponible)
              .join(Comercio, Comercio.id == Producto.comercio_id)
              .join(Zona, Zona.id == Comercio.zona_id)
              .where(Producto.estado == "ACTIVO", Comercio.estado == "ACTIVO", Zona.estado == "ACTIVA"))
@@ -58,8 +58,8 @@ class CatalogoClienteService:
             pagina=pagina, hay_mas=len(filas) > 24, categorias=categorias,
             productos=[ProductoCatalogo(producto_id=p, nombre=n, precio=v, comercio_id=c,
                                          comercio=cn, categoria=cat, zona=z, categoria_producto=cp,
-                                         presentacion=pres, descripcion=desc, foto_version=foto, favorito=fav, disponible=disp)
-                       for p, n, v, c, cn, cat, z, cp, pres, desc, foto, fav, disp in filas[:24]])
+                                         presentacion=pres, descripcion=desc, foto_version=foto, comercio_foto_version=cfoto, favorito=fav, disponible=disp)
+                       for p, n, v, c, cn, cat, z, cp, pres, desc, foto, cfoto, fav, disp in filas[:24]])
 
     def cambiar_favorito(self, usuario_id: int, producto_id: int, guardar: bool):
         # Serializar cambios del mismo usuario: evita duplicados y carreras de cuota.

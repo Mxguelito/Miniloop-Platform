@@ -548,3 +548,25 @@ apareciendo en la lista privada, pero no en la selección pública.
 - Pendiente aceptación real en iPhone/Android con fotos de cámara y galería,
   selección cancelada, archivo incompatible, fallo de red y reintento de foto,
   reemplazo/eliminación, y comprobación del catálogo desde otra cuenta.
+
+### Identidad del negocio y precio de venta
+
+- El editor acepta pesos argentinos sin separadores (2500), con miles
+  (2.500) y con centavos (2.500,50). Los importes se normalizan a una
+  cadena decimal de dos posiciones antes del envío; se muestra la vista
+  previa y el importe confirmado por el servidor. No se reescriben precios
+  históricos ni se infiere el valor correcto de un precio ya publicado.
+- El catálogo vuelve a consultar precios cuando se retoma la pestaña y ofrece
+  actualizar manualmente. La ficha del comercio solicita precios sin caché.
+  Una tarjeta única ocupa el ancho disponible, con imagen proporcional y
+  controles azules.
+- Cada comercio tiene un perfil 3D de marca por defecto y puede cargar,
+  reemplazar o quitar su foto pública desde Mi negocio. Se reutiliza el
+  optimizador de fotos de producto, guardando bytes diferidos y versión
+  pública en PostgreSQL. Solo los propietarios pueden modificarla; el
+  directorio y catálogo reciben la versión, nunca los bytes de la foto.
+- Migración aditiva a271a836bd94: las filas existentes conservan sus datos;
+  el perfil por defecto no requiere carga de imagen. Requiere actualizar
+  backend y esquema en Render antes de verificar la función en producción.
+- Pendiente prueba visual y de cámara/galería en iOS/Android, y confirmación
+  del precio de cada producto de prueba desde una cuenta compradora.

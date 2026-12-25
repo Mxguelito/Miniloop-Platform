@@ -62,4 +62,6 @@ test("Actividad no tapa el formulario de alta de productos",async()=>{
   const {activityInMerchantHeader}=await import("../src/utils/activity.ts");
   assert.equal(activityInMerchantHeader("/mis-comercios/5/productos"),true);
   assert.equal(activityInMerchantHeader("/comercios/5"),false);
+  assert.equal(activityInMerchantHeader("/comercios"),true);
+  assert.equal(activityInMerchantHeader("/mis-comercios/5"),true);
 });

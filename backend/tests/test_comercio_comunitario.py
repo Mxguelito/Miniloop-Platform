@@ -141,7 +141,7 @@ def test_api_privada_no_comparte_datos_de_vecinos(db):
         assert r.headers["Cache-Control"] == "private, no-store"
         assert set(r.json()) == {"es_administrador", "zona", "zonas_disponibles", "comercios", "promociones"}
         assert set(r.json()["comercios"][0]) == {
-            "id", "nombre", "categoria", "direccion", "zona_id", "estado", "disponibilidad_pedidos",
+            "id", "nombre", "categoria", "direccion", "zona_id", "estado", "disponibilidad_pedidos", "foto_perfil_version",
         }
         assert client.put("/consorcios/1/comercios/zona", json={"zona_id": 2}).status_code == 403
         assert client.get("/consorcios/2/comercios").status_code == 403
@@ -477,7 +477,7 @@ def test_catalogo_cliente_busca_productos_y_respeta_zona(db):
         r = client.get("/catalogo/productos?texto=PAN&orden=precio_asc")
         assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
         assert [p["producto_id"] for p in r.json()["productos"]] == [3,2]
-        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona","categoria_producto","presentacion","descripcion","foto_version","favorito","disponible"}
+        assert set(r.json()["productos"][0]) == {"producto_id","nombre","precio","comercio_id","comercio","categoria","zona","categoria_producto","presentacion","descripcion","foto_version","comercio_foto_version","favorito","disponible"}
         r = client.get("/consorcios/1/catalogo/productos?texto=pan")
         assert [p["producto_id"] for p in r.json()["productos"]] == [2]
         assert "Panificados" in r.json()["categorias"]
@@ -581,3 +581,68 @@ def test_crear_comercio_valida_datos(campo, valor):
     datos[campo] = valor
     with pytest.raises(ValidationError):
         ComercioCreate(**datos)
+
+
+def test_precio_guardado_se_ve_en_catalogo_y_ficha(db):
+    from controllers.producto_controller import router as productos_router
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    app=FastAPI();app.include_router(productos_router);app.include_router(catalogo_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,4)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    with TestClient(app) as client:
+        r=client.post("/comercios/1/productos",json={"nombre":"Bebida prueba","precio":"2500.00","stock":3})
+        assert r.status_code==201
+        assert Decimal(r.json()["precio"])==Decimal("2500.00")
+        pid=r.json()["id"]
+        r=client.put(f"/comercios/1/productos/{pid}",json={"nombre":"Bebida prueba","precio":"3500.50","stock":3,"stock_esperado":3})
+        assert r.status_code==200 and Decimal(r.json()["precio"])==Decimal("3500.50")
+        usuario=db.get(Usuario,2)
+        r=client.get("/catalogo/productos?texto=Bebida%20prueba")
+        assert r.headers["Cache-Control"]=="private, no-store"
+        assert Decimal(r.json()["productos"][0]["precio"])==Decimal("3500.50")
+        r=client.get("/comercios/1/productos")
+        assert r.headers["Cache-Control"]=="no-store"
+        assert Decimal(next(p for p in r.json() if p["id"]==pid)["precio"])==Decimal("3500.50")
+        assert client.put(f"/comercios/1/productos/{pid}",json={"nombre":"Bebida prueba","precio":"1.00","stock":3,"stock_esperado":3}).status_code==403
+
+
+def test_foto_perfil_comercio_publica_y_autorizada(db):
+    from io import BytesIO
+    from PIL import Image
+    from controllers.comercio_controller import router as comercio_router
+    from controllers.catalogo_cliente_controller import router as catalogo_router
+    from services.foto_producto_service import MAX_BYTES
+    app=FastAPI();app.include_router(comercio_router);app.include_router(catalogo_router)
+    app.dependency_overrides[get_db]=lambda:db
+    usuario=db.get(Usuario,4)
+    app.dependency_overrides[get_current_user]=lambda:usuario
+    url="/comercios/1/foto-perfil"
+    def imagen(color):
+        f=BytesIO();im=Image.new("RGB",(900,450),color)
+        exif=im.getexif();exif[270]="metadato ficticio"
+        im.save(f,"JPEG",exif=exif)
+        return {"archivo":("foto.jpg",f.getvalue(),"image/jpeg")}
+    with TestClient(app) as client:
+        assert client.get(url).status_code==404
+        assert client.put(url,files={"archivo":("x.svg",b"<svg/>","image/svg+xml")}).status_code==422
+        assert client.put(url,files={"archivo":("x.jpg",b"x"*(MAX_BYTES+1),"image/jpeg")}).status_code==413
+        r=client.put(url,files=imagen("blue"))
+        assert r.status_code==200
+        version=r.json()["foto_perfil_version"];assert len(version)==64
+        assert "foto_perfil" not in r.json()
+        r=client.get(url)
+        assert r.status_code==200 and r.headers["content-type"]=="image/webp"
+        with Image.open(BytesIO(r.content)) as im:
+            assert im.size==(720,360) and not im.getexif()
+        assert client.get("/comercios").json()[0]["foto_perfil_version"]==version
+        assert client.get("/catalogo/productos").json()["productos"][0]["comercio_foto_version"]==version
+        usuario=db.get(Usuario,5)
+        assert client.put(url,files=imagen("red")).status_code==403
+        assert client.delete(url).status_code==403
+        assert client.get("/comercios/4/foto-perfil").status_code==404
+        usuario=db.get(Usuario,4)
+        r=client.put(url,files=imagen("red"))
+        assert r.json()["foto_perfil_version"]!=version
+        assert client.delete(url).json()["foto_perfil_version"] is None
+        assert client.get(url).status_code==404

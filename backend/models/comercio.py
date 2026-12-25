@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, String, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -59,3 +59,6 @@ class Comercio(Base):
         default="RECIBIENDO_PEDIDOS",
         server_default="RECIBIENDO_PEDIDOS"
     )
+
+    foto_perfil_version: Mapped[str | None] = mapped_column(String(64))
+    foto_perfil: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)

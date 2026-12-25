@@ -23,11 +23,12 @@ import PageContainer from "../../components/ui/PageContainer";
 import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/catalogo-cliente";
 import "../../styles/components/catalogo-cliente.css";
 import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
+import FotoComercio from "../../components/commerce/FotoComercio";
 import ProductCard from "../../components/products/ProductCard";
 import { estadoComercio } from "../../utils/estadoComercio";
 import { prepararRecompra } from "../../utils/repetirCompra";
 import { refrescarCatalogo } from "../../utils/refrescarCatalogo";
-import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag } from "lucide-react";
 import "../../styles/components/commerce-shop-detail.css";
 import "../../styles/components/recompra.css";
 import "../../styles/components/delivery-operacion.css";
@@ -406,7 +407,7 @@ setDestino("");setZonaConfirmada(null);
           <Link to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
         </nav>
         <header className="shop-detail-heading">
-          <div className="shop-detail-store-icon"><Store size={32}/></div>
+          <div className="shop-detail-store-icon"><FotoComercio id={comercio.id} nombre={comercio.nombre} categoria={comercio.categoria} version={comercio.foto_perfil_version} large/></div>
           <span>{comercio.categoria}</span>
           <h1>{comercio.nombre}</h1>
           <p><MapPin size={16}/>{comercio.direccion}</p>

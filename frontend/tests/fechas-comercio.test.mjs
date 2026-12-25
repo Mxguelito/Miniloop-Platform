@@ -18,7 +18,7 @@ test('rango de resumen respeta 90 días inclusivos, sin futuro ni fechas imposib
  assert.equal(rangoComercialValido('2026-12-25','2026-12-24','2026-12-25'),false);
 });
 import {activityInMerchantHeader} from '../src/utils/activity.ts';
-test('solo las tres pantallas de gestión usan la actividad integrada al encabezado',()=>{
- for(const path of ['/mis-comercios/7/ventas','/mis-comercios/7/promocion/','/mis-comercios/7/resumen'])assert.equal(activityInMerchantHeader(path),true);
- for(const path of ['/mis-comercios/7','/mis-comercios/7/pedidos','/comercios/7','/dashboard','/consorcios/7'])assert.equal(activityInMerchantHeader(path),false);
+test('las pantallas de formularios y Mercado usan actividad integrada al encabezado',()=>{
+ for(const path of ['/mis-comercios/7/ventas','/mis-comercios/7/promocion/','/mis-comercios/7/resumen','/mis-comercios/7','/comercios'])assert.equal(activityInMerchantHeader(path),true);
+ for(const path of ['/mis-comercios/7/pedidos','/comercios/7','/dashboard','/consorcios/7'])assert.equal(activityInMerchantHeader(path),false);
 });
