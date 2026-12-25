@@ -188,3 +188,11 @@
   .ml-world[data-world=pedidos] .orders-workspace .order-card__info {grid-template-columns:1fr}
   .order-workspace .order-refresh-note {gap:6px 8px}
 }
+
+/* Checkout: quote, destination and explicit review. */
+.checkout-quote[data-available=true]{border-color:#458778;background:#173d3b}
+.checkout-quote[data-available=true] small{color:#c7efdf}
+.shop-detail-market .checkout-destination{padding:12px;border:1px solid #36557f;border-radius:12px;background:#122341}
+.checkout-destination-heading{display:flex;align-items:center;gap:8px;color:#b5dfff;font-size:.93rem}
+.shop-detail-market .checkout-destination .delivery-zona-confirmacion{background:#1b3555;color:#e3edff;border-color:#45678e}
+.shop-detail-market .checkout-destination .delivery-zona-confirmacion input{accent-color:#77baff}

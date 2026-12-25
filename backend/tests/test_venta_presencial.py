@@ -539,7 +539,13 @@ def test_delivery_flujo_integral_api_y_codigos_privados(db):
         db.add(Repartidor(usuario_id=2,zona_id=1,transporte="BICI",disponibilidad="DISPONIBLE"));db.commit()
         cot=client.get("/comercios/1/cotizacion-delivery").json();assert cot["disponible"] and cot["zona_id"]==1
         assert client.post("/comercios/1/pedidos",json={**payload,"zona_destino_id":2}).status_code==409
+        assert client.post("/comercios/1/pedidos",json={**payload,"costo_delivery_esperado":str(COSTO_DELIVERY+Decimal("1"))}).status_code==409
+        assert db.get(Producto,1).stock==5
         respuesta=client.post("/comercios/1/pedidos",json=payload);assert respuesta.status_code==201,respuesta.text
+        assert Decimal(str(respuesta.json()["total"]))==Decimal("51.00")+COSTO_DELIVERY
+        repetido=client.post("/comercios/1/pedidos",json=payload)
+        assert repetido.status_code==201 and repetido.json()["id"]==respuesta.json()["id"]
+        assert db.get(Producto,1).stock==3
         pid=respuesta.json()["id"];ent=db.scalar(select(Entrega).where(Entrega.pedido_id==pid));eid=ent.id
         assert client.post("/comercios/1/pedidos",json={**payload,"zona_destino_id":2}).status_code==409
         base=f"/entregas/{eid}"

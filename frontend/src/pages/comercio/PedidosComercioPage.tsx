@@ -1,3 +1,4 @@
+import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Bike, Clock, Package, RefreshCw, Search, Store, CheckCircle2, ClipboardList, CookingPot, PackageCheck, History, Layers, CircleDot } from "lucide-react";
@@ -13,6 +14,7 @@ const fecha=(v:string)=>new Date(v).toLocaleString("es-AR",{day:"2-digit",month:
 const mensaje=(e:unknown)=>e instanceof Error?e.message:"No pudimos completar la operación.";
 export default function PedidosComercioPage(){const {id}=useParams();return <BandejaPedidos key={id} comercioId={Number(id)}/>;}
 function BandejaPedidos({comercioId}:{comercioId:number}){
+  const confirmation = useConfirmation();
   const [pedidos,setPedidos]=useState<Pedido[]|null>(null);
   const [filtro,setFiltro]=useState<FiltroPedido>("ABIERTOS");
   const [busqueda,setBusqueda]=useState("");
@@ -31,7 +33,7 @@ function BandejaPedidos({comercioId}:{comercioId:number}){
   async function avanzar(p:Pedido){
     const accion=siguienteAccionPedido(p);
     if(!accion||operando.current||cargando)return;
-    if(accion.estado==="ENTREGADO"&&!window.confirm(`¿Confirmás que entregaste el pedido #${p.id} al cliente?`))return;
+    if(accion.estado==="ENTREGADO"&&!await confirmation.ask({title:"Confirmar entrega",message:"Confirmá únicamente si el cliente recibió físicamente todos los productos. El pedido quedará registrado como entregado.",detail:`Pedido #${p.id} · Retiro en el local`,confirmLabel:"Confirmar entrega"}))return;
     operando.current=true;setOcupado(p.id);setError("");setAviso("");
     try{
       const actualizado=await cambiarEstadoPedido(p.id,accion.estado);
@@ -44,6 +46,7 @@ function BandejaPedidos({comercioId}:{comercioId:number}){
   const contar=(valor:FiltroPedido)=>pedidos===null?"—":filtrarPedidos(pedidos,valor,"").length;
   const ruta=`/mis-comercios/${comercioId}`;
   return <PageContainer className="merchant-console merchant-console-container merchant-operaciones merchant-order-workspace">
+    <ConfirmationDialog {...confirmation}/>
     <nav className="merchant-console-nav"><Link className="commerce-action" to={ruta}><ArrowLeft size={19}/> Mi negocio</Link><button className="commerce-action commerce-action--outline" disabled={cargando||ocupado!==null} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={18}/> Actualizar</button></nav>
     <header className="merchant-console-hero"><span className="merchant-console-icon"><Package size={29}/></span><div><h1>Pedidos recibidos</h1><p>Atendé los pedidos en curso y revisá el historial.</p></div></header>
     <section className="merchant-console-panel" aria-label="Bandeja de pedidos">

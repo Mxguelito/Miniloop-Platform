@@ -1,0 +1,16 @@
+.ml-world dialog.ml-confirm-dialog,dialog.ml-confirm-dialog{position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;width:min(420px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid rgba(var(--world-rgb,91,158,225),.55);border-radius:22px;background:var(--world-panel,#172641);color:#f5f7ff;box-shadow:0 24px 85px #0009;color-scheme:dark}
+.ml-confirm-dialog::backdrop{background:#060a18ba;backdrop-filter:blur(4px)}
+.ml-confirm-content{display:grid;gap:12px;padding:22px;min-width:0}
+.ml-confirm-top{display:flex;align-items:center;justify-content:space-between}
+.ml-confirm-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:rgba(var(--world-rgb,91,158,225),.17);color:var(--world-accent,#b4dcff);border:1px solid rgba(var(--world-rgb,91,158,225),.45)}
+.ml-confirm-content[data-tone=danger] .ml-confirm-icon{background:#542b3c;color:#ffc0cb;border-color:#a56172}
+.ml-world .ml-confirm-dialog h2,.ml-confirm-dialog h2{font-size:clamp(1.35rem,5vw,1.7rem);line-height:1.2;letter-spacing:-.025em;color:#f9f7ff;margin:0;overflow-wrap:anywhere}
+.ml-world .ml-confirm-dialog p,.ml-confirm-dialog p{font-size:.94rem;line-height:1.5;color:#d0d5e4;margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.ml-confirm-dialog .ml-confirm-detail{font-weight:650;background:#ffffff0a;border:1px solid #ffffff24;border-radius:12px;padding:11px;color:#fff;font-variant-numeric:tabular-nums}
+.ml-confirm-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:9px;margin-top:6px}
+.ml-world .ml-confirm-dialog button,.ml-confirm-dialog button{box-sizing:border-box;border:1px solid #ffffff35;border-radius:12px;padding:11px;min-height:48px;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#e7edff;background:#ffffff0c;font:inherit;font-size:.87rem;font-weight:700;line-height:1.3;white-space:normal;cursor:pointer;box-shadow:none;overflow-wrap:anywhere}
+.ml-world .ml-confirm-dialog .ml-confirm-close,.ml-confirm-dialog .ml-confirm-close{width:44px;height:44px;min-height:44px;padding:0}
+.ml-world .ml-confirm-dialog .ml-confirm-primary,.ml-confirm-dialog .ml-confirm-primary{background:linear-gradient(145deg,var(--world-strong,#246ac4),var(--world-deep,#18458a));border-color:rgba(var(--world-rgb,91,158,225),.75);color:#fff}
+.ml-world .ml-confirm-content[data-tone=danger] .ml-confirm-primary,.ml-confirm-content[data-tone=danger] .ml-confirm-primary{background:#782e44;border-color:#c8798c;color:#fff}
+.ml-confirm-dialog button:focus-visible{outline:2px solid #e2edff;outline-offset:3px}
+@media(max-width:330px){.ml-confirm-content{padding:16px}.ml-confirm-actions{grid-template-columns:1fr}}

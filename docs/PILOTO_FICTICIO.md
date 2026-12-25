@@ -104,3 +104,31 @@ Con las cuentas ficticias del piloto, comprobar:
    configurados según NOTIFICACIONES.md. Comprobar permiso, recepción con app
    cerrada, desactivación y sesión cerrada. No dar el caso por aprobado por
    detectar un service worker sin recibir un mensaje real.
+
+## Ensayo de compra con Delivery y confirmaciones
+
+En el entorno ficticio aislado, usar tres cuentas distintas: cliente, dueño del
+comercio y repartidor. Las cuentas del dueño y comprador no pueden aceptar su
+propio envío. La zona del comercio y del repartidor debe coincidir y estar activa.
+
+1. En Delivery, completar el perfil y comenzar la jornada del repartidor. Antes
+   de iniciarla, verificar que la compra muestre envío no disponible si no hay
+   otros repartidores elegibles.
+2. Como cliente, agregar un producto con stock, elegir Delivery y actualizar el
+   envío. Ingresar un destino ficticio de esa zona, confirmar la zona y revisar
+   productos, tarifa, total y dirección en el diálogo propio de MiniLoop.
+   Volver sin confirmar no crea el pedido; confirmar no cobra electrónicamente.
+3. Como comercio, iniciar la preparación. Como repartidor, aceptar la oferta
+   (el destino se revela únicamente tras asignación), indicar llegada y mostrar
+   el código de llegada. El comercio debe ingresarlo antes de marcar como listo.
+4. Con el pedido listo, el repartidor muestra el código de retiro. El comercio
+   verifica el código y el repartidor inicia el camino e indica llegada al cliente.
+5. El cliente obtiene su código final desde el seguimiento y lo comparte solamente
+   al recibir el pedido. El repartidor lo valida y los tres roles revisan el estado
+   entregado. No repetir el registro de stock o de ganancias.
+6. Ensayar también un retiro en local: la acción Confirmar entrega abre un diálogo
+   con número de pedido, permite volver sin cambios y solo avanza tras confirmar.
+   Repetir en la bandeja y el detalle. Revisar Escape y foco con teclado.
+7. Verificar las variantes sin repartidor, errores de conexión y reintento del
+   mismo pedido, sin crear duplicados. No generar pedidos ni movimientos reales
+   para este ensayo.

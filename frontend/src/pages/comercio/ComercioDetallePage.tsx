@@ -1,3 +1,4 @@
+import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 
@@ -29,6 +30,7 @@ import { monedaPedido } from "../../components/orders/OrderReceipt";
 import ProductCard from "../../components/products/ProductCard";
 import { estadoComercio } from "../../utils/estadoComercio";
 import { prepararRecompra } from "../../utils/repetirCompra";
+import { deliveryListo } from "../../utils/checkoutDelivery";
 import { refrescarCatalogo } from "../../utils/refrescarCatalogo";
 import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag, Store, Bike, RefreshCw, CheckCircle2, Minus, Plus } from "lucide-react";
 import "../../styles/components/commerce-shop-detail.css";
@@ -45,6 +47,7 @@ function ComercioDetallePage() {
   return <Detalle key={id} comercioId={Number(id)}/>;
 }
 function Detalle({comercioId}:{comercioId:number}) {
+  const confirmation = useConfirmation();
   const { state } = useLocation();
   const origen = Number(state?.consorcioId);
   const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : state?.desdeMiNegocio ? `/mis-comercios/${comercioId}` : state?.desdeDirectorio ? "/comercios?vista=comercios" : "/comercios";
@@ -120,7 +123,7 @@ const [destino, setDestino] =
 
   useEffect(()=>{
     const ctrl=new AbortController();
-    setCotizando(true);setCotizacion(null);setErrorCotizacion("");
+    setCotizando(true);setCotizacion(null);setErrorCotizacion("");setZonaConfirmada(null);
     cotizarDelivery(comercioId,ctrl.signal).then(r=>{if(!ctrl.signal.aborted)setCotizacion(r)})
       .catch(e=>{if(!ctrl.signal.aborted)setErrorCotizacion(e instanceof Error?e.message:"No pudimos consultar el envío.")})
       .finally(()=>{if(!ctrl.signal.aborted)setCotizando(false)});
@@ -308,9 +311,10 @@ const [destino, setDestino] =
         if (comercio?.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS") {
           setError("El comercio no está recibiendo pedidos."); return;
         }
-        if (tipoEntrega === "DELIVERY" && (!cotizacion?.disponible || !cotizacion.zona_id || zonaConfirmada !== cotizacion.zona_id)) {
+        if (tipoEntrega === "DELIVERY" && !deliveryListo(cotizacion,destino,zonaConfirmada,cotizando)) {
           setError("Consultá el envío y confirmá que el destino pertenece a la zona indicada."); return;
         }
+        if (tipoEntrega === "DELIVERY" && cotizacion && !await confirmation.ask({title:"Confirmar pedido con delivery",message:"Revisá tu dirección y el importe antes de enviar el pedido. No se realiza un pago electrónico.",detail:`${destino.trim()} · ${cotizacion.zona}\nProductos: ${monedaPedido(total)} · Envío: ${monedaPedido(cotizacion.costo)}\nTotal: ${monedaPedido(total+Number(cotizacion.costo))}`,confirmLabel:"Confirmar pedido"})) return;
         intentoPedido.current = {
           operacion_id: crypto.randomUUID(),
           items: carrito.map(item => ({
@@ -330,7 +334,7 @@ const [destino, setDestino] =
       setTipoEntrega("RETIRO");
 setDestino("");setZonaConfirmada(null);
 
-      setMensaje(`Pedido #${pedido.id} creado correctamente`);
+      setMensaje(pedido.tipo_entrega==="DELIVERY"?`Pedido #${pedido.id} recibido. El envío todavía debe asignarse a un repartidor`:`Pedido #${pedido.id} creado correctamente`);
       setPedidoConfirmado(pedido.id);
 
 
@@ -390,9 +394,9 @@ setDestino("");setZonaConfirmada(null);
   const lineasRecompra=recompra?prepararRecompra(recompra,comercioId,productos):[];
   const puedeRepetir=comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"&&!reintento&&!enviando&&!avisoStock&&lineasRecompra.some(l=>l.cantidad>0);
   const monedaRecompra=(v:number)=>v.toLocaleString("es-AR",{style:"currency",currency:"ARS"});
-  function cargarRecompra(){
+  async function cargarRecompra(){
     if(!puedeRepetir||intentoPedido.current)return;
-    if(carrito.length&&!window.confirm("¿Reemplazar el carrito actual por los productos disponibles de la compra anterior?"))return;
+    if(carrito.length&&!await confirmation.ask({title:"Reemplazar carrito",message:"Se reemplazarán los productos actuales por los disponibles de la compra anterior.",confirmLabel:"Reemplazar carrito"}))return;
     setCarrito(lineasRecompra.flatMap(l=>l.producto&&l.cantidad>0?[{producto:l.producto,cantidad:l.cantidad}]:[]));
     setRecompra(null);setTipoEntrega("RETIRO");setDestino("");setZonaConfirmada(null);setMensaje("");setPedidoConfirmado(null);setError("");
     requestAnimationFrame(()=>document.getElementById("tu-pedido")?.scrollIntoView({block:"start"}));
@@ -405,6 +409,7 @@ setDestino("");setZonaConfirmada(null);
   return (
     <div className="commerce-detail-world shop-detail-market">
       <PageContainer>
+        <ConfirmationDialog {...confirmation}/>
 
         <nav className="shop-detail-nav">
           <Link to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}><ArrowLeft size={19}/> {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"Mis compras":state?.desdeMiNegocio?"Mi negocio":Number.isSafeInteger(origen)&&origen>0?"Mi comunidad":"Mercado"}</Link>
@@ -541,13 +546,14 @@ setDestino("");setZonaConfirmada(null);
                 </label>
                 <label className="checkout-method" data-selected={tipoEntrega==="DELIVERY"} data-unavailable={!cotizacion?.disponible}>
                   <input type="radio" name="tipo-entrega" value="DELIVERY" checked={tipoEntrega==="DELIVERY"} disabled={enviando||reintento||!cotizacion?.disponible} onChange={()=>setTipoEntrega("DELIVERY")}/>
-                  <Bike size={23}/><span><strong>Delivery</strong><small>{cotizando?"Consultando disponibilidad…":cotizacion?.disponible?monedaPedido(cotizacion.costo):"No disponible por ahora"}</small></span>
+                  <Bike size={23}/><span><strong>Delivery</strong><small>{cotizando?"Consultando disponibilidad…":cotizacion?.disponible?`Envío ${monedaPedido(cotizacion.costo)} · ${cotizacion.zona ?? "Zona del comercio"}`:"No disponible por ahora"}</small></span>
                 </label>
-                <div className="checkout-quote"><small>{cotizando?"Consultando repartidores…":errorCotizacion||cotizacion?.motivo||"La asignación se realiza después de preparar el pedido."}</small><button className="checkout-secondary" type="button" disabled={cotizando||reintento||enviando} onClick={()=>setActualizarCotizacion(n=>n+1)}><RefreshCw size={16}/> Actualizar envío</button></div>
+                <div className="checkout-quote" data-available={Boolean(cotizacion?.disponible)}><small role="status">{cotizando?"Consultando repartidores…":errorCotizacion||cotizacion?.motivo||"El repartidor podrá aceptar el envío cuando el comercio empiece a preparar tu pedido."}</small><button className="checkout-secondary" type="button" disabled={cotizando||reintento||enviando} onClick={()=>setActualizarCotizacion(n=>n+1)}><RefreshCw size={16}/> Actualizar envío</button></div>
               </fieldset>
 
 {tipoEntrega === "DELIVERY" && (
-  <div className="cart-delivery-address">
+  <div className="cart-delivery-address checkout-destination">
+    <div className="checkout-destination-heading"><MapPin size={19}/><strong>Destino del envío</strong></div>
 
     <label htmlFor="direccion-delivery">
       Dirección de entrega
@@ -557,12 +563,12 @@ setDestino("");setZonaConfirmada(null);
       id="direccion-delivery"
       type="text"
       value={destino}
-      disabled={reintento}
+      disabled={reintento||enviando}
       onChange={(e) => {setDestino(e.target.value);setZonaConfirmada(null);}}
       placeholder="Ej: Av. Rivadavia 1234"
       maxLength={255}
     />
-    {cotizacion?.zona_id&&<label className="delivery-zona-confirmacion"><input type="checkbox" disabled={reintento} checked={zonaConfirmada===cotizacion.zona_id} onChange={e=>setZonaConfirmada(e.target.checked?cotizacion.zona_id:null)}/><span>Confirmo que la dirección de entrega está dentro de <strong>{cotizacion.zona}</strong>.</span></label>}
+    {cotizacion?.zona_id&&<label className="delivery-zona-confirmacion"><input type="checkbox" disabled={reintento||enviando||cotizando} checked={zonaConfirmada===cotizacion.zona_id} onChange={e=>setZonaConfirmada(e.target.checked?cotizacion.zona_id:null)}/><span>Confirmo que la dirección de entrega está dentro de <strong>{cotizacion.zona}</strong>.</span></label>}
     <small>La zona se comprueba contra la del comercio; la dirección no se verifica por GPS. Si está fuera de la zona, elegí retiro.</small>
   </div>
 )}
@@ -576,11 +582,11 @@ setDestino("");setZonaConfirmada(null);
               <Button
                 fullWidth
                 onClick={confirmarPedido}
-                disabled={enviando || (!reintento && (comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || (tipoEntrega==="DELIVERY"&&(!cotizacion?.disponible||!cotizacion.zona_id||zonaConfirmada!==cotizacion.zona_id))))}
+                disabled={enviando || (!reintento && (comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" || (tipoEntrega==="DELIVERY"&&!deliveryListo(cotizacion,destino,zonaConfirmada,cotizando))))}
               >
-                {enviando ? "Enviando..." : reintento ? "Reintentar mismo pedido" : "Confirmar pedido"}
+                {enviando ? "Enviando..." : reintento ? "Reintentar mismo pedido" : tipoEntrega==="DELIVERY" ? "Confirmar pedido con delivery" : "Confirmar pedido"}
               </Button>
-              {reintento && <><p>Ante un error de conexión, reintentá la misma operación para evitar duplicados.</p><Button variant="secondary" disabled={enviando} onClick={async()=>{if(!window.confirm("¿Descartar el intento? Revisá Mis pedidos antes de volver a comprar."))return;intentoPedido.current=null;setReintento(false);setCarrito([]);try{setProductos((await listarProductos(comercioId)).filter(p=>p.estado==="ACTIVO"))}catch{setError("No pudimos actualizar los productos.")}}}>Descartar intento y actualizar</Button><Link to="/mis-pedidos">Revisar mis pedidos</Link></>}
+              {reintento && <><p>Ante un error de conexión, reintentá la misma operación para evitar duplicados.</p><Button variant="secondary" disabled={enviando} onClick={async()=>{if(!await confirmation.ask({title:"Descartar intento",message:"Revisá Mis pedidos antes de volver a comprar: el intento podría haberse registrado.",confirmLabel:"Descartar intento",tone:"danger"}))return;intentoPedido.current=null;setReintento(false);setCarrito([]);try{setProductos((await listarProductos(comercioId)).filter(p=>p.estado==="ACTIVO"))}catch{setError("No pudimos actualizar los productos.")}}}>Descartar intento y actualizar</Button><Link to="/mis-pedidos">Revisar mis pedidos</Link></>}
 
             </Card>
           )}

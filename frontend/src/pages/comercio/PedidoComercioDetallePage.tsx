@@ -1,3 +1,4 @@
+import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { siguienteAccionPedido } from "../../utils/operacionComercial";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ function PedidoComercioDetallePage() {
 
 function DetallePedido({id,pedidoId}:{id?:string;pedidoId?:string}) {
 
+  const confirmation = useConfirmation();
   const [pedido, setPedido] =
     useState<PedidoDetalle | null>(null);
 
@@ -126,7 +128,7 @@ function DetallePedido({id,pedidoId}:{id?:string;pedidoId?:string}) {
   ) => {
     if (!pedido || actualizando) return;
     if (siguienteAccionPedido(pedido, entrega?.estado)?.estado !== nuevoEstado) return;
-    if (nuevoEstado === "ENTREGADO" && !window.confirm(`¿Confirmás que entregaste el pedido #${pedido.id} al cliente?`)) return;
+    if (nuevoEstado === "ENTREGADO" && !await confirmation.ask({title:"Confirmar entrega",message:"Confirmá únicamente si el cliente recibió físicamente todos los productos. El pedido quedará registrado como entregado.",detail:`Pedido #${pedido.id} · Retiro en el local`,confirmLabel:"Confirmar entrega"})) return;
 
     try {
       setError("");
@@ -417,6 +419,7 @@ const handleInspeccionarDevolucion = async (
 
   return (
     <PageContainer className="merchant-detail-console order-workspace">
+      <ConfirmationDialog {...confirmation}/>
       <nav className="merchant-console-nav">
         <Link className="commerce-action" to={`/mis-comercios/${id}/pedidos`}><ArrowLeft size={19}/> Pedidos</Link>
         <button className="commerce-action commerce-action--outline" disabled={actualizando} onClick={async()=>{setActualizando(true);try{await cargarPedido();}finally{setActualizando(false);}}}><RefreshCw size={18}/> Actualizar</button>

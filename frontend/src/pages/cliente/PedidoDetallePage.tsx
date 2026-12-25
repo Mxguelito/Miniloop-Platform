@@ -1,3 +1,4 @@
+import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -37,6 +38,7 @@ function PedidoDetallePage() {
   return <DetallePedido key={id} id={Number(id)}/>;
 }
 function DetallePedido({id}:{id:number}) {
+  const confirmation = useConfirmation();
   const [actualizando,setActualizando]=useState(false);
   const [resolviendo,setResolviendo]=useState(false);
   const [ultimaConsulta,setUltimaConsulta]=useState<Date|null>(null);
@@ -116,7 +118,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
 
   const seguimientoActivo=Boolean(pedido&&!["ENTREGADO","CANCELADO"].includes(pedido.estado)&&(pedido.tipo_entrega==="RETIRO"||pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id));
   useEffect(()=>{
-    if(!seguimientoActivo||actualizando||resolviendo||cancelando)return;
+    if(!seguimientoActivo||actualizando||resolviendo||cancelando||confirmation.options)return;
     let solicitud:AbortController|null=null;
     async function consultar(){
       if(document.visibilityState!=="visible"||solicitud)return;
@@ -133,7 +135,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
     const visibilidad=()=>{if(document.visibilityState==="visible")void consultar();else solicitud?.abort();};
     document.addEventListener("visibilitychange",visibilidad);
     return()=>{window.clearInterval(intervalo);document.removeEventListener("visibilitychange",visibilidad);solicitud?.abort();};
-  },[id,seguimientoActivo,actualizando,resolviendo,cancelando]);
+  },[id,seguimientoActivo,actualizando,resolviendo,cancelando,confirmation.options]);
 
 
   // =========================
@@ -148,9 +150,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
       }
 
       const confirmar =
-        window.confirm(
-          "¿Querés cancelar este pedido?"
-        );
+        await confirmation.ask({title:"¿Cancelar pedido?",message:"Si el estado actual permite cancelar, el pedido dejará de estar en curso.",detail:`Pedido #${pedido.id}`,confirmLabel:"Cancelar pedido",tone:"danger"});
 
       if (!confirmar) {
         return;
@@ -318,7 +318,7 @@ const handleCalificarRepartidor = async () => {
   }
   async function resolver(opcion:"RETIRO"|"CANCELAR") {
     if(!pedido?.entrega_id||resolviendo)return;
-    if(!window.confirm(opcion==="RETIRO"?"¿Cambiar el pedido a retiro en el local? Se descontará el costo de envío.":"¿Cancelar este pedido sin repartidor?"))return;
+    if(!await confirmation.ask(opcion==="RETIRO"?{title:"Cambiar a retiro",message:"Retirá el pedido en el comercio. Se descontará el costo de envío.",detail:`Pedido #${pedido.id}`,confirmLabel:"Cambiar a retiro"}:{title:"Cancelar pedido",message:"El pedido sin repartidor dejará de estar en curso.",detail:`Pedido #${pedido.id}`,confirmLabel:"Cancelar pedido",tone:"danger"}))return;
     setResolviendo(true);setError("");
     try{await resolverSinRepartidor(pedido.entrega_id,opcion);await cargarPedido()}
     catch(e){setError(e instanceof Error?e.message:"No pudimos actualizar la entrega.")}
@@ -343,6 +343,7 @@ const handleCalificarRepartidor = async () => {
 
   return (
     <PageContainer className="customer-order-workspace order-workspace">
+      <ConfirmationDialog {...confirmation}/>
       <nav className="order-workspace-nav"><Link className="back-link" to="/mis-pedidos"><ArrowLeft size={18}/> Mis pedidos</Link><button className="order-secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}><RefreshCw size={17}/> {actualizando?"Actualizando…":"Actualizar"}</button></nav>
       <header className="order-workspace-header">
         <div><h1>Pedido #{pedido.id}</h1><p><Clock size={15}/> {fecha}</p></div>
