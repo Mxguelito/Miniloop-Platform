@@ -28,3 +28,12 @@
 .ficha-buscador-filtros label{display:flex;align-items:center;gap:8px;min-width:0}
 .ficha-buscador-filtros label:has(select){flex:1;min-width:150px}.ficha-buscador-filtros input{accent-color:#83d9b5}
 .gestion-editor{scroll-margin-top:14px}
+
+/* Keep real product images uncropped and card actions aligned. */
+.ficha-foto{position:relative;box-sizing:border-box}
+.ficha-foto img{position:absolute;inset:0;max-width:100%;max-height:100%}
+.ml-world[data-world=comercio] .ficha-foto:not(.ficha-foto--cargada){background:#101e39;border-color:#36557f}
+.ml-world[data-world=comercio] .ficha-foto-vacia,.ml-world[data-world=comercio] .ficha-foto-vacia svg{color:#a8c6e8}
+.commerce-detail-world .ficha-cliente-contenido{display:flex;flex-direction:column}
+.commerce-detail-world .ficha-cliente-contenido .ficha-precio{margin-top:auto;padding-top:6px}
+.commerce-detail-world .product-card.ficha-cliente:focus{outline:2px solid #a8d9ff;outline-offset:3px}

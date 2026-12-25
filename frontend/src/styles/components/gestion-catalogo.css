@@ -34,3 +34,20 @@
 .gestion-vacio{display:grid;justify-items:center;gap:10px;text-align:center;padding:30px;background:#2b233a;border-radius:16px;color:#d1c9df}
 @media(max-width:540px){.gestion-hero{padding:16px}.gestion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gestion-producto{padding:7px}.gestion-producto .gestion-acciones{grid-template-columns:1fr}.gestion-producto h3{font-size:.92rem}.gestion-metricas>div{padding:10px}.gestion-metricas span{font-size:.72rem}.gestion-campos,.gestion-foto-editor{grid-template-columns:1fr}.gestion-editor{padding:13px}}
 @media(max-width:340px){.gestion-grid{grid-template-columns:1fr}}
+
+/* Photo first: a visible keyboard-accessible touch target and customer preview. */
+.gestion-foto-bloque{display:grid;gap:12px;padding:13px;border:1px solid #416b9c;border-radius:14px;background:#132848;min-width:0}
+.gestion-foto-titulo{display:flex;gap:10px;align-items:center;color:#c1e1ff}
+.gestion-foto-titulo>svg{flex-shrink:0}.gestion-foto-titulo>div{display:grid;gap:3px;min-width:0}
+.gestion-foto-titulo strong{font-size:.98rem;color:#f5f7ff}
+.gestion-foto-placeholder{border:1px dashed #5a8ac3;background:linear-gradient(145deg,#193a61,#11223f)}
+.gestion-editor .selector-foto{position:relative;display:flex;justify-content:center;align-items:center;gap:8px;min-height:48px;border:1px solid #67a9f2;border-radius:11px;background:linear-gradient(155deg,#226ec5,#163e87);color:white;font-weight:700;text-align:center;padding:9px;cursor:pointer;overflow:hidden;box-shadow:inset 0 2px 0 #ffffff26,0 3px 0 #112f65}
+.gestion-editor .selector-foto:focus-within{outline:2px solid #b4dcff;outline-offset:3px}
+.gestion-editor .selector-foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
+.gestion-editor .selector-foto:has(input:disabled){opacity:.55;cursor:wait}
+.gestion-foto-campos .gestion-foto-lista{color:#b9efda;font-weight:650}
+.gestion-foto-error{margin:0;color:#ffd2db;font-size:.88rem;overflow-wrap:anywhere}
+.ml-world[data-world=comercio] .gestion-editor :is(input:not([type=file]),textarea),.ml-world[data-world=comercio] .gestion-filtros :is(input,select){background:#101d36;border-color:#47678f;font-size:16px}
+.ml-world[data-world=comercio] .gestion-catalogo .ui-button:not(.ui-button--danger){white-space:normal;min-height:44px;overflow-wrap:anywhere}
+.ml-world[data-world=comercio] .gestion-catalogo .ui-button--secondary{background:#1b3154;border:1px solid #4276ac;color:#dceeff}
+@media(max-width:540px){.gestion-foto-bloque{padding:10px}.gestion-foto-bloque .ficha-foto{aspect-ratio:16/10;max-height:200px}.gestion-editor>.gestion-acciones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}

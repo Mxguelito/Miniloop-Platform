@@ -57,3 +57,20 @@
   .catalogo-esqueleto{padding:7px;border-radius:12px}
 }
 @media(hover:none){.catalogo-cliente-producto:hover{transform:none}}
+
+/* Store sections keep sellers recognizable; price sorting remains global. */
+.catalogo-grupos{display:grid;gap:20px;min-width:0}
+.catalogo-grupo{display:grid;gap:11px;min-width:0}
+.catalogo-grupo+.catalogo-grupo{border-top:1px solid #6386b44a;padding-top:16px}
+.catalogo-grupo-cabecera{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.catalogo-grupo-icono{display:grid;place-items:center;width:40px;height:40px;background:#203a63;border:1px solid #457bb6;border-radius:11px;color:#b3dcff}
+.catalogo-grupo-cabecera h3{font-size:1rem;overflow-wrap:anywhere}
+.catalogo-grupo-cabecera small,.catalogo-producto-comercio{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
+.catalogo-grupo-cabecera small svg,.catalogo-producto-comercio svg{flex-shrink:0}
+.catalogo-grupo-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;min-height:44px;color:#c9e6ff;font-size:.78rem;font-weight:700;text-decoration:none;border:1px solid #4276ac;border-radius:10px;background:#1b3154;white-space:nowrap}
+.catalogo-grupo-link:focus-visible{outline:2px solid #a8d9ff;outline-offset:3px}
+.ml-world[data-world=comercio] .catalogo-cliente .catalogo-cliente-producto,.ml-world[data-world=comercio] .catalogo-cliente .catalogo-esqueleto{background:#122341;border-color:#36557f}
+.ml-world[data-world=comercio] .catalogo-cliente .catalogo-ver-producto{background:#1b3154;border:1px solid #4276ac;border-radius:9px;padding:8px;line-height:1.25;color:#e3f1ff}
+.ml-world[data-world=comercio] .catalogo-cliente .catalogo-producto-precio{color:#f1f7ff}
+.ml-world[data-world=comercio] .catalogo-cliente .catalogo-corazon{background:#122341ed;border-color:#477bb1}
+@media(max-width:360px){.catalogo-grupo-cabecera{grid-template-columns:36px minmax(0,1fr)}.catalogo-grupo-icono{width:36px;height:36px}.catalogo-grupo-link{grid-column:2;justify-self:start}.catalogo-cliente-grid{grid-template-columns:1fr}}

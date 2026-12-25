@@ -57,3 +57,9 @@ test("las acciones vistas siguen primero y las listas originales no se modifican
   assert.deepEqual(operationalActivity(original,seen,"consorcio"),[recent,news]);
   assert.deepEqual(original,[news,recent,pending]);
 });
+
+test("Actividad no tapa el formulario de alta de productos",async()=>{
+  const {activityInMerchantHeader}=await import("../src/utils/activity.ts");
+  assert.equal(activityInMerchantHeader("/mis-comercios/5/productos"),true);
+  assert.equal(activityInMerchantHeader("/comercios/5"),false);
+});

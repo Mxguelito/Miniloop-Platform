@@ -526,3 +526,25 @@ apareciendo en la lista privada, pero no en la selección pública.
 - Sin cambios de backend, migraciones o datos de producción. Pruebas locales
   de fechas en Argentina y límites de período. Pendiente aceptación visual
   en iOS/Android y ensayo de venta, anulación y canje con datos ficticios.
+
+### Catálogo visual y publicación de fotos
+
+- El alta y la edición presentan el selector de imagen antes de los datos del
+  producto, con vista previa y una acción de guardado. Si el producto ya fue
+  guardado y falla la foto, se conserva el archivo y se reintenta únicamente
+  la subida, sin crear otro producto. La foto sigue siendo opcional; se
+  identifica explícitamente qué productos no tienen una imagen.
+- Selección local desde cámara/galería según el navegador: hasta 25 MB de
+  origen, con reducción cuando es necesaria al límite existente de 5 MB;
+  JPG, PNG y WebP, y HEIC/HEIF únicamente cuando el navegador puede decodificar
+  la imagen (si no, se pide exportar a JPG). El servidor conserva la validación,
+  optimización, permisos y almacenamiento en PostgreSQL existentes.
+- Mercado agrupa por ID de comercio dentro de cada página de resultados; los
+  órdenes de precio conservan el listado plano para comparar productos de
+  negocios diferentes. Cada comercio tiene un acceso a su tienda; seleccionar
+  un producto enfoca su ficha exacta, sin agregarlo automáticamente al carrito.
+- Actividad ya no flota sobre el formulario privado del catálogo. No se
+  modifican datos, reglas de stock, compras, pagos, API ni migraciones.
+- Pendiente aceptación real en iPhone/Android con fotos de cámara y galería,
+  selección cancelada, archivo incompatible, fallo de red y reintento de foto,
+  reemplazo/eliminación, y comprobación del catálogo desde otra cuenta.

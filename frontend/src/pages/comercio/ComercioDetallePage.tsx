@@ -139,8 +139,7 @@ const [destino, setDestino] =
 
         if(!vigente)return;
         setComercio(comercioData);
-        const inicial=productosData.find(p=>p.id===productoInicial && p.estado==="ACTIVO");
-        if(inicial)setBusqueda(inicial.nombre);
+
 
 
 
@@ -167,6 +166,12 @@ const [destino, setDestino] =
   // BUSCAR PRODUCTOS
   // =========================
 
+  const focoProducto=useRef<number|null>(null);
+  useEffect(()=>{
+    if(cargando||!Number.isSafeInteger(productoInicial)||productoInicial<=0||focoProducto.current===productoInicial)return;
+    const card=document.getElementById(`producto-${productoInicial}`);
+    if(card){focoProducto.current=productoInicial;card.focus({preventScroll:true});card.scrollIntoView({block:"center"});}
+  },[cargando,productos,productoInicial]);
   const categoriasProducto=[...new Set(productos.map(p=>p.categoria_producto).filter((v):v is string=>Boolean(v)))].sort();
   const productosFiltrados=productos.filter(p=>
     (!categoriaProducto||p.categoria_producto===categoriaProducto)&&(!soloDisponibles||p.stock>0)&&

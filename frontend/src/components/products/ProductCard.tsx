@@ -15,7 +15,7 @@ interface ProductCardProps {
 export default function ProductCard({producto,cantidad,bloqueado=false,onAgregar,onQuitar}:ProductCardProps) {
   const disponible=producto.estado==="ACTIVO"&&producto.stock>0;
   const puedeAgregar=disponible&&!bloqueado&&cantidad<producto.stock;
-  return <Card className="product-card ficha-cliente">
+  return <Card id={`producto-${producto.id}`} className="product-card ficha-cliente" tabIndex={-1}>
     <FotoProducto comercioId={producto.comercio_id} productoId={producto.id} version={producto.foto_version} nombre={producto.nombre}/>
     <div className="ficha-cliente-contenido">
       {producto.categoria_producto&&<small className="ficha-categoria">{producto.categoria_producto}</small>}

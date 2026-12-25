@@ -7,6 +7,8 @@ import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
 import Button from "../../components/ui/Button";
 import FotoProducto from "../../components/products/FotoProducto";
+import SelectorFotoProducto from "../../components/products/SelectorFotoProducto";
+import { prepararFotoCatalogo } from "../../utils/fotoCatalogo";
 import "../../styles/components/fichas-producto.css";
 import "../../styles/components/gestion-catalogo.css";
 
@@ -38,7 +40,10 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
   const [foto,setFoto]=useState<Producto|null>(null);
   const [archivo,setArchivo]=useState<File|null>(null);
   const [preview,setPreview]=useState("");
-  const [ocupado,setOcupado]=useState(false);
+  const [guardando,setOcupado]=useState(false);
+  const [preparando,setPreparando]=useState(false);
+  const [errorFoto,setErrorFoto]=useState("");
+  const ocupado=guardando||preparando;
 
   useEffect(()=>{
     let activo=true;
@@ -60,14 +65,14 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
 
   const reemplazar=(p:Producto)=>setProductos(lista=>lista.some(item=>item.id===p.id)?lista.map(item=>item.id===p.id?p:item):[p,...lista]);
   const abrirForm=(p?:Producto)=>{
-    setFoto(null);setArchivo(null);setError("");setAviso("");setEditando(p??null);
+    setFoto(null);setArchivo(null);setErrorFoto("");setError("");setAviso("");setEditando(p??null);
     setForm(p?{nombre:p.nombre,precio:String(p.precio),stock:String(p.stock),categoria_producto:p.categoria_producto??"",presentacion:p.presentacion??"",descripcion:p.descripcion??""}:{...vacio});
   };
   const cambiar=(campo:keyof Formulario,valor:string)=>setForm(f=>f?{...f,[campo]:valor}:null);
-  const abrirFoto=(p:Producto)=>{setForm(null);setEditando(null);setFoto(p);setArchivo(null);setError("");setAviso("");};
+  const abrirFoto=(p:Producto)=>{setForm(null);setEditando(null);setFoto(p);setArchivo(null);setErrorFoto("");setError("");setAviso("");};
 
   async function guardar() {
-    if(!form||ocupado)return;
+    if(!form||ocupado||errorFoto)return;
     setError("");setAviso("");
     const precio=Number(form.precio),stock=Number(form.stock);
     if(!form.nombre.trim()||!form.precio.trim()||!form.stock.trim()||!Number.isFinite(precio)||precio<=0||!Number.isSafeInteger(stock)||stock<0){
@@ -78,28 +83,35 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
       const data={nombre:form.nombre.trim(),precio,stock,categoria_producto:form.categoria_producto.trim()||null,presentacion:form.presentacion.trim()||null,descripcion:form.descripcion.trim()||null};
       const p=editando?await actualizarProducto(comercioId,editando.id,{...data,stock_esperado:editando.stock}):await crearProducto(comercioId,data);
       reemplazar(p);setForm(null);setEditando(null);
-      if(!editando){setFoto(p);setAviso("Producto guardado. Agregá una foto real si querés completar su ficha.");}
-      else setAviso("Producto actualizado.");
+      if(archivo){
+        // El producto ya existe; si la foto falla, reintentar solo la foto.
+        setFoto(p);
+        try {
+          reemplazar(await subirFotoProducto(comercioId,p.id,archivo));
+          setFoto(null);setArchivo(null);setAviso("Producto y foto guardados. La imagen ya está disponible para los clientes.");
+        } catch(e) {
+          setAviso("Producto guardado. Falta publicar la foto; podés reintentar sin crear otro producto.");
+          setErrorFoto(e instanceof Error?e.message:"No pudimos publicar la foto.");
+        }
+      } else setAviso(editando?"Producto actualizado.":"Producto guardado. Podés agregar una imagen desde su ficha.");
     }catch(e){setError(e instanceof Error?e.message:"No pudimos guardar el producto.");}
     finally{setOcupado(false);}
   }
 
-  function elegirArchivo(file:File|null){
-    setError("");setArchivo(null);
-    if(!file)return;
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){
-      setError("Elegí una imagen JPG, PNG o WebP de hasta 5 MB.");return;
-    }
-    setArchivo(file);
+  async function elegirArchivo(file:File){
+    setErrorFoto("");setArchivo(null);setPreparando(true);
+    try{setArchivo(await prepararFotoCatalogo(file));}
+    catch(e){setErrorFoto(e instanceof Error?e.message:"No pudimos preparar la foto.");}
+    finally{setPreparando(false);}
   }
   async function guardarFoto(eliminar=false){
     if(!foto||ocupado||(!eliminar&&!archivo))return;
     if(eliminar&&!window.confirm("¿Quitar la foto pública de este producto?"))return;
-    setOcupado(true);setError("");setAviso("");
+    setOcupado(true);setErrorFoto("");setAviso("");
     try{
       const p=eliminar?await eliminarFotoProducto(comercioId,foto.id):await subirFotoProducto(comercioId,foto.id,archivo!);
       reemplazar(p);setFoto(p);setArchivo(null);setAviso(eliminar?"Foto eliminada.":"Foto publicada en el catálogo.");
-    }catch(e){setError(e instanceof Error?e.message:"No pudimos publicar la foto.");}
+    }catch(e){setErrorFoto(e instanceof Error?e.message:"No pudimos publicar la foto.");}
     finally{setOcupado(false);}
   }
   async function desactivar(p:Producto){
@@ -130,6 +142,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
     {aviso&&<p className="gestion-aviso" role="status">{aviso}</p>}
     {form&&<form id="gestion-catalogo-editor" className="gestion-editor" onSubmit={e=>{e.preventDefault();void guardar();}}>
       <h2>{editando?"Editar producto":"Nuevo producto"}</h2>
+      <SelectorFotoProducto producto={editando} preview={preview} archivo={archivo} ocupado={guardando} preparando={preparando} error={errorFoto} elegir={f=>void elegirArchivo(f)} limpiar={()=>{setArchivo(null);setErrorFoto("");}}/>
       <div className="gestion-campos">
         <label className="gestion-ancho">Nombre<input required maxLength={120} disabled={ocupado} value={form.nombre} onChange={e=>cambiar("nombre",e.target.value)} placeholder="Ej. Café tostado"/></label>
         <label>Precio en ARS<input type="number" min=".01" step=".01" max="99999999.99" required disabled={ocupado} value={form.precio} onChange={e=>cambiar("precio",e.target.value)}/></label>
@@ -138,18 +151,15 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
         <label>Presentación<input maxLength={80} disabled={ocupado} value={form.presentacion} onChange={e=>cambiar("presentacion",e.target.value)} placeholder="Ej. Paquete de 250 g"/></label>
         <label className="gestion-ancho">Descripción<textarea rows={3} maxLength={500} disabled={ocupado} value={form.descripcion} onChange={e=>cambiar("descripcion",e.target.value)} placeholder="Características reales del producto, variedad o contenido."/></label>
       </div>
-      <div className="gestion-acciones"><Button variant="secondary" type="button" disabled={ocupado} onClick={()=>{setForm(null);setEditando(null);}}>Cancelar</Button><Button type="submit" disabled={ocupado}>{ocupado?"Guardando…":"Guardar producto"}</Button></div>
+      {error&&<p className="gestion-foto-error" role="alert">{error}</p>}
+      <div className="gestion-acciones"><Button variant="secondary" type="button" disabled={ocupado} onClick={()=>{setForm(null);setEditando(null);setArchivo(null);setErrorFoto("");}}>Cancelar</Button><Button type="submit" disabled={ocupado||!!errorFoto}>{guardando?"Guardando…":preparando?"Preparando imagen…":archivo?"Guardar producto y foto":"Guardar producto"}</Button></div>
     </form>}
     {foto&&<section id="gestion-catalogo-editor" className="gestion-editor">
       <h2><Camera size={22}/> Foto de {foto.nombre}</h2>
-      <div className="gestion-foto-editor">
-        {preview?<div className="ficha-foto ficha-foto--cargada"><img src={preview} alt="Vista previa de la foto seleccionada"/></div>:<FotoProducto comercioId={foto.comercio_id} productoId={foto.id} nombre={foto.nombre} version={foto.foto_version}/>}
-        <div className="gestion-foto-campos"><label><span>Seleccionar imagen</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={ocupado} onChange={e=>elegirArchivo(e.target.files?.[0]??null)}/></label>
-          <small>Una foto real del producto, hasta 5 MB. Se publicará en el catálogo visible a los clientes; no incluyas personas ni datos privados.</small>
-          <Button disabled={!archivo||ocupado||foto.estado!=="ACTIVO"} onClick={()=>void guardarFoto()}>{ocupado?"Guardando…":"Publicar foto"}</Button>
-          {foto.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>void guardarFoto(true)}>Quitar foto</Button>}
-          <Button variant="secondary" disabled={ocupado} onClick={()=>{setFoto(null);setArchivo(null);}}>Cerrar</Button>
-        </div>
+      <SelectorFotoProducto producto={foto} preview={preview} archivo={archivo} ocupado={guardando} preparando={preparando} error={errorFoto} elegir={f=>void elegirArchivo(f)} limpiar={()=>{setArchivo(null);setErrorFoto("");}} quitar={()=>void guardarFoto(true)}/>
+      <div className="gestion-acciones">
+        <Button type="button" variant="secondary" disabled={ocupado} onClick={()=>{setFoto(null);setArchivo(null);setErrorFoto("");}}>Cerrar</Button>
+        {foto.estado==="ACTIVO"&&<Button type="button" disabled={!archivo||ocupado} onClick={()=>void guardarFoto()}>{guardando?"Guardando…":"Publicar foto"}</Button>}
       </div>
     </section>}
     <div className="gestion-filtros"><label><Search size={18}/><input aria-label="Buscar mis productos" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar en mi catálogo"/></label><select aria-label="Estado del producto" value={estado} onChange={e=>setEstado(e.target.value)}><option value="TODOS">Todos</option><option value="ACTIVO">Activos</option><option value="INACTIVO">Inactivos</option></select><select aria-label="Filtrar por stock" value={filtroStock} onChange={e=>{setEstado("TODOS");cambiarStock(e.target.value as FiltroStock);}}><option value="TODOS">Todo el stock</option><option value="ALERTAS">Alertas de stock</option><option value="AGOTADO">Agotados</option><option value="BAJO">Stock bajo</option></select><Button variant="secondary" disabled={ocupado||cargando||editorAbierto} onClick={()=>void actualizar()}><RefreshCw size={16}/> Actualizar</Button></div>
@@ -162,7 +172,7 @@ function GestionCatalogo({comercioId}:{comercioId:number}) {
           {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
           {p.categoria_producto&&<small>{p.categoria_producto}</small>}
           <div className="gestion-precio-stock"><strong>{moneda(p.precio)}</strong><span className="gestion-stock-badge" data-stock={estadoStock(p)}>{p.stock} u. · {estadoStock(p)==="AGOTADO"?"Agotado":estadoStock(p)==="BAJO"?"Stock bajo":estadoStock(p)==="INACTIVO"?"Inactivo":"Disponible"}</span></div>
-          {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> Foto</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
+          {p.estado==="ACTIVO"&&<div className="gestion-acciones"><Button variant="secondary" disabled={ocupado} onClick={()=>abrirForm(p)}>Editar</Button><Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}><ImagePlus size={16}/> {p.foto_version?"Cambiar foto":"Agregar foto"}</Button><Button variant="danger" disabled={ocupado} onClick={()=>void desactivar(p)}>Desactivar</Button></div>}
           {p.estado!=="ACTIVO"&&p.foto_version&&<Button variant="secondary" disabled={ocupado} onClick={()=>abrirFoto(p)}>Gestionar foto</Button>}
         </div>
       </article>)}</div>}
