@@ -595,3 +595,8 @@ apareciendo en la lista privada, pero no en la selección pública.
 - Seguimiento de retiro y delivery basado en estados del servidor, con refresco periódico mientras el pedido está abierto y la pantalla visible. No representa incidencias como progreso normal.
 - Bandeja comercial compacta con filtros, feedback de transiciones y acciones existentes; Actividad queda en el encabezado en estas rutas para no tapar los controles.
 - Sin cambios en el contrato de la API, permisos, pagos o migraciones. Verificar en el piloto móvil los flujos de retiro, entrega y contingencia antes de operar con clientes reales.
+
+### Ajustes de legibilidad del historial y seguimiento
+- En el piloto móvil se detectaron colores heredados del tema claro sobre superficies oscuras. El historial usa textos claros, estados contrastados y metadatos adaptables; la cancelación tiene un encabezado legible y una acción visualmente secundaria.
+- La última actualización se muestra en un indicador compacto con hora de la última consulta exitosa y estado de actualización automática, consulta, interrupción o seguimiento finalizado. Se conserva el intervalo existente de 15 segundos, sin mostrar esa explicación técnica en el historial.
+- Sin cambios a las transiciones de pedidos, validaciones o datos de producción. Pendiente comprobar la apariencia en el dispositivo del fundador después del despliegue.

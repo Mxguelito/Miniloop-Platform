@@ -15,9 +15,10 @@ import type {
 } from "../../services/api";
 
 import { ValorarCompra } from "../../components/commerce/ValoracionesComercio";
-import { RotateCcw, ArrowLeft, RefreshCw, Store, Truck, Clock, ShieldCheck } from "lucide-react";
+import { RotateCcw, ArrowLeft, RefreshCw, Store, Truck, Clock, ShieldCheck, AlertCircle } from "lucide-react";
 import OrderReceipt from "../../components/orders/OrderReceipt";
 import OrderProgress from "../../components/orders/OrderProgress";
+import OrderSyncStatus from "../../components/orders/OrderSyncStatus";
 import "../../styles/components/recompra.css";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -351,7 +352,7 @@ const handleCalificarRepartidor = async () => {
       <section className="order-surface order-tracking">
         <header className="order-section-heading"><span className="order-section-icon">{pedido.tipo_entrega==="DELIVERY"?<Truck size={23}/>:<Store size={23}/>}</span><div><h2>{pedido.tipo_entrega==="DELIVERY"?"Seguimiento del envío":"Seguimiento del pedido"}</h2><p role="status">{pedido.estado==="CANCELADO"?"Pedido cancelado":pedido.tipo_entrega==="DELIVERY"?etiquetasEntrega[pedido.estado_entrega??""]||"Estado del envío no disponible":pedido.estado==="ENTREGADO"?"Retiro completado":pedido.estado==="LISTO"?"Tu pedido está listo para retirar":pedido.estado==="PREPARANDO"?"El comercio está preparando tu pedido":"El comercio recibió tu pedido"}</p></div></header>
         <OrderProgress estado={pedido.estado} tipo={pedido.tipo_entrega} estadoEntrega={pedido.estado_entrega}/>
-        {ultimaConsulta&&<div className="order-refresh-note"><Clock size={15}/><span>Última consulta: {ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}{seguimientoActivo&&!seguimientoInterrumpido?" · Actualización cada 15 s":""}</span></div>}
+        {ultimaConsulta&&<OrderSyncStatus fecha={ultimaConsulta} activo={seguimientoActivo} interrumpido={seguimientoInterrumpido} actualizando={actualizando||resolviendo||cancelando}/>}
         {seguimientoInterrumpido&&<p role="status" className="order-warning">No pudimos actualizar. Mostramos el último estado conocido.</p>}
         {pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id&&<>
   {pedido.estado_entrega==="SIN_REPARTIDOR"&&pedido.estado!=="CANCELADO"&&<>
@@ -505,48 +506,16 @@ const handleCalificarRepartidor = async () => {
       {puedeCancelar && (
 
         <Card className="order-cancel-card">
-
-          <div className="order-cancel-card__icon">
-            !
-          </div>
-
-
+          <div className="order-cancel-card__icon" aria-hidden="true"><AlertCircle size={23}/></div>
           <div className="order-cancel-card__content">
-
             <div>
-
-              <span className="order-cancel-card__eyebrow">
-                Gestión del pedido
-              </span>
-
-              <h2>
-                ¿Necesitás cancelar?
-              </h2>
-
-              <p>
-                Podés cancelar el pedido mientras
-                todavía se encuentra en preparación.
-              </p>
-
+              <h2>¿Necesitás cancelar?</h2>
+              <p>Podés cancelar el pedido antes de que esté listo.</p>
             </div>
-
-
-            <Button
-              variant="danger"
-              disabled={cancelando||resolviendo||actualizando}
-              onClick={
-                handleCancelarPedido
-              }
-            >
-
-              {cancelando
-                ? "Cancelando..."
-                : "Cancelar pedido"}
-
-            </Button>
-
           </div>
-
+          <Button variant="danger" disabled={cancelando||resolviendo||actualizando} onClick={handleCancelarPedido}>
+            {cancelando ? "Cancelando…" : "Cancelar pedido"}
+          </Button>
         </Card>
 
       )}
