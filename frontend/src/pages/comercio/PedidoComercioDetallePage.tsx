@@ -1,7 +1,7 @@
 import { siguienteAccionPedido } from "../../utils/operacionComercial";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useState } from "react";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw, ArrowRight, Store, Bike, Clock } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -22,6 +22,8 @@ import EmptyState from "../../components/ui/EmptyState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
 import StatusBadge from "../../components/ui/StatusBadge";
+import OrderReceipt from "../../components/orders/OrderReceipt";
+import OrderProgress from "../../components/orders/OrderProgress";
 import cliente3d from "../../assets/pedidos/cliente-3d.webp";
 
 
@@ -319,7 +321,7 @@ const handleInspeccionarDevolucion = async (
 
   if (cargando) {
     return (
-      <PageContainer className="merchant-detail-console">
+      <PageContainer className="merchant-detail-console order-workspace">
 
         <LoadingState
           message="Cargando pedido..."
@@ -336,7 +338,7 @@ const handleInspeccionarDevolucion = async (
 
   if (error && !pedido) {
     return (
-      <PageContainer className="merchant-detail-console">
+      <PageContainer className="merchant-detail-console order-workspace">
 
         <Link
           className="commerce-action"
@@ -361,7 +363,7 @@ const handleInspeccionarDevolucion = async (
 
   if (!pedido) {
     return (
-      <PageContainer className="merchant-detail-console">
+      <PageContainer className="merchant-detail-console order-workspace">
 
         <Link
           className="commerce-action"
@@ -414,7 +416,7 @@ const handleInspeccionarDevolucion = async (
   // =========================
 
   return (
-    <PageContainer className="merchant-detail-console">
+    <PageContainer className="merchant-detail-console order-workspace">
       <nav className="merchant-console-nav">
         <Link className="commerce-action" to={`/mis-comercios/${id}/pedidos`}><ArrowLeft size={19}/> Pedidos</Link>
         <button className="commerce-action commerce-action--outline" disabled={actualizando} onClick={async()=>{setActualizando(true);try{await cargarPedido();}finally{setActualizando(false);}}}><RefreshCw size={18}/> Actualizar</button>
@@ -425,188 +427,16 @@ const handleInspeccionarDevolucion = async (
           ENCABEZADO
       ===================== */}
 
-      <section className="merchant-detail-header">
-
-        <div>
-
-          <span className="merchant-detail-header__eyebrow">
-            Gestión de pedido
-          </span>
-
-          <h1>
-            Pedido #{pedido.id}
-          </h1>
-
-          <p>
-            {fechaPedido}
-          </p>
-
-        </div>
-
-
-        <StatusBadge
-          status={pedido.estado}
-        />
-
+      <header className="order-workspace-header">
+        <div><h1>Pedido #{pedido.id}</h1><p><Clock size={15}/> {fechaPedido}</p></div>
+        <StatusBadge status={pedido.estado} label={pedido.tipo_entrega==="DELIVERY"&&pedido.estado==="LISTO"?"Listo para envío":undefined}/>
+      </header>
+      <section className="order-surface order-identity">
+        <img className="order-identity-image" src={cliente3d} alt=""/>
+        <div><small>Cliente</small><h2>{pedido.usuario.nombre}</h2><p>{pedido.comercio.nombre}</p><p>{pedido.tipo_entrega==="DELIVERY"?<Bike size={16}/>:<Store size={16}/>} {pedido.tipo_entrega==="DELIVERY"?"Delivery":pedido.tipo_entrega==="RETIRO"?"Retiro en el local":"Tipo sin identificar"}</p></div>
       </section>
-
-
-      {/* =====================
-          CLIENTE
-      ===================== */}
-
-      <Card className="merchant-detail-customer">
-
-       <div className="merchant-detail-customer__icon">
-  <img
-    src={cliente3d}
-    alt=""
-    className="merchant-detail-customer__image"
-    aria-hidden="true"
-  />
-</div>
-
-
-        <div className="merchant-detail-customer__content">
-
-          <span className="merchant-detail-label">
-            Cliente
-          </span>
-
-          <h2>
-            {pedido.usuario.nombre}
-          </h2>
-
-          <p>
-            Pedido realizado en{" "}
-            <strong>
-              {pedido.comercio.nombre}
-            </strong>
-          </p>
-
-        </div>
-
-      </Card>
-
-
-      {/* =====================
-          PRODUCTOS
-      ===================== */}
-
-      <Card className="merchant-detail-products">
-
-        <div className="merchant-detail-products__header">
-
-          <div>
-            <span className="merchant-detail-label">
-              Detalle
-            </span>
-
-            <h2>
-              Productos del pedido
-            </h2>
-          </div>
-
-
-          <span className="merchant-detail-products__count">
-            {pedido.items.length === 1
-              ? "1 producto"
-              : `${pedido.items.length} productos`}
-          </span>
-
-        </div>
-
-
-        <div className="merchant-detail-items">
-
-          {pedido.items.map((item) => (
-
-            <div
-              className="merchant-detail-item"
-              key={item.id}
-            >
-
-              <div className="merchant-detail-item__left">
-
-                <div className="merchant-detail-item__icon">
-                  📦
-                </div>
-
-
-                <div>
-
-                  <strong className="merchant-detail-item__name">
-                    {item.producto.nombre}
-                  </strong>
-
-                  <span className="merchant-detail-item__quantity">
-                    {item.cantidad} × $
-                    {Number(
-                      item.precio_unitario
-                    ).toLocaleString(
-                      "es-AR",
-                      {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }
-                    )}
-                  </span>
-
-                </div>
-
-              </div>
-
-
-              <strong className="merchant-detail-item__subtotal">
-                $
-                {Number(
-                  item.subtotal
-                ).toLocaleString(
-                  "es-AR",
-                  {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }
-                )}
-              </strong>
-
-            </div>
-
-          ))}
-
-        </div>
-
-
-        {/* TOTAL */}
-
-        <div className="merchant-detail-total">
-
-          <div>
-            <span>Total del pedido</span>
-
-            <small>
-              Importe total de la compra
-            </small>
-          </div>
-
-
-          <strong>
-            $
-            {Number(
-              pedido.total
-            ).toLocaleString(
-              "es-AR",
-              {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              }
-            )}
-          </strong>
-
-        </div>
-
-      </Card>
-
+      {pedido.estado!=="CANCELADO"&&<section className="order-surface order-tracking"><h2>Estado del pedido</h2><OrderProgress estado={pedido.estado} tipo={pedido.tipo_entrega} estadoEntrega={entrega?.estado??pedido.estado_entrega}/></section>}
+      <OrderReceipt pedido={pedido}/>
 
       {/* =====================
           ERROR ACTUALIZACIÓN
@@ -851,7 +681,7 @@ const handleInspeccionarDevolucion = async (
           <div className="merchant-detail-action__content">
 
             <div className="merchant-detail-action__icon">
-              →
+              <ArrowRight size={24}/>
             </div>
 
 
@@ -862,12 +692,11 @@ const handleInspeccionarDevolucion = async (
               </span>
 
               <h2>
-                ¿Qué sigue?
+                {textoAccion}
               </h2>
 
               <p>
-                Actualizá el pedido para que
-                el cliente pueda seguir su estado.
+                {siguienteEstado==="PREPARANDO"?"Confirmá que comenzaste a preparar los productos.":siguienteEstado==="LISTO"?(pedido.tipo_entrega==="DELIVERY"?"Confirmá solo cuando el pedido esté completo y listo para el repartidor.":"Confirmá solo cuando el pedido esté completo y listo para retirar."):"Confirmá únicamente cuando hayas entregado el pedido al cliente."}
               </p>
 
             </div>

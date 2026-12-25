@@ -15,8 +15,9 @@ import type {
 } from "../../services/api";
 
 import { ValorarCompra } from "../../components/commerce/ValoracionesComercio";
-import { RotateCcw } from "lucide-react";
-import { etapasDelivery, etapaDelivery } from "../../utils/seguimientoDelivery";
+import { RotateCcw, ArrowLeft, RefreshCw, Store, Truck, Clock, ShieldCheck } from "lucide-react";
+import OrderReceipt from "../../components/orders/OrderReceipt";
+import OrderProgress from "../../components/orders/OrderProgress";
 import "../../styles/components/recompra.css";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -95,6 +96,8 @@ const [calificacionEnviada, setCalificacionEnviada] =
 
     } catch (err) {
 
+      if(revision!==revisionConsulta.current)return;
+      setSeguimientoInterrumpido(true);
       if (err instanceof Error) {
         setError(err.message);
       }
@@ -110,7 +113,7 @@ const [calificacionEnviada, setCalificacionEnviada] =
     return()=>{revisionConsulta.current++;};
   }, [id]);
 
-  const seguimientoActivo=pedido?.tipo_entrega==="DELIVERY"&&Boolean(pedido.entrega_id)&&!["ENTREGADO","CANCELADO"].includes(pedido.estado);
+  const seguimientoActivo=Boolean(pedido&&!["ENTREGADO","CANCELADO"].includes(pedido.estado)&&(pedido.tipo_entrega==="RETIRO"||pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id));
   useEffect(()=>{
     if(!seguimientoActivo||actualizando||resolviendo||cancelando)return;
     let solicitud:AbortController|null=null;
@@ -308,8 +311,6 @@ const handleCalificarRepartidor = async () => {
     BLOQUEADA_CODIGO_LLEGADA:"Incidencia de verificación de llegada", BLOQUEADA_CODIGO_RETIRO:"Incidencia de verificación de retiro",
     BLOQUEADA_CODIGO_FINAL:"Incidencia de verificación de entrega", BLOQUEADA_CODIGO_DEVOLUCION:"Incidencia de verificación de devolución",
   };
-  const etapaActual=etapaDelivery(pedido.estado_entrega);
-  const monto=(v:number|string)=>Number(v).toLocaleString("es-AR",{style:"currency",currency:"ARS"});
   async function refrescar() {
     if(actualizando||resolviendo)return;
     setActualizando(true);try{await cargarPedido()}finally{setActualizando(false)}
@@ -340,236 +341,29 @@ const handleCalificarRepartidor = async () => {
 
 
   return (
-    <PageContainer>
-
-      <Link
-        className="back-link"
-        to="/mis-pedidos"
-      >
-        ← Volver a mis pedidos
-      </Link>
-
-
-      {/* =====================
-          HEADER
-      ===================== */}
-
-      <section className="customer-order-header">
-
-        <div>
-
-          <span className="customer-order-header__eyebrow">
-            Detalle de compra
-          </span>
-
-          <h1>
-            Pedido #{pedido.id}
-          </h1>
-
-          <p>
-            {fecha}
-          </p>
-
-        </div>
-
-
-        <StatusBadge
-          status={pedido.estado}
-        />
-
-      </section>
-
-
-      {pedido.estado==="ENTREGADO"&&<ValorarCompra pedidoId={pedido.id}/>}
-      {pedido.estado==="ENTREGADO"&&<section className="recompra-panel recompra-acceso"><div><h2>¿Querés volver a comprar?</h2><p>Revisá disponibilidad y precios actuales antes de confirmar.</p></div><Link className="recompra-link" to={`/comercios/${pedido.comercio_id}`} state={{repetirPedidoId:pedido.id}}><RotateCcw size={18}/> Repetir compra</Link></section>}
-      {/* =====================
-          COMERCIO
-      ===================== */}
-
-      <Card className="customer-order-store">
-
-      <div className="customer-order-store__icon">
-  <img
-    src={miniloopOrderStore}
-    alt=""
-    className="customer-order-store__image"
-    aria-hidden="true"
-  />
-</div>
-        <div>
-
-          <span>
-            Comercio
-          </span>
-
-          <h2>
-            {pedido.comercio.nombre}
-          </h2>
-
-          <p>
-            Tu pedido fue realizado correctamente.
-          </p>
-
-        </div>
-
-      </Card>
-
-
-      {/* =====================
-          PRODUCTOS
-      ===================== */}
-
-      <Card className="order-detail-card">
-
-        <div className="order-detail-card__header">
-
-          <div>
-
-            <span className="order-detail-card__eyebrow">
-              Detalle
-            </span>
-
-            <h2>
-              Tu compra
-            </h2>
-
-          </div>
-
-
-          <span className="order-detail-card__count">
-
-            {pedido.items.length}{" "}
-
-            {pedido.items.length === 1
-              ? "producto"
-              : "productos"}
-
-          </span>
-
-        </div>
-
-
-        <div className="order-detail__items">
-
-          {pedido.items.map((item) => (
-
-            <div
-              className="order-detail__item"
-              key={item.id}
-            >
-
-              <div className="order-detail__product">
-
-                <div className="order-detail__product-icon">
-                  📦
-                </div>
-
-
-                <div className="order-detail__item-info">
-
-                  <strong>
-                    {item.producto.nombre}
-                  </strong>
-
-                  <span>
-                    {item.cantidad}
-                    {" × $"}
-
-                    {Number(
-                      item.precio_unitario
-                    ).toLocaleString(
-                      "es-AR",
-                      {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      }
-                    )}
-                  </span>
-
-                </div>
-
-              </div>
-
-
-              <strong className="order-detail__subtotal">
-
-                $
-
-                {Number(
-                  item.subtotal
-                ).toLocaleString(
-                  "es-AR",
-                  {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }
-                )}
-
-              </strong>
-
-            </div>
-
-          ))}
-
-        </div>
-
-
-        {pedido.tipo_entrega==="DELIVERY"&&pedido.costo_envio!=null&&<div className="catalogo-cotizacion">
-          <div><span>Productos</span><strong>{monto(pedido.items.reduce((n,i)=>n+Math.round(Number(i.subtotal)*100),0)/100)}</strong></div>
-          <div><span>Costo de envío registrado</span><strong>{monto(pedido.costo_envio)}</strong></div>
-        </div>}
-        <div className="order-detail__total">
-
-          <div>
-
-            <strong>
-              Total del pedido
-            </strong>
-
-            <span>
-              Importe total de la compra
-            </span>
-
-          </div>
-
-
-          <strong className="order-detail__total-price">
-
-            $
-
-            {Number(
-              pedido.total
-            ).toLocaleString(
-              "es-AR",
-              {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              }
-            )}
-
-          </strong>
-
-        </div>
-
-      </Card>
-
-      {/* =====================
-    CÓDIGO FINAL DELIVERY
-===================== */}
-
-{pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id&&<Card className="customer-order-delivery-code">
-  <h2>Seguimiento del envío</h2>
-  <p className="seguimiento-estado" role="status">{etiquetasEntrega[pedido.estado_entrega??""] || (pedido.estado_entrega ? pedido.estado_entrega.replaceAll("_"," ").toLowerCase() : "Estado no disponible")}</p>
-  {etapaActual>=0&&<ol className="seguimiento-etapas" aria-label="Etapas de envío">{etapasDelivery.map((e,i)=><li className={i<etapaActual?"seguimiento-hecho":i===etapaActual?"seguimiento-actual":""} key={e.titulo} aria-current={i===etapaActual?"step":undefined}><span aria-hidden="true">{i<etapaActual?"✓":i+1}</span>{e.titulo}</li>)}</ol>}
-  {ultimaConsulta&&<small className="seguimiento-consulta">Última consulta: {ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}{seguimientoActivo?" · actualización automática cada 15 s con la pantalla visible":""}.</small>}
-  {seguimientoInterrumpido&&<p role="status" className="recompra-alerta">No pudimos actualizar el envío. Mostramos el último estado conocido; reintentaremos cuando haya conexión.</p>}
+    <PageContainer className="customer-order-workspace order-workspace">
+      <nav className="order-workspace-nav"><Link className="back-link" to="/mis-pedidos"><ArrowLeft size={18}/> Mis pedidos</Link><button className="order-secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}><RefreshCw size={17}/> {actualizando?"Actualizando…":"Actualizar"}</button></nav>
+      <header className="order-workspace-header">
+        <div><h1>Pedido #{pedido.id}</h1><p><Clock size={15}/> {fecha}</p></div>
+        <StatusBadge status={pedido.estado} label={pedido.tipo_entrega==="DELIVERY"&&pedido.estado==="LISTO"?"Listo para envío":undefined}/>
+      </header>
+      <section className="order-surface order-identity"><img src={miniloopOrderStore} alt="" className="order-identity-image"/><div><small>Comercio</small><h2>{pedido.comercio.nombre}</h2><p>{pedido.tipo_entrega==="DELIVERY"?<Truck size={16}/>:<Store size={16}/>} {pedido.tipo_entrega==="DELIVERY"?"Delivery":pedido.tipo_entrega==="RETIRO"?"Retiro en el local":"Tipo de entrega no identificado"}</p></div></section>
+      <section className="order-surface order-tracking">
+        <header className="order-section-heading"><span className="order-section-icon">{pedido.tipo_entrega==="DELIVERY"?<Truck size={23}/>:<Store size={23}/>}</span><div><h2>{pedido.tipo_entrega==="DELIVERY"?"Seguimiento del envío":"Seguimiento del pedido"}</h2><p role="status">{pedido.estado==="CANCELADO"?"Pedido cancelado":pedido.tipo_entrega==="DELIVERY"?etiquetasEntrega[pedido.estado_entrega??""]||"Estado del envío no disponible":pedido.estado==="ENTREGADO"?"Retiro completado":pedido.estado==="LISTO"?"Tu pedido está listo para retirar":pedido.estado==="PREPARANDO"?"El comercio está preparando tu pedido":"El comercio recibió tu pedido"}</p></div></header>
+        <OrderProgress estado={pedido.estado} tipo={pedido.tipo_entrega} estadoEntrega={pedido.estado_entrega}/>
+        {ultimaConsulta&&<div className="order-refresh-note"><Clock size={15}/><span>Última consulta: {ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}{seguimientoActivo&&!seguimientoInterrumpido?" · Actualización cada 15 s":""}</span></div>}
+        {seguimientoInterrumpido&&<p role="status" className="order-warning">No pudimos actualizar. Mostramos el último estado conocido.</p>}
+        {pedido.tipo_entrega==="DELIVERY"&&pedido.entrega_id&&<>
   {pedido.estado_entrega==="SIN_REPARTIDOR"&&pedido.estado!=="CANCELADO"&&<>
     <p>Podés retirar tu pedido en el comercio sin costo de envío o cancelarlo.</p>
     <Button disabled={resolviendo||actualizando||cancelando} onClick={()=>void resolver("RETIRO")}>Retirar en el local</Button>
     <Button variant="secondary" disabled={resolviendo||actualizando||cancelando} onClick={()=>void resolver("CANCELAR")}>Cancelar pedido</Button>
   </>}
-  <Button variant="secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}>{actualizando?"Actualizando...":"Actualizar estado"}</Button>
-</Card>}
+  </>}
+      </section>
+      <OrderReceipt pedido={pedido} cliente/>
+      {pedido.estado==="ENTREGADO"&&<ValorarCompra pedidoId={pedido.id}/>}
+      {pedido.estado==="ENTREGADO"&&<section className="recompra-panel recompra-acceso"><div><h2>¿Querés volver a comprar?</h2><p>Revisá disponibilidad y precios actuales antes de confirmar.</p></div><Link className="recompra-link" to={`/comercios/${pedido.comercio_id}`} state={{repetirPedidoId:pedido.id}}><RotateCcw size={18}/> Repetir compra</Link></section>}
 {pedido.tipo_entrega === "DELIVERY" &&
   pedido.entrega_id &&
   ["EN_CAMINO","ESPERANDO_AL_CLIENTE"].includes(pedido.estado_entrega??"") &&
@@ -583,15 +377,13 @@ const handleCalificarRepartidor = async () => {
           Delivery
         </span>
 
-        <h2>
-          Código final
-        </h2>
+        <h2><ShieldCheck size={22}/> Código de entrega</h2>
 
         {!codigoFinal ? (
           <Button
             onClick={handleObtenerCodigoFinal}
           >
-            MOSTRAR CÓDIGO FINAL
+            Mostrar código de entrega
           </Button>
        
      ) : (

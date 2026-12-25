@@ -24,11 +24,13 @@ import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/cat
 import "../../styles/components/catalogo-cliente.css";
 import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import FotoComercio from "../../components/commerce/FotoComercio";
+import FotoProducto from "../../components/products/FotoProducto";
+import { monedaPedido } from "../../components/orders/OrderReceipt";
 import ProductCard from "../../components/products/ProductCard";
 import { estadoComercio } from "../../utils/estadoComercio";
 import { prepararRecompra } from "../../utils/repetirCompra";
 import { refrescarCatalogo } from "../../utils/refrescarCatalogo";
-import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag, Store, Bike, RefreshCw, CheckCircle2, Minus, Plus } from "lucide-react";
 import "../../styles/components/commerce-shop-detail.css";
 import "../../styles/components/recompra.css";
 import "../../styles/components/delivery-operacion.css";
@@ -91,6 +93,8 @@ function Detalle({comercioId}:{comercioId:number}) {
   const [recargar,setRecargar]=useState(0);
   const [carritoVisible,setCarritoVisible]=useState(false);
   const carritoRef=useRef<HTMLElement|null>(null);
+  const unidades=carrito.reduce((n,i)=>n+i.cantidad,0);
+  useEffect(()=>{if(pedidoConfirmado)document.getElementById("pedido-confirmado")?.scrollIntoView({block:"center",behavior:"instant"});},[pedidoConfirmado]);
   useEffect(()=>{
     const nodo=carritoRef.current;
     if(!nodo||typeof IntersectionObserver==="undefined")return;
@@ -477,7 +481,7 @@ setDestino("");setZonaConfirmada(null);
               action={<button type="button" className="commerce-action commerce-action--outline" onClick={()=>{setBusqueda("");setCategoriaProducto("");setSoloDisponibles(false);}}>Restablecer filtros</button>}
             />
           ) : (
-            <div className="products-grid">
+            <div className={`products-grid ${productosFiltrados.length===1?"products-grid--single":""}`}>
               {productosFiltrados.map(
                 (producto) => (
                   <ProductCard
@@ -507,7 +511,7 @@ setDestino("");setZonaConfirmada(null);
         ===================== */}
 
         {(productos.length>0||carrito.length>0||Boolean(mensaje))&&<section className="cart-section" id="tu-pedido" ref={carritoRef}>
-          <h2>Tu pedido</h2>
+          <header className="checkout-heading"><h2>Tu pedido</h2>{carrito.length>0&&<span>{unidades} {unidades===1?"unidad":"unidades"}</span>}</header>
 
           {carrito.length === 0 &&
             !mensaje && (
@@ -518,84 +522,29 @@ setDestino("");setZonaConfirmada(null);
             <Card className="cart-card">
 
               <div className="cart-card__items">
-                {carrito.map((item) => (
-                  <div
-                    className="cart-item"
-                    key={item.producto.id}
-                  >
-                    <div>
-                      <strong>
-                        {item.producto.nombre}
-                      </strong>
-
-                      <p>
-                        {item.cantidad} × $
-                        {Number(
-                          item.producto.precio
-                        ).toFixed(2)}
-                      </p>
-                    </div>
-
-                    <div><strong>{(Number(item.producto.precio)*item.cantidad).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong>
-                    <Button variant="secondary" disabled={reintento} aria-label={`Quitar una unidad de ${item.producto.nombre}`} onClick={()=>quitarProducto(item.producto.id)}>−</Button></div>
+                {carrito.map(item=><div className="cart-item" key={item.producto.id}>
+                  <FotoProducto comercioId={item.producto.comercio_id} productoId={item.producto.id} nombre={item.producto.nombre} version={item.producto.foto_version}/>
+                  <div className="checkout-item-info"><strong>{item.producto.nombre}</strong><small>{monedaPedido(item.producto.precio)} / unidad</small></div>
+                  <strong className="checkout-item-price">{monedaPedido(Number(item.producto.precio)*item.cantidad)}</strong>
+                  <div className="checkout-quantity">
+                    <button type="button" disabled={enviando||reintento} aria-label={`Quitar una unidad de ${item.producto.nombre}`} onClick={()=>quitarProducto(item.producto.id)}><Minus size={18}/></button>
+                    <output aria-label="Cantidad">{item.cantidad}</output>
+                    <button type="button" disabled={enviando||reintento||Boolean(avisoStock)||!estadoComercio(comercio).recibe||item.cantidad>=item.producto.stock} aria-label={`Agregar una unidad de ${item.producto.nombre}`} onClick={()=>agregarProducto(item.producto)}><Plus size={18}/></button>
                   </div>
-                ))}
+                </div>)}
               </div>
-
-              <div className="cart-card__total">
-                <span>{tipoEntrega === "DELIVERY" ? "Subtotal de productos (delivery adicional)" : "Total"}</span>
-
-                <strong>
-                  {total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}
-                </strong>
-              </div>
-
-              {/* =====================
-    TIPO DE ENTREGA
-===================== */}
-
-<div className="cart-delivery-options">
-
-  <p>
-    ¿Cómo querés recibir tu pedido?
-  </p>
-
-  <label>
-    <input
-      type="radio"
-      name="tipo-entrega"
-      value="RETIRO"
-      checked={tipoEntrega === "RETIRO"}
-      disabled={reintento}
-      onChange={() => {
-        setTipoEntrega("RETIRO");
-        setDestino("");setZonaConfirmada(null);
-      }}
-    />
-
-    Retiro en el local
-  </label>
-
-  <label>
-    <input
-      type="radio"
-      name="tipo-entrega"
-      value="DELIVERY"
-      checked={tipoEntrega === "DELIVERY"}
-      disabled={reintento || !cotizacion?.disponible}
-      onChange={() =>
-        setTipoEntrega("DELIVERY")
-      }
-    />
-
-    Delivery {cotizacion?.disponible ? `· ${Number(cotizacion.costo).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}` : "· No disponible"}
-  </label>
-  <div className="catalogo-cotizacion">
-    {cotizando ? <small>Consultando repartidores...</small> : <small>{errorCotizacion || cotizacion?.motivo || "Disponibilidad orientativa; la asignación se realiza después de preparar el pedido."}</small>}
-    <Button variant="secondary" disabled={cotizando||reintento} onClick={()=>setActualizarCotizacion(n=>n+1)}>Actualizar envío</Button>
-  </div>
-
-</div>
+              <fieldset className="cart-delivery-options">
+                <legend>¿Cómo querés recibir tu pedido?</legend>
+                <label className="checkout-method" data-selected={tipoEntrega==="RETIRO"}>
+                  <input type="radio" name="tipo-entrega" value="RETIRO" checked={tipoEntrega==="RETIRO"} disabled={enviando||reintento} onChange={()=>{setTipoEntrega("RETIRO");setDestino("");setZonaConfirmada(null);}}/>
+                  <Store size={23}/><span><strong>Retiro en el local</strong><small>Sin costo de envío</small></span>
+                </label>
+                <label className="checkout-method" data-selected={tipoEntrega==="DELIVERY"} data-unavailable={!cotizacion?.disponible}>
+                  <input type="radio" name="tipo-entrega" value="DELIVERY" checked={tipoEntrega==="DELIVERY"} disabled={enviando||reintento||!cotizacion?.disponible} onChange={()=>setTipoEntrega("DELIVERY")}/>
+                  <Bike size={23}/><span><strong>Delivery</strong><small>{cotizando?"Consultando disponibilidad…":cotizacion?.disponible?monedaPedido(cotizacion.costo):"No disponible por ahora"}</small></span>
+                </label>
+                <div className="checkout-quote"><small>{cotizando?"Consultando repartidores…":errorCotizacion||cotizacion?.motivo||"La asignación se realiza después de preparar el pedido."}</small><button className="checkout-secondary" type="button" disabled={cotizando||reintento||enviando} onClick={()=>setActualizarCotizacion(n=>n+1)}><RefreshCw size={16}/> Actualizar envío</button></div>
+              </fieldset>
 
 {tipoEntrega === "DELIVERY" && (
   <div className="cart-delivery-address">
@@ -615,15 +564,15 @@ setDestino("");setZonaConfirmada(null);
     />
     {cotizacion?.zona_id&&<label className="delivery-zona-confirmacion"><input type="checkbox" disabled={reintento} checked={zonaConfirmada===cotizacion.zona_id} onChange={e=>setZonaConfirmada(e.target.checked?cotizacion.zona_id:null)}/><span>Confirmo que la dirección de entrega está dentro de <strong>{cotizacion.zona}</strong>.</span></label>}
     <small>La zona se comprueba contra la del comercio; la dirección no se verifica por GPS. Si está fuera de la zona, elegí retiro.</small>
-    {(cotizacion || intentoPedido.current?.costo_delivery_esperado) && <div className="catalogo-cotizacion">
-      <div><span>Productos</span><strong>{total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
-      <div><span>Envío</span><strong>{Number(intentoPedido.current?.costo_delivery_esperado ?? cotizacion?.costo).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
-      <div><strong>Total con envío</strong><strong>{(total+Number(intentoPedido.current?.costo_delivery_esperado ?? cotizacion?.costo)).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
-    </div>}
   </div>
 )}
-
-
+              <div className="checkout-totals">
+                <div><span>Productos</span><strong>{monedaPedido(total)}</strong></div>
+                {tipoEntrega==="RETIRO"?<div><span>Retiro</span><strong>Sin cargo</strong></div>:<div><span>Envío</span><strong>{intentoPedido.current?.costo_delivery_esperado!=null||cotizacion?.disponible?monedaPedido(intentoPedido.current?.costo_delivery_esperado??cotizacion!.costo):"Por confirmar"}</strong></div>}
+                <div className="checkout-total-final"><span>Total {tipoEntrega==="DELIVERY"?"con envío":""}</span><strong>{tipoEntrega==="RETIRO"?monedaPedido(total):intentoPedido.current?.costo_delivery_esperado!=null||cotizacion?.disponible?monedaPedido(total+Number(intentoPedido.current?.costo_delivery_esperado??cotizacion!.costo)):"Por confirmar"}</strong></div>
+              </div>
+              {error&&<p className="checkout-error" role="alert">{error}</p>}
+              <small className="checkout-payment-note">Confirmar el pedido no realiza un pago electrónico.</small>
               <Button
                 fullWidth
                 onClick={confirmarPedido}
@@ -635,6 +584,7 @@ setDestino("");setZonaConfirmada(null);
 
             </Card>
           )}
+          {mensaje&&<section id="pedido-confirmado" className="checkout-confirmed" role="status"><span className="checkout-confirmed-icon"><CheckCircle2 size={30}/></span><div><h3>¡Pedido recibido!</h3><p>{mensaje}. Podés consultar su estado en Mis pedidos.</p></div>{pedidoConfirmado&&<Link className="checkout-confirmed-link" to={`/mis-pedidos/${pedidoConfirmado}`}>Seguir mi pedido <ArrowRight size={19}/></Link>}</section>}
         </section>}
         <ValoracionComercio comercioId={comercioId}/>
 
@@ -642,17 +592,7 @@ setDestino("");setZonaConfirmada(null);
             MENSAJES
         ===================== */}
 
-        {mensaje && (
-          <div
-            className="success-message"
-            role="status"
-          >
-            {mensaje}
-            {pedidoConfirmado&&<Link className="ui-button ui-button--secondary" to={`/mis-pedidos/${pedidoConfirmado}`}>Seguir mi pedido</Link>}
-          </div>
-        )}
-
-        {error && (
+        {error && carrito.length===0 && (
           <div
             className="error-message"
             role="alert"
@@ -662,7 +602,7 @@ setDestino("");setZonaConfirmada(null);
         )}
 
         {carrito.length>0&&!carritoVisible&&<aside className="shop-cart-bar" aria-label="Resumen de tu pedido">
-          <div><small>{carrito.reduce((n,i)=>n+i.cantidad,0)} unidades · Subtotal</small><strong>{total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
+          <div><small>{unidades} {unidades===1?"unidad":"unidades"} · Subtotal</small><strong>{total.toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</strong></div>
           <a href="#tu-pedido"><ShoppingBag size={18}/> Ver pedido <ArrowRight size={17}/></a>
         </aside>}
       </PageContainer>

@@ -588,3 +588,10 @@ apareciendo en la lista privada, pero no en la selección pública.
   integral de entrega con códigos y descuento de stock. No se realizó una
   compra real ni se modificaron datos de producción; pendiente ensayo manual
   del flujo completo en el dispositivo del fundador.
+
+### Pulido de compra y gestión de pedidos
+- Carrito con imágenes del catálogo, cantidades, precios en ARS, selección de retiro/envío y desglose previo a confirmar; se conserva la clave de idempotencia y la validación de stock/cotización.
+- Confirmación con acceso directo al pedido; detalle de compra y gestión comparten un recibo con los importes registrados (no es facturación fiscal).
+- Seguimiento de retiro y delivery basado en estados del servidor, con refresco periódico mientras el pedido está abierto y la pantalla visible. No representa incidencias como progreso normal.
+- Bandeja comercial compacta con filtros, feedback de transiciones y acciones existentes; Actividad queda en el encabezado en estas rutas para no tapar los controles.
+- Sin cambios en el contrato de la API, permisos, pagos o migraciones. Verificar en el piloto móvil los flujos de retiro, entrega y contingencia antes de operar con clientes reales.

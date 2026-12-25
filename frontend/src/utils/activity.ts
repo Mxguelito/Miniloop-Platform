@@ -13,7 +13,7 @@ export function countArea(items: ActivityItem[], seen: Set<string>, area: Activi
   return items.filter(i=>i.area===area&&(context===undefined||i.contexto===context)&&(i.accion||i.seguimiento||!seen.has(activityKey(i)))).length;
 }
 export function activityInMerchantHeader(path:string) {
-  return /^\/comercios\/?$/.test(path) || /^\/mis-comercios\/\d+(?:\/(ventas|promocion|resumen|productos))?\/?$/.test(path);
+  return /^\/comercios(?:\/\d+)?\/?$/.test(path) || /^\/mis-pedidos(?:\/\d+)?\/?$/.test(path) || /^\/mis-comercios\/\d+(?:\/(ventas|promocion|resumen|productos|pedidos(?:\/\d+)?))?\/?$/.test(path);
 }
 export function worldForPath(path: string) {
   if(/^\/consorcios(?:\/|$)/.test(path))return "consorcio";

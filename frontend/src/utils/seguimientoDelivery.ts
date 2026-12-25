@@ -9,3 +9,13 @@ export const etapasDelivery = [
 export function etapaDelivery(estado?:string|null):number {
   return etapasDelivery.findIndex(e=>e.estados.includes(estado??""));
 }
+
+export const etapasRetiro = [
+  {titulo:"Pedido recibido", estados:["PENDIENTE"]},
+  {titulo:"En preparación", estados:["PREPARANDO"]},
+  {titulo:"Listo para retirar", estados:["LISTO"]},
+  {titulo:"Entregado", estados:["ENTREGADO"]},
+];
+export function etapaRetiro(estado?:string|null):number {
+  return etapasRetiro.findIndex(e=>e.estados.includes(estado??""));
+}

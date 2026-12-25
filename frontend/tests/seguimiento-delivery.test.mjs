@@ -7,3 +7,10 @@ test('ubica los estados reales de entrega en su etapa correspondiente',()=>{
 test('no muestra progreso normal en incidencias, cancelaciones o estados desconocidos',()=>{
  for(const estado of ['SIN_REPARTIDOR','CANCELADA','BLOQUEADA_CODIGO_FINAL','EN_DEVOLUCION','DEVUELTO','CONVERTIDA_A_RETIRO','OTRO',null])assert.equal(etapaDelivery(estado),-1);
 });
+
+test("el retiro sigue exclusivamente los estados reales y no presenta cancelaciones como progreso", async () => {
+  const {etapaRetiro}=await import("../src/utils/seguimientoDelivery.ts");
+  assert.deepEqual(["PENDIENTE","PREPARANDO","LISTO","ENTREGADO"].map(etapaRetiro),[0,1,2,3]);
+  assert.equal(etapaRetiro("CANCELADO"),-1);
+  assert.equal(etapaRetiro("DESCONOCIDO"),-1);
+});

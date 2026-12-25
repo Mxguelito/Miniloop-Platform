@@ -19,6 +19,6 @@ test('rango de resumen respeta 90 días inclusivos, sin futuro ni fechas imposib
 });
 import {activityInMerchantHeader} from '../src/utils/activity.ts';
 test('las pantallas de formularios y Mercado usan actividad integrada al encabezado',()=>{
- for(const path of ['/mis-comercios/7/ventas','/mis-comercios/7/promocion/','/mis-comercios/7/resumen','/mis-comercios/7','/comercios'])assert.equal(activityInMerchantHeader(path),true);
- for(const path of ['/mis-comercios/7/pedidos','/comercios/7','/dashboard','/consorcios/7'])assert.equal(activityInMerchantHeader(path),false);
+ for(const path of ['/mis-comercios/7/ventas','/mis-comercios/7/promocion/','/mis-comercios/7/resumen','/mis-comercios/7','/comercios','/mis-comercios/7/pedidos','/comercios/7'])assert.equal(activityInMerchantHeader(path),true);
+ for(const path of ['/dashboard','/consorcios/7'])assert.equal(activityInMerchantHeader(path),false);
 });

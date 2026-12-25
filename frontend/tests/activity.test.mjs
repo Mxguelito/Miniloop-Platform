@@ -61,7 +61,10 @@ test("las acciones vistas siguen primero y las listas originales no se modifican
 test("Actividad no tapa el formulario de alta de productos",async()=>{
   const {activityInMerchantHeader}=await import("../src/utils/activity.ts");
   assert.equal(activityInMerchantHeader("/mis-comercios/5/productos"),true);
-  assert.equal(activityInMerchantHeader("/comercios/5"),false);
+  assert.equal(activityInMerchantHeader("/comercios/5"),true);
   assert.equal(activityInMerchantHeader("/comercios"),true);
   assert.equal(activityInMerchantHeader("/mis-comercios/5"),true);
+  assert.equal(activityInMerchantHeader("/mis-comercios/5/pedidos/1"),true);
+  assert.equal(activityInMerchantHeader("/mis-comercios/5/pedidos"),true);
+  assert.equal(activityInMerchantHeader("/mis-pedidos/1"),true);
 });
