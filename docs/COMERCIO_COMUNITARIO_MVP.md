@@ -465,3 +465,23 @@ consorcio y comerciantes solo eligen zonas existentes. Por ahora no hay
 eliminación, renombrado ni desactivación desde esta pantalla: es una decisión
 preventiva para no afectar pedidos existentes. Una zona no activa sigue
 apareciendo en la lista privada, pero no en la selección pública.
+
+## C24 UI — continuidad del Mercado y el negocio
+
+- La ficha pública y el panel privado comparten la identidad azul de Mercado;
+  el acceso a Mis pedidos conserva el color naranja de su destino. El acceso
+  «Mis negocios» devuelve a la pestaña de administración, y «Ver tienda» abre
+  la ficha pública con vuelta al negocio. Las imágenes 3D propias se conservan.
+- El panel usa la lista autorizada de comercios del propietario para abrir
+  la gestión. Los indicadores vienen del resumen comercial existente; un error
+  de consulta no se presenta como cero, ni un fallo al pausar elimina la pantalla.
+  Pedidos abiertos incluye pendientes, preparando y listos; el listado y el
+  panel utilizan el mismo agregado del backend.
+- Se priorizan catálogo, pedidos, ventas, beneficios y resumen. No se crean
+  acciones ficticias para edición de información no implementada. El catálogo
+  vacío muestra una salida útil y no abre un carrito sin productos; las
+  valoraciones siguen verificadas y se ubican después de la compra.
+- Sin cambios en API, tarifas, transacciones, permisos de servidor ni migración.
+  Pendiente aceptación visual en iOS/Android: anchos 320–430 px, nombres largos,
+  accesos sin superposición, compra normal y recompra, pausa/reactivación, error
+  de resumen, estados vacíos y barra de carrito con Actividad. Usar datos ficticios.

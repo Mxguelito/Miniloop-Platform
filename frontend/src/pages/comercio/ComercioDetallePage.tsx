@@ -24,9 +24,10 @@ import { cotizarDelivery, type CotizacionDelivery } from "../../services/api/cat
 import "../../styles/components/catalogo-cliente.css";
 import { ValoracionComercio } from "../../components/commerce/ValoracionesComercio";
 import ProductCard from "../../components/products/ProductCard";
+import { estadoComercio } from "../../utils/estadoComercio";
 import { prepararRecompra } from "../../utils/repetirCompra";
 import { refrescarCatalogo } from "../../utils/refrescarCatalogo";
-import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin, RotateCcw, ShoppingBag, Store } from "lucide-react";
 import "../../styles/components/commerce-shop-detail.css";
 import "../../styles/components/recompra.css";
 import "../../styles/components/delivery-operacion.css";
@@ -43,7 +44,7 @@ function ComercioDetallePage() {
 function Detalle({comercioId}:{comercioId:number}) {
   const { state } = useLocation();
   const origen = Number(state?.consorcioId);
-  const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : state?.desdeDirectorio ? "/comercios?vista=comercios" : "/comercios";
+  const volver = Number.isSafeInteger(origen) && origen > 0 ? `/consorcios/${origen}/comercios` : state?.desdeMiNegocio ? `/mis-comercios/${comercioId}` : state?.desdeDirectorio ? "/comercios?vista=comercios" : "/comercios";
 
   const productoInicial = Number(state?.productoId);
   const pedidoOrigen = Number(state?.repetirPedidoId);
@@ -345,17 +346,17 @@ setDestino("");setZonaConfirmada(null);
 
   if (cargando) {
     return (
-      <PageContainer>
+      <div className="commerce-detail-world shop-detail-market"><PageContainer>
         <LoadingState
           message="Cargando comercio..."
         />
-      </PageContainer>
+      </PageContainer></div>
     );
   }
 
   if (error && !comercio) {
     return (
-      <PageContainer>
+      <div className="commerce-detail-world shop-detail-market"><PageContainer>
         <EmptyState
           title="No pudimos abrir el comercio"
           description={error}
@@ -368,7 +369,7 @@ setDestino("");setZonaConfirmada(null);
         >
           {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"← Volver a mis compras":"← Volver a comercios"}
         </Link>
-      </PageContainer>
+      </PageContainer></div>
     );
   }
 
@@ -396,19 +397,19 @@ setDestino("");setZonaConfirmada(null);
       <PageContainer>
 
         <nav className="shop-detail-nav">
-          <Link to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}><ArrowLeft size={19}/> {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"Mis compras":"Mercado"}</Link>
+          <Link to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}><ArrowLeft size={19}/> {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"Mis compras":state?.desdeMiNegocio?"Mi negocio":Number.isSafeInteger(origen)&&origen>0?"Mi comunidad":"Mercado"}</Link>
           <Link to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
         </nav>
         <header className="shop-detail-heading">
+          <div className="shop-detail-store-icon"><Store size={32}/></div>
           <span>{comercio.categoria}</span>
           <h1>{comercio.nombre}</h1>
           <p><MapPin size={16}/>{comercio.direccion}</p>
-          <span className="shop-detail-status" data-active={comercio.estado==="ACTIVO"&&comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"}>
-            {comercio.estado!=="ACTIVO"?"Comercio no activo":comercio.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"?"Recibe pedidos":"Pedidos pausados"}
+          <span className="shop-detail-status" data-active={estadoComercio(comercio).recibe}>
+            {estadoComercio(comercio).etiqueta}
           </span>
         </header>
 
-        <ValoracionComercio comercioId={comercioId}/>
         {cargandoRecompra&&<p role="status">Cargando tu compra anterior…</p>}
         {errorRecompra&&<p className="error-message" role="alert">{errorRecompra}</p>}
         {recompra&&<section className="recompra-panel" aria-label="Repetir compra">
@@ -423,7 +424,7 @@ setDestino("");setZonaConfirmada(null);
         ===================== */}
 
         <section className="products-section">
-          <h2>Elegí tus productos</h2>
+          <h2>Productos de la tienda</h2>
           {comercio.estado !== "ACTIVO" || comercio.disponibilidad_pedidos !== "RECIBIENDO_PEDIDOS" ? <p role="status">Este comercio no recibe pedidos por el momento.</p>:null}
           {avisoStock&&<div className="shop-stock-warning" role="status">{avisoStock}<Button variant="secondary" disabled={enviando} onClick={async()=>{
             setEnviando(true);
@@ -433,6 +434,7 @@ setDestino("");setZonaConfirmada(null);
             setEnviando(false);
           }}>Actualizar catálogo</Button></div>}
 
+          {productos.length>0&&productos.every(p=>p.stock<=0)&&<p className="shop-stock-warning" role="status">Los productos publicados están agotados por ahora.</p>}
           {productos.length > 0 && (
             <div className="ficha-buscador">
               <label htmlFor="buscar-producto">
@@ -458,16 +460,15 @@ setDestino("");setZonaConfirmada(null);
 
           {productos.length === 0 ? (
             <EmptyState
-              title="No hay productos disponibles"
-              description={
-                "Este comercio todavía no tiene " +
-                "productos para pedir."
-              }
+              title="Todavía no hay productos"
+              description="El comercio aún no publicó su catálogo."
+              action={<Link className="commerce-action" to={state?.desdeMiNegocio? `/mis-comercios/${comercioId}/productos` : "/comercios"}>{state?.desdeMiNegocio?"Administrar productos":"Explorar otros comercios"}<ArrowRight size={17}/></Link>}
             />
           ) : productosFiltrados.length === 0 ? (
             <EmptyState
-              title="No encontramos ese producto"
-              description="Probá buscando con otro nombre."
+              title="No encontramos productos con esos filtros"
+              description="Probá otra búsqueda o restablecé los filtros."
+              action={<button type="button" className="commerce-action commerce-action--outline" onClick={()=>{setBusqueda("");setCategoriaProducto("");setSoloDisponibles(false);}}>Restablecer filtros</button>}
             />
           ) : (
             <div className="products-grid">
@@ -499,7 +500,7 @@ setDestino("");setZonaConfirmada(null);
             TU PEDIDO
         ===================== */}
 
-        <section className="cart-section" id="tu-pedido" ref={carritoRef}>
+        {(productos.length>0||carrito.length>0||Boolean(mensaje))&&<section className="cart-section" id="tu-pedido" ref={carritoRef}>
           <h2>Tu pedido</h2>
 
           {carrito.length === 0 &&
@@ -628,7 +629,8 @@ setDestino("");setZonaConfirmada(null);
 
             </Card>
           )}
-        </section>
+        </section>}
+        <ValoracionComercio comercioId={comercioId}/>
 
         {/* =====================
             MENSAJES

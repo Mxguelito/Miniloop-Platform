@@ -1,0 +1,89 @@
+/* Commerce workspace: one blue identity, distinct buying and selling journeys.
+   No legacy merchant-dashboard styles are required by the owner console. */
+.ml-world[data-world=comercio] .merchant-console,
+.ml-world[data-world=comercio] .commerce-detail-world.shop-detail-market,
+.ml-world[data-world=comercio] .merchant-products-world{
+  background:transparent;color:#f5f7ff;min-height:0;
+}
+.merchant-console .merchant-console-container{max-width:1100px;display:grid;gap:18px;align-content:start;min-width:0;padding-top:16px;padding-bottom:42px}
+.merchant-console-nav,.shop-detail-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ml-world[data-world=comercio] .commerce-action,
+.ml-world[data-world=comercio] .shop-detail-nav a,
+.ml-world[data-world=comercio] .gestion-volver{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;width:fit-content;max-width:100%;min-width:0;
+  padding:10px 13px;border:1px solid #458cdd;border-radius:12px;background:linear-gradient(155deg,#226ec5,#163e87);
+  color:#fff;font:inherit;font-size:.87rem;font-weight:720;line-height:1.3;text-decoration:none;text-align:center;white-space:normal;
+  box-shadow:inset 0 2px 0 #ffffff26,0 3px 0 #112f65;cursor:pointer;overflow-wrap:anywhere;
+}
+.ml-world[data-world=comercio] :is(.commerce-action,.shop-detail-nav a,.gestion-volver) svg{color:currentColor;flex-shrink:0}
+.ml-world[data-world=comercio] .commerce-action--outline{background:#1b3154;border-color:#4276ac;box-shadow:inset 0 1px 0 #ffffff15;color:#dceeff}
+.ml-world[data-world=comercio] .commerce-action--icon{width:44px;padding:8px;flex-shrink:0}
+.ml-world[data-world=comercio] .commerce-action:disabled{opacity:.55;cursor:not-allowed}
+.ml-world[data-world=comercio] .shop-detail-nav a:last-child{background:linear-gradient(155deg,#ae5b11,#713905);border-color:#ed9c38;box-shadow:inset 0 2px 0 #ffffff26,0 3px 0 #713905}
+.merchant-console-hero{display:flex;align-items:center;gap:13px;min-width:0}
+.merchant-console-hero>div{min-width:0}
+.merchant-console-icon,.shop-detail-store-icon{display:grid;place-items:center;width:54px;height:54px;flex-shrink:0;border-radius:15px;background:linear-gradient(145deg,#254e82,#192e55);border:1px solid #437ab5;color:#b3dcff;box-shadow:inset 0 1px 0 #ffffff20}
+.merchant-console-kicker{font-size:.79rem;color:#b3d5fa;font-weight:650;overflow-wrap:anywhere}
+.merchant-console h1,.merchant-console h2,.merchant-console h3,.merchant-console p{margin:0;overflow-wrap:anywhere}
+.merchant-console h1{font-size:clamp(1.65rem,5vw,2.7rem);font-weight:760;line-height:1.16;letter-spacing:-.035em;margin:4px 0;color:#f5f7ff}
+.merchant-console h2{font-size:clamp(1.16rem,3vw,1.5rem);line-height:1.25;color:#f5f7ff;letter-spacing:-.02em}
+.merchant-console p{font-size:.86rem;line-height:1.5;color:#c1d2ec}
+.merchant-console-hero p{display:flex;align-items:flex-start;gap:6px}.merchant-console-hero p svg{flex-shrink:0;margin-top:2px}
+.merchant-console-panel{background:#18294c;border:1px solid #2a507e;border-radius:18px;padding:clamp(13px,3vw,22px);display:grid;gap:13px;min-width:0}
+.merchant-console-status{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.merchant-console-status>div{display:grid;gap:7px;min-width:0}
+.merchant-console-pill{display:inline-flex;width:fit-content;max-width:100%;align-items:center;gap:7px;padding:5px 9px;color:#ffdaa3;border:1px solid #b08043;border-radius:999px;background:#493628;font-size:.8rem;font-weight:720}
+.merchant-console-pill[data-open=true]{color:#b8f3ce;background:#1b493e;border-color:#3d9070}
+.merchant-console-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.merchant-console-status :is(.merchant-console-error,.merchant-console-success){grid-column:1/-1}
+.merchant-console .merchant-console-error{color:#ffd8e0;background:#552b3c;border-radius:10px;padding:10px}
+.merchant-console .merchant-console-success{color:#c0f6d8;background:#163e35;border-radius:10px;padding:10px}
+.merchant-console-sectionhead{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.merchant-console-sectionhead>div{display:grid;gap:5px;min-width:0}
+.merchant-console-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.merchant-console-metrics>a{display:grid;gap:8px;align-content:start;min-width:0;background:#122341;border:1px solid #36557f;padding:12px;border-radius:12px;color:#f5f7ff;text-decoration:none;overflow-wrap:anywhere}
+.merchant-console-metrics span{font-size:.81rem;color:#c1d2ec}
+.merchant-console-metrics strong{font-size:clamp(1.1rem,4vw,1.55rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.merchant-console-metrics small{display:flex;align-items:center;gap:5px;color:#a8d9ff;font-size:.72rem;font-weight:650;line-height:1.3}
+.merchant-console-metrics small svg{flex-shrink:0}
+.merchant-console-guidance{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:12px;padding:12px;background:#1a3859;border:1px solid #4076aa}
+.merchant-console-guidance>svg{flex-shrink:0;color:#a8d9ff}
+.merchant-console-guidance>div{flex:1;min-width:0}.merchant-console-guidance strong{font-size:.94rem;color:#f5f7ff}
+.merchant-console-tools{display:grid;gap:12px;min-width:0}
+.merchant-console-toolsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.merchant-console-tool{min-width:0;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:96px;padding:12px;background:linear-gradient(150deg,#203a63,#172849);border:1px solid #35649c;border-radius:15px;color:#f5f7ff;text-decoration:none;position:relative;box-shadow:inset 0 1px 0 #ffffff18,0 3px 0 #0a1730}
+.merchant-console-tool>img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 4px #0004)}
+.merchant-console-tool>div{min-width:0}.merchant-console-tool h3{font-size:1rem;line-height:1.25;margin-bottom:4px}.merchant-console-tool p{font-size:.8rem;line-height:1.4}
+.merchant-console-tool>svg{color:#a8d9ff;flex-shrink:0}
+.merchant-console-count{position:absolute;top:5px;left:48px;min-width:21px;border-radius:999px;padding:2px 5px;background:#ffce8b;color:#352005;font-size:.72rem;text-align:center}
+.ml-world[data-world=comercio] .market-shop-owned{grid-template-columns:auto minmax(0,1fr)}
+.ml-world[data-world=comercio] .market-owner-link{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;background:#1b3a64;border:1px solid #3d79b8;font-weight:700;font-size:.85rem;color:#dceeff}
+.ml-world[data-world=comercio] .shop-detail-heading{grid-template-columns:auto minmax(0,1fr);gap:5px 12px;align-items:center}
+.shop-detail-heading .shop-detail-store-icon{grid-row:1/5;align-self:start;width:58px;height:58px}
+.ml-world[data-world=comercio] .shop-detail-heading>span:not(.shop-detail-status){color:#b3d5fa;font-size:.8rem;font-weight:650}
+.ml-world[data-world=comercio] .shop-detail-heading h1{font-size:clamp(1.6rem,5vw,2.8rem);color:#f5f7ff}
+.ml-world[data-world=comercio] .shop-detail-heading p{color:#c1d2ec}
+.ml-world[data-world=comercio] .shop-detail-heading .shop-detail-status{grid-column:2}
+.ml-world[data-world=comercio] .shop-detail-market :is(.empty-state,.cart-card,.shop-empty-cart,.valoracion-panel,.product-card.ficha-cliente){
+  background:#18294c;color:#f5f7ff;border:1px solid #2d5484;box-shadow:none;
+}
+.ml-world[data-world=comercio] .shop-detail-market .empty-state{display:grid;justify-items:center;gap:9px;padding:24px 14px;margin:0;border-radius:16px;text-align:center;min-width:0}
+.ml-world[data-world=comercio] .shop-detail-market .empty-state__title{color:#f5f7ff;font-size:1.1rem;line-height:1.3;margin:0}
+.ml-world[data-world=comercio] .shop-detail-market .empty-state__description{color:#c1d2ec;font-size:.9rem;line-height:1.5;margin:0}
+.ml-world[data-world=comercio] .shop-detail-market .empty-state__action{margin:4px 0 0}
+.ml-world[data-world=comercio] .shop-detail-market .valoracion-panel{margin:0;padding:13px;gap:9px}
+.ml-world[data-world=comercio] .shop-detail-market .valoracion-cabecera>svg{color:#a8d9ff}
+.ml-world[data-world=comercio] .shop-detail-market .valoracion-sin-datos{background:#142341}
+.ml-world[data-world=comercio] .shop-detail-market .cart-card__total{background:#203e68;color:#e4f1ff}
+.ml-world[data-world=comercio] .shop-detail-market .cart-card__total :is(span,strong){color:#e4f1ff}
+.ml-world[data-world=comercio] .shop-detail-market .shop-cart-bar{background:#17294a;border-color:#4674a6}
+.ml-world[data-world=comercio] .shop-detail-market .shop-cart-bar a{background:#a8d9ff;color:#10294c}
+.ml-world[data-world=comercio] .shop-detail-market .product-card.ficha-cliente .ui-button:not(:disabled){background:#2065ad;color:white;border:1px solid #4a8bd3}
+.ml-world[data-world=comercio] .gestion-hero{background:linear-gradient(145deg,#203c66,#18294c);border-color:#37669a}
+.ml-world[data-world=comercio] .gestion-hero p{color:#c1d2ec}
+.ml-world[data-world=comercio] :is(.gestion-metricas>div,.gestion-editor,.gestion-producto,.gestion-vacio){background:#18294c;border-color:#2d5484}
+.ml-world[data-world=comercio] :is(.gestion-metricas strong,.gestion-precio-stock strong){color:#a8d9ff}
+.ml-world[data-world=comercio] :is(.gestion-hero,.gestion-editor) .ui-button--primary{background:linear-gradient(155deg,#226ec5,#163e87);border:1px solid #458cdd;color:white}
+.ml-world[data-world=comercio] :is(.merchant-console,.shop-detail-market,.gestion-catalogo) :is(a,button,input,select):focus-visible{outline:2px solid #a8d9ff;outline-offset:3px}
+@media(max-width:650px){.merchant-console-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.merchant-console-toolsgrid{grid-template-columns:1fr}.merchant-console-status{grid-template-columns:1fr}.merchant-console-status>.commerce-action{width:100%}}
+@media(max-width:360px){.merchant-console .merchant-console-container{gap:14px}.merchant-console-metrics>a{padding:9px}.merchant-console-tool{gap:8px;padding:10px;grid-template-columns:48px minmax(0,1fr) auto}.merchant-console-tool>img,.merchant-console-tool>.merchant-console-icon{width:48px;height:48px}.merchant-console-nav,.shop-detail-nav{gap:6px}}

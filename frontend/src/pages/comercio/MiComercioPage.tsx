@@ -1,458 +1,119 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
-import {
-   obtenerComercio,
-   actualizarDisponibilidadPedidos,
- } from "../../services/api";
-
-
-import type { Comercio } from "../../services/api";
-
+import { ArrowLeft, ArrowRight, BarChart3, Eye, MapPin, Pause, Play, RefreshCw, ShoppingBag, Store, Tag, Wallet } from "lucide-react";
+import { listarMisComercios, actualizarDisponibilidadPedidos, type Comercio } from "../../services/api";
 import { obtenerResumenComercial, type ResumenComercial } from "../../services/api/resumen-comercial";
-import Button from "../../components/ui/Button";
-import Card from "../../components/ui/Card";
-import EmptyState from "../../components/ui/EmptyState";
-import LoadingState from "../../components/ui/LoadingState";
+import { estadoComercio } from "../../utils/estadoComercio";
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
-import StatusBadge from "../../components/ui/StatusBadge";
-
+import LoadingState from "../../components/ui/LoadingState";
 import productos3d from "../../assets/merchant/productos-3d.webp";
 import pedidos3d from "../../assets/merchant/mis-pedidos-3d.webp";
-import informacion3d from "../../assets/merchant/informacion-3d.webp";
 
+const moneda = (valor: string) => Number(valor).toLocaleString("es-AR", {style:"currency",currency:"ARS"});
+const mensaje = (e:unknown, fallback:string) => e instanceof Error ? e.message : fallback;
 
-function MiComercioPage() {
-  const { id } = useParams();
-
-  const [comercio, setComercio] =
-    useState<Comercio | null>(null);
-
-  const [cargando, setCargando] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-    const [actualizandoDisponibilidad, setActualizandoDisponibilidad] =
-  useState(false);
-
-  const [resumen, setResumen] = useState<ResumenComercial | null>(null);
-  const pedidosPendientes = resumen?.pedidos_abiertos ?? 0;
-  const moneda = (valor: string) => Number(valor).toLocaleString("es-AR", {style:"currency",currency:"ARS"});
-
-  // =========================
-  // CARGAR COMERCIO
-  // =========================
-
-  useEffect(() => {
-    let vigente = true;
-    const cargarComercio = async () => {
-      try {
-        setError("");
-        setCargando(true);
-        setComercio(null);
-        setResumen(null);
-
-        const comercioId = Number(id);
-
-        if (Number.isNaN(comercioId)) {
-          throw new Error("Comercio inválido");
-        }
-
-       const [data, resumen] = await Promise.all([
-  obtenerComercio(comercioId),
-  obtenerResumenComercial(comercioId),
-]);
-
-if (!vigente) return;
-setComercio(data);
-setResumen(resumen);
-
-      } catch (err) {
-        if (vigente && err instanceof Error) {
-          setError(err.message);
-        }
-
-      } finally {
-        if (vigente) setCargando(false);
-      }
-    };
-
-    cargarComercio();
-    return () => { vigente = false; };
-
-  }, [id]);
-  
-
-  // =========================
-// ACTUALIZAR DISPONIBILIDAD
-// =========================
-
-const handleActualizarDisponibilidad = async () => {
-  if (!comercio) {
-    return;
-  }
-
-  try {
-    setActualizandoDisponibilidad(true);
-    setError("");
-
-    const nuevaDisponibilidad =
-      comercio.disponibilidad_pedidos === "RECIBIENDO_PEDIDOS"
-        ? "PAUSADO"
-        : "RECIBIENDO_PEDIDOS";
-
-    const comercioActualizado =
-      await actualizarDisponibilidadPedidos(
-        comercio.id,
-        nuevaDisponibilidad
-      );
-
-    setComercio(comercioActualizado);
-  } catch (err) {
-    setError(
-      err instanceof Error
-        ? err.message
-        : "No pudimos actualizar la disponibilidad"
-    );
-  } finally {
-    setActualizandoDisponibilidad(false);
-  }
-};
-
-  // =========================
-  // CARGANDO
-  // =========================
-
-  if (cargando) {
-    return (
-      <PageContainer>
-        <LoadingState
-          message="Cargando comercio..."
-        />
-      </PageContainer>
-    );
-  }
-
-
-  // =========================
-  // ERROR
-  // =========================
-
-  if (error) {
-    return (
-      <PageContainer>
-
-        <EmptyState
-          title="No pudimos cargar el comercio"
-          description={error}
-        />
-
-        <Link
-          to="/comercios"
-          className="back-link"
-        >
-          ← Volver a comercios
-        </Link>
-
-      </PageContainer>
-    );
-  }
-
-
-  // =========================
-  // NO ENCONTRADO
-  // =========================
-
-  if (!comercio) {
-    return (
-      <PageContainer>
-        <EmptyState
-          title="Comercio no encontrado"
-          description="No encontramos el comercio que buscás."
-        />
-      </PageContainer>
-    );
-  }
-
-
-  // =========================
-  // PANTALLA
-  // =========================
-
-  return (
-    <div className="merchant-world">
-
-      <PageContainer>
-
-        {/* =====================
-            HEADER MINILOOP
-        ===================== */}
-
-        <div className="merchant-world-header">
-
-          <span className="merchant-world-header__brand">
-            MINILOOP
-          </span>
-
-          <Link
-            className="merchant-world-header__back"
-            to="/comercios"
-          >
-            ← COMERCIOS
-          </Link>
-
-        </div>
-
-
-        {/* =====================
-            COMERCIO
-        ===================== */}
-
-       <PageHeader
-  title={comercio.nombre}
-  description="Panel de administración"
-/>
-
-
-        {/* =====================
-            INFORMACIÓN GENERAL
-        ===================== */}
-
-       <Card className="merchant-dashboard__info">
-
-  <div>
-    <span className="merchant-dashboard__label">
-      Categoría
-    </span>
-
-    <strong>
-      {comercio.categoria}
-    </strong>
-  </div>
-
-  <div>
-    <span className="merchant-dashboard__label">
-      Estado
-    </span>
-
-    <StatusBadge
-      status={comercio.estado}
-    />
-  </div>
-
-  <div>
-  <span className="merchant-dashboard__label">
-    Pedidos
-  </span>
-
-  <strong>
-    {comercio.disponibilidad_pedidos === "RECIBIENDO_PEDIDOS"
-      ? "Recibiendo pedidos"
-      : "Pausado"}
-  </strong>
-
-  <Button
-    onClick={handleActualizarDisponibilidad}
-    disabled={actualizandoDisponibilidad}
-  >
-    {actualizandoDisponibilidad
-      ? "ACTUALIZANDO..."
-      : comercio.disponibilidad_pedidos === "RECIBIENDO_PEDIDOS"
-        ? "PAUSAR PEDIDOS"
-        : "RECIBIR PEDIDOS"}
-  </Button>
-</div>
-
-</Card>
-
-
-        {/* =====================
-            ADMINISTRAR
-        ===================== */}
-
-        <Link className="ui-button ui-button--primary" to={`/mis-comercios/${id}/ventas`}>Registrar ventas presenciales y consultar cobros</Link>
-        <Link className="ui-button ui-button--secondary" to={`/mis-comercios/${id}/promocion`}>Publicar beneficio para los vecinos</Link>
-        {resumen && <section className="merchant-performance" aria-label="Resumen comercial">
-          <div className="merchant-performance__heading"><h2>Actividad de tu comercio</h2><span>Últimos 7 días · inventario actual</span></div>
-          <div className="merchant-performance__grid">
-            <div><span>Pedidos por atender</span><strong>{pedidosPendientes}</strong></div>
-            <div><span>Ventas presenciales</span><strong>{resumen.ventas_presenciales}</strong></div>
-            <div><span>Cobros presenciales registrados</span><strong>{moneda(resumen.cobros_presenciales)}</strong></div>
-            <div><span>Alertas de stock</span><strong>{resumen.productos_agotados + resumen.productos_stock_bajo}</strong></div>
-          </div>
-          <Link className="back-link" to={`/mis-comercios/${id}/resumen`}>Ver resumen comercial y alertas →</Link>
-        </section>}
-
-        <section className="merchant-dashboard">
-
-          <div className="merchant-dashboard__heading">
-
-            <h2>
-              Administrar
-            </h2>
-
-            <p>
-              Gestioná los productos, pedidos
-              e información de tu comercio.
-            </p>
-
-          </div>
-
-
-          <div className="merchant-dashboard__grid">
-
-
-            {/* =====================
-                PRODUCTOS
-            ===================== */}
-
-            <Card className="merchant-dashboard__card">
-
-              <div>
-
-                <div className="merchant-dashboard__visual">
-
-                  <img
-                    src={productos3d}
-                    alt=""
-                    className="merchant-dashboard__image"
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <h3>
-                  Productos
-                </h3>
-
-                <p>
-                  Agregá productos, modificá precios
-                  y administrá el stock.
-                </p>
-
-              </div>
-
-
-              <Link
-                to={`/mis-comercios/${id}/productos`}
-                className="merchant-dashboard__link"
-              >
-
-                <Button>
-                  Administrar productos
-                </Button>
-
-              </Link>
-
-            </Card>
-
-
-            {/* =====================
-                PEDIDOS
-            ===================== */}
-
-            <Card className="merchant-dashboard__card merchant-dashboard__card--orders">
-
-  {pedidosPendientes > 0 && (
-    <span className="merchant-dashboard__notification">
-      {pedidosPendientes}
-    </span>
-  )}
-
-              <div>
-
-                <div className="merchant-dashboard__visual">
-
-                  <img
-                    src={pedidos3d}
-                    alt=""
-                    className="
-                      merchant-dashboard__image
-                      merchant-dashboard__image--orders
-                    "
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <h3>
-                  Pedidos
-                </h3>
-
-                <p>
-                  Revisá los pedidos recibidos
-                  y actualizá su estado.
-                </p>
-
-              </div>
-
-
-              <Link
-                to={`/mis-comercios/${id}/pedidos`}
-                className="merchant-dashboard__link"
-              >
-
-                <Button>
-                  Ver pedidos
-                </Button>
-
-              </Link>
-
-            </Card>
-
-
-            {/* =====================
-                INFORMACIÓN
-            ===================== */}
-
-            <Card className="merchant-dashboard__card">
-
-              <div>
-
-                <div className="merchant-dashboard__visual">
-
-                  <img
-                    src={informacion3d}
-                    alt=""
-                    className="
-                      merchant-dashboard__image
-                      merchant-dashboard__image--info
-                    "
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-                <h3>
-                  Información
-                </h3>
-
-                <p>
-                  Administrá los datos principales
-                  de tu comercio.
-                </p>
-
-              </div>
-
-
-              <Button disabled>
-                Próximamente
-              </Button>
-
-            </Card>
-
-          </div>
-
-        </section>
-
-      </PageContainer>
-
-    </div>
-  );
+export default function MiComercioPage() {
+  const {id}=useParams();
+  return <PanelComercio key={id} comercioId={Number(id)}/>;
 }
 
+function PanelComercio({comercioId}:{comercioId:number}) {
+  const [comercio,setComercio]=useState<Comercio|null>(null);
+  const [resumen,setResumen]=useState<ResumenComercial|null>(null);
+  const [cargando,setCargando]=useState(true);
+  const [cargandoResumen,setCargandoResumen]=useState(false);
+  const [error,setError]=useState("");
+  const [errorResumen,setErrorResumen]=useState("");
+  const [errorAccion,setErrorAccion]=useState("");
+  const [aviso,setAviso]=useState("");
+  const [ocupado,setOcupado]=useState(false);
+  const [revision,setRevision]=useState(0);
+  const [revisionResumen,setRevisionResumen]=useState(0);
 
-export default MiComercioPage;
+  useEffect(()=>{
+    let vigente=true;
+    setCargando(true);setError("");
+    listarMisComercios().then(lista=>{
+      if(!vigente)return;
+      const c=lista.find(c=>c.id===comercioId);
+      if(!c)throw new Error("No tenés acceso a este negocio.");
+      setComercio(c);
+    }).catch(e=>{if(vigente){setComercio(null);setError(mensaje(e,"No pudimos abrir tu negocio."));}})
+      .finally(()=>{if(vigente)setCargando(false);});
+    return()=>{vigente=false;};
+  },[comercioId,revision]);
+
+  const autorizado=comercio!==null;
+  useEffect(()=>{
+    if(!autorizado)return;
+    const ctrl=new AbortController();
+    setCargandoResumen(true);setErrorResumen("");
+    obtenerResumenComercial(comercioId,undefined,ctrl.signal)
+      .then(r=>{if(!ctrl.signal.aborted)setResumen(r);})
+      .catch(e=>{if(!ctrl.signal.aborted){setResumen(null);setErrorResumen(mensaje(e,"No pudimos consultar los indicadores."));}})
+      .finally(()=>{if(!ctrl.signal.aborted)setCargandoResumen(false);});
+    return()=>ctrl.abort();
+  },[comercioId,autorizado,revisionResumen]);
+
+  const estado=comercio?estadoComercio(comercio):null;
+  const recibe=estado?.recibe??false;
+  const activo=estado?.activo??false;
+  async function alternar(){
+    if(!comercio||ocupado||!activo)return;
+    setOcupado(true);setErrorAccion("");setAviso("");
+    try{
+      const c=await actualizarDisponibilidadPedidos(comercio.id,recibe?"PAUSADO":"RECIBIENDO_PEDIDOS");
+      setComercio(c);
+      setAviso(c.disponibilidad_pedidos==="RECIBIENDO_PEDIDOS"?"Tu negocio recibe nuevos pedidos.":"Nuevos pedidos pausados. Los pedidos en curso siguen disponibles.");
+    }catch(e){setErrorAccion(mensaje(e,"No pudimos cambiar la disponibilidad."));}
+    finally{setOcupado(false);}
+  }
+
+  const ruta=`/mis-comercios/${comercioId}`;
+  return <div className="merchant-console"><PageContainer className="merchant-console-container">
+    <nav className="merchant-console-nav" aria-label="Navegación del negocio">
+      <Link className="commerce-action" to="/comercios?vista=negocio"><ArrowLeft size={19}/> Mis negocios</Link>
+      {comercio&&activo&&<Link className="commerce-action commerce-action--outline" to={`/comercios/${comercioId}`} state={{desdeMiNegocio:true}}><Eye size={18}/> Ver tienda</Link>}
+    </nav>
+    {cargando?<LoadingState message="Cargando tu negocio…"/>:error||!comercio?<section className="merchant-console-panel" role="alert">
+      <h1>No pudimos abrir tu negocio</h1><p>{error||"Comercio no encontrado."}</p>
+      <button className="commerce-action" onClick={()=>setRevision(n=>n+1)}>Reintentar</button>
+    </section>:<>
+      <header className="merchant-console-hero">
+        <span className="merchant-console-icon"><Store size={30}/></span>
+        <div><span className="merchant-console-kicker">Mi negocio · {comercio.categoria}</span><h1>{comercio.nombre}</h1><p><MapPin size={16}/>{comercio.direccion}</p></div>
+      </header>
+      <section className="merchant-console-panel merchant-console-status" aria-label="Disponibilidad del comercio">
+        <div><span className="merchant-console-pill" data-open={activo&&recibe}>{estado?.etiqueta}</span>
+          <p>{!activo?"El comercio no está habilitado para recibir pedidos.":recibe?"Podés pausar nuevas compras sin perder los pedidos en curso.":"Reactivá la recepción cuando estés listo para vender."}</p></div>
+        <button className={`commerce-action ${recibe?"commerce-action--outline":""}`} disabled={ocupado||!activo} onClick={()=>void alternar()}>
+          {recibe?<Pause size={18}/>:<Play size={18}/>} {ocupado?"Actualizando…":recibe?"Pausar pedidos":"Recibir pedidos"}
+        </button>
+        {aviso&&<p className="merchant-console-success" role="status">{aviso}</p>}
+        {errorAccion&&<p className="merchant-console-error" role="alert">{errorAccion}</p>}
+      </section>
+      <section className="merchant-console-panel" aria-label="Actividad del negocio">
+        <div className="merchant-console-sectionhead"><div><h2>Actividad del negocio</h2><p>Pedidos e inventario actuales · ventas últimos 7 días</p></div><button className="commerce-action commerce-action--outline commerce-action--icon" aria-label="Actualizar actividad" disabled={cargandoResumen} onClick={()=>setRevisionResumen(n=>n+1)}><RefreshCw size={19}/></button></div>
+        {errorResumen&&<p role="alert" className="merchant-console-error">{errorResumen}</p>}
+        {cargandoResumen&&<p role="status">Actualizando indicadores…</p>}
+        <div className="merchant-console-metrics">
+          <Link to={ruta+"/pedidos"}><span>Pedidos abiertos</span><strong>{resumen?.pedidos_abiertos??"—"}</strong><small>Ver pedidos <ArrowRight size={14}/></small></Link>
+          <Link to={ruta+"/productos"}><span>Alertas de stock</span><strong>{resumen?resumen.productos_agotados+resumen.productos_stock_bajo:"—"}</strong><small>Revisar inventario <ArrowRight size={14}/></small></Link>
+          <Link to={ruta+"/ventas"}><span>Ventas presenciales</span><strong>{resumen?.ventas_presenciales??"—"}</strong><small>Ver ventas <ArrowRight size={14}/></small></Link>
+          <Link to={ruta+"/resumen"}><span>Cobros presenciales</span><strong>{resumen?moneda(resumen.cobros_presenciales):"—"}</strong><small>Ver resumen <ArrowRight size={14}/></small></Link>
+        </div>
+        {resumen&&resumen.productos_activos===0&&<div className="merchant-console-guidance"><ShoppingBag size={21}/><div><strong>Publicá un producto</strong><p>Tu tienda todavía no tiene productos activos. Agregá nombre, precio, stock y una foto real.</p></div><Link className="commerce-action" to={ruta+"/productos"}>Ir a productos <ArrowRight size={16}/></Link></div>}
+      </section>
+      <section className="merchant-console-tools">
+        <h2>Gestioná tu negocio</h2>
+        <div className="merchant-console-toolsgrid">
+          <Link className="merchant-console-tool" to={ruta+"/pedidos"}><img src={pedidos3d} alt=""/><div><h3>Pedidos online</h3><p>Confirmá, prepará y entregá.</p></div>{!!resumen?.pedidos_abiertos&&<b className="merchant-console-count">{resumen.pedidos_abiertos}</b>}<ArrowRight size={20}/></Link>
+          <Link className="merchant-console-tool" to={ruta+"/productos"}><img src={productos3d} alt=""/><div><h3>Productos y stock</h3><p>Actualizá precios, fotos y existencias.</p></div><ArrowRight size={20}/></Link>
+          <Link className="merchant-console-tool" to={ruta+"/ventas"}><span className="merchant-console-icon"><Wallet size={25}/></span><div><h3>Ventas presenciales</h3><p>Registrá ventas y cobros de tu local.</p></div><ArrowRight size={20}/></Link>
+          <Link className="merchant-console-tool" to={ruta+"/promocion"}><span className="merchant-console-icon"><Tag size={25}/></span><div><h3>Beneficios para vecinos</h3><p>Publicá promociones para tu comunidad.</p></div><ArrowRight size={20}/></Link>
+          <Link className="merchant-console-tool" to={ruta+"/resumen"}><span className="merchant-console-icon"><BarChart3 size={25}/></span><div><h3>Resumen comercial</h3><p>Consultá cobros, ventas y reposición.</p></div><ArrowRight size={20}/></Link>
+        </div>
+      </section>
+    </>}
+  </PageContainer></div>;
+}
