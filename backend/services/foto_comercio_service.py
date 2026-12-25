@@ -25,6 +25,10 @@ class FotoComercioService:
                 raise HTTPException(404, "Comercio no encontrado")
             if foto is not None and comercio.estado != "ACTIVO":
                 raise HTTPException(409, "El comercio debe estar activo")
+            if foto is not None:
+                zona = self.db.get(Zona, comercio.zona_id) if comercio.zona_id is not None else None
+                if zona is None or zona.estado != "ACTIVA":
+                    raise HTTPException(409, "El comercio debe pertenecer a una zona activa para publicar la foto")
             comercio.foto_perfil = foto
             comercio.foto_perfil_version = sha256(foto).hexdigest() if foto is not None else None
             self.db.commit()

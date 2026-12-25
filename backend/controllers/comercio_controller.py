@@ -52,10 +52,12 @@ def crear_comercio(
     response_model=list[ComercioResponse]
 )
 def listar_comercios(
+    response: Response,
     db: Session = Depends(get_db)
 ):
     service = ComercioService(db)
 
+    response.headers["Cache-Control"] = "no-store"
     return service.listar()
 
 
@@ -68,11 +70,13 @@ def listar_comercios(
     response_model=list[ComercioResponse]
 )
 def listar_mis_comercios(
+    response: Response,
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
     service = ComercioService(db)
 
+    response.headers["Cache-Control"] = "private, no-store"
     return service.listar_del_usuario(
         usuario
     )
@@ -111,10 +115,12 @@ def actualizar_disponibilidad_pedidos(
 )
 def obtener_comercio(
     comercio_id: int,
+    response: Response,
     db: Session = Depends(get_db)
 ):
     service = ComercioService(db)
 
+    response.headers["Cache-Control"] = "no-store"
     return service.buscar_por_id(
         comercio_id
     )

@@ -109,7 +109,7 @@ function Directorio({ id }: { id: number }) {
       <div className="comunidad-comercial__results"><h2>Negocios de la zona</h2><span>{visibles.length} {visibles.length === 1 ? "comercio" : "comercios"}</span></div>
       {visibles.length ? <div className="commerce-grid">{visibles.map(c => <CommerceWorldCard key={c.id}
         id={c.id} nombre={c.nombre} categoria={c.categoria} direccion={c.direccion}
-        disponibilidad={c.disponibilidad_pedidos} consorcioId={id}/>)}</div> : <div className="comunidad-comercial__empty"><Store size={28}/><h2>{comercios.length ? "No encontramos coincidencias" : "Aún no hay comercios en esta zona"}</h2><p>{comercios.length ? "Probá con otra búsqueda." : "Cuando se registren negocios activos de esta zona, aparecerán aquí."}</p></div>}
+        disponibilidad={c.disponibilidad_pedidos} fotoVersion={c.foto_perfil_version} consorcioId={id}/>)}</div> : <div className="comunidad-comercial__empty"><Store size={28}/><h2>{comercios.length ? "No encontramos coincidencias" : "Aún no hay comercios en esta zona"}</h2><p>{comercios.length ? "Probá con otra búsqueda." : "Cuando se registren negocios activos de esta zona, aparecerán aquí."}</p></div>}
       <Link to="/comercios" data-destination="comercio" className="flow-back">Explorar otros comercios</Link>
     </>)}
     </section></PageContainer></div>;

@@ -635,7 +635,11 @@ def test_foto_perfil_comercio_publica_y_autorizada(db):
         assert r.status_code==200 and r.headers["content-type"]=="image/webp"
         with Image.open(BytesIO(r.content)) as im:
             assert im.size==(720,360) and not im.getexif()
-        assert client.get("/comercios").json()[0]["foto_perfil_version"]==version
+        directorio=client.get("/comercios")
+        assert directorio.headers["Cache-Control"]=="no-store"
+        assert directorio.json()[0]["foto_perfil_version"]==version
+        assert client.get("/comercios/mios").headers["Cache-Control"]=="private, no-store"
+        assert client.get("/comercios/1").headers["Cache-Control"]=="no-store"
         assert client.get("/catalogo/productos").json()["productos"][0]["comercio_foto_version"]==version
         usuario=db.get(Usuario,5)
         assert client.put(url,files=imagen("red")).status_code==403
@@ -644,5 +648,10 @@ def test_foto_perfil_comercio_publica_y_autorizada(db):
         usuario=db.get(Usuario,4)
         r=client.put(url,files=imagen("red"))
         assert r.json()["foto_perfil_version"]!=version
+        zona=db.get(Zona,1)
+        zona.estado="INACTIVA";db.commit()
+        assert client.get(url).status_code==404
+        assert client.put(url,files=imagen("green")).status_code==409
+        zona.estado="ACTIVA";db.commit()
         assert client.delete(url).json()["foto_perfil_version"] is None
         assert client.get(url).status_code==404
