@@ -255,6 +255,10 @@ class Entrega(Base):
     pedido = relationship("Pedido")
 
     @property
+    def pedido_estado(self):
+        return self.pedido.estado
+
+    @property
     def comercio_nombre(self):
         return self.pedido.comercio.nombre
 

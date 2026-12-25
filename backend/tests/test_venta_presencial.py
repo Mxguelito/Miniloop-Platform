@@ -572,9 +572,11 @@ def test_delivery_flujo_integral_api_y_codigos_privados(db):
         assert client.patch(base+"/confirmar-llegada",json={"codigo":codigo}).status_code==200
         usuario=db.get(Usuario,2)
         assert client.get(base+"/codigo-retiro").status_code==409
+        assert client.get("/entregas/activa").json()["pedido_estado"]=="PREPARANDO"
         usuario=db.get(Usuario,1)
         assert client.patch(f"/pedidos/{pid}/estado",json={"estado":"LISTO"}).status_code==200
         usuario=db.get(Usuario,2)
+        assert client.get("/entregas/activa").json()["pedido_estado"]=="LISTO"
         r=client.get(base+"/codigo-retiro");assert r.status_code==200,r.text
         codigo=r.json()["codigo_retiro"]
         usuario=db.get(Usuario,1)

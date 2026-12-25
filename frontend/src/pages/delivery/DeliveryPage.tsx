@@ -1,8 +1,12 @@
 import delivery3d from "../../assets/dashboard/delivery-3d.webp";
-import { useEffect, useState } from "react";
-import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft, CheckCircle2, Power, Store, ChevronDown, AlertTriangle, Clock, Star, Radio } from "lucide-react";
 import "../../styles/components/delivery-operacion.css";
 import "../../styles/components/mobile-workspaces.css";
+import "../../styles/components/delivery-workspace.css";
+import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
+import { etapaRepartidor, pasosRepartidor, estadoRepartidor, esDevolucionEnCamino, puedeMostrarRetiro, identidadEntrega } from "../../utils/jornadaDelivery";
+import { monedaPedido } from "../../components/orders/OrderReceipt";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -39,10 +43,15 @@ import EmptyState from "../../components/ui/EmptyState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
-import StatusBadge from "../../components/ui/StatusBadge";
 
 function DeliveryPage() {
   const navigate = useNavigate();
+  const confirmation=useConfirmation();
+  const [aviso,setAviso]=useState("");
+  const [ultimaConsulta,setUltimaConsulta]=useState<Date|null>(null);
+  const [errorSync,setErrorSync]=useState(false);
+  const [actualizandoActiva,setActualizandoActiva]=useState(false);
+  const identidad=useRef("");
 
   const [cargando, setCargando] = useState(true);
   const [revisionPerfil,setRevisionPerfil]=useState(0);
@@ -58,7 +67,7 @@ function DeliveryPage() {
   const [entregasDisponibles, setEntregasDisponibles] =
     useState<EntregaDisponible[]>([]);
 
-  const [entregaActiva, setEntregaActiva] =
+  const [entregaActiva, guardarEntregaActiva] =
     useState<EntregaActiva | null>(null);
 
   const [estadisticas, setEstadisticas] =
@@ -91,6 +100,17 @@ const [codigoFinal, setCodigoFinal] = useState("");
   const [error, setError] = useState("");
   
 const [ahora, setAhora] = useState(Date.now());
+const setEntregaActiva=useCallback((entrega:EntregaActiva|null)=>{
+  const nueva=identidadEntrega(entrega);
+  if(nueva!==identidad.current){
+    identidad.current=nueva;
+    setCodigoLlegada(null);setCodigoRetiro(null);setCodigoDevolucion(null);setCodigoFinal("");
+    setMotivoLiberacion("");setTipoIncidencia("");setDescripcionIncidencia("");
+    setAhora(Date.now());
+  }
+  guardarEntregaActiva(entrega);
+  setUltimaConsulta(new Date());setErrorSync(false);
+},[]);
 
 useEffect(() => {
   if (entregaActiva?.estado !== "ESPERANDO_AL_CLIENTE") {
@@ -174,7 +194,7 @@ const tiempoRestante = `${String(
         }
         // Consultar primero la operación activa. Un fallo estadístico no debe
         // ocultar las entregas que el repartidor necesita completar.
-        const activa=await obtenerEntregaActiva();
+        const activa=perfil.estado==="ACTIVO"?await obtenerEntregaActiva():null;
         if(!vigente)return;
         setEntregaActiva(activa);setRepartidor(perfil);
         setEntregasDisponibles([]);setErrorDisponibles("");
@@ -192,7 +212,7 @@ const tiempoRestante = `${String(
     return()=>{vigente=false;};
   }, [revisionPerfil]);
 
-  const puedeConsultar=repartidor?.disponibilidad==="DISPONIBLE"&&!entregaActiva&&!cargando&&!procesando;
+  const puedeConsultar=repartidor?.estado==="ACTIVO"&&repartidor.disponibilidad==="DISPONIBLE"&&!entregaActiva&&!cargando&&!procesando&&!confirmation.options;
   useEffect(()=>{
     if(!puedeConsultar)return;
     let ctrl:AbortController|null=null;
@@ -224,10 +244,8 @@ const tiempoRestante = `${String(
 
       setRepartidor(actualizado);
 
-      const entregas =
-        await listarEntregasDisponibles();
-
-      setEntregasDisponibles(entregas);
+      setEntregasDisponibles([]);
+      setAviso("Jornada iniciada. Ya podés recibir oportunidades.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -253,6 +271,7 @@ const tiempoRestante = `${String(
 
       setRepartidor(actualizado);
       setEntregasDisponibles([]);
+      setAviso("Jornada finalizada.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -271,14 +290,18 @@ const tiempoRestante = `${String(
   const handleAceptarEntrega = async (
     entregaId: number
   ) => {
+    if(procesando||entregaActiva||errorDisponibles)return;
+    const oferta=entregasDisponibles.find(e=>e.id===entregaId);
+    if(!oferta||!await confirmation.ask({title:"Aceptar entrega",message:"Confirmá que podés retirar el pedido y llevarlo al destino. La disponibilidad se valida al aceptar.",detail:`Pedido #${oferta.pedido_id} · ${oferta.comercio_nombre}\nImporte previsto: ${monedaPedido(oferta.ganancia_repartidor)}`,confirmLabel:"Aceptar entrega"}))return;
     try {
-      setError("");
+      setError("");setAviso("");
       setProcesando(true);
 
       const entregaAceptada =
         await aceptarEntrega(entregaId);
 
       setEntregaActiva(entregaAceptada);
+      setEntregasDisponibles([]);
 
       const perfilActualizado =
         await obtenerMiPerfilRepartidor();
@@ -490,25 +513,18 @@ const handleConfirmarEntregaFinal = async () => {
 
     await confirmarCodigoFinal(entregaActiva.id, codigo);
 
+    setAviso(`Pedido #${entregaActiva.pedido_id} · Entrega verificada correctamente.`);
     setCodigoFinal("");
     setEntregaActiva(null);
-
-    const [perfil, stats, historial] = await Promise.all([
-      obtenerMiPerfilRepartidor(),
-      obtenerEstadisticasRepartidor(),
-      obtenerMisGanancias(),
+    setEntregasDisponibles([]);
+    const [perfil, stats, historial] = await Promise.allSettled([
+      obtenerMiPerfilRepartidor(), obtenerEstadisticasRepartidor(), obtenerMisGanancias(),
     ]);
-
-    setRepartidor(perfil);
-    setEstadisticas(stats);
-    setGanancias(historial);
-
-    if (perfil?.disponibilidad === "DISPONIBLE") {
-      const disponibles = await listarEntregasDisponibles();
-      setEntregasDisponibles(disponibles);
-    } else {
-      setEntregasDisponibles([]);
-    }
+    if(perfil.status==="fulfilled")setRepartidor(perfil.value);
+    else setError("Entrega confirmada. Actualizá tu perfil para consultar la jornada.");
+    if(stats.status==="fulfilled")setEstadisticas(stats.value);
+    if(historial.status==="fulfilled")setGanancias(historial.value);
+    setErrorEstadisticas(stats.status==="rejected"||historial.status==="rejected"?"Entrega confirmada. No pudimos actualizar todos los importes.":"");
   } catch (error) {
     setError(
       error instanceof Error
@@ -526,25 +542,15 @@ const handleActualizarEntrega = async () => {
     setError("");
     setProcesando(true);
 
-    const activa = await obtenerEntregaActiva();
-    setEntregaActiva(activa);
-
     const perfil = await obtenerMiPerfilRepartidor();
-    setRepartidor(perfil);
-
-    if (!activa) {
-      const [stats, historial, disponibles] =
-        await Promise.all([
-          obtenerEstadisticasRepartidor(),
-          obtenerMisGanancias(),
-          perfil?.disponibilidad === "DISPONIBLE"
-            ? listarEntregasDisponibles()
-            : Promise.resolve([]),
-        ]);
-
-      setEstadisticas(stats);
-      setGanancias(historial);
-      setEntregasDisponibles(disponibles);
+    const activa = perfil?.estado==="ACTIVO"?await obtenerEntregaActiva():null;
+    setEntregaActiva(activa);setRepartidor(perfil);
+    if (!activa&&perfil) {
+      const [stats,historial]=await Promise.allSettled([obtenerEstadisticasRepartidor(),obtenerMisGanancias()]);
+      if(stats.status==="fulfilled")setEstadisticas(stats.value);
+      if(historial.status==="fulfilled")setGanancias(historial.value);
+      setErrorEstadisticas(stats.status==="rejected"||historial.status==="rejected"?"No pudimos actualizar todos los importes.":"");
+      setEntregasDisponibles([]);setConsultaEntregas(n=>n+1);
     }
   } catch (error) {
     setError(
@@ -552,18 +558,46 @@ const handleActualizarEntrega = async () => {
         ? error.message
         : "No pudimos actualizar la entrega"
     );
+    setErrorSync(true);
   } finally {
     setProcesando(false);
   }
 };
 
 
+  // Update the current task without replacing the screen or interrupting forms.
+  const consultarActiva=Boolean(entregaActiva||repartidor?.disponibilidad==="OCUPADO");
+  useEffect(()=>{
+    if(!consultarActiva||cargando||procesando||confirmation.options)return;
+    let ctrl:AbortController|null=null;
+    async function consultar(){
+      if(document.visibilityState!=="visible"||ctrl)return;
+      const nueva=new AbortController();ctrl=nueva;setActualizandoActiva(true);
+      try{
+        const activa=await obtenerEntregaActiva(nueva.signal);
+        if(nueva.signal.aborted)return;
+        if(!activa){
+          const perfil=await obtenerMiPerfilRepartidor(nueva.signal);
+          if(nueva.signal.aborted)return;
+          setRepartidor(perfil);setConsultaEntregas(n=>n+1);
+          setRevisionPerfil(n=>n+1);
+        }
+        setEntregaActiva(activa);
+      }catch{if(!nueva.signal.aborted)setErrorSync(true);}
+      finally{if(ctrl===nueva){ctrl=null;if(!nueva.signal.aborted)setActualizandoActiva(false);}}
+    }
+    const intervalo=window.setInterval(()=>void consultar(),15000);
+    const visible=()=>{if(document.visibilityState==="visible")void consultar();else ctrl?.abort();};
+    document.addEventListener("visibilitychange",visible);
+    return()=>{window.clearInterval(intervalo);document.removeEventListener("visibilitychange",visible);ctrl?.abort();setActualizandoActiva(false);};
+  },[consultarActiva,cargando,procesando,confirmation.options,setEntregaActiva]);
+
   // =========================
   // LIBERAR ENTREGA
   // =========================
 
   const handleLiberarEntrega = async () => {
-    if (!entregaActiva) return;
+    if (!entregaActiva||procesando) return;
 
     const motivo =
       motivoLiberacion.trim();
@@ -575,6 +609,7 @@ const handleActualizarEntrega = async () => {
       return;
     }
 
+    if(!await confirmation.ask({title:"Liberar entrega",message:"La entrega dejará de estar asignada a tu perfil. Usá esta opción solo si no retiraste la mercadería.",detail:`Pedido #${entregaActiva.pedido_id}`,confirmLabel:"Liberar entrega",tone:"danger"}))return;
     try {
       setError("");
       setProcesando(true);
@@ -646,6 +681,7 @@ const handleActualizarEntrega = async () => {
 
       setTipoIncidencia("");
       setDescripcionIncidencia("");
+      setAviso("Incidencia registrada. El equipo de soporte podrá revisarla.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -662,8 +698,8 @@ const handleActualizarEntrega = async () => {
   // =========================
 
   const handleIniciarDevolucion = async () => {
-    if (!entregaActiva) return;
-
+    if (!entregaActiva||procesando) return;
+    if(!await confirmation.ask({title:"Iniciar devolución",message:"El pedido debe regresar al comercio. No confirmes la entrega al cliente si no recibió los productos.",detail:`Pedido #${entregaActiva.pedido_id}`,confirmLabel:"Iniciar devolución",tone:"danger"}))return;
     try {
       setError("");
       setProcesando(true);
@@ -781,7 +817,7 @@ const handleActualizarEntrega = async () => {
 
   if (!repartidor) {
     return (
-      <PageContainer className="delivery-workspace mobile-workspace">
+      <PageContainer className="delivery-workspace mobile-workspace courier-workspace">
         <button
           className="flow-back"
           type="button"
@@ -790,10 +826,9 @@ const handleActualizarEntrega = async () => {
           <ArrowLeft size={17}/> Inicio
         </button>
 
-        <PageHeader title="Repartí en tu barrio" description="Tu espacio para recibir y realizar entregas."/>
+        <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Repartí en tu barrio</h1><p>Tu espacio para recibir y realizar entregas.</p></div></header>
 
         <Card className="delivery-welcome-card">
-          <img className="delivery-hero-art" src={delivery3d} alt=""/>
           <div><h2>Empezá a repartir</h2><p>Activá tu perfil para recibir oportunidades en tu zona cuando inicies tu jornada.</p></div>
           <div className="delivery-welcome-steps">
             <div><MapPin size={19}/><span><strong>Elegí una zona</strong><small>Seleccioná dónde vas a trabajar.</small></span></div>
@@ -810,22 +845,15 @@ const handleActualizarEntrega = async () => {
   // PANEL REPARTIDOR
   // =========================
 
+  const disponible=repartidor.estado==="ACTIVO"&&repartidor.disponibilidad==="DISPONIBLE"&&!entregaActiva;
+  const etapa=entregaActiva?etapaRepartidor(entregaActiva.estado):-1;
+  const estadoJornada=entregaActiva?"En entrega":repartidor.estado!=="ACTIVO"?"Perfil inactivo":disponible?"Disponible":repartidor.disponibilidad==="OCUPADO"?"En entrega":"Fuera de jornada";
   return (
-    <PageContainer className="delivery-workspace mobile-workspace">
-      <button
-        className="flow-back"
-        type="button"
-        onClick={() => navigate("/app")}
-        disabled={procesando}
-      >
-        <ArrowLeft size={17}/> Inicio
-      </button>
-
-      <PageHeader
-        title="Mi jornada"
-        description="Tu disponibilidad, entregas y actividad."
-      />
-
+    <PageContainer className="delivery-workspace mobile-workspace courier-workspace">
+      <ConfirmationDialog {...confirmation}/>
+      <nav className="courier-nav"><button className="flow-back" type="button" disabled={procesando} onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button><button type="button" className="courier-refresh" disabled={procesando} onClick={()=>void handleActualizarEntrega()}><RefreshCw size={17}/> Actualizar</button></nav>
+      <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Mi jornada</h1><p>Gestioná tus entregas y tu actividad.</p></div></header>
+      {aviso&&<div className="courier-notice" role="status"><CheckCircle2 size={20}/><span>{aviso}</span><button type="button" aria-label="Cerrar aviso" onClick={()=>setAviso("")}>×</button></div>}
       {error && (
         <div
           className="error-message"
@@ -837,34 +865,20 @@ const handleActualizarEntrega = async () => {
 
       {/* PERFIL */}
 
-      <Card className="delivery-profile-card">
+      <Card className="delivery-profile-card courier-shift" data-availability={disponible?"available":entregaActiva?"busy":"offline"}>
         <div className="delivery-profile-card__header">
           <div>
-            <span className="delivery-eyebrow">
-              Mi perfil
-            </span>
-
-            <h2>Repartidor MiniLoop</h2>
+            <span className="courier-shift-label"><Radio size={16}/> Disponibilidad</span>
+            <h2>{estadoJornada}</h2>
+            <p>{entregaActiva?"Completá tu entrega actual.":disponible?"Recibí oportunidades de tu zona.":repartidor.estado!=="ACTIVO"?"Tu perfil no puede recibir entregas.": "Iniciá tu jornada cuando estés listo."}</p>
           </div>
 
-          <StatusBadge
-            status={repartidor.disponibilidad} label={repartidor.disponibilidad==="DISPONIBLE"?"Disponible":repartidor.disponibilidad==="NO_DISPONIBLE"?"Fuera de jornada":repartidor.disponibilidad==="OCUPADO"?"En entrega":repartidor.disponibilidad}
-          />
+          <span className="courier-shift-dot" aria-hidden="true"><Power size={22}/></span>
         </div>
-
         <div className="delivery-profile-grid">
           <div className="delivery-info-item">
-            <span>Estado</span>
-            <strong>{repartidor.estado==="ACTIVO"?"Activo":repartidor.estado==="INACTIVO"?"Inactivo":repartidor.estado}</strong>
+            <span>Perfil</span><strong>{repartidor.estado==="ACTIVO"?"Activo":repartidor.estado==="INACTIVO"?"Inactivo":repartidor.estado}</strong>
           </div>
-
-          <div className="delivery-info-item">
-            <span>Disponibilidad</span>
-            <strong>
-              {repartidor.disponibilidad==="DISPONIBLE"?"Disponible":repartidor.disponibilidad==="NO_DISPONIBLE"?"No disponible":repartidor.disponibilidad==="OCUPADO"?"En entrega":repartidor.disponibilidad}
-            </strong>
-          </div>
-
           <div className="delivery-info-item">
             <span>Transporte</span>
             <strong>
@@ -875,7 +889,7 @@ const handleActualizarEntrega = async () => {
 
         <div className="delivery-profile-actions">
           {repartidor.disponibilidad ===
-            "NO_DISPONIBLE" && (
+            "NO_DISPONIBLE" && !entregaActiva && repartidor.estado==="ACTIVO" && (
             <Button
               fullWidth
               onClick={handleIniciarJornada}
@@ -888,8 +902,8 @@ const handleActualizarEntrega = async () => {
           )}
 
           {repartidor.disponibilidad ===
-            "DISPONIBLE" && (
-            <Button
+            "DISPONIBLE" && !entregaActiva && repartidor.estado==="ACTIVO" && (
+            <Button variant="secondary"
               fullWidth
               onClick={handleTerminarJornada}
               disabled={procesando}
@@ -904,13 +918,13 @@ const handleActualizarEntrega = async () => {
 
       {/* ENTREGAS DISPONIBLES */}
 
-      {repartidor.disponibilidad ===
-        "DISPONIBLE" && (
+      {disponible && repartidor.estado==="ACTIVO" && (
         <section className="delivery-section">
           <div className="delivery-oportunidades-cabecera"><h2 className="delivery-section__title">Entregas disponibles</h2><Button variant="secondary" disabled={buscandoEntregas||procesando} onClick={()=>setConsultaEntregas(n=>n+1)}><RefreshCw size={16}/> {buscandoEntregas?"Consultando…":"Actualizar"}</Button></div>
+          <div className="courier-opportunities-meta"><span><Radio size={15}/> {buscandoEntregas?"Consultando oportunidades":errorDisponibles?"Consulta interrumpida":"Buscando en tu zona"}</span><strong>{entregasDisponibles.length} disponibles</strong></div>
           {errorDisponibles&&<p role="status" className="delivery-oportunidades-error">{errorDisponibles}</p>}
 
-          {buscandoEntregas&&entregasDisponibles.length===0?<p role="status">Buscando entregas en tu zona…</p>:errorDisponibles&&entregasDisponibles.length===0?null:entregasDisponibles.length === 0 ? (
+          {buscandoEntregas&&entregasDisponibles.length===0?<LoadingState message="Buscando entregas en tu zona…"/>:errorDisponibles&&entregasDisponibles.length===0?null:entregasDisponibles.length === 0 ? (
             <EmptyState
               title="No hay entregas disponibles"
               description="Cuando aparezca una entrega en tu zona, la vas a ver acá."
@@ -996,15 +1010,16 @@ const handleActualizarEntrega = async () => {
                 </h2>
               </div>
 
-              <StatusBadge
-                status={entregaActiva.estado}
-              />
+              <span className="courier-stage-badge" data-stage={etapa>=0?"normal":"attention"}>{estadoRepartidor(entregaActiva.estado)}</span>
             </div>
 
-            <div className="delivery-ruta"><div><MapPin size={20}/><span>Retiro en el comercio</span><strong>{entregaActiva.comercio_nombre}</strong><small>{entregaActiva.comercio_direccion}</small></div><div><MapPin size={20}/><span>Destino privado del pedido</span><strong>{entregaActiva.destino}</strong></div></div>
+            {etapa>=0&&<ol className="courier-progress" aria-label="Etapas de la entrega">{pasosRepartidor.map((paso,i)=><li key={paso} data-step={i<etapa?"done":i===etapa?"current":"pending"} aria-current={i===etapa?"step":undefined}><span>{i<etapa?<CheckCircle2 size={18}/>:i+1}</span><small>{paso}</small></li>)}</ol>}
+            <div className="courier-sync" data-error={errorSync}><span><Radio size={16}/> {errorSync?"Sin actualización":actualizandoActiva?"Consultando…":"Seguimiento automático"}</span>{ultimaConsulta&&<time dateTime={ultimaConsulta.toISOString()}>{ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</time>}</div>
+            {errorSync&&<p className="courier-warning">Mostramos el último estado conocido. Actualizá antes de continuar.</p>}
+            <div className="delivery-ruta courier-route"><div><Store size={21}/><span>Retiro en el comercio</span><strong>{entregaActiva.comercio_nombre}</strong><small>{entregaActiva.comercio_direccion}</small></div><div><MapPin size={21}/><span>Destino del pedido</span><strong>{entregaActiva.destino}</strong><small>Dirección privada · solo para esta entrega</small></div></div>
             <div className="delivery-profile-grid">
               <div className="delivery-info-item">
-                <span>Tu ganancia</span>
+                <span>Importe previsto por entrega</span>
                 <strong>
                   $
                   {Number(
@@ -1018,13 +1033,14 @@ const handleActualizarEntrega = async () => {
             </div>
 
             <div className="delivery-active-actions">
+              {etapa<0&&<div className="courier-warning"><AlertTriangle size={18}/> {entregaActiva.estado.startsWith("BLOQUEADA")?"La verificación está bloqueada. Reportá el problema y aguardá la intervención de soporte.":entregaActiva.estado==="DEVOLUCION_CONFIRMADA"?"El comercio debe inspeccionar la devolución antes del cierre.":entregaActiva.estado==="DEVOLUCION_CON_PROBLEMA"?"La devolución requiere revisión de soporte.":estadoRepartidor(entregaActiva.estado)}</div>}
 
               {entregaActiva.estado ===
                 "ASIGNADA" && (
                 <>
                   <Button
                     fullWidth
-                    disabled={procesando}
+                    disabled={procesando||errorSync}
                     onClick={
                       handleLlegarAlComercio
                     }
@@ -1034,9 +1050,9 @@ const handleActualizarEntrega = async () => {
                       : "Llegué al comercio"}
                   </Button>
 
-                  <Button
+                  <Button variant="secondary"
                     fullWidth
-                    disabled={procesando}
+                    disabled={procesando||errorSync}
                     onClick={
                       handleExtenderLlegada
                     }
@@ -1052,7 +1068,7 @@ const handleActualizarEntrega = async () => {
                   {!codigoLlegada ? (
                     <Button
                       fullWidth
-                      disabled={procesando}
+                      disabled={procesando||errorSync}
                       onClick={
                         handleObtenerCodigoLlegada
                       }
@@ -1079,10 +1095,10 @@ const handleActualizarEntrega = async () => {
               {entregaActiva.estado ===
                 "LLEGADA_CONFIRMADA" && (
                 <div className="delivery-code-box">
-                  {!codigoRetiro ? (
+                  {!puedeMostrarRetiro(entregaActiva.estado,entregaActiva.pedido_estado)&&entregaActiva.pedido_estado!==undefined?<div className="courier-waiting"><Clock size={23}/><strong>El comercio está preparando el pedido</strong><p>El código de retiro se habilita cuando esté listo.</p></div>:!codigoRetiro ? (
                     <Button
                       fullWidth
-                      disabled={procesando}
+                      disabled={procesando||errorSync}
                       onClick={
                         handleObtenerCodigoRetiro
                       }
@@ -1111,15 +1127,15 @@ const handleActualizarEntrega = async () => {
                 <>
                   <Button
                     fullWidth
-                    disabled={procesando}
+                    disabled={procesando||errorSync}
                     onClick={handleIniciarCamino}
                   >
                     Iniciar camino al cliente
                   </Button>
 
-                  <Button
+                  <Button variant="secondary"
                     fullWidth
-                    disabled={procesando}
+                    disabled={procesando||errorSync}
                     onClick={
                       handleIniciarDevolucion
                     }
@@ -1133,7 +1149,7 @@ const handleActualizarEntrega = async () => {
                 "EN_CAMINO" && (
                 <Button
                   fullWidth
-                  disabled={procesando}
+                  disabled={procesando||errorSync}
                   onClick={
                     handleLlegarAlCliente
                   }
@@ -1165,26 +1181,19 @@ const handleActualizarEntrega = async () => {
             .slice(0, 6)
         )
       }
+      aria-label="Código final del cliente"
       placeholder="Código del cliente"
       maxLength={6}
       autoComplete="off"
-      disabled={procesando}
+      disabled={procesando||errorSync}
     />
 
     <Button
       fullWidth
-      disabled={procesando || codigoFinal.length !== 6}
+      disabled={procesando || errorSync || codigoFinal.length !== 6}
       onClick={handleConfirmarEntregaFinal}
     >
       {procesando ? "Confirmando..." : "Confirmar entrega"}
-    </Button>
-
-    <Button
-      fullWidth
-      disabled={procesando}
-      onClick={handleActualizarEntrega}
-    >
-      Actualizar estado
     </Button>
 
     <div className="delivery-secondary-box">
@@ -1205,7 +1214,7 @@ const handleActualizarEntrega = async () => {
 
       <Button
         fullWidth
-        disabled={procesando || !puedeDevolver}
+        disabled={procesando || errorSync || !puedeDevolver}
         onClick={handleIniciarDevolucion}
       >
         {procesando ? "Procesando..." : "Iniciar devolución"}
@@ -1215,11 +1224,10 @@ const handleActualizarEntrega = async () => {
 )}
 
 
-              {entregaActiva.estado ===
-                "DEVOLUCION_EN_CAMINO" && (
+              {esDevolucionEnCamino(entregaActiva.estado) && (
                 <Button
                   fullWidth
-                  disabled={procesando}
+                  disabled={procesando||errorSync}
                   onClick={
                     handleLlegarDevolucionComercio
                   }
@@ -1235,7 +1243,7 @@ const handleActualizarEntrega = async () => {
                   {!codigoDevolucion ? (
                     <Button
                       fullWidth
-                      disabled={procesando}
+                      disabled={procesando||errorSync}
                       onClick={
                         handleObtenerCodigoDevolucion
                       }
@@ -1269,8 +1277,8 @@ const handleActualizarEntrega = async () => {
               "EN_COMERCIO",
               "LLEGADA_CONFIRMADA",
             ].includes(entregaActiva.estado) && (
-              <div className="delivery-secondary-box">
-                <h3>No puedo continuar</h3>
+              <details className="delivery-secondary-box courier-support">
+                <summary>No puedo continuar <ChevronDown size={18}/></summary>
 
                 <input
                   className="delivery-input"
@@ -1281,15 +1289,18 @@ const handleActualizarEntrega = async () => {
                       event.target.value
                     )
                   }
+                  aria-label="Motivo de la liberación"
                   placeholder="Motivo de la liberación"
+                  maxLength={100}
                   disabled={procesando}
                 />
 
                 <Button
                   fullWidth
+                  variant="secondary"
                   onClick={handleLiberarEntrega}
                   disabled={
-                    procesando ||
+                    procesando || errorSync ||
                     !motivoLiberacion.trim()
                   }
                 >
@@ -1297,16 +1308,17 @@ const handleActualizarEntrega = async () => {
                     ? "Liberando..."
                     : "Liberar entrega"}
                 </Button>
-              </div>
+              </details>
             )}
 
             {/* INCIDENCIA */}
 
-            <div className="delivery-secondary-box">
-              <h3>¿Ocurrió un problema?</h3>
+            <details className="delivery-secondary-box courier-support">
+              <summary>Ayuda con esta entrega <ChevronDown size={18}/></summary>
 
               <select
                 className="delivery-form-field__select"
+                aria-label="Tipo de incidencia"
                 value={tipoIncidencia}
                 onChange={(event) =>
                   setTipoIncidencia(
@@ -1339,12 +1351,15 @@ const handleActualizarEntrega = async () => {
                     event.target.value
                   )
                 }
+                aria-label="Descripción de la incidencia"
                 placeholder="Contanos brevemente qué pasó"
+                maxLength={1000}
                 disabled={procesando}
               />
 
               <Button
                 fullWidth
+                variant="secondary"
                 onClick={handleCrearIncidencia}
                 disabled={
                   procesando ||
@@ -1356,7 +1371,7 @@ const handleActualizarEntrega = async () => {
                   ? "Reportando..."
                   : "Reportar problema"}
               </Button>
-            </div>
+            </details>
           </Card>
         </section>
       )}
@@ -1371,14 +1386,14 @@ const handleActualizarEntrega = async () => {
 
           <div className="delivery-stats-grid">
             <Card className="delivery-stat-card">
-              <span>Entregas completadas</span>
+              <span><Package size={16}/> Entregas completadas</span>
               <strong>
                 {estadisticas.entregas_completadas}
               </strong>
             </Card>
 
             <Card className="delivery-stat-card">
-              <span>Importe acumulado</span>
+              <span><Wallet size={16}/> Importe registrado</span>
               <strong>
                 $
                 {Number(
@@ -1391,7 +1406,7 @@ const handleActualizarEntrega = async () => {
             </Card>
 
             <Card className="delivery-stat-card">
-              <span>Calificación</span>
+              <span><Star size={16}/> Calificación</span>
               <strong>
                 {estadisticas.calificacion_promedio !==
                 null
@@ -1403,7 +1418,7 @@ const handleActualizarEntrega = async () => {
             </Card>
 
             <Card className="delivery-stat-card">
-              <span>Bono pendiente</span>
+              <span><Clock size={16}/> Bono pendiente</span>
               <strong>
                 $
                 {Number(
@@ -1415,6 +1430,7 @@ const handleActualizarEntrega = async () => {
               </strong>
             </Card>
           </div>
+          <p className="courier-earnings-note">Importes registrados por MiniLoop; no representan una transferencia bancaria.</p>
         </section>
       )}
 

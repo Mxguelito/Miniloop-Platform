@@ -1,5 +1,7 @@
-import { ArrowLeft, MapPin, Bike } from "lucide-react";
+import { ArrowLeft, MapPin, Bike, ShieldCheck } from "lucide-react";
 import "../../styles/components/mobile-workspaces.css";
+import "../../styles/components/delivery-workspace.css";
+import delivery3d from "../../assets/dashboard/delivery-3d.webp";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -13,7 +15,6 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import LoadingState from "../../components/ui/LoadingState";
 import PageContainer from "../../components/ui/PageContainer";
-import PageHeader from "../../components/ui/PageHeader";
 
 
 function ActivarDeliveryPage() {
@@ -86,7 +87,7 @@ function ActivarDeliveryPage() {
   // =========================
 
   return (
-    <PageContainer className="delivery-workspace mobile-workspace">
+    <PageContainer className="delivery-workspace mobile-workspace courier-workspace">
 
       <Link
         className="flow-back"
@@ -96,10 +97,7 @@ function ActivarDeliveryPage() {
       </Link>
 
 
-      <PageHeader
-        title="Configurá tu perfil"
-        description="Elegí dónde querés repartir y cómo vas a realizar tus entregas."
-      />
+      <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Configurá tu perfil</h1><p>Elegí tu zona de trabajo y cómo te vas a mover.</p></div></header>
 
 
       <Card className="delivery-activate-card">
@@ -121,7 +119,7 @@ function ActivarDeliveryPage() {
                 className="delivery-form-field__label"
                 htmlFor="delivery-zona"
               >
-                <MapPin size={18}/> 1. Zona de trabajo
+                <MapPin size={18}/> Zona de trabajo
               </label>
 
               <select
@@ -156,7 +154,7 @@ function ActivarDeliveryPage() {
                 className="delivery-form-field__label"
                 htmlFor="delivery-transporte"
               >
-                <Bike size={18}/> 2. Medio de transporte
+                <Bike size={18}/> Medio de transporte
               </label>
 
               <select
@@ -202,6 +200,7 @@ function ActivarDeliveryPage() {
             )}
 
 
+            <div className="courier-activate-note"><ShieldCheck size={20}/><span>Tu perfil no queda disponible automáticamente. Vos decidís cuándo iniciar tu jornada.</span></div>
             <div className="delivery-activate-actions">
 
               <Button

@@ -80,7 +80,7 @@ export interface CalificacionRepartidor {
 // OBTENER MI PERFIL DELIVERY
 // =========================
 
-export async function obtenerMiPerfilRepartidor(): Promise<Repartidor | null> {
+export async function obtenerMiPerfilRepartidor(signal?:AbortSignal): Promise<Repartidor | null> {
   const token = localStorage.getItem("access_token");
 
   if (!token) {
@@ -90,6 +90,7 @@ export async function obtenerMiPerfilRepartidor(): Promise<Repartidor | null> {
   const response = await fetch(
     `${API_URL}/repartidores/me`,
     {
+      signal,cache:"no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -147,6 +148,8 @@ export interface EntregaActiva {
   zona_id: number;
   estado: string;
   destino: string;
+  pedido_estado?:string|null;
+  fecha_llegada_cliente?:string|null;
   costo_delivery: number;
   ganancia_repartidor: number;
   cantidad_liberaciones: number;
@@ -341,7 +344,7 @@ export async function aceptarEntrega(
 // DELIVERY - ENTREGA ACTIVA
 // =========================
 
-export async function obtenerEntregaActiva():
+export async function obtenerEntregaActiva(signal?:AbortSignal):
   Promise<EntregaActiva | null> {
 
   const token = localStorage.getItem("access_token");
@@ -353,6 +356,7 @@ export async function obtenerEntregaActiva():
   const response = await fetch(
     `${API_URL}/entregas/activa`,
     {
+      signal,cache:"no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

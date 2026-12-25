@@ -132,3 +132,13 @@ propio envío. La zona del comercio y del repartidor debe coincidir y estar acti
 7. Verificar las variantes sin repartidor, errores de conexión y reintento del
    mismo pedido, sin crear duplicados. No generar pedidos ni movimientos reales
    para este ensayo.
+## Jornada del repartidor
+
+Verificar en móvil que el estado, el importe previsto y los puntos de retiro y
+destino sean legibles. La actualización de una entrega activa consulta el
+servidor mientras la pantalla está visible, sin reiniciar el formulario.
+El código de retiro solo se habilita con el pedido listo; después de cambiar
+de etapa o asignación no se debe mostrar un código anterior. En el ensayo de
+devolución comprobar que el estado EN_DEVOLUCION permita registrar llegada
+al comercio; si queda pendiente de inspección o bloqueado, no mostrar progreso
+normal de entrega. Los importes registrados no prueban una transferencia.

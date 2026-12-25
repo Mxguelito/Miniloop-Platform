@@ -18,6 +18,7 @@ class EntregaResponse(BaseModel):
     cantidad_liberaciones: int
     fecha_creacion: datetime
     fecha_llegada_cliente: datetime | None = None
+    pedido_estado: str | None = None
 
     model_config = {
         "from_attributes": True

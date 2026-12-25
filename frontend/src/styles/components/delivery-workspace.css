@@ -1,0 +1,82 @@
+/* Courier workspace. Keep the Delivery identity and prioritize the current task. */
+.ml-world[data-world=delivery] .courier-workspace{max-width:760px;gap:15px;padding-inline:clamp(14px,4vw,24px);min-width:0}
+.courier-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ml-world[data-world=delivery] .courier-nav .courier-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;min-height:44px;background:#371e4b;color:#f3cdf9;border:1px solid #9d57ac;border-radius:12px;font:inherit;font-weight:650;font-size:.84rem;cursor:pointer;box-shadow:none}
+.courier-nav .courier-refresh:disabled{opacity:.5;cursor:wait}
+.courier-hero{display:flex;align-items:center;gap:12px;padding:8px 0 4px;min-width:0}
+.courier-hero img{width:clamp(68px,20vw,102px);height:clamp(68px,20vw,102px);object-fit:contain;flex-shrink:0}
+.courier-hero div{min-width:0}.courier-hero h1{margin:0;color:#fff;font-size:clamp(1.65rem,6vw,2.35rem);line-height:1.15;letter-spacing:-.04em}
+.courier-hero p{margin:5px 0 0;color:#e2cfe9;font-size:.87rem;line-height:1.4}
+.ml-world[data-world=delivery] .courier-workspace .ui-card{border:1px solid #82518e;background:#382249;border-radius:17px;color:#fcf6ff;box-shadow:none;padding:15px;min-width:0}
+.ml-world[data-world=delivery] .courier-workspace .courier-shift{background:linear-gradient(145deg,#4a285b,#32203f);gap:13px}
+.courier-shift-label{display:flex;align-items:center;gap:6px;font-size:.79rem;color:#ebc6f4;margin-bottom:5px}
+.courier-shift .delivery-profile-card__header{display:flex;align-items:center;flex-wrap:nowrap;justify-content:space-between;gap:10px}
+.courier-shift .delivery-profile-card__header>div{min-width:0}
+.courier-shift .delivery-profile-card__header h2{color:#fff;font-size:clamp(1.25rem,5vw,1.6rem);margin:0;letter-spacing:-.025em}
+.courier-shift .delivery-profile-card__header p{font-size:.83rem;line-height:1.45;color:#e3cde9;margin:5px 0 0}
+.courier-shift-dot{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:13px;background:#4e345b;border:1px solid #9e74a8;color:#e6c3eb}
+.courier-shift[data-availability=available] .courier-shift-dot{background:#204b40;color:#b3efd9;border-color:#619d86}
+.courier-shift[data-availability=available] .courier-shift-label{color:#b3efd9}
+.courier-shift[data-availability=busy] .courier-shift-dot{background:#5c346c;color:#f9c5ff;border-color:#ac6cba}
+.courier-workspace .delivery-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.courier-workspace .delivery-info-item{border:1px solid #9b6ca23c;background:#251a37;padding:11px;border-radius:11px}
+.courier-workspace .delivery-info-item span{color:#d9c6e5;font-size:.78rem}
+.courier-workspace .delivery-info-item strong{font-size:.98rem;color:#fff;line-height:1.25}
+.courier-opportunities-meta,.courier-sync{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;font-size:.76rem;color:#c8e6db;line-height:1.35}
+.courier-opportunities-meta>span,.courier-sync>span{display:flex;align-items:center;gap:6px}
+.courier-opportunities-meta strong{color:#e7d3f0}.courier-sync{border-top:1px solid #c09acc35;padding-top:9px;color:#d0c0de}
+.courier-sync[data-error=true]{color:#ffceab}.courier-sync time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ml-world[data-world=delivery] .courier-workspace .delivery-job-card{border-left:3px solid #e5a6f5;display:grid;gap:13px}
+.courier-workspace .delivery-job-card__info{grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.courier-workspace .delivery-job-card__info>span{font-size:.8rem;color:#e8c8f4}
+.courier-workspace .delivery-punto-retiro{color:#fff;line-height:1.35}
+.courier-workspace .delivery-punto-retiro small{color:#d6c3e4}
+.courier-workspace .delivery-job-pay{padding:8px 10px;background:#25463e;color:#b6f2d9;border:1px solid #5d967c;border-radius:11px;font-size:1.08rem;white-space:normal;overflow-wrap:anywhere}
+.courier-workspace .delivery-job-pay small{color:#c7ecde;font-weight:500}
+.courier-workspace .delivery-active-card__header h2{font-size:clamp(1.2rem,5vw,1.65rem);color:#fff;line-height:1.15;margin:4px 0 0}
+.courier-stage-badge{display:inline-flex;align-items:center;gap:6px;color:#edc9fa;background:#593367;border:1px solid #a66eae;padding:6px 10px;border-radius:999px;font-size:.78rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+.courier-stage-badge::before{content:"";display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor}
+.courier-stage-badge[data-stage=attention]{color:#ffdbad;background:#54393d;border-color:#bb8a65}
+.courier-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;gap:7px;padding:0;margin:3px 0 0}
+.courier-progress li{display:grid;justify-items:center;align-content:start;text-align:center;gap:6px;position:relative;min-width:0}
+.courier-progress li>span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #94729c;border-radius:50%;color:#d7c4df;background:#362344;font-size:.77rem;font-weight:700}
+.courier-progress li:not(:last-child)::after{position:absolute;content:"";height:1px;top:15px;left:calc(50% + 17px);width:calc(100% - 27px);background:#94729c}
+.courier-progress li small{color:#d8c6e3;font-size:.7rem;line-height:1.25;overflow-wrap:anywhere}
+.courier-progress li[data-step=current]>span{color:#fff;background:#a238b5;border-color:#eeadef;box-shadow:0 0 0 3px #d157dc20}
+.courier-progress li[data-step=current] small{color:#f7cbff;font-weight:700}
+.courier-progress li[data-step=done]>span{background:#245145;border-color:#629d88;color:#b8f0dc}
+.courier-route{display:grid;grid-template-columns:1fr!important;gap:8px;margin:0}
+.courier-route>div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 8px;background:#281a38;border:1px solid #8b639d65;border-radius:12px;padding:11px}
+.courier-route>div svg{grid-row:span 3;color:#f0b8ff;margin-top:2px}
+.courier-route>div span{color:#e3bceb;font-size:.75rem}.courier-route>div strong{font-size:.92rem;line-height:1.38}
+.courier-route>div small{grid-column:2;color:#dbcae7;font-size:.76rem;line-height:1.4;overflow-wrap:anywhere}
+.courier-workspace .delivery-active-card .delivery-profile-grid{grid-template-columns:1fr}
+.courier-workspace .delivery-active-card .delivery-info-item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:#b9efda;background:#28463f;border-color:#679782}
+.courier-workspace .delivery-active-card .delivery-info-item strong{color:#b9efda;font-size:1.2rem}
+.courier-workspace .delivery-active-actions{display:grid;gap:9px}
+.ml-world[data-world=delivery] .courier-workspace .delivery-code-box{display:grid;gap:10px;background:#271a37;border:1px solid #9263a3;border-radius:14px;padding:14px;text-align:center}
+.courier-workspace .delivery-code-box>strong{color:#eac3f7;font-size:clamp(1.35rem,6vw,2.2rem);letter-spacing:.13em;font-variant-numeric:tabular-nums;padding:9px;background:#1d142b;border:1px solid #9e6da9;border-radius:10px;overflow-wrap:anywhere}
+.courier-workspace .delivery-code-box p{font-size:.83rem;line-height:1.45;color:#e0d0e9;margin:0}
+.courier-workspace .delivery-code-box>span{font-size:.8rem;color:#e2c5ef}
+.courier-workspace .delivery-code-box h3{font-size:1.14rem;margin:0;color:#fff}
+.courier-waiting{display:grid;justify-items:center;gap:7px;padding:7px;color:#f0ccfa}
+.courier-waiting strong{font-size:.94rem}
+.courier-workspace .delivery-input,.courier-workspace .delivery-textarea,.courier-workspace .delivery-form-field__select{box-sizing:border-box;width:100%;min-height:44px;border-color:#a37db366;background:#21172f;color:#fff}
+.courier-workspace .delivery-code-box>input{font-weight:750;letter-spacing:.06em;text-align:center}
+.courier-workspace input::placeholder,.courier-workspace textarea::placeholder{color:#bca9cc;opacity:1}
+.courier-workspace .courier-support{display:block;border:1px solid #8b639d65;border-radius:12px;padding:10px 12px;background:#2c1d3b}
+.courier-support summary{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.89rem;cursor:pointer;list-style:none;min-height:35px}
+.courier-support summary::-webkit-details-marker{display:none}.courier-support[open] summary svg{transform:rotate(180deg)}
+.courier-support[open]>*:not(summary){margin-top:10px}
+.courier-notice,.courier-warning{display:flex;align-items:center;gap:8px;padding:12px;border-radius:12px;background:#244b40;color:#c3f2df;border:1px solid #59927e;font-size:.83rem;line-height:1.45}
+.courier-notice svg,.courier-warning svg{flex-shrink:0}
+.courier-notice span{flex:1}.courier-notice button{color:inherit;background:none;border:0;font-size:1.25rem;min-width:36px;min-height:36px;cursor:pointer}
+.courier-warning{background:#51343b;color:#ffdfb6;border-color:#ae7c65}
+.courier-workspace .delivery-stat-card span{display:flex;align-items:center;gap:5px;color:#e3cce9}
+.courier-workspace .delivery-stat-card span svg{flex-shrink:0;color:#f2bdfb}
+.courier-workspace .delivery-stat-card strong{color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
+.courier-earnings-note{margin:0;color:#d8c5e4;font-size:.75rem;line-height:1.5}
+@media(max-width:390px){.courier-workspace .delivery-job-card__info{grid-template-columns:1fr}.courier-workspace .delivery-job-pay{justify-self:stretch;text-align:left}.courier-progress{gap:4px}.courier-progress li small{font-size:.66rem}}
+.courier-workspace .courier-activate-note{display:flex;align-items:flex-start;gap:8px;background:#263d38;color:#bfe9d7;padding:11px;border:1px solid #57917a;border-radius:12px;font-size:.82rem;line-height:1.45}
+.courier-activate-note svg{flex-shrink:0}
+.courier-workspace .delivery-activate-form{gap:15px}.courier-workspace .delivery-activate-actions{margin:0}
