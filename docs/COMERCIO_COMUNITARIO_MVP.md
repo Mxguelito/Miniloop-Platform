@@ -570,3 +570,21 @@ apareciendo en la lista privada, pero no en la selección pública.
   backend y esquema en Render antes de verificar la función en producción.
 - Pendiente prueba visual y de cámara/galería en iOS/Android, y confirmación
   del precio de cada producto de prueba desde una cuenta compradora.
+
+### Separación visual de tiendas y acciones del catálogo
+
+- Separación por comercio con cabecera propia, foto, categoría, zona y acceso
+  centrado a la tienda. El orden por precio conserva una comparación plana
+  e identifica a cada vendedor con su foto y un enlace a la tienda.
+- Cada producto usa una fila de acciones independiente: enlace centrado y
+  favorito cuadrado con icono centrado, área táctil mínima de 44 px y estado
+  seleccionado visible. En contenedores estrechos se prioriza una ficha por
+  fila para mantener precios y acciones legibles.
+- Verificado en Chromium con respuestas ficticias a 320, 375, 390, 540,
+  768 y 1280 px: sin desbordamiento horizontal, centrado y altura de acciones,
+  separación de dos tiendas, favoritos y orden global por precio.
+- Pruebas de backend existentes ejecutadas en base aislada: compra y
+  visibilidad por roles, precio confirmado/reintento idempotente y flujo
+  integral de entrega con códigos y descuento de stock. No se realizó una
+  compra real ni se modificaron datos de producción; pendiente ensayo manual
+  del flujo completo en el dispositivo del fundador.

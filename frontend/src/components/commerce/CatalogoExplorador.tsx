@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ArrowRight, SlidersHorizontal, ShoppingBag, X, Heart, Store, MapPin, RefreshCw } from "lucide-react";
+import { Search, ArrowRight, SlidersHorizontal, ShoppingBag, X, Heart, MapPin, RefreshCw } from "lucide-react";
 import Button from "../ui/Button";
 import FotoComercio from "./FotoComercio";
 import FotoProducto from "../products/FotoProducto";
@@ -59,13 +59,13 @@ export default function CatalogoExplorador({consorcio,zonas=[],onBrowseShops}:{c
   const tarjeta=(p:ProductoCatalogo)=><article className="catalogo-cliente-producto" key={p.producto_id}>
     <div className="catalogo-foto-wrap"><FotoProducto comercioId={p.comercio_id} productoId={p.producto_id} nombre={p.nombre} version={p.foto_version}/></div>
     <div className="catalogo-producto-contenido">
-      {!porComercio&&<small className="catalogo-producto-comercio"><Store size={13}/> {p.comercio} · {p.zona}</small>}
+      {!porComercio&&<Link className="catalogo-producto-comercio" to={`/comercios/${p.comercio_id}`} state={{consorcioId:consorcio}}><FotoComercio id={p.comercio_id} nombre={p.comercio} categoria={p.categoria} version={p.comercio_foto_version}/><span>{p.comercio}<small>{p.zona}</small></span></Link>}
       <h3>{p.nombre}</h3>
       {p.presentacion&&<span className="ficha-presentacion">{p.presentacion}</span>}
       <div className="catalogo-producto-precio">{Number(p.precio).toLocaleString("es-AR",{style:"currency",currency:"ARS"})}</div>
       {!p.disponible&&<small className="catalogo-no-disponible">No disponible para pedir ahora</small>}
-      <div className="catalogo-producto-acciones"><Link className="catalogo-ver-producto" to={`/comercios/${p.comercio_id}`} state={{consorcioId:consorcio,productoId:p.producto_id}}>Ver producto <ArrowRight size={16}/></Link><button className="catalogo-corazon" type="button" aria-pressed={p.favorito} aria-label={`${p.favorito?"Quitar de favoritos":"Guardar en favoritos"}: ${p.nombre}`} disabled={guardando} onClick={()=>void favorito(p.producto_id,!p.favorito)}><Heart size={19} fill={p.favorito?"currentColor":"none"}/></button></div>
     </div>
+    <div className="catalogo-producto-acciones"><Link className="catalogo-ver-producto" to={`/comercios/${p.comercio_id}`} state={{consorcioId:consorcio,productoId:p.producto_id}}><span>Ver producto</span><ArrowRight size={16}/></Link><button className="catalogo-corazon" type="button" aria-pressed={p.favorito} aria-label={`${p.favorito?"Quitar de favoritos":"Guardar en favoritos"}: ${p.nombre}`} disabled={guardando} onClick={()=>void favorito(p.producto_id,!p.favorito)}><Heart size={19} fill={p.favorito?"currentColor":"none"}/></button></div>
   </article>;
   const hayFiltro=Boolean(filtros.texto||filtros.zona||filtros.categoria||filtros.orden!=="nombre");
   return <section className="catalogo-cliente">
@@ -98,9 +98,9 @@ export default function CatalogoExplorador({consorcio,zonas=[],onBrowseShops}:{c
     {error&&<div className="catalogo-estado" role="alert">{error}<Button variant="secondary" onClick={()=>setFiltros(f=>({...f}))}>Reintentar</Button></div>}
     {datos&&<>{!datos.productos.length?<div className="catalogo-estado"><ShoppingBag size={28}/><strong>{hayFiltro?"Sin coincidencias":filtros.favoritos?"Todavía no guardaste productos":"No hay productos para pedir por ahora"}</strong><p>{hayFiltro?"Probá otra búsqueda o cambiá los filtros.":filtros.favoritos?"Guardá productos con el corazón desde Explorar.":"Los productos aparecerán cuando los comercios tengan stock y reciban pedidos."}</p>{hayFiltro?<Button variant="secondary" onClick={limpiar}>Restablecer filtros</Button>:!filtros.favoritos&&onBrowseShops?<Button variant="secondary" onClick={onBrowseShops}>Ver comercios <ArrowRight size={16}/></Button>:null}</div>:<>
       <div className="catalogo-resultados" role="status"><span>{productos.length} {productos.length===1?"producto":"productos"} · {grupos.length} {grupos.length===1?"comercio":"comercios"} en esta página</span>{!porComercio&&<span>Comparar precios</span>}</div>
-      {porComercio?<div className="catalogo-grupos">{grupos.map(g=><section className="catalogo-grupo" key={g.id}>
-        <header className="catalogo-grupo-cabecera"><FotoComercio id={g.id} nombre={g.nombre} categoria={g.productos[0]?.categoria} version={g.productos[0]?.comercio_foto_version}/><div><h3>{g.nombre}</h3><small><MapPin size={13}/> {g.zona}</small></div><Link to={`/comercios/${g.id}`} state={{consorcioId:consorcio}} className="catalogo-grupo-link" aria-label={`Ver tienda ${g.nombre}`}>Ver tienda <ArrowRight size={16}/></Link></header>
-        <div className={`catalogo-cliente-grid ${g.productos.length===1?"catalogo-cliente-grid--single":""}`}>{g.productos.map(tarjeta)}</div>
+      {porComercio?<div className="catalogo-grupos">{grupos.map(g=><section className="catalogo-grupo" key={g.id} aria-labelledby={`catalogo-tienda-${g.id}`}>
+        <header className="catalogo-grupo-cabecera"><FotoComercio id={g.id} nombre={g.nombre} categoria={g.productos[0]?.categoria} version={g.productos[0]?.comercio_foto_version}/><div className="catalogo-grupo-identidad"><span className="catalogo-grupo-categoria">{g.productos[0]?.categoria}</span><h3 id={`catalogo-tienda-${g.id}`}>{g.nombre}</h3><small><MapPin size={13}/> {g.zona}</small></div><Link to={`/comercios/${g.id}`} state={{consorcioId:consorcio}} className="catalogo-grupo-link" aria-label={`Ver tienda ${g.nombre}`}><span>Ver tienda</span><ArrowRight size={16}/></Link></header>
+        <div className={`catalogo-cliente-grid catalogo-grupo-productos ${g.productos.length===1?"catalogo-cliente-grid--single":""}`}>{g.productos.map(tarjeta)}</div>
       </section>)}</div>:<div className={`catalogo-cliente-grid ${productos.length===1?"catalogo-cliente-grid--single":""}`}>{productos.map(tarjeta)}</div>}
     </>}
     {(datos.hay_mas||filtros.pagina>1)&&<nav className="catalogo-cliente-paginas" aria-label="Páginas de productos"><Button variant="secondary" disabled={filtros.pagina<=1} onClick={()=>setFiltros(f=>({...f,pagina:f.pagina-1}))}>Anterior</Button><span>Página {datos.pagina}</span><Button variant="secondary" disabled={!datos.hay_mas||filtros.pagina>=1000} onClick={()=>setFiltros(f=>({...f,pagina:f.pagina+1}))}>Siguiente</Button></nav>}
