@@ -1,3 +1,4 @@
+from controllers.solicitud_legal_controller import router as solicitud_legal_router
 from controllers.reclamo_pedido_controller import router as reclamo_pedido_router
 from controllers.evento_consorcio_controller import router as evento_consorcio_router
 from controllers.documento_consorcio_controller import router as documento_consorcio_router
@@ -104,6 +105,7 @@ app.include_router(entrega_router)
 app.include_router(calificacion_repartidor_router)
 app.include_router(analytics_router)
 app.include_router(control_plataforma_router)
+app.include_router(solicitud_legal_router)
 app.include_router(actividad_router)
 app.include_router(reclamo_pedido_router)
 app.include_router(plan_router)

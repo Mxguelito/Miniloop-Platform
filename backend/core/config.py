@@ -37,6 +37,11 @@ class Configuracion:
                         and os.getenv("ENABLE_PAYMENT_SIMULATION", "false").strip().lower() == "true"
                     )
 
+                    instancia.enable_legal_request_pilot = (
+                        not instancia.es_produccion
+                        and os.getenv("ENABLE_LEGAL_REQUEST_PILOT", "false").strip().lower() == "true"
+                    )
+
                     # Database
                     instancia.database_url = os.environ["DATABASE_URL"]
 

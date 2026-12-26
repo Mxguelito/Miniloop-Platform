@@ -1,3 +1,4 @@
+import models.solicitud_legal
 import models.reclamo_pedido
 import models.push
 import models.notificacion

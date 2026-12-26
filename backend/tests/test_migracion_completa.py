@@ -49,7 +49,7 @@ def test_migracion_desde_base_vacia_postgresql():
             assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
             tablas = set(inspect(db.connection()).get_table_names())
             assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
-                    "pedidos", "valoraciones_comercios", "auditoria_admin"} <= tablas
+                    "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal"} <= tablas
     finally:
         if destino is not None:
             destino.dispose()

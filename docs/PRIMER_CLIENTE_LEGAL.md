@@ -55,3 +55,11 @@ Consorcios es SaaS. El dinero de expensas no se trata como ingreso propio y este
 - AAIP transferencias: https://www.argentina.gob.ar/transferencias-internacionales
 
 Guardar constancias, actas, identificación, acuerdos firmados y datos tributarios fuera de Git con acceso controlado.
+
+## Piloto de solicitudes legales (backend)
+
+- Desactivado por defecto; `ENABLE_LEGAL_REQUEST_PILOT=true` solo en ambiente local/de desarrollo y con datos ficticios. Producción bloqueada aun si se configura la variable.
+- `POST /legal/solicitudes` admite tipos acceso, rectificación, supresión, baja, arrepentimiento y reclamo; retorna una referencia únicamente después de guardar. Solo acepta contactos de prueba en example.com/net/org.
+- La bandeja y los cambios de estado requieren Super Admin; los detalles y cambios se auditan sin incluir textos ni correos en la auditoría. Los estados no ejecutan bajas, devoluciones ni eliminaciones automáticas.
+- Antes de recibir personas reales faltan interfaz, verificación de identidad, protección antiabuso, procedimiento y plazos, seguimiento/respuesta al solicitante, conservación, revisión jurídica y validación integral de la migración/seguridad.
+- El centro legal público actual continúa marcado como borrador. El piloto no constituye un canal formal habilitado.
