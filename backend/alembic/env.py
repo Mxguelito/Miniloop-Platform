@@ -49,6 +49,7 @@ import models.liquidacion
 import models.plan
 import models.suscripcion
 import models.cobro_suscripcion
+import models.auditoria_admin
 
 # =========================================================
 # CONFIGURACIÓN DE ALEMBIC

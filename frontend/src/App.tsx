@@ -53,6 +53,7 @@ const SoporteAdminPage = lazy(() => import("./pages/admin/SoporteAdminPage"));
 const DeliveryAdminPage = lazy(() => import("./pages/admin/DeliveryAdminPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const PlatformDirectoryPage = lazy(() => import("./pages/admin/PlatformDirectoryPage"));
+const AuditoriaAdminPage = lazy(() => import("./pages/admin/AuditoriaAdminPage"));
 const ControlPlataformaPage = lazy(() => import("./pages/admin/ControlPlataformaPage"));
 const ZonasAdminPage = lazy(() => import("./pages/admin/ZonasAdminPage"));
 const ConsorciosLandingPage = lazy(() => import("./pages/ConsorciosLandingPage"));
@@ -378,6 +379,7 @@ function App() {
     SUPER ADMIN
 ========================= */}
 
+<Route path="/admin/auditoria" element={<SuperAdminRoute><AuditoriaAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/operaciones" element={<SuperAdminRoute><OperacionesAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/soporte" element={<SuperAdminRoute><SoporteAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/zonas" element={<SuperAdminRoute><ZonasAdminPage /></SuperAdminRoute>} />

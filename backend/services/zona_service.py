@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from schemas.zona import ZonaCreate
 
 from models.zona import Zona
+from services.auditoria_admin_service import registrar_accion_admin
 from repositories.zona_repository import ZonaRepository
 
 
@@ -24,7 +25,7 @@ class ZonaService:
     def listar_todas(self) -> list[Zona]:
         return list(self.db.scalars(select(Zona).order_by(Zona.nombre, Zona.id)))
 
-    def crear(self, data: ZonaCreate) -> Zona:
+    def crear(self, data: ZonaCreate, actor_id: int) -> Zona:
         # Only platform administrators can create a coverage area. Serialize
         # the rare writes to avoid case-insensitive duplicate names.
         try:
@@ -35,6 +36,8 @@ class ZonaService:
                 raise HTTPException(409, "Ya existe una zona con ese nombre")
             zona = Zona(nombre=data.nombre, estado="ACTIVA")
             self.db.add(zona)
+            self.db.flush()
+            registrar_accion_admin(self.db, actor_id, "ZONA_CREAR", zona.id)
             self.db.commit()
             self.db.refresh(zona)
             return zona

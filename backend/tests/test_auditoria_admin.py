@@ -1,0 +1,70 @@
+"""Audit access, pagination, minimization and transactional rollback."""
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from main import app as _app
+from database import Base, get_db
+from controllers.control_plataforma_controller import router
+from dependencies.auth_dependency import get_current_user
+from models.auditoria_admin import AuditoriaAdmin
+from models.usuario import Usuario
+from models.zona import Zona
+from schemas.zona import ZonaCreate
+from services.auditoria_admin_service import registrar_accion_admin
+from services.zona_service import ZonaService
+import services.zona_service as zonas
+
+
+@pytest.fixture
+def db():
+    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine, tables=[Zona.__table__, AuditoriaAdmin.__table__, Usuario.__table__])
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
+
+
+def test_auditoria_paginada_privada(db):
+    for n in range(1, 4):
+        registrar_accion_admin(db, 1, "ZONA_CREAR", n)
+    registrar_accion_admin(db, 1, "SOPORTE_RESOLVER", 42)
+    db.commit()
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db] = lambda: db
+    actor = Usuario(id=2, rol_global="USUARIO")
+    app.dependency_overrides[get_current_user] = lambda: actor
+    with TestClient(app) as c:
+        assert c.get("/admin/plataforma/auditoria").status_code == 403
+        actor.rol_global = "SUPER_ADMIN"
+        r = c.get("/admin/plataforma/auditoria?limite=2")
+        assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
+        data = r.json()
+        assert [e["id"] for e in data["items"]] == [4, 3]
+        assert set(data["items"][0]) == {"id", "actor_id", "accion", "objeto_tipo", "objeto_id", "creado_en"}
+        assert data["items"][0]["creado_en"].endswith(("Z", "+00:00"))
+        registrar_accion_admin(db, 1, "ZONA_CREAR", 5)
+        db.commit()
+        r = c.get(f"/admin/plataforma/auditoria?limite=2&antes_de={data['siguiente']}").json()
+        assert [e["id"] for e in r["items"]] == [2, 1] and r["siguiente"] is None
+        assert len(c.get("/admin/plataforma/auditoria?accion=SOPORTE_RESOLVER").json()["items"]) == 1
+        assert c.get("/admin/plataforma/auditoria?accion=OTRA").status_code == 422
+        assert c.get("/admin/plataforma/auditoria?limite=101").status_code == 422
+
+
+def test_zona_y_auditoria_atomicamente(db, monkeypatch):
+    def fallar(*args):
+        raise RuntimeError("Fallo de auditoría simulado")
+    monkeypatch.setattr(zonas, "registrar_accion_admin", fallar)
+    with pytest.raises(RuntimeError):
+        ZonaService(db).crear(ZonaCreate(nombre="Zona prueba"), 1)
+    assert list(db.scalars(select(Zona))) == []
+    assert list(db.scalars(select(AuditoriaAdmin))) == []
+    monkeypatch.setattr(zonas, "registrar_accion_admin", registrar_accion_admin)
+    zona = ZonaService(db).crear(ZonaCreate(nombre="Zona prueba"), 1)
+    evento = db.scalar(select(AuditoriaAdmin))
+    assert (evento.actor_id, evento.accion, evento.objeto_id) == (1, "ZONA_CREAR", zona.id)

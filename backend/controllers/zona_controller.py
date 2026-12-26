@@ -36,8 +36,8 @@ def listar_zonas_administracion(response: Response, db: Session = Depends(get_db
     return ZonaService(db).listar_todas()
 
 
-@router.post("/admin", response_model=ZonaResponse, status_code=status.HTTP_201_CREATED,
-             dependencies=[Depends(get_current_super_admin)])
-def crear_zona(data: ZonaCreate, response: Response, db: Session = Depends(get_db)):
+@router.post("/admin", response_model=ZonaResponse, status_code=status.HTTP_201_CREATED)
+def crear_zona(data: ZonaCreate, response: Response, db: Session = Depends(get_db),
+               admin=Depends(get_current_super_admin)):
     response.headers["Cache-Control"] = "private, no-store"
-    return ZonaService(db).crear(data)
+    return ZonaService(db).crear(data, admin.id)

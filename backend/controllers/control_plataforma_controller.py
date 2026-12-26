@@ -1,6 +1,7 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from services.auditoria_admin_service import ACCIONES, consultar_auditoria
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -54,3 +55,13 @@ def operaciones(response: Response,
 def calidad(response:Response,db:Session=Depends(get_db)):
     response.headers["Cache-Control"]="private, no-store"
     return resumen_calidad(db)
+
+@router.get("/auditoria")
+def auditoria(response: Response, limite: int = Query(25, ge=1, le=100),
+              antes_de: int | None = Query(None, gt=0),
+              accion: str | None = Query(None, max_length=50),
+              db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    if accion is not None and accion not in ACCIONES:
+        raise HTTPException(422, "Acción de auditoría inválida")
+    return consultar_auditoria(db, limite, antes_de, accion)

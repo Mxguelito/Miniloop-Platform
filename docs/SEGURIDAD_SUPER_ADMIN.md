@@ -19,3 +19,18 @@ Cuando la configuración obliga MFA, errores de configuración global impiden in
 El servicio emite un evento de resultado de MFA por logger de aplicación (ID interno, éxito/fallo, sin secreto/código); la configuración, retención y acceso a logs del host deberán comprobarse. No es una auditoría transaccional ni un registro completo de acciones del Super Admin. TOTP no evita phishing ni robo del token ya emitido; HTTPS, protección contra XSS, sesiones seguras y una posible migración a passkeys siguen siendo relevantes.
 
 Referencias: https://www.rfc-editor.org/rfc/rfc6238 y https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet
+
+## Auditoría de operaciones privilegiadas
+
+La ruta privada `/admin/auditoria` consulta eventos persistentes desde su habilitación.
+Cubre creación de zonas, revisión y resolución de reclamos, y resolución o reapertura de
+incidencias Delivery (incluida regeneración de códigos). La escritura integra la misma
+transacción de negocio; si falla, se revierte la operación. Se registra identificador
+del administrador, acción enumerada, tipo e identificador del objeto y fecha UTC.
+No se copian códigos, secretos, ubicaciones, ni textos de reclamos.
+
+No reconstruye actividad anterior, no registra lecturas ni intentos fallidos, y no
+es una bitácora inmutable frente a un administrador de base de datos. La conservación,
+acceso a respaldos y exportación a un almacén independiente deben definirse antes
+de ampliar el personal autorizado. Los identificadores de usuario siguen siendo datos
+personales; restringir su acceso y conservarlos sólo durante el plazo justificado.

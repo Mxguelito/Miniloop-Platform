@@ -56,3 +56,13 @@ export function obtenerOperaciones(tipo:TipoOperacion,pagina:number,zona:number|
   return consultar<Operaciones>(`operaciones?${p}`,signal);
 }
 export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("calidad",signal)}
+
+export interface EventoAuditoria {
+  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; creado_en:string;
+}
+export function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal) {
+  const q=new URLSearchParams({limite:"25"});
+  if(accion)q.set("accion",accion);
+  if(antesDe!==null)q.set("antes_de",String(antesDe));
+  return consultar<{items:EventoAuditoria[];siguiente:number|null}>(`auditoria?${q}`,signal);
+}

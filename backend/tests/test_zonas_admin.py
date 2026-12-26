@@ -14,12 +14,13 @@ from models.comercio import Comercio
 from models.usuario import Usuario
 from models.usuario_comercio import UsuarioComercio
 from models.zona import Zona
+from models.auditoria_admin import AuditoriaAdmin
 
 
 def test_zona_manual_arranque_roles_y_registro_comercial():
     engine=create_engine("sqlite://",poolclass=StaticPool,connect_args={"check_same_thread":False})
     try:
-        Base.metadata.create_all(engine,tables=[m.__table__ for m in (Zona,Usuario,Comercio,UsuarioComercio)])
+        Base.metadata.create_all(engine,tables=[m.__table__ for m in (Zona,Usuario,Comercio,UsuarioComercio,AuditoriaAdmin)])
         with Session(engine) as db:
             admin=Usuario(nombre="Admin",email="admin@example.test",password_hash="ficticio",rol_global="SUPER_ADMIN")
             normal=Usuario(nombre="Comerciante",email="comercio@example.test",password_hash="ficticio")
@@ -78,12 +79,13 @@ def test_creacion_concurrente_zonas_postgresql():
             conn.execute(text(f'CREATE SCHEMA "{schema}"'))
         isolated=create_engine(url,connect_args={"options":f"-csearch_path={schema}"})
         Zona.__table__.create(isolated)
+        AuditoriaAdmin.__table__.create(isolated)
         barrier=Barrier(2)
         def crear(nombre):
             with Session(isolated) as db:
                 barrier.wait(timeout=10)
                 try:
-                    ZonaService(db).crear(ZonaCreate(nombre=nombre))
+                    ZonaService(db).crear(ZonaCreate(nombre=nombre), 1)
                     return 201
                 except HTTPException as e:
                     return e.status_code
