@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, BarChart3, Building2, CreditCard, LayoutDashboard, MapPin, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BarChart3, Building2, CreditCard, LayoutDashboard, MapPin, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck, ClipboardList } from "lucide-react";
 
 export const areas=[
   {id:"usuarios",titulo:"Usuarios",icono:Users},
@@ -22,6 +22,7 @@ export function PlatformNavigation({actual}:{actual:string}){
     <Link to="/admin" aria-current={actual==="inicio"?"page":undefined}><LayoutDashboard size={16}/> Resumen</Link>
     <Link to="/admin/operaciones" aria-current={actual==="operaciones"?"page":undefined}><LayoutDashboard size={16}/> Operaciones</Link>
     {areas.map(({id,titulo,icono:Icono})=><Link key={id} to={`/admin/gestion/${id}`} aria-current={actual===id?"page":undefined}><Icono size={16}/>{titulo}</Link>)}
+    <Link to="/admin/solicitudes-legales" aria-current={actual==="legal"?"page":undefined}><ClipboardList size={16}/> Solicitudes legales</Link>
     <Link to="/admin/auditoria" aria-current={actual==="auditoria"?"page":undefined}><ShieldCheck size={16}/> Auditoría</Link>
     <Link to="/admin/zonas"><MapPin size={16}/> Zonas</Link>
     <Link to="/admin/soporte" aria-current={actual==="soporte"?"page":undefined}><ReceiptText size={16}/> Soporte</Link>

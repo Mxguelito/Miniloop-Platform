@@ -61,5 +61,12 @@ Guardar constancias, actas, identificación, acuerdos firmados y datos tributari
 - Desactivado por defecto; `ENABLE_LEGAL_REQUEST_PILOT=true` solo en ambiente local/de desarrollo y con datos ficticios. Producción bloqueada aun si se configura la variable.
 - `POST /legal/solicitudes` admite tipos acceso, rectificación, supresión, baja, arrepentimiento y reclamo; retorna una referencia únicamente después de guardar. Solo acepta contactos de prueba en example.com/net/org.
 - La bandeja y los cambios de estado requieren Super Admin; los detalles y cambios se auditan sin incluir textos ni correos en la auditoría. Los estados no ejecutan bajas, devoluciones ni eliminaciones automáticas.
-- Antes de recibir personas reales faltan interfaz, verificación de identidad, protección antiabuso, procedimiento y plazos, seguimiento/respuesta al solicitante, conservación, revisión jurídica y validación integral de la migración/seguridad.
+- Antes de recibir personas reales faltan habilitación de la interfaz definitiva, verificación de identidad, protección antiabuso, procedimiento y plazos, seguimiento/respuesta al solicitante, conservación, revisión jurídica y validación integral de la migración/seguridad.
 - El centro legal público actual continúa marcado como borrador. El piloto no constituye un canal formal habilitado.
+
+### Interfaz del piloto (en revisión)
+
+- El formulario en `/legal` solo se muestra tras verificar la disponibilidad del piloto en el servidor. Registra datos ficticios y muestra exclusivamente el comprobante devuelto por la API; no genera acuses locales ni dispara reintentos automáticos.
+- En `/admin/solicitudes-legales` Super Admin puede filtrar, consultar detalles y avanzar el estado de las solicitudes ficticias. El cierre requiere confirmación y no ejecuta acciones legales reales. La auditoría distingue consulta, revisión y cierre.
+- Para probarlo, usar solo un entorno de desarrollo local, ejecutar la migración sobre una base descartable y habilitar la variable explícitamente. No colocar datos de clientes ni habilitarlo en producción.
+- El hito no habilita aceptación contractual, verificación de identidad, atención real, protección antiabuso de producción, respuestas o plazos legales. Todos continúan pendientes.

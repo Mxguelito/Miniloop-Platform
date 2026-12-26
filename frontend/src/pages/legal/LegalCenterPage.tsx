@@ -1,6 +1,7 @@
-import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, RotateCcw, CircleAlert, Mail, Building2, LockKeyhole } from "lucide-react";
+import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, CircleAlert, Mail, Building2, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import MarketingBrand from "../../components/branding/MarketingBrand";
+import SolicitudLegalPiloto from "./SolicitudLegalPiloto";
 
 export default function LegalCenterPage() {
   return (
@@ -80,12 +81,7 @@ export default function LegalCenterPage() {
         <p className="legal-center__contact-note">El enlace abre tu aplicación de correo. No genera un número de solicitud ni confirma su recepción. No adjuntes contraseñas ni datos bancarios.</p>
         <p>Si ya tenés un pedido de prueba, podés abrirlo y utilizar la sección de ayuda para registrar una incidencia asociada a esa compra.</p>
         <Link className="legal-center__action" to="/mis-pedidos">Ayuda con un pedido</Link>
-        <div className="legal-center__pending">
-          <RotateCcw size={22} aria-hidden="true"/>
-          <div><h3>Arrepentimiento, baja y solicitudes de privacidad</h3>
-          <p>El circuito formal de solicitudes sin inicio de sesión todavía no está habilitado. El correo general no sustituye ese circuito ni genera un acuse con código.</p>
-          <p>Antes del lanzamiento deben habilitarse los canales correspondientes, con seguimiento y respuesta efectiva.</p></div>
-        </div>
+        <SolicitudLegalPiloto />
       </section>
       <footer className="legal-center__footer"><Link to="/">Volver al inicio</Link><span>MiniLoop · Documentación en revisión</span></footer>
     </main>

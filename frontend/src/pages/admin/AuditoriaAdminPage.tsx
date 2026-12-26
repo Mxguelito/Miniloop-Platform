@@ -7,6 +7,9 @@ import "../../styles/components/control-plataforma.css";
 import "../../styles/components/auditoria-admin.css";
 
 const acciones:Record<string,string>={
+  LEGAL_CONSULTAR:"Detalle de solicitud legal consultado",
+  LEGAL_EN_REVISION:"Solicitud legal en revisión",
+  LEGAL_CERRADA:"Solicitud legal cerrada",
   ZONA_CREAR:"Zona creada",
   SOPORTE_REVISAR:"Reclamo en revisión",
   SOPORTE_RESOLVER:"Reclamo resuelto",
@@ -16,7 +19,7 @@ const acciones:Record<string,string>={
   DELIVERY_DEVOLUCION_CON_PERDIDA:"Devolución con pérdida",
   DELIVERY_CERRAR_SIN_ACCION:"Incidencia cerrada sin acción",
 };
-const objetos:Record<string,string>={ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia"};
+const objetos:Record<string,string>={ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage(){
   const [accion,setAccion]=useState("");
@@ -39,7 +42,7 @@ export default function AuditoriaAdminPage(){
   return <div className="platform-control"><PageContainer className="platform-container">
     <OwnerHeader titulo="Auditoría administrativa" descripcion="Historial de cambios privilegiados." actual="auditoria"/>
     <section className="platform-panel audit-panel">
-      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Acciones confirmadas desde la incorporación de esta función. No incluye actividad histórica ni consultas de lectura.</p></div></div>
+      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Acciones confirmadas desde la incorporación de esta función. No incluye actividad histórica. Registra también la consulta de detalles de solicitudes legales.</p></div></div>
       <div className="audit-controls">
         <label>Filtrar por acción<select value={accion} onChange={e=>{setAccion(e.target.value);setCursores([null]);setCargando(true);}}>
           <option value="">Todas las acciones</option>{Object.entries(acciones).map(([id,label])=><option key={id} value={id}>{label}</option>)}

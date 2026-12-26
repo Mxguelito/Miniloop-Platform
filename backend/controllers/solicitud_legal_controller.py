@@ -38,6 +38,12 @@ def resumen(fila: SolicitudLegal):
     }
 
 
+@router.get("/legal/solicitudes/disponibilidad")
+def disponibilidad(response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"piloto": True}
+
+
 @router.post("/legal/solicitudes", status_code=201)
 def crear(datos: SolicitudLegalCreate, response: Response, db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "private, no-store"

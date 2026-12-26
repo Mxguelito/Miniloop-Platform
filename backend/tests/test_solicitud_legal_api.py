@@ -35,6 +35,7 @@ def client():
 def test_pilot_requires_explicit_enablement(client, monkeypatch, production, enabled):
     c, db, actor, app = client
     monkeypatch.setattr(legal, "obtener_configuracion", lambda: SimpleNamespace(es_produccion=production, enable_legal_request_pilot=enabled))
+    assert c.get("/legal/solicitudes/disponibilidad").status_code == 404
     assert c.post("/legal/solicitudes", json={
         "tipo": "ACCESO", "contacto": "demo@example.com", "detalle": "Solicitud ficticia",
     }).status_code == 404
@@ -43,6 +44,9 @@ def test_pilot_requires_explicit_enablement(client, monkeypatch, production, ena
 def test_workflow_and_private_audit(client, monkeypatch):
     c, db, actor, app = client
     monkeypatch.setattr(legal, "obtener_configuracion", lambda: SimpleNamespace(es_produccion=False, enable_legal_request_pilot=True))
+    disponibilidad = c.get("/legal/solicitudes/disponibilidad")
+    assert disponibilidad.status_code == 200 and disponibilidad.json() == {"piloto": True}
+    assert disponibilidad.headers["Cache-Control"] == "private, no-store"
     base = "/admin/plataforma/solicitudes-legales"
     assert c.get(base).status_code == 403
     assert c.post("/legal/solicitudes", json={"tipo": "ACCESO", "contacto": "real@invalid.test", "detalle": "Solicitud ficticia"}).status_code == 422
