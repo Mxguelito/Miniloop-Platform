@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, RotateCcw, CircleAlert } from "lucide-react";
+import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, RotateCcw, CircleAlert, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import MarketingBrand from "../../components/branding/MarketingBrand";
 
@@ -17,7 +17,7 @@ export default function LegalCenterPage() {
       <aside className="legal-center__notice" role="note">
         <CircleAlert size={22} aria-hidden="true"/>
         <div><strong>Versión de preparación comercial</strong>
-        <p>Estos textos son borradores pendientes de revisión. El titular, domicilio, CUIT y canal público de atención todavía deben confirmarse. No constituyen condiciones definitivas de contratación ni una autorización de lanzamiento.</p></div>
+        <p>Estos textos son borradores pendientes de revisión. El titular, domicilio, CUIT y disponibilidad de atención todavía deben confirmarse. No constituyen condiciones definitivas de contratación ni una autorización de lanzamiento.</p></div>
       </aside>
       <nav className="legal-center__nav" aria-label="Secciones legales">
         <a href="#condiciones"><FileText size={18}/> Condiciones</a>
@@ -53,12 +53,16 @@ export default function LegalCenterPage() {
       </section>
       <section id="ayuda" className="legal-center__card">
         <h2><MessageCircle aria-hidden="true"/> Ayuda y solicitudes</h2>
+        <h3>Contacto general</h3>
+        <p>Para consultas sobre MiniLoop, compras o privacidad, podés escribir al correo comercial informado por el titular.</p>
+        <a className="legal-center__action legal-center__email" href="mailto:somosminiloop@gmail.com"><Mail size={18} aria-hidden="true"/> somosminiloop@gmail.com</a>
+        <p className="legal-center__contact-note">El enlace abre tu aplicación de correo. No genera un número de solicitud ni confirma su recepción. No adjuntes contraseñas ni datos bancarios.</p>
         <p>Si ya tenés un pedido de prueba, podés abrirlo y utilizar la sección de ayuda para registrar una incidencia asociada a esa compra.</p>
         <Link className="legal-center__action" to="/mis-pedidos">Ayuda con un pedido</Link>
         <div className="legal-center__pending">
           <RotateCcw size={22} aria-hidden="true"/>
           <div><h3>Arrepentimiento, baja y solicitudes de privacidad</h3>
-          <p>El canal público sin inicio de sesión y su gestión de solicitudes todavía no están habilitados. No se envía ni registra ninguna solicitud desde esta sección.</p>
+          <p>El circuito formal de solicitudes sin inicio de sesión todavía no está habilitado. El correo general no sustituye ese circuito ni genera un acuse con código.</p>
           <p>Antes del lanzamiento deben habilitarse los canales correspondientes, con seguimiento y respuesta efectiva.</p></div>
         </div>
       </section>

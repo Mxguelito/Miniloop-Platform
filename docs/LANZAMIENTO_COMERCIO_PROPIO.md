@@ -31,20 +31,31 @@ Una persona humana compra y vende mercadería propia envasada, dentro de una zon
 
 ## Entrega técnica inicial
 
-La ruta pública de previsualización /legal presenta borradores identificados como tales y enlaces desde inicio, registro, consorcios y dashboard. No recoge datos, no registra consentimiento, no expone datos personales del fundador, no simula formularios de arrepentimiento ni acepta solicitudes. Los enlaces a Mis pedidos reutilizan el soporte autenticado existente solo para incidencias de compras, no lo sustituyen por un supuesto canal de revocación o privacidad.
+La ruta pública de previsualización /legal presenta borradores identificados como tales y enlaces desde inicio, registro, consorcios y dashboard. No recoge datos, no registra consentimiento, no expone datos personales del fundador ni simula formularios de arrepentimiento. Incluye un enlace de correo general, sin registro ni acuse de solicitudes dentro de MiniLoop. Los enlaces a Mis pedidos reutilizan el soporte autenticado existente solo para incidencias de compras, no lo sustituyen por un supuesto canal de revocación o privacidad.
 
 No publicar como textos definitivos (ni lanzar comercialmente) hasta completar la identidad, revisión y mecanismos efectivos. La publicación de un botón sin un receptor operativo no acredita cumplimiento.
 
 ## Información a definir fuera de Git
 
 - Identidad del titular, CUIT, domicilio comercial autorizado y publicable.
-- Correo de soporte, canal de privacidad y disponibilidad real de atención.
+- Correo comercial público informado por el fundador: somosminiloop@gmail.com. Pendientes: comprobar acceso y recepción, designar responsable, horarios, canal formal de privacidad y gestión de solicitudes. No registrar la casilla como operativa sin verificación.
 - Qué datos se conservan, por cuánto tiempo, dónde y con qué proveedores.
 - Procedimiento de facturación, recepción y entrega de mercadería, cancelación, devolución y reclamos.
 - Roles y permisos del personal futuro; no subir credenciales ni expedientes al repositorio.
 
+## Planificación tributaria legítima
+
+- Evaluar el monotributo como persona humana si corresponde por actividades e ingresos. Si el titular permanece en relación de dependencia y su empleador realiza los aportes pertinentes, ARCA prevé el pago del componente impositivo del monotributo; revisar además Ingresos Brutos y el régimen unificado de CABA.
+- Registrar ventas brutas propias, comisiones, costos, devoluciones y cobros por separado. No confundir mercadería vendida por cuenta propia con intermediación real por cuenta de terceros. No fraccionar artificialmente ingresos ni utilizar entidades de fachada.
+- Conservar documentación de mercadería, transporte e infraestructura. El margen comercial no es la base del monotributo; en régimen general, revisar con el contador el tratamiento de gastos y créditos fiscales admisibles.
+- Comparar con una sociedad cuando el volumen, socios, personal o riesgos lo justifiquen, sin asumir que cambiar de forma jurídica reduce impuestos.
+- Una mutual o cooperativa debe cumplir su finalidad real y su normativa específica. No utilizar entidades solidarias ni préstamos ficticios para trasladar ganancias privadas. Cualquier futura actividad crediticia requiere revisión jurídica, fiscal y regulatoria separada.
+
 ## Fuentes oficiales
 
+- ARCA tipos de monotributo: https://www.arca.gob.ar/monotributo/ayuda/tipos-de-monotributo.asp
+- INAES mutuales: https://www.argentina.gob.ar/inaes/faq-mutuales
+- BCRA proveedores no financieros: https://www.bcra.gob.ar/proveedores-no-financieros/
 - ARCA facturación: https://www.arca.gob.ar/facturacion/monotributo/comprobantes.asp
 - AGIP: https://www.agip.gob.ar/impuestos/regimen-simplificado
 - AGC: https://buenosaires.gob.ar/tramites/habilitacion-de-actividad-economica
