@@ -6,16 +6,18 @@ Estado al 26/12/2026. Se inicia formalización en paralelo a validación de prod
 
 | Prioridad | Acción | Responsable | Evidencia requerida |
 |---|---|---|---|
-| 1 | Confirmar titular legal, CUIT, domicilio fiscal y actividad real de SaaS | Fundador + contador | Constancia y encuadre documentado |
-| 2 | Evaluar monotributo o régimen general e Ingresos Brutos según jurisdicción y actividades | Contador | Inscripciones aplicables y calendario |
-| 3 | Habilitar facturación y punto de venta; verificar conciliación de cada suscripción | Fundador + contador | Configuración y prueba en entorno permitido |
-| 4 | Revisar contrato B2B, facultades del administrador, condiciones de pago/baja y protección al consumidor aplicable | Abogado | Contrato y anexos definitivos |
-| 5 | Completar identificación, avisos de privacidad, registro de bases si corresponde, instrucciones de tratamiento y transferencias | Fundador + abogado | Política definitiva, inventario y contratos/procedimientos |
-| 6 | Confirmar infraestructura y seguridad, copias y restauración, MFA, permisos y pruebas de pagos | Responsable técnico | Evidencia de pruebas en entorno autorizado |
-| 7 | Probar recepción de soporte y solicitudes de derechos, exportación y baja | Fundador | Solicitudes ficticias con seguimiento y respuestas |
-| 8 | Confirmar identidad marcaria y titularidad del código, dominio y licencias | Fundador + asesor | Informe de antecedentes, titularidad y decisión documentada |
-| 9 | Seleccionar consorcio piloto, comprobar facultades y entregar contrato firmado/aceptado | Fundador | Aprobaciones, contrato y aceptación fiel |
-| 10 | Autorizar contratación comercial, emitir factura y conciliar pago propio | Fundador | Aprobación explícita y documentación privada |
+| 1 | Confirmar en consulta previa el encuadre de SaaS, titularidad, actividades, situación fiscal anterior y régimen aplicable, sin anticipar el alta si aún no corresponde | Fundador + contador | Encuadre y pendientes documentados en privado |
+| 2 | Revisar contrato B2B, facultades del administrador, condiciones de pago/baja y protección al consumidor aplicable | Abogado | Contrato y anexos definitivos |
+| 3 | Completar identificación, avisos de privacidad, registro de bases si corresponde, instrucciones de tratamiento y transferencias | Fundador + abogado | Política definitiva, inventario y contratos/procedimientos |
+| 4 | Probar recepción de soporte y solicitudes de derechos, exportación y baja | Fundador | Solicitudes ficticias con seguimiento y respuestas |
+| 5 | Confirmar infraestructura y seguridad, copias y restauración, MFA, permisos y pruebas de pagos | Responsable técnico | Evidencia de pruebas en entorno autorizado |
+| 6 | Confirmar identidad marcaria y titularidad del código, dominio y licencias | Fundador + asesor | Informe de antecedentes, titularidad y decisión documentada |
+| 7 | Seleccionar consorcio piloto y verificar facultades de quien lo representa; usar solo demostraciones con datos ficticios hasta cumplir las puertas de lanzamiento | Fundador | Presupuesto y documentación de representación |
+| 8 | Completar altas fiscales aplicables, incluido Ingresos Brutos, en el momento que corresponda al inicio real de la actividad | Fundador + contador | Constancias vigentes y calendario |
+| 9 | Habilitar facturación electrónica y punto de venta; verificar conciliación de las suscripciones | Fundador + contador | Configuración y prueba en entorno permitido |
+| 10 | Aprobar explícitamente el lanzamiento, formalizar la contratación, cobrar y emitir factura en los plazos aplicables | Fundador | Contrato, aceptación, factura y conciliación en registros privados |
+
+La revisión fiscal se adelanta; la inscripción, en cambio, se completa antes de comenzar la actividad económica cuando corresponda, no después de recibir el primer pago. Si el inicio se retrasa y aún no existe actividad que deba declararse, revisar la fecha real antes de confirmar el alta. La preparación técnica no justifica postergar una obligación tributaria que ya corresponda. No confundir un presupuesto o demostración ficticia gratuita con una contratación efectiva.
 
 ## Consulta contable (primera reunión)
 
