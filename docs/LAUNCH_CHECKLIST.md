@@ -465,3 +465,11 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Centro legal de previsualización ampliado con suscripciones, separación de datos y seguridad de cuenta.
 - Middleware HTTP: no-store por defecto, excepción explícita para fotos públicas WebP sin credenciales; cabeceras nosniff, DENY y no-referrer. Ocho pruebas ASGI locales aprobadas.
 - Pendientes: integración de aplicación completa y PostgreSQL en CI, prueba visual, identidad contractual, revisión jurídica, recepción del correo, controles de autorización, MFA, restauración y canales formales. No desplegar ni habilitar clientes/cobros reales por este avance.
+
+### 26/12/2026 — Segundo factor de Super Admin (preparación)
+
+- TOTP individual configurable, validación de sesión bajo política activa, contadores persistentes con bloqueo de fila y formulario de ingreso. La migración agrega únicamente columnas anulables; no activa MFA ni modifica datos existentes. Guía: [SEGURIDAD_SUPER_ADMIN.md](SEGURIDAD_SUPER_ADMIN.md).
+- Ocho pruebas locales de núcleo TOTP/JWT aprobadas. Pruebas integrales de login, concurrencia PostgreSQL y migración agregadas, pendientes de CI completo. Activación expresa, enrolamiento, revisión de secretos/recuperación y verificación de infraestructura pendientes.
+- Se conserva el bloqueo de lanzamiento comercial. No rotar claves o activar la política sin autorización específica.
+
+- CI del commit anterior `2d045e1` (centro legal y cabeceras): Backend CI y Frontend CI completados correctamente.

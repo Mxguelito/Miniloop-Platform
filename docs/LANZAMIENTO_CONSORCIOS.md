@@ -54,3 +54,7 @@ Consorcios es el primer servicio de pago (SaaS). Los propietarios pueden utiliza
 - OWASP REST Security: https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
 
 El middleware de seguridad evita caché HTTP de respuestas por defecto y conserva únicamente la excepción pública explícita de imágenes WebP de comercios/productos sin credenciales. Añade nosniff, DENY y no-referrer. No sustituye autorización, cifrado, revisión de errores no controlados, seguridad de frontend ni verificación de caches gestionadas por aplicaciones. El service worker actual precarga activos de frontend, sin reglas de caché de API; verificar en el entorno real.
+
+## Preparación de segundo factor
+
+Ver [SEGURIDAD_SUPER_ADMIN.md](SEGURIDAD_SUPER_ADMIN.md) para el alcance de TOTP, configuración protegida, recuperación y pasos de activación. Implementado en rama de revisión, desactivado por defecto; el control de acceso de producción sigue pendiente de validación y enrolamiento.

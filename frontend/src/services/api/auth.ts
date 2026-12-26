@@ -8,6 +8,7 @@ import type { Usuario } from "./users";
 export interface LoginRequest {
   email: string;
   password: string;
+  codigo_mfa?: string;
 }
 
 export interface LoginResponse {

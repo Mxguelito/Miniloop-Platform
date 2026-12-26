@@ -45,6 +45,8 @@ def test_migracion_desde_base_vacia_postgresql():
             assert base_lista(db)
             columnas = {c["name"] for c in inspect(db.connection()).get_columns("comercios")}
             assert {"foto_perfil", "foto_perfil_version"} <= columnas
+            usuarios = {c["name"] for c in inspect(db.connection()).get_columns("usuarios")}
+            assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
             tablas = set(inspect(db.connection()).get_table_names())
             assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
                     "pedidos", "valoraciones_comercios"} <= tablas

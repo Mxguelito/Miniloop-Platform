@@ -2,7 +2,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from core.security import obtener_usuario_id_desde_token
+from core.security import obtener_usuario_id_desde_token, token_admin_verificado
+from core.config import obtener_configuracion
 from database import get_db
 from models.usuario import Usuario
 
@@ -36,6 +37,12 @@ def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Usuario inactivo"
         )
+
+    config = obtener_configuracion()
+    if config.admin_mfa_required and usuario.rol_global == "SUPER_ADMIN":
+        seed = config.admin_mfa_secrets.get(usuario.id)
+        if seed is None or not token_admin_verificado(credentials.credentials, usuario.id, seed):
+            raise HTTPException(status_code=401, detail="Volvé a iniciar sesión con código de autenticación")
 
     return usuario
 

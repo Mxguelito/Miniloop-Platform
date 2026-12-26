@@ -1,0 +1,21 @@
+# Super Admin — segundo factor (preparación, desactivado por defecto)
+
+## Alcance
+
+El segundo factor es TOTP de seis dígitos (SHA-1, 30 segundos, ventana actual y anterior). Se exige después de contraseña válida para todas las cuentas con rol SUPER_ADMIN solamente si SUPER_ADMIN_MFA_REQUIRED=true. El rol se consulta en la base en cada petición autenticada, incluyendo las rutas no administrativas. JWT sin prueba del factor o emitidos con otra clave TOTP se rechazan cuando la política está activa. Cuentas normales no requieren TOTP.
+
+Los secretos individuales (20 bytes aleatorios codificados en 32 caracteres Base32) se preparan fuera del repositorio, por ID de usuario, y se cargan a través del mecanismo de secretos del host en SUPER_ADMIN_MFA_SECRETS (objeto JSON con claves de ID y valores Base32). Nunca enviar secretos, códigos, capturas de enrolamiento ni credenciales por chat, correo, logs ni Git. El formato de secreto de entorno es una opción inicial de despliegue, no equivale a un KMS/HSM ni a cifrado de campo por la aplicación; verificar protección y acceso en el proveedor. No reutilizar semillas ni usar vectores de prueba.
+
+## Antes de habilitar
+
+1. Confirmar CI completo y migración b17c4a902e61 con backup y restauración ensayados en un entorno no productivo.
+2. Inventariar los IDs de todos los Super Admin activos, verificar su legitimidad y retirar accesos innecesarios por el procedimiento autorizado. Provisionar una semilla única de alta entropía por cuenta bajo control del titular. Representar cada ID de usuario como clave decimal, no su correo.
+3. En un entorno de prueba, con credenciales ficticias y una aplicación autenticadora independiente, probar el código, la rotación, caducidad, límite de intentos, sesión antigua, cuenta no provisionada y acceso de usuario no privilegiado. No probar con dinero ni datos reales.
+4. Definir recuperación: guardar la semilla de respaldo en una bóveda segura, separada del dispositivo de autenticación. Si se pierde o compromete, el operador autorizado verifica identidad fuera de la aplicación, revoca accesos a la infraestructura comprometida, rota la semilla por una nueva, registra la intervención y verifica una sesión nueva. No crear bypass público ni desactivar MFA para recuperar acceso. Revisar rotación del JWT si también se comprometió su clave. No resetear contadores sin una revisión de seguridad. No hay recuperación autoservicio ni códigos de recuperación implementados.
+5. Solo tras aprobación expresa, migrar, desplegar frontend y backend y activar la política en todas las instancias de forma coordinada, verificar que todos los Super Admin pueden iniciar sesión y que las sesiones antiguas se rechazan. Abrir una nueva sesión con la app autenticadora. La función queda desactivada hasta esta decisión; no es una medida de producción ya aplicada.
+
+Cuando la configuración obliga MFA, errores de configuración global impiden iniciar el servicio; un Super Admin sin semilla válida no obtiene token. Se conservan contadores por cuenta en PostgreSQL bajo bloqueo de fila: un código consumido no puede repetirse; se permiten hasta 5 intentos con contraseña válida por ventana fija de 5 minutos (pueden coincidir ventanas consecutivas). El límite de intentos de contraseña, auditoría inmutable, MFA de otros roles y revocación general de sesión quedan pendientes. No usar SQLite en producción para esta garantía de concurrencia.
+
+El servicio emite un evento de resultado de MFA por logger de aplicación (ID interno, éxito/fallo, sin secreto/código); la configuración, retención y acceso a logs del host deberán comprobarse. No es una auditoría transaccional ni un registro completo de acciones del Super Admin. TOTP no evita phishing ni robo del token ya emitido; HTTPS, protección contra XSS, sesiones seguras y una posible migración a passkeys siguen siendo relevantes.
+
+Referencias: https://www.rfc-editor.org/rfc/rfc6238 y https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet

@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Lock
 
 from dotenv import load_dotenv
+from core.admin_mfa import cargar_secretos
 
 ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(ENV_PATH)
@@ -43,6 +44,13 @@ class Configuracion:
                     instancia.secret_key = os.environ["SECRET_KEY"]
                     instancia.algorithm = "HS256"
                     instancia.access_token_expire_minutes = 60
+                    mfa_required = os.getenv("SUPER_ADMIN_MFA_REQUIRED", "false").strip().lower()
+                    if mfa_required not in {"true", "false"}:
+                        raise ValueError("SUPER_ADMIN_MFA_REQUIRED debe ser true o false")
+                    instancia.admin_mfa_required = mfa_required == "true"
+                    instancia.admin_mfa_secrets = cargar_secretos(os.getenv("SUPER_ADMIN_MFA_SECRETS", "{}"))
+                    if instancia.admin_mfa_required and not instancia.admin_mfa_secrets:
+                        raise ValueError("SUPER_ADMIN_MFA_SECRETS requerido cuando MFA está habilitado")
 
                     if instancia.es_produccion:
                       if (
