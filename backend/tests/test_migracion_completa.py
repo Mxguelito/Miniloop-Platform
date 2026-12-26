@@ -1,5 +1,7 @@
 """Validate a fresh PostgreSQL deployment without touching the test schema."""
 import os
+import shutil
+from tempfile import TemporaryDirectory
 from decimal import Decimal
 from hashlib import sha256
 from secrets import token_urlsafe
@@ -16,7 +18,7 @@ from sqlalchemy.orm import Session
 from services.readiness_service import base_lista
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def base_postgresql_migrada():
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
@@ -181,3 +183,149 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
     with Session(base_postgresql_migrada) as db:
         assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1
         assert list(db.scalars(select(CobroSuscripcion))) == []
+
+
+def _huellas_postgresql(engine):
+    """Compare every public table and sequence without dumping row contents to logs."""
+    with engine.connect() as conn:
+        conn.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+        conn.execute(text("SET LOCAL bytea_output TO 'hex'"))
+        inspector = inspect(conn)
+        quote = conn.dialect.identifier_preparer.quote_identifier
+        huellas = {}
+        for tabla in inspector.get_table_names(schema="public"):
+            nombre = f'public.{quote(tabla)}'
+            filas = sorted(conn.execute(
+                text(f"SELECT to_jsonb(fila)::text FROM {nombre} AS fila")
+            ).scalars())
+            huellas[tabla] = (len(filas), sha256("\n".join(filas).encode("utf-8")).hexdigest())
+        secuencias = {}
+        for secuencia in inspector.get_sequence_names(schema="public"):
+            nombre = f'public.{quote(secuencia)}'
+            secuencias[secuencia] = tuple(conn.execute(
+                text(f"SELECT last_value, is_called FROM {nombre}")
+            ).one())
+        return huellas, secuencias
+
+
+def _ejecutar_cliente_pg(executable, args, url):
+    # Avoid credentials in the command line and inherited connection overrides.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+    for variable, valor in {
+        "PGHOST": url.host, "PGPORT": url.port, "PGUSER": url.username,
+        "PGPASSWORD": url.password, "PGDATABASE": url.database,
+    }.items():
+        if valor is not None:
+            env[variable] = str(valor)
+    env["PGCONNECT_TIMEOUT"] = "5"
+    try:
+        subprocess.run([executable, "--no-password", *args],
+                       env=env, check=True, capture_output=True, timeout=120)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pytest.fail(f"{Path(executable).name} no pudo completar el ensayo aislado")
+
+
+def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
+    """A real logical backup, restored into a newly created disposable database."""
+    pg_dump = shutil.which("pg_dump")
+    pg_restore = shutil.which("pg_restore")
+    assert pg_dump and pg_restore, "Instalar clientes PostgreSQL compatibles para el ensayo"
+
+    origen = base_postgresql_migrada
+    url = origen.url
+    assert url.database.startswith("miniloop_piloto_")
+    assert url.host in {"localhost", "127.0.0.1", "::1"} and not url.query, (
+        "El ensayo de copia requiere una conexión explícita a PostgreSQL local"
+    )
+    assert url.username and url.password, "Usar credenciales del servidor de pruebas"
+
+    # Insert independent, completely synthetic data; this test also works alone.
+    # Use SQL for seed rows; the migrations, not ORM create_all, define the schema.
+    with origen.begin() as conn:
+        usuario = conn.execute(text(
+            "INSERT INTO usuarios (nombre, email, password_hash, estado) "
+            "VALUES ('Respaldo ficticio', :email, 'NO_ES_CREDENCIAL', 'ACTIVO') RETURNING id"
+        ), {"email": f"respaldo-{uuid4().hex}@example.com"}).scalar_one()
+        consorcio = conn.execute(text(
+            "INSERT INTO consorcios (nombre, direccion, estado) "
+            "VALUES ('Consorcio respaldo', 'Domicilio ficticio', 'ACTIVO') RETURNING id"
+        )).scalar_one()
+        unidad = conn.execute(text(
+            "INSERT INTO unidades (consorcio_id, identificador, metros_cuadrados) "
+            "VALUES (:cid, 'RESP-01', 42.50) RETURNING id"
+        ), {"cid": consorcio}).scalar_one()
+        conn.execute(text(
+            "INSERT INTO usuarios_consorcios (usuario_id, consorcio_id, unidad_id, rol) "
+            "VALUES (:uid, :cid, :unidad, 'ADMINISTRADOR')"
+        ), {"uid": usuario, "cid": consorcio, "unidad": unidad})
+        liquidacion = conn.execute(text(
+            "INSERT INTO liquidaciones (consorcio_id, mes, anio, total_gastos, fecha_generacion, estado) "
+            "VALUES (:cid, 1, 2026, 12345.67, DATE '2026-01-01', 'GENERADA') RETURNING id"
+        ), {"cid": consorcio}).scalar_one()
+        conn.execute(text(
+            "INSERT INTO expensas (liquidacion_id, unidad_id, mes, anio, monto, monto_pagado, estado) "
+            "VALUES (:lid, :unidad, 1, 2026, 12345.67, 0, 'PENDIENTE')"
+        ), {"lid": liquidacion, "unidad": unidad})
+        conn.execute(text(
+            "INSERT INTO ingresos (consorcio_id, concepto, monto, fecha, tipo) "
+            "VALUES (:cid, 'Ingreso ficticio', 892.13, DATE '2026-01-02', 'MANUAL')"
+        ), {"cid": consorcio})
+        conn.execute(text(
+            "INSERT INTO documentos_consorcio (consorcio_id, autor_id, titulo, categoria, archivo) "
+            "VALUES (:cid, :uid, 'Archivo de prueba', 'OTRO', :archivo)"
+        ), {"cid": consorcio, "uid": usuario, "archivo": b"contenido ficticio\x00\xff"})
+        contenido = "Documento exclusivamente ficticio para restauración."
+        conn.execute(text(
+            "INSERT INTO aceptacion_contrato_piloto "
+            "(referencia, consorcio_id, usuario_id, version, titulo, texto, sha256) "
+            "VALUES (:ref, :cid, :uid, 'prueba-backup', 'Aceptación ficticia', :texto, :huella)"
+        ), {"ref": str(uuid4()), "cid": consorcio, "uid": usuario, "texto": contenido,
+            "huella": sha256(contenido.encode("utf-8")).hexdigest()})
+
+    esperado, secuencias = _huellas_postgresql(origen)
+    for tabla in ("usuarios", "consorcios", "unidades", "usuarios_consorcios", "liquidaciones",
+                  "expensas", "ingresos", "documentos_consorcio", "aceptacion_contrato_piloto"):
+        assert esperado[tabla][0] > 0
+    assert secuencias
+
+    nombre = "miniloop_restore_" + uuid4().hex
+    administracion = create_engine(url.set(database="miniloop_test"), isolation_level="AUTOCOMMIT")
+    creada = False
+    restaurada = None
+    try:
+        with TemporaryDirectory(prefix="miniloop-backup-") as temporal:
+            archivo = Path(temporal) / "piloto.dump"
+            _ejecutar_cliente_pg(pg_dump, [
+                "--format=custom", "--no-owner", "--no-privileges", "--file", str(archivo),
+            ], url)
+            assert archivo.is_file() and archivo.stat().st_size > 0
+
+            # Never restore over the source or the existing integration database.
+            with administracion.connect() as conn:
+                conn.execute(text(f'CREATE DATABASE "{nombre}" TEMPLATE template0'))
+                creada = True
+            destino = url.set(database=nombre)
+            assert destino.database != url.database
+            _ejecutar_cliente_pg(pg_restore, [
+                "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
+                "--dbname", nombre, str(archivo),
+            ], destino)
+
+            restaurada = create_engine(destino)
+            with Session(restaurada) as db:
+                assert base_lista(db), "La restauración debe conservar las revisiones Alembic"
+            actual, secuencias_actuales = _huellas_postgresql(restaurada)
+            assert set(actual) == set(esperado)
+            for tabla, huella in esperado.items():
+                assert actual[tabla] == huella, f"Diferencia en tabla {tabla}"
+            assert secuencias_actuales == secuencias
+            assert _huellas_postgresql(origen) == (esperado, secuencias)
+    finally:
+        if restaurada is not None:
+            restaurada.dispose()
+        try:
+            if creada:
+                with administracion.connect() as conn:
+                    conn.execute(text(f'DROP DATABASE "{nombre}"'))
+        finally:
+            administracion.dispose()

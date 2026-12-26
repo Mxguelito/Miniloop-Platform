@@ -479,3 +479,16 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - CI de MFA (`7fda683`) y auditoría transaccional de zonas, soporte y Delivery (`62c3e05`): Backend CI y Frontend CI exitosos. La rama de revisión no equivale a un despliegue.
 - Nuevo [borrador contractual con anexos comercial y de datos](CONTRATO_CONSORCIOS_BORRADOR.md); [plan de formalización](PRIMER_CLIENTE_LEGAL.md) con responsables y evidencias.
 - Se prioriza terminar las puertas obligatorias de lanzamiento en paralelo a la formalización. No agregar gestión avanzada de empleados hasta que exista necesidad comercial. Sin habilitación comercial, cobros ni cambios en producción.
+
+### 26/12/2026 — Contratación ficticia y recuperación
+
+- Commit `4ae0687`: Backend CI (51929709452) y Frontend CI (51929709436)
+  exitosos. Incluye cadena de migraciones y contratación simulada mediante
+  API con JWT y pruebas de aislamiento, sin cobro externo.
+- Se incorpora ensayo de pg_dump/pg_restore en dos bases descartables,
+  comparando huellas de tablas, secuencias y revisiones. Guía operativa y
+  objetivos iniciales en [RESPALDO_RESTAURACION.md](RESPALDO_RESTAURACION.md).
+- Pendientes: verificar CI de este cambio, aceptación visual del piloto,
+  configuración de copias externas cifradas, recuperación en entorno
+  comercial y revisión de requisitos legales, fiscales y contractuales.
+  No se marca como completado el respaldo de producción ni se activa cobro.
