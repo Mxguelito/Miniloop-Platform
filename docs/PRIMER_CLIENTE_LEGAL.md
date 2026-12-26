@@ -1,0 +1,55 @@
+# MiniLoop — Puerta de lanzamiento legal: primer consorcio
+
+Estado al 26/12/2026. Se inicia formalización en paralelo a validación de producción. No esperar a desarrollar permisos para personal hipotético. No habilitar clientes reales ni cobrar hasta aprobar la puerta de lanzamiento.
+
+## Orden práctico
+
+| Prioridad | Acción | Responsable | Evidencia requerida |
+|---|---|---|---|
+| 1 | Confirmar titular legal, CUIT, domicilio fiscal y actividad real de SaaS | Fundador + contador | Constancia y encuadre documentado |
+| 2 | Evaluar monotributo o régimen general e Ingresos Brutos según jurisdicción y actividades | Contador | Inscripciones aplicables y calendario |
+| 3 | Habilitar facturación y punto de venta; verificar conciliación de cada suscripción | Fundador + contador | Configuración y prueba en entorno permitido |
+| 4 | Revisar contrato B2B, facultades del administrador, condiciones de pago/baja y protección al consumidor aplicable | Abogado | Contrato y anexos definitivos |
+| 5 | Completar identificación, avisos de privacidad, registro de bases si corresponde, instrucciones de tratamiento y transferencias | Fundador + abogado | Política definitiva, inventario y contratos/procedimientos |
+| 6 | Confirmar infraestructura y seguridad, copias y restauración, MFA, permisos y pruebas de pagos | Responsable técnico | Evidencia de pruebas en entorno autorizado |
+| 7 | Probar recepción de soporte y solicitudes de derechos, exportación y baja | Fundador | Solicitudes ficticias con seguimiento y respuestas |
+| 8 | Confirmar identidad marcaria y titularidad del código, dominio y licencias | Fundador + asesor | Informe de antecedentes, titularidad y decisión documentada |
+| 9 | Seleccionar consorcio piloto, comprobar facultades y entregar contrato firmado/aceptado | Fundador | Aprobaciones, contrato y aceptación fiel |
+| 10 | Autorizar contratación comercial, emitir factura y conciliar pago propio | Fundador | Aprobación explícita y documentación privada |
+
+## Consulta contable (primera reunión)
+
+- ¿Conviene comenzar como persona humana y qué condiciones deben cumplirse para optar por monotributo?
+- ¿Qué actividad económica corresponde al acceso al software de gestión? ¿Cómo cambia si luego se agrega venta de bienes o delivery?
+- ¿Qué tratamiento de Ingresos Brutos corresponde en CABA? AGIP informa integración del régimen simplificado al Monotributo Unificado desde 2026 para quienes cumplen sus condiciones. Evaluar otras jurisdicciones si la actividad excede CABA.
+- ¿Cómo inciden la relación de dependencia actual, los ingresos por suscripción y las comisiones de Mercado Pago en el encuadre y las obligaciones? ¿Cómo registrar facturación, reintegros y cobros por separado?
+- ¿Qué obligaciones y riesgos cambiarían al incorporar personal o una sociedad? No usar figuras simuladas: documentar actividades, ingresos y relaciones reales.
+- ¿Qué facturas, registros, vencimientos y comprobantes debo mantener? ARCA indica que los monotributistas emiten comprobantes electrónicos tipo C para operaciones locales y requieren un punto de venta. Confirmar encuadre antes de aplicarlo.
+
+## Consulta jurídica (primera reunión)
+
+Usar [CONTRATO_CONSORCIOS_BORRADOR.md](CONTRATO_CONSORCIOS_BORRADOR.md) como base. Prioridades: titularidad, representación, alcance contractual, condiciones de baja/reembolsos, responsabilidades, privacidad, tratamiento por cuenta de terceros (art. 25), proveedores y transferencias internacionales, identificación del responsable y política de derechos. Verificar las obligaciones concretas en CABA o donde se comercialice.
+
+No publicar documentos con campos vacíos ni presentar el borrador como asesoramiento definitivo. El correo comercial informado es somosminiloop@gmail.com; gestionar una prueba de recepción y un procedimiento de atención. Los derechos deben gestionarse dentro de los plazos legales aplicables: arts. 14 y 16 de Ley 25.326 (acceso y rectificación/supresión), sin convertir la verificación de identidad en obstáculo.
+
+## Límite de este lanzamiento
+
+Consorcios es SaaS. El dinero de expensas no se trata como ingreso propio y este lanzamiento no contempla custodia/intermediación. Comercio propio y Delivery se mantienen como proyectos separados y no se habilitan ventas/reparto reales hasta verificar sus requisitos fiscales, locales, de alimentos, seguros, transporte y laborales conforme a los hechos. La contratación de personal y sus permisos avanzados se planifican cuando corresponda; no exigen construir un ERP de RR. HH. antes de vender el SaaS.
+
+## Evidencia técnica disponible
+
+- CI de backend y frontend exitosos para `7fda683` (MFA) y `62c3e05` (auditoría de acciones cubiertas).
+- Preparación en rama de revisión; MFA no activado, migraciones y auditoría no verificadas en producción.
+- El centro legal es una previsualización. No hay autorización comercial ni se declara cumplimiento definitivo.
+- Ver [SEGURIDAD_SUPER_ADMIN.md](SEGURIDAD_SUPER_ADMIN.md) y [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md). Permisos avanzados para futuros empleados son mejora futura, no sustituyen aislamiento, recuperación y seguridad del lanzamiento actual.
+
+## Fuentes oficiales consultadas
+
+- ARCA: https://www.arca.gob.ar/monotributo/ayuda/facturacion.asp
+- AGIP: https://www.agip.gob.ar/impuestos/regimen-simplificado
+- CCyC: https://www.argentina.gob.ar/normativa/nacional/235975/texto
+- Ley 25.326: https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion
+- AAIP: https://www.argentina.gob.ar/aaip/datospersonales/responsables/obligaciones
+- AAIP transferencias: https://www.argentina.gob.ar/transferencias-internacionales
+
+Guardar constancias, actas, identificación, acuerdos firmados y datos tributarios fuera de Git con acceso controlado.

@@ -473,3 +473,9 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Se conserva el bloqueo de lanzamiento comercial. No rotar claves o activar la política sin autorización específica.
 
 - CI del commit anterior `2d045e1` (centro legal y cabeceras): Backend CI y Frontend CI completados correctamente.
+
+### 26/12/2026 — Paso a formalización del primer consorcio
+
+- CI de MFA (`7fda683`) y auditoría transaccional de zonas, soporte y Delivery (`62c3e05`): Backend CI y Frontend CI exitosos. La rama de revisión no equivale a un despliegue.
+- Nuevo [borrador contractual con anexos comercial y de datos](CONTRATO_CONSORCIOS_BORRADOR.md); [plan de formalización](PRIMER_CLIENTE_LEGAL.md) con responsables y evidencias.
+- Se prioriza terminar las puertas obligatorias de lanzamiento en paralelo a la formalización. No agregar gestión avanzada de empleados hasta que exista necesidad comercial. Sin habilitación comercial, cobros ni cambios en producción.

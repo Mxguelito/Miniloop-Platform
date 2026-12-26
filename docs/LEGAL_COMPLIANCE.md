@@ -113,3 +113,7 @@ Ver [LANZAMIENTO_COMERCIO_PROPIO.md](LANZAMIENTO_COMERCIO_PROPIO.md) para el enc
 ## 11. Lanzamiento prioritario de Consorcios
 
 Ver [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md): alcance contractual, separación de finalidades, puertas de seguridad y respuesta a incidentes. Pendiente revisión profesional y evidencia de producción.
+
+## 12. Formalización del primer cliente
+
+Ver [PRIMER_CLIENTE_LEGAL.md](PRIMER_CLIENTE_LEGAL.md) para el orden de cierre con responsables y evidencias, y [CONTRATO_CONSORCIOS_BORRADOR.md](CONTRATO_CONSORCIOS_BORRADOR.md) para el borrador contractual y anexos. No se condiciona el inicio de la formalización a terminar funcionalidades futuras. La revisión profesional, firma, pruebas de producción y autorizaciones siguen pendientes.
