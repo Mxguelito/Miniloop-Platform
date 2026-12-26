@@ -1,4 +1,8 @@
 from fastapi import HTTPException, status
+from time import time
+import logging
+from core.config import obtener_configuracion
+from core.admin_mfa import estado_intentos, paso_valido
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
@@ -10,6 +14,7 @@ from models.usuario import Usuario
 
 
 password_hash = PasswordHash.recommended()
+logger = logging.getLogger("miniloop.security")
 
 
 class UsuarioService:
@@ -62,7 +67,36 @@ class UsuarioService:
                 detail="Usuario inactivo"
             )
 
-        access_token = crear_access_token(usuario.id)
+        config = obtener_configuracion()
+        if config.admin_mfa_required and usuario.rol_global == "SUPER_ADMIN":
+            seed = config.admin_mfa_secrets.get(usuario.id)
+            if seed is None:
+                raise HTTPException(403, "La cuenta administrativa requiere configuración de seguridad")
+            if not data.codigo_mfa:
+                raise HTTPException(403, "Se requiere código de autenticación")
+            # Serialize verification and persist both failures and successful consumption.
+            hash_verificado = usuario.password_hash
+            usuario = self.repository.bloquear_para_mfa(usuario.id)
+            if (usuario is None or usuario.estado != "ACTIVO"
+                    or usuario.rol_global != "SUPER_ADMIN" or usuario.password_hash != hash_verificado):
+                raise HTTPException(401, "Volvé a iniciar sesión")
+            now = int(time())
+            window, count = estado_intentos(now, usuario.mfa_attempt_window, usuario.mfa_attempt_count)
+            if count >= 5:
+                raise HTTPException(429, "Demasiados intentos. Esperá unos minutos.")
+            step = paso_valido(seed, data.codigo_mfa, now, usuario.mfa_last_step)
+            usuario.mfa_attempt_window = window
+            usuario.mfa_attempt_count = count + 1
+            if step is not None:
+                usuario.mfa_last_step = step
+            uid = usuario.id
+            self.repository.confirmar_mfa()
+            logger.info("admin_mfa_result user_id=%s success=%s", uid, step is not None)
+            if step is None:
+                raise HTTPException(403, "Código de autenticación inválido o ya utilizado")
+            access_token = crear_access_token(uid, admin_mfa_seed=seed)
+        else:
+            access_token = crear_access_token(usuario.id)
 
         return {
             "access_token": access_token,

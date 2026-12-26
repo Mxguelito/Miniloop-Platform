@@ -105,3 +105,15 @@ Los comprobantes privados deberán conservarse fuera del repositorio Git.
 Verificar las obligaciones antes de iniciar una nueva actividad, modificar el modelo comercial o ingresar a otra jurisdicción.
 
 No considerar un requisito cumplido sin evidencia suficiente.
+
+## 10. Preparación del piloto de comercio propio
+
+Ver [LANZAMIENTO_COMERCIO_PROPIO.md](LANZAMIENTO_COMERCIO_PROPIO.md) para el encuadre de operación unipersonal, obligaciones pendientes y diseño de la primera revisión de contenidos legales. No se declara cumplimiento ni se habilita la producción comercial.
+
+## 11. Lanzamiento prioritario de Consorcios
+
+Ver [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md): alcance contractual, separación de finalidades, puertas de seguridad y respuesta a incidentes. Pendiente revisión profesional y evidencia de producción.
+
+## 12. Formalización del primer cliente
+
+Ver [PRIMER_CLIENTE_LEGAL.md](PRIMER_CLIENTE_LEGAL.md) para el orden de cierre con responsables y evidencias, y [CONTRATO_CONSORCIOS_BORRADOR.md](CONTRATO_CONSORCIOS_BORRADOR.md) para el borrador contractual y anexos. No se condiciona el inicio de la formalización a terminar funcionalidades futuras. La revisión profesional, firma, pruebas de producción y autorizaciones siguen pendientes.

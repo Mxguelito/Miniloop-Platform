@@ -159,6 +159,8 @@ function RegisterPage() {
                   disabled={registrando}
                 />
 
+                <p className="auth-help"><Link to="/legal" target="_blank" rel="noopener noreferrer">Información de privacidad y condiciones (en revisión)</Link></p>
+
                 {error && (
                   <div className="error-message" role="alert">
                     {error}

@@ -26,7 +26,7 @@ function saveSeen(id:number,keys:Set<string>){try{localStorage.setItem("ml-activ
 export function ActivityShell({children}:{children:ReactNode}){
   const location=useLocation();
   const token=localStorage.getItem("access_token");
-  const publicPage=["/","/login","/registro","/soluciones/consorcios"].includes(location.pathname);
+  const publicPage=["/","/login","/registro","/soluciones/consorcios","/legal"].includes(location.pathname);
   const world=worldForPath(location.pathname);
   if(!token||publicPage)return <>{children}</>;
   return <ActivityProvider key={token} token={token} world={world} inlineLauncher={activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;

@@ -8,6 +8,7 @@ from models.comercio import Comercio
 from models.usuario import Usuario
 from models.usuario_comercio import UsuarioComercio as M
 from models.notificacion import Notificacion as N
+from services.auditoria_admin_service import registrar_accion_admin
 
 MOTIVOS = {
     "CLIENTE": {"PEDIDO_INCORRECTO", "PEDIDO_INCOMPLETO", "PRODUCTO_DANADO", "PEDIDO_NO_RECIBIDO", "PROBLEMA_CON_PAGO", "OTRO"},
@@ -118,6 +119,7 @@ def actualizar(db,reclamo_id,admin_id,accion,respuesta):
                 alcance="usuario" if cliente else "comercio",recurso_id=r.reportante_id if cliente else p.comercio_id,
                 titulo=f"Reclamo #{r.id}",detalle="En revisión" if r.estado=="EN_REVISION" else "Respuesta disponible",
                 ruta=f"/mis-pedidos/{p.id}?ayuda=1" if cliente else f"/mis-comercios/{p.comercio_id}/pedidos/{p.id}?ayuda=1"))
+        registrar_accion_admin(db, admin_id, "SOPORTE_" + accion, r.id)
         db.commit();db.refresh(r)
         return vista(r,True)
     except Exception:

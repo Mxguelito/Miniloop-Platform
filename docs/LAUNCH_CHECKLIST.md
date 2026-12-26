@@ -457,3 +457,47 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   compilación exitosa. No fue posible renderizar en Chromium local (binario
   ausente), pendiente revisión en iPhone; sonido decodificado y niveles
   medidos, escucha humana no verificada en este entorno.
+
+
+### 26/12/2026 — Preparación legal y seguridad de Consorcios
+
+- Borrador contractual y matriz de privacidad por finalidad: [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md). Se mantiene Consorcios como prioridad comercial; compras y reparto voluntarios.
+- Centro legal de previsualización ampliado con suscripciones, separación de datos y seguridad de cuenta.
+- Middleware HTTP: no-store por defecto, excepción explícita para fotos públicas WebP sin credenciales; cabeceras nosniff, DENY y no-referrer. Ocho pruebas ASGI locales aprobadas.
+- Pendientes: integración de aplicación completa y PostgreSQL en CI, prueba visual, identidad contractual, revisión jurídica, recepción del correo, controles de autorización, MFA, restauración y canales formales. No desplegar ni habilitar clientes/cobros reales por este avance.
+
+### 26/12/2026 — Segundo factor de Super Admin (preparación)
+
+- TOTP individual configurable, validación de sesión bajo política activa, contadores persistentes con bloqueo de fila y formulario de ingreso. La migración agrega únicamente columnas anulables; no activa MFA ni modifica datos existentes. Guía: [SEGURIDAD_SUPER_ADMIN.md](SEGURIDAD_SUPER_ADMIN.md).
+- Ocho pruebas locales de núcleo TOTP/JWT aprobadas. Pruebas integrales de login, concurrencia PostgreSQL y migración agregadas, pendientes de CI completo. Activación expresa, enrolamiento, revisión de secretos/recuperación y verificación de infraestructura pendientes.
+- Se conserva el bloqueo de lanzamiento comercial. No rotar claves o activar la política sin autorización específica.
+
+- CI del commit anterior `2d045e1` (centro legal y cabeceras): Backend CI y Frontend CI completados correctamente.
+
+### 26/12/2026 — Paso a formalización del primer consorcio
+
+- CI de MFA (`7fda683`) y auditoría transaccional de zonas, soporte y Delivery (`62c3e05`): Backend CI y Frontend CI exitosos. La rama de revisión no equivale a un despliegue.
+- Nuevo [borrador contractual con anexos comercial y de datos](CONTRATO_CONSORCIOS_BORRADOR.md); [plan de formalización](PRIMER_CLIENTE_LEGAL.md) con responsables y evidencias.
+- Se prioriza terminar las puertas obligatorias de lanzamiento en paralelo a la formalización. No agregar gestión avanzada de empleados hasta que exista necesidad comercial. Sin habilitación comercial, cobros ni cambios en producción.
+
+### 26/12/2026 — Contratación ficticia y recuperación
+
+- Commit `4ae0687`: Backend CI (51929709452) y Frontend CI (51929709436)
+  exitosos. Incluye cadena de migraciones y contratación simulada mediante
+  API con JWT y pruebas de aislamiento, sin cobro externo.
+- Se incorpora ensayo de pg_dump/pg_restore en dos bases descartables,
+  comparando huellas de tablas, secuencias y revisiones. Guía operativa y
+  objetivos iniciales en [RESPALDO_RESTAURACION.md](RESPALDO_RESTAURACION.md).
+- Pendientes: verificar CI de este cambio, aceptación visual del piloto,
+  configuración de copias externas cifradas, recuperación en entorno
+  comercial y revisión de requisitos legales, fiscales y contractuales.
+  No se marca como completado el respaldo de producción ni se activa cobro.
+
+### 26/12/2026 — Corrección del entorno CI de respaldo
+
+- Backend CI #177 del commit `7d62e52` (51996540877) falló antes de pytest:
+  el runner no encontró el paquete postgresql-client-16. Frontend CI #111
+  exitoso. El resultado no acredita ni descarta la restauración.
+- Se reutilizan pg_dump y pg_restore del contenedor de servicio PostgreSQL 16
+  con transferencia binaria por stdin/stdout; no se omite el ensayo ni se
+  cambian los controles de integridad. Nuevo CI pendiente.

@@ -1,5 +1,11 @@
 """Validate a fresh PostgreSQL deployment without touching the test schema."""
 import os
+import re
+import shutil
+from tempfile import TemporaryDirectory
+from decimal import Decimal
+from hashlib import sha256
+from secrets import token_urlsafe
 from pathlib import Path
 import subprocess
 import sys
@@ -13,7 +19,8 @@ from sqlalchemy.orm import Session
 from services.readiness_service import base_lista
 
 
-def test_migracion_desde_base_vacia_postgresql():
+@pytest.fixture
+def base_postgresql_migrada():
     url = os.getenv("TEST_DATABASE_URL")
     if not url:
         pytest.skip("PostgreSQL de integración no configurado")
@@ -41,16 +48,302 @@ def test_migracion_desde_base_vacia_postgresql():
             timeout=120,
         )
         destino = create_engine(url_nueva)
-        with Session(destino) as db:
-            assert base_lista(db)
-            columnas = {c["name"] for c in inspect(db.connection()).get_columns("comercios")}
-            assert {"foto_perfil", "foto_perfil_version"} <= columnas
-            tablas = set(inspect(db.connection()).get_table_names())
-            assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
-                    "pedidos", "valoraciones_comercios"} <= tablas
+        yield destino
     finally:
         if destino is not None:
             destino.dispose()
+        try:
+            if creada:
+                with administracion.connect() as conn:
+                    conn.execute(text(f'DROP DATABASE "{nombre}"'))
+        finally:
+            administracion.dispose()
+
+
+def test_migracion_desde_base_vacia_postgresql(base_postgresql_migrada):
+    with Session(base_postgresql_migrada) as db:
+        assert base_lista(db)
+        columnas = {c["name"] for c in inspect(db.connection()).get_columns("comercios")}
+        assert {"foto_perfil", "foto_perfil_version"} <= columnas
+        usuarios = {c["name"] for c in inspect(db.connection()).get_columns("usuarios")}
+        assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
+        tablas = set(inspect(db.connection()).get_table_names())
+        assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
+                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto"} <= tablas
+
+
+def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_migrada, monkeypatch):
+    from fastapi.testclient import TestClient
+    from sqlalchemy import select
+
+    from core.config import obtener_configuracion
+    from database import get_db
+    from integrations.mercado_pago_client import MercadoPagoClient
+    from main import app
+    from models.aceptacion_contrato_piloto import AceptacionContratoPiloto
+    from models.cobro_suscripcion import CobroSuscripcion
+    from models.plan import Plan
+
+    config = obtener_configuracion()
+    assert not config.es_produccion
+    monkeypatch.setattr(config, "enable_payment_simulation", True)
+    monkeypatch.setattr(config, "enable_contract_acceptance_pilot", True)
+
+    def pago_externo_prohibido(*args, **kwargs):
+        pytest.fail("El piloto no debe instanciar el cliente de pagos")
+
+    monkeypatch.setattr(MercadoPagoClient, "__init__", pago_externo_prohibido)
+
+    def db_ficticia():
+        with Session(base_postgresql_migrada, autoflush=False) as db:
+            yield db
+
+    # La única sustitución de dependencia es la base descartable.
+    monkeypatch.setattr(app, "dependency_overrides", {get_db: db_ficticia})
+
+    with Session(base_postgresql_migrada) as db:
+        db.add(Plan(codigo="piloto_e2e", nombre="Plan piloto",
+                    precio_mensual=Decimal("1000.00"), moneda="ARS",
+                    limite_unidades=2, activo=True))
+        db.commit()
+
+    def respuesta(r, codigo):
+        assert r.status_code == codigo, f"HTTP {r.status_code}; esperado {codigo}"
+        return r.json()
+
+    with TestClient(app) as c:
+        def registrar(nombre, email):
+            password = token_urlsafe(24)
+            usuario = respuesta(c.post("/usuarios", json={
+                "nombre": nombre, "email": email, "password": password,
+            }), 201)
+            login = respuesta(c.post("/auth/login", json={
+                "email": email, "password": password,
+            }), 200)
+            assert login["usuario"]["id"] == usuario["id"]
+            return usuario["id"], {"Authorization": "Bearer " + login["access_token"]}
+
+        assert c.get("/ready").status_code == 200
+        administrador, titular = registrar("Admin ficticio", "admin-piloto@example.com")
+        _, ajeno = registrar("Externo ficticio", "externo-piloto@example.com")
+        consorcio = respuesta(c.post("/consorcios", headers=titular, json={
+            "nombre": "Consorcio ficticio", "direccion": "Domicilio de prueba",
+            "plan_codigo": "piloto_e2e",
+        }), 201)
+        assert consorcio["estado"] == "PENDIENTE_PAGO"
+        ruta = f"/consorcios/{consorcio['id']}"
+        contrato = ruta + "/contrato-piloto"
+        suscripcion = ruta + "/suscripcion"
+        unidad = ruta + "/unidades"
+        pago = suscripcion + "/simular-pago"
+        datos_unidad = {"identificador": "TEST-01", "metros_cuadrados": 50}
+
+        inicial = respuesta(c.get(suscripcion, headers=titular), 200)
+        assert inicial["estado"] == "PENDIENTE" and not inicial["vigente"]
+        assert inicial["simulacion_disponible"]
+        assert c.post(unidad, headers=titular, json=datos_unidad).status_code == 402
+        assert c.get(contrato).status_code in (401, 403)
+
+        vista = respuesta(c.get(contrato, headers=titular), 200)
+        doc = vista["documento"]
+        assert vista["aceptacion"] is None
+        assert sha256(doc["texto"].encode("utf-8")).hexdigest() == doc["sha256"]
+        datos = {"version": doc["version"], "sha256": doc["sha256"],
+                 "acepto_simulacion": True}
+
+        assert c.get(ruta, headers=ajeno).status_code == 404
+        assert c.get(contrato, headers=ajeno).status_code == 403
+        assert c.post(contrato, headers=ajeno, json=datos).status_code == 403
+        assert c.get(contrato + "/historial", headers=ajeno).status_code == 403
+        assert c.post(pago, headers=ajeno).status_code == 403
+        recibo = respuesta(c.post(contrato, headers=titular, json=datos), 201)
+        assert recibo["usuario_id"] == administrador and recibo["piloto"]
+        assert recibo["texto"] == doc["texto"]
+        assert respuesta(c.post(contrato, headers=titular, json=datos), 200) == recibo
+        assert respuesta(c.get(contrato, headers=titular), 200)["aceptacion"] == recibo
+        assert respuesta(c.get(contrato + "/historial", headers=titular), 200)["items"] == [recibo]
+        assert respuesta(c.get(suscripcion, headers=titular), 200) == inicial
+        assert c.post(unidad, headers=titular, json=datos_unidad).status_code == 402
+
+        activa = respuesta(c.post(pago, headers=titular), 200)
+        assert activa["estado"] == "ACTIVA" and activa["vigente"]
+        assert not activa["renovacion_automatica"]
+        assert activa["fecha_inicio"] and activa["fecha_vencimiento"]
+        detalle = respuesta(c.get(ruta, headers=titular), 200)
+        assert detalle["estado"] == "ACTIVO" and detalle["suscripcion_vigente"]
+        assert c.post(pago, headers=titular).status_code == 409
+        assert respuesta(c.get(suscripcion, headers=titular), 200) == activa
+        assert respuesta(c.get(suscripcion + "/cobros", headers=titular), 200) == []
+
+        creada = respuesta(c.post(unidad, headers=titular, json=datos_unidad), 201)
+        assert creada["identificador"] == "TEST-01"
+        assert respuesta(c.get(unidad, headers=titular), 200) == [creada]
+        assert c.get(unidad, headers=ajeno).status_code == 403
+        assert c.post(unidad, headers=ajeno, json=datos_unidad).status_code == 403
+
+    with Session(base_postgresql_migrada) as db:
+        assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1
+        assert list(db.scalars(select(CobroSuscripcion))) == []
+
+
+def _huellas_postgresql(engine):
+    """Compare every public table and sequence without dumping row contents to logs."""
+    with engine.connect() as conn:
+        conn.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+        conn.execute(text("SET LOCAL bytea_output TO 'hex'"))
+        inspector = inspect(conn)
+        quote = conn.dialect.identifier_preparer.quote_identifier
+        huellas = {}
+        for tabla in inspector.get_table_names(schema="public"):
+            nombre = f'public.{quote(tabla)}'
+            filas = sorted(conn.execute(
+                text(f"SELECT to_jsonb(fila)::text FROM {nombre} AS fila")
+            ).scalars())
+            huellas[tabla] = (len(filas), sha256("\n".join(filas).encode("utf-8")).hexdigest())
+        secuencias = {}
+        for secuencia in inspector.get_sequence_names(schema="public"):
+            nombre = f'public.{quote(secuencia)}'
+            secuencias[secuencia] = tuple(conn.execute(
+                text(f"SELECT last_value, is_called FROM {nombre}")
+            ).one())
+        return huellas, secuencias
+
+
+def _cliente_pg(comando, contenedor):
+    if contenedor:
+        # GitHub Actions already runs the matching server/client image.
+        assert re.fullmatch(r"[a-f0-9]{64}", contenedor), "ID de contenedor inválido"
+        docker = shutil.which("docker")
+        assert docker, "Docker no disponible en el entorno de CI"
+        env_pg = ("PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PGDATABASE", "PGCONNECT_TIMEOUT")
+        return [docker, "exec", "-i", *[arg for var in env_pg for arg in ("-e", var)],
+                contenedor, comando]
+    cliente = shutil.which(comando)
+    assert cliente, f"Instalar {comando} compatible con PostgreSQL de pruebas"
+    return [cliente]
+
+
+def _ejecutar_cliente_pg(comando, args, url, contenedor=None, *, stdin=None, stdout=None):
+    # Avoid credentials in the command line and inherited connection overrides.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
+    for variable, valor in {
+        "PGHOST": "127.0.0.1" if contenedor else url.host,
+        "PGPORT": 5432 if contenedor else (url.port or 5432),
+        "PGUSER": url.username, "PGPASSWORD": url.password, "PGDATABASE": url.database,
+    }.items():
+        if valor is not None:
+            env[variable] = str(valor)
+    env["PGCONNECT_TIMEOUT"] = "5"
+    try:
+        subprocess.run([*_cliente_pg(comando, contenedor), "--no-password", *args],
+                       env=env, check=True, stdin=stdin if stdin is not None else subprocess.DEVNULL,
+                       stdout=stdout if stdout is not None else subprocess.PIPE,
+                       stderr=subprocess.PIPE, timeout=120)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pytest.fail(f"{comando} no pudo completar el ensayo aislado")
+
+
+def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
+    """A real logical backup, restored into a newly created disposable database."""
+    contenedor = os.getenv("TEST_PG_CONTAINER")
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        assert contenedor, "Se requiere el contenedor PostgreSQL de CI"
+
+    origen = base_postgresql_migrada
+    url = origen.url
+    assert url.database.startswith("miniloop_piloto_")
+    assert url.host in {"localhost", "127.0.0.1", "::1"} and not url.query, (
+        "El ensayo de copia requiere una conexión explícita a PostgreSQL local"
+    )
+    assert url.username and url.password, "Usar credenciales del servidor de pruebas"
+
+    # Insert independent, completely synthetic data; this test also works alone.
+    # Use SQL for seed rows; the migrations, not ORM create_all, define the schema.
+    with origen.begin() as conn:
+        usuario = conn.execute(text(
+            "INSERT INTO usuarios (nombre, email, password_hash, estado) "
+            "VALUES ('Respaldo ficticio', :email, 'NO_ES_CREDENCIAL', 'ACTIVO') RETURNING id"
+        ), {"email": f"respaldo-{uuid4().hex}@example.com"}).scalar_one()
+        consorcio = conn.execute(text(
+            "INSERT INTO consorcios (nombre, direccion, estado) "
+            "VALUES ('Consorcio respaldo', 'Domicilio ficticio', 'ACTIVO') RETURNING id"
+        )).scalar_one()
+        unidad = conn.execute(text(
+            "INSERT INTO unidades (consorcio_id, identificador, metros_cuadrados) "
+            "VALUES (:cid, 'RESP-01', 42.50) RETURNING id"
+        ), {"cid": consorcio}).scalar_one()
+        conn.execute(text(
+            "INSERT INTO usuarios_consorcios (usuario_id, consorcio_id, unidad_id, rol) "
+            "VALUES (:uid, :cid, :unidad, 'ADMINISTRADOR')"
+        ), {"uid": usuario, "cid": consorcio, "unidad": unidad})
+        liquidacion = conn.execute(text(
+            "INSERT INTO liquidaciones (consorcio_id, mes, anio, total_gastos, fecha_generacion, estado) "
+            "VALUES (:cid, 1, 2026, 12345.67, DATE '2026-01-01', 'GENERADA') RETURNING id"
+        ), {"cid": consorcio}).scalar_one()
+        conn.execute(text(
+            "INSERT INTO expensas (liquidacion_id, unidad_id, mes, anio, monto, monto_pagado, estado) "
+            "VALUES (:lid, :unidad, 1, 2026, 12345.67, 0, 'PENDIENTE')"
+        ), {"lid": liquidacion, "unidad": unidad})
+        conn.execute(text(
+            "INSERT INTO ingresos (consorcio_id, concepto, monto, fecha, tipo) "
+            "VALUES (:cid, 'Ingreso ficticio', 892.13, DATE '2026-01-02', 'MANUAL')"
+        ), {"cid": consorcio})
+        conn.execute(text(
+            "INSERT INTO documentos_consorcio (consorcio_id, autor_id, titulo, categoria, archivo) "
+            "VALUES (:cid, :uid, 'Archivo de prueba', 'OTRO', :archivo)"
+        ), {"cid": consorcio, "uid": usuario, "archivo": b"contenido ficticio\x00\xff"})
+        contenido = "Documento exclusivamente ficticio para restauración."
+        conn.execute(text(
+            "INSERT INTO aceptacion_contrato_piloto "
+            "(referencia, consorcio_id, usuario_id, version, titulo, texto, sha256) "
+            "VALUES (:ref, :cid, :uid, 'prueba-backup', 'Aceptación ficticia', :texto, :huella)"
+        ), {"ref": str(uuid4()), "cid": consorcio, "uid": usuario, "texto": contenido,
+            "huella": sha256(contenido.encode("utf-8")).hexdigest()})
+
+    esperado, secuencias = _huellas_postgresql(origen)
+    for tabla in ("usuarios", "consorcios", "unidades", "usuarios_consorcios", "liquidaciones",
+                  "expensas", "ingresos", "documentos_consorcio", "aceptacion_contrato_piloto"):
+        assert esperado[tabla][0] > 0
+    assert secuencias
+
+    nombre = "miniloop_restore_" + uuid4().hex
+    administracion = create_engine(url.set(database="miniloop_test"), isolation_level="AUTOCOMMIT")
+    creada = False
+    restaurada = None
+    try:
+        with TemporaryDirectory(prefix="miniloop-backup-") as temporal:
+            archivo = Path(temporal) / "piloto.dump"
+            # Stream the binary archive; no filesystem path is shared with Docker.
+            with archivo.open("wb") as salida:
+                _ejecutar_cliente_pg("pg_dump", [
+                    "--format=custom", "--no-owner", "--no-privileges",
+                ], url, contenedor, stdout=salida)
+            assert archivo.is_file() and archivo.stat().st_size > 0
+
+            # Never restore over the source or the existing integration database.
+            with administracion.connect() as conn:
+                conn.execute(text(f'CREATE DATABASE "{nombre}" TEMPLATE template0'))
+                creada = True
+            destino = url.set(database=nombre)
+            assert destino.database != url.database
+            with archivo.open("rb") as entrada:
+                _ejecutar_cliente_pg("pg_restore", [
+                    "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
+                    "--dbname", nombre,
+                ], destino, contenedor, stdin=entrada)
+
+            restaurada = create_engine(destino)
+            with Session(restaurada) as db:
+                assert base_lista(db), "La restauración debe conservar las revisiones Alembic"
+            actual, secuencias_actuales = _huellas_postgresql(restaurada)
+            assert set(actual) == set(esperado)
+            for tabla, huella in esperado.items():
+                assert actual[tabla] == huella, f"Diferencia en tabla {tabla}"
+            assert secuencias_actuales == secuencias
+            assert _huellas_postgresql(origen) == (esperado, secuencias)
+    finally:
+        if restaurada is not None:
+            restaurada.dispose()
         try:
             if creada:
                 with administracion.connect() as conn:

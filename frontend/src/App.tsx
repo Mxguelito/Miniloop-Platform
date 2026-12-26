@@ -5,6 +5,7 @@ import LandingPage from "./pages/LandingPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SuperAdminRoute from "./components/SuperAdminRoute";
 import { ActivityShell } from "./components/activity/ActivityCenter";
+const LegalCenterPage = lazy(() => import("./pages/legal/LegalCenterPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -52,6 +53,8 @@ const SoporteAdminPage = lazy(() => import("./pages/admin/SoporteAdminPage"));
 const DeliveryAdminPage = lazy(() => import("./pages/admin/DeliveryAdminPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const PlatformDirectoryPage = lazy(() => import("./pages/admin/PlatformDirectoryPage"));
+const SolicitudesLegalesAdminPage = lazy(() => import("./pages/admin/SolicitudesLegalesAdminPage"));
+const AuditoriaAdminPage = lazy(() => import("./pages/admin/AuditoriaAdminPage"));
 const ControlPlataformaPage = lazy(() => import("./pages/admin/ControlPlataformaPage"));
 const ZonasAdminPage = lazy(() => import("./pages/admin/ZonasAdminPage"));
 const ConsorciosLandingPage = lazy(() => import("./pages/ConsorciosLandingPage"));
@@ -65,6 +68,7 @@ function App() {
       <Routes>
         {/* Públicas */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/legal" element={<LegalCenterPage />} />
 
         <Route
   path="/soluciones/consorcios"
@@ -376,6 +380,8 @@ function App() {
     SUPER ADMIN
 ========================= */}
 
+<Route path="/admin/solicitudes-legales" element={<SuperAdminRoute><SolicitudesLegalesAdminPage /></SuperAdminRoute>} />
+<Route path="/admin/auditoria" element={<SuperAdminRoute><AuditoriaAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/operaciones" element={<SuperAdminRoute><OperacionesAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/soporte" element={<SuperAdminRoute><SoporteAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/zonas" element={<SuperAdminRoute><ZonasAdminPage /></SuperAdminRoute>} />

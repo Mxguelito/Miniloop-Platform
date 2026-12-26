@@ -60,5 +60,15 @@ jobs:
       - name: Check dependencies
         run: python -m pip check
 
+      - name: Verify service backup tools
+        env:
+          TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$TEST_PG_CONTAINER"
+          docker exec "$TEST_PG_CONTAINER" pg_dump --version
+          docker exec "$TEST_PG_CONTAINER" pg_restore --version
+
       - name: Run tests
+        env:
+          TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
         run: python -m pytest tests/ -v

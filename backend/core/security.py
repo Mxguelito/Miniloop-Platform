@@ -2,6 +2,8 @@
 from datetime import datetime, timedelta, timezone
 
 import jwt
+import hmac
+from core.admin_mfa import marca_sesion
 from fastapi import HTTPException, status
 
 from core.config import obtener_configuracion
@@ -11,7 +13,7 @@ from core.config import obtener_configuracion
 config = obtener_configuracion()
 
 
-def crear_access_token(usuario_id: int) -> str:
+def crear_access_token(usuario_id: int, *, admin_mfa_seed: bytes | None = None) -> str:
     """
     Genera un token JWT para un usuario.
     """
@@ -24,6 +26,9 @@ def crear_access_token(usuario_id: int) -> str:
         "sub": str(usuario_id),
         "exp": expiracion
     }
+
+    if admin_mfa_seed is not None:
+        payload["admin_mfa"] = marca_sesion(admin_mfa_seed, usuario_id, config.secret_key)
 
     return jwt.encode(
         payload,
@@ -68,3 +73,14 @@ def obtener_usuario_id_desde_token(token: str) -> int:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido"
         )
+
+
+def token_admin_verificado(token: str, usuario_id: int, seed: bytes) -> bool:
+    try:
+        payload = jwt.decode(token, config.secret_key, algorithms=[config.algorithm],
+                             options={"require": ["sub", "exp", "admin_mfa"]})
+        claim = payload["admin_mfa"]
+        return (payload["sub"] == str(usuario_id) and isinstance(claim, str)
+                and hmac.compare_digest(claim, marca_sesion(seed, usuario_id, config.secret_key)))
+    except (jwt.InvalidTokenError, ValueError, TypeError):
+        return False

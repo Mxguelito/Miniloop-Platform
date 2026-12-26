@@ -14,6 +14,15 @@ antes de decidir cualquier exposición online. No es una autorización de produc
   No subir .env.demo ni compartir sus secretos.
 - No configurar credenciales reales de pagos; no hacer transacciones reales.
   Cualquier prueba de simulación de pago requiere un entorno aislado explícito.
+  Solo en este entorno, añadir las siguientes opciones a .env.demo:
+
+  ```dotenv
+  ENABLE_PAYMENT_SIMULATION=true
+  ENABLE_LEGAL_REQUEST_PILOT=true
+  ENABLE_CONTRACT_ACCEPTANCE_PILOT=true
+  ```
+
+  Compose las pasa al backend; si se omiten, permanecen desactivadas.
 - Desde la raíz, con Docker instalado, ejecutar los comandos de preparación:
 
 ```powershell
@@ -49,6 +58,27 @@ pendientes de verificación práctica; no se ejecutaron en el entorno de desarro
 de C10/C11. En C11 se generó correctamente el SQL PostgreSQL de toda la
 cadena y se agregó una prueba automatizada para ejecutarla en una base
 descartable separada en CI; requiere un rol de pruebas con permiso CREATEDB.
+
+## Prioridad: contratación ficticia de Consorcios
+
+En http://localhost:8080, registrar una cuenta ficticia y entrar con ella.
+Elegir un plan y crear un consorcio ficticio. Verificar que esté pendiente de
+pago y no permita crear unidades. Abrir el contrato piloto, leer el documento,
+aceptar expresamente la simulación y comprobar que se muestre el comprobante
+persistido al recargar. La aceptación no significa una contratación comercial
+ni activa la suscripción. Simular el pago por separado; no introducir una tarjeta
+ni abrir un pago real. Verificar acceso, crear una primera unidad y comprobar
+que una cuenta ajena no pueda acceder al consorcio. Repetir la simulación no
+debe duplicar la activación. El historial de cobros debe seguir vacío.
+
+La prueba de integración `test_piloto_consorcio_desde_registro_hasta_primera_unidad`
+en `backend/tests/test_migracion_completa.py` cubre este recorrido de API con
+FastAPI, autenticación JWT real y PostgreSQL migrado desde cero. Usa una base
+descartable y prohíbe instanciar el cliente de pagos. Aparte, las pruebas
+unitarias verifican los bloqueos del piloto. Esto no prueba la interfaz de
+navegador, la entrega de facturas, compatibilidad jurídica ni pagos reales.
+Registrar el SHA y resultado de CI antes de dar por aprobada la integración;
+la revisión visual sigue siendo manual.
 
 ## Datos de demostración y recorrido
 
