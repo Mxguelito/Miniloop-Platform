@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, RotateCcw, CircleAlert, Mail } from "lucide-react";
+import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, RotateCcw, CircleAlert, Mail, Building2, LockKeyhole } from "lucide-react";
 import { Link } from "react-router-dom";
 import MarketingBrand from "../../components/branding/MarketingBrand";
 
@@ -12,7 +12,7 @@ export default function LegalCenterPage() {
       <div className="legal-center__hero">
         <ShieldCheck size={36} aria-hidden="true"/>
         <h1>Centro legal y de ayuda</h1>
-        <p>Información sobre el uso de MiniLoop, tus compras y tus datos personales.</p>
+        <p>Información sobre consorcios, suscripciones, compras y protección de datos personales.</p>
       </div>
       <aside className="legal-center__notice" role="note">
         <CircleAlert size={22} aria-hidden="true"/>
@@ -22,6 +22,8 @@ export default function LegalCenterPage() {
       <nav className="legal-center__nav" aria-label="Secciones legales">
         <a href="#condiciones"><FileText size={18}/> Condiciones</a>
         <a href="#privacidad"><ShieldCheck size={18}/> Privacidad</a>
+        <a href="#consorcios"><Building2 size={18}/> Consorcios</a>
+        <a href="#seguridad"><LockKeyhole size={18}/> Seguridad</a>
         <a href="#compras"><ShoppingBag size={18}/> Compras</a>
         <a href="#ayuda"><MessageCircle size={18}/> Ayuda</a>
       </nav>
@@ -30,6 +32,13 @@ export default function LegalCenterPage() {
         <p>MiniLoop reúne herramientas de comercio, seguimiento de pedidos, Delivery y administración de consorcios. La disponibilidad depende de cada zona y servicio.</p>
         <p>La cuenta es personal. Usá información correcta, protegé tus credenciales y no realices pedidos fraudulentos ni accedas a información ajena sin autorización.</p>
         <p>Antes de contratar deben identificarse el proveedor responsable, el precio total, la forma de pago y las condiciones del servicio. Los derechos del consumidor no se limitan por estas condiciones.</p>
+      </section>
+      <section id="consorcios" className="legal-center__card">
+        <h2><Building2 aria-hidden="true"/> Consorcios y suscripciones</h2>
+        <p>MiniLoop brinda herramientas de gestión. El administrador y el consorcio conservan sus responsabilidades legales, las decisiones sobre expensas y la rendición de cuentas.</p>
+        <p>Las suscripciones al software y los fondos del consorcio son conceptos distintos. El registro de una expensa o un comprobante no constituye por sí mismo una transferencia bancaria ni una factura emitida por MiniLoop.</p>
+        <p>Antes de contratar deben confirmarse la representación del consorcio, el alcance del servicio, precio, renovación, cancelación, condiciones de acceso y devolución de datos.</p>
+        <Link className="legal-center__action" to="/soluciones/consorcios">Conocer Consorcios</Link>
       </section>
       <section id="privacidad" className="legal-center__card">
         <h2><ShieldCheck aria-hidden="true"/> Privacidad y datos</h2>
@@ -41,9 +50,21 @@ export default function LegalCenterPage() {
           <li>Las preferencias de actividad y el token de sesión utilizan almacenamiento local del navegador. Las notificaciones push requieren activación voluntaria.</li>
           <li>Los servicios de alojamiento y procesamiento de pagos deben documentarse antes de la publicación definitiva de esta política.</li>
         </ul>
+        <h3>Consorcio y comercio: finalidades separadas</h3>
+        <p>La política prevista para el lanzamiento no permite utilizar información de expensas o morosidad para publicidad comercial. Comprar es voluntario y las compras particulares no forman parte de la administración del consorcio. Los permisos, destinatarios y controles deberán validarse antes de atender clientes reales.</p>
         <h3>Tus derechos</h3>
         <p>Podés solicitar acceso a tus datos, rectificación, actualización y, cuando proceda, supresión. La Ley 25.326 reconoce estos derechos. La Agencia de Acceso a la Información Pública es la autoridad de control.</p>
         <a className="legal-center__external" href="https://www.argentina.gob.ar/aaip/datospersonales" target="_blank" rel="noreferrer">Información oficial sobre tus datos personales</a>
+      </section>
+      <section id="seguridad" className="legal-center__card">
+        <h2><LockKeyhole aria-hidden="true"/> Seguridad de tu cuenta</h2>
+        <ul>
+          <li>Usá una contraseña exclusiva y cerrá sesión en equipos compartidos.</li>
+          <li>No compartas claves, códigos de acceso ni datos bancarios por correo.</li>
+          <li>Si detectás un acceso sospechoso, contactanos indicando el problema, sin enviar credenciales.</li>
+        </ul>
+        <p>El alcance de las medidas de seguridad, copias de respaldo y recuperación se confirmará antes de la contratación comercial.</p>
+        <a className="legal-center__action" href="mailto:somosminiloop@gmail.com?subject=Consulta%20de%20seguridad"><Mail size={18} aria-hidden="true"/> Consultar por seguridad</a>
       </section>
       <section id="compras" className="legal-center__card">
         <h2><ShoppingBag aria-hidden="true"/> Compras, cancelaciones y devoluciones</h2>

@@ -109,3 +109,7 @@ No considerar un requisito cumplido sin evidencia suficiente.
 ## 10. Preparación del piloto de comercio propio
 
 Ver [LANZAMIENTO_COMERCIO_PROPIO.md](LANZAMIENTO_COMERCIO_PROPIO.md) para el encuadre de operación unipersonal, obligaciones pendientes y diseño de la primera revisión de contenidos legales. No se declara cumplimiento ni se habilita la producción comercial.
+
+## 11. Lanzamiento prioritario de Consorcios
+
+Ver [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md): alcance contractual, separación de finalidades, puertas de seguridad y respuesta a incidentes. Pendiente revisión profesional y evidencia de producción.

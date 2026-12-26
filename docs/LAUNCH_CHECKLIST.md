@@ -457,3 +457,11 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   compilación exitosa. No fue posible renderizar en Chromium local (binario
   ausente), pendiente revisión en iPhone; sonido decodificado y niveles
   medidos, escucha humana no verificada en este entorno.
+
+
+### 26/12/2026 — Preparación legal y seguridad de Consorcios
+
+- Borrador contractual y matriz de privacidad por finalidad: [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md). Se mantiene Consorcios como prioridad comercial; compras y reparto voluntarios.
+- Centro legal de previsualización ampliado con suscripciones, separación de datos y seguridad de cuenta.
+- Middleware HTTP: no-store por defecto, excepción explícita para fotos públicas WebP sin credenciales; cabeceras nosniff, DENY y no-referrer. Ocho pruebas ASGI locales aprobadas.
+- Pendientes: integración de aplicación completa y PostgreSQL en CI, prueba visual, identidad contractual, revisión jurídica, recepción del correo, controles de autorización, MFA, restauración y canales formales. No desplegar ni habilitar clientes/cobros reales por este avance.
