@@ -105,3 +105,7 @@ Los comprobantes privados deberán conservarse fuera del repositorio Git.
 Verificar las obligaciones antes de iniciar una nueva actividad, modificar el modelo comercial o ingresar a otra jurisdicción.
 
 No considerar un requisito cumplido sin evidencia suficiente.
+
+## 10. Preparación del piloto de comercio propio
+
+Ver [LANZAMIENTO_COMERCIO_PROPIO.md](LANZAMIENTO_COMERCIO_PROPIO.md) para el encuadre de operación unipersonal, obligaciones pendientes y diseño de la primera revisión de contenidos legales. No se declara cumplimiento ni se habilita la producción comercial.

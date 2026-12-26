@@ -5,6 +5,7 @@ import LandingPage from "./pages/LandingPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SuperAdminRoute from "./components/SuperAdminRoute";
 import { ActivityShell } from "./components/activity/ActivityCenter";
+const LegalCenterPage = lazy(() => import("./pages/legal/LegalCenterPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
@@ -65,6 +66,7 @@ function App() {
       <Routes>
         {/* Públicas */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/legal" element={<LegalCenterPage />} />
 
         <Route
   path="/soluciones/consorcios"

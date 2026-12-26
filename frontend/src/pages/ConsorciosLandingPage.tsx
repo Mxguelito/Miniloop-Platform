@@ -616,6 +616,7 @@ function ConsorciosLandingPage() {
           <MarketingBrand />
 
           <span>Tu barrio, conectado.</span>
+          <Link className="legal-preview-link" to="/legal">Centro legal y de ayuda (en revisión)</Link>
 
           <span>
             © {new Date().getFullYear()} MiniLoop
