@@ -70,3 +70,11 @@ Guardar constancias, actas, identificación, acuerdos firmados y datos tributari
 - En `/admin/solicitudes-legales` Super Admin puede filtrar, consultar detalles y avanzar el estado de las solicitudes ficticias. El cierre requiere confirmación y no ejecuta acciones legales reales. La auditoría distingue consulta, revisión y cierre.
 - Para probarlo, usar solo un entorno de desarrollo local, ejecutar la migración sobre una base descartable y habilitar la variable explícitamente. No colocar datos de clientes ni habilitarlo en producción.
 - El hito no habilita aceptación contractual, verificación de identidad, atención real, protección antiabuso de producción, respuestas o plazos legales. Todos continúan pendientes.
+
+### Aceptación contractual de demostración (en revisión)
+
+- Bandera independiente `ENABLE_CONTRACT_ACCEPTANCE_PILOT=false`; bloqueada en producción incluso si se configura como verdadera. Usar solamente una cuenta, consorcio y base descartable de desarrollo.
+- En la suscripción del consorcio, el piloto muestra un texto ficticio con versión y huella SHA-256. El administrador técnico debe confirmar explícitamente. No se usa el borrador comercial como si fuera un contrato vigente.
+- Cada aceptación retiene el texto exacto, identificadores del consorcio y del usuario autenticado, versión, huella y fecha/UTC del servidor, con referencia persistente. La repetición de la misma aceptación devuelve el recibo anterior; una versión discordante se rechaza.
+- El historial API está limitado a las aceptaciones propias del administrador técnico del mismo consorcio; no hay edición ni eliminación de estas evidencias por API. No se registra una firma digital ni se verifica representación legal. No se modifica el flujo de pago, el estado de suscripciones ni el acceso al software.
+- Antes del uso comercial: verificar representación, aprobar documentación y anexos definitivos, diseñar conservación y entrega de copia, revisar seguridad y valor probatorio del mecanismo, y aprobar el alta fiscal y contratación. Este piloto no satisface por sí solo estos requisitos.

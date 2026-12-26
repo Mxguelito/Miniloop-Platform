@@ -28,6 +28,7 @@ import type {
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
+import ContratoPilotoPanel from "./ContratoPilotoPanel";
 
 
 // =========================
@@ -329,6 +330,7 @@ const cancelarRenovacion = async () => {
 
         {!cargando && !error && suscripcion && (
           <>
+            <ContratoPilotoPanel key={suscripcion.consorcio_id} consorcioId={suscripcion.consorcio_id} />
 
             {/* PLAN CONTRATADO */}
 

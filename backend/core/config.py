@@ -42,6 +42,11 @@ class Configuracion:
                         and os.getenv("ENABLE_LEGAL_REQUEST_PILOT", "false").strip().lower() == "true"
                     )
 
+                    instancia.enable_contract_acceptance_pilot = (
+                        not instancia.es_produccion
+                        and os.getenv("ENABLE_CONTRACT_ACCEPTANCE_PILOT", "false").strip().lower() == "true"
+                    )
+
                     # Database
                     instancia.database_url = os.environ["DATABASE_URL"]
 
