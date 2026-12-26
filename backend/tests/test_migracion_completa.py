@@ -1,5 +1,6 @@
 """Validate a fresh PostgreSQL deployment without touching the test schema."""
 import os
+import re
 import shutil
 from tempfile import TemporaryDirectory
 from decimal import Decimal
@@ -208,28 +209,45 @@ def _huellas_postgresql(engine):
         return huellas, secuencias
 
 
-def _ejecutar_cliente_pg(executable, args, url):
+def _cliente_pg(comando, contenedor):
+    if contenedor:
+        # GitHub Actions already runs the matching server/client image.
+        assert re.fullmatch(r"[a-f0-9]{64}", contenedor), "ID de contenedor inválido"
+        docker = shutil.which("docker")
+        assert docker, "Docker no disponible en el entorno de CI"
+        env_pg = ("PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PGDATABASE", "PGCONNECT_TIMEOUT")
+        return [docker, "exec", "-i", *[arg for var in env_pg for arg in ("-e", var)],
+                contenedor, comando]
+    cliente = shutil.which(comando)
+    assert cliente, f"Instalar {comando} compatible con PostgreSQL de pruebas"
+    return [cliente]
+
+
+def _ejecutar_cliente_pg(comando, args, url, contenedor=None, *, stdin=None, stdout=None):
     # Avoid credentials in the command line and inherited connection overrides.
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
     for variable, valor in {
-        "PGHOST": url.host, "PGPORT": url.port, "PGUSER": url.username,
-        "PGPASSWORD": url.password, "PGDATABASE": url.database,
+        "PGHOST": "127.0.0.1" if contenedor else url.host,
+        "PGPORT": 5432 if contenedor else (url.port or 5432),
+        "PGUSER": url.username, "PGPASSWORD": url.password, "PGDATABASE": url.database,
     }.items():
         if valor is not None:
             env[variable] = str(valor)
     env["PGCONNECT_TIMEOUT"] = "5"
     try:
-        subprocess.run([executable, "--no-password", *args],
-                       env=env, check=True, capture_output=True, timeout=120)
+        subprocess.run([*_cliente_pg(comando, contenedor), "--no-password", *args],
+                       env=env, check=True, stdin=stdin if stdin is not None else subprocess.DEVNULL,
+                       stdout=stdout if stdout is not None else subprocess.PIPE,
+                       stderr=subprocess.PIPE, timeout=120)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        pytest.fail(f"{Path(executable).name} no pudo completar el ensayo aislado")
+        pytest.fail(f"{comando} no pudo completar el ensayo aislado")
 
 
 def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
     """A real logical backup, restored into a newly created disposable database."""
-    pg_dump = shutil.which("pg_dump")
-    pg_restore = shutil.which("pg_restore")
-    assert pg_dump and pg_restore, "Instalar clientes PostgreSQL compatibles para el ensayo"
+    contenedor = os.getenv("TEST_PG_CONTAINER")
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        assert contenedor, "Se requiere el contenedor PostgreSQL de CI"
 
     origen = base_postgresql_migrada
     url = origen.url
@@ -295,9 +313,11 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
     try:
         with TemporaryDirectory(prefix="miniloop-backup-") as temporal:
             archivo = Path(temporal) / "piloto.dump"
-            _ejecutar_cliente_pg(pg_dump, [
-                "--format=custom", "--no-owner", "--no-privileges", "--file", str(archivo),
-            ], url)
+            # Stream the binary archive; no filesystem path is shared with Docker.
+            with archivo.open("wb") as salida:
+                _ejecutar_cliente_pg("pg_dump", [
+                    "--format=custom", "--no-owner", "--no-privileges",
+                ], url, contenedor, stdout=salida)
             assert archivo.is_file() and archivo.stat().st_size > 0
 
             # Never restore over the source or the existing integration database.
@@ -306,10 +326,11 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
                 creada = True
             destino = url.set(database=nombre)
             assert destino.database != url.database
-            _ejecutar_cliente_pg(pg_restore, [
-                "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
-                "--dbname", nombre, str(archivo),
-            ], destino)
+            with archivo.open("rb") as entrada:
+                _ejecutar_cliente_pg("pg_restore", [
+                    "--no-owner", "--no-privileges", "--exit-on-error", "--single-transaction",
+                    "--dbname", nombre,
+                ], destino, contenedor, stdin=entrada)
 
             restaurada = create_engine(destino)
             with Session(restaurada) as db:

@@ -16,7 +16,10 @@ pública, estado de secuencias y revisiones Alembic; verifica que el original
 permanezca intacto. El archivo temporal se elimina al concluir. No se crean
 artefactos de backup en GitHub ni se requieren credenciales comerciales.
 
-En CI se utiliza PostgreSQL 16 y sus herramientas cliente. En local, requerir
+En CI se utilizan los clientes incluidos en el propio contenedor de servicio
+PostgreSQL 16, identificado por GitHub Actions. El archivo custom se transmite
+por stdout/stdin sin montar directorios ni instalar paquetes en el runner.
+En local, requerir
 un servidor desechable PostgreSQL local (localhost/127.0.0.1/::1), herramientas
 compatibles, credenciales de prueba explícitas y permisos de creación de bases;
 configurar TEST_DATABASE_URL para miniloop_test, sin parámetros adicionales.

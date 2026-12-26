@@ -60,13 +60,15 @@ jobs:
       - name: Check dependencies
         run: python -m pip check
 
-      - name: Ensure PostgreSQL 16 backup tools
+      - name: Verify service backup tools
+        env:
+          TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ] || [ ! -x /usr/lib/postgresql/16/bin/pg_restore ]; then
-            sudo apt-get update
-            sudo apt-get install --yes postgresql-client-16
-          fi
-          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          test -n "$TEST_PG_CONTAINER"
+          docker exec "$TEST_PG_CONTAINER" pg_dump --version
+          docker exec "$TEST_PG_CONTAINER" pg_restore --version
 
       - name: Run tests
+        env:
+          TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
         run: python -m pytest tests/ -v

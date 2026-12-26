@@ -492,3 +492,12 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   configuración de copias externas cifradas, recuperación en entorno
   comercial y revisión de requisitos legales, fiscales y contractuales.
   No se marca como completado el respaldo de producción ni se activa cobro.
+
+### 26/12/2026 — Corrección del entorno CI de respaldo
+
+- Backend CI #177 del commit `7d62e52` (51996540877) falló antes de pytest:
+  el runner no encontró el paquete postgresql-client-16. Frontend CI #111
+  exitoso. El resultado no acredita ni descarta la restauración.
+- Se reutilizan pg_dump y pg_restore del contenedor de servicio PostgreSQL 16
+  con transferencia binaria por stdin/stdout; no se omite el ensayo ni se
+  cambian los controles de integridad. Nuevo CI pendiente.
