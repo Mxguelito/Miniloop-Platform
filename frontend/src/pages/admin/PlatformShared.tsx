@@ -24,7 +24,7 @@ export function PlatformNavigation({actual}:{actual:string}){
     <Link to="/admin/contratos" aria-current={actual==="contratos"?"page":undefined}><FileText size={16}/> Contratos</Link>
     <Link to="/admin/propuesta-comercial" aria-current={actual==="propuesta"?"page":undefined}><FileText size={16}/> Propuesta comercial</Link>
     <Link to="/admin/solicitudes-legales" aria-current={actual==="legal"?"page":undefined}><ClipboardList size={16}/> Solicitudes legales</Link>
-    <Link to="/admin/auditoria" aria-current={actual==="auditoria"?"page":undefined}><ShieldCheck size={16}/> Auditoría</Link>
+    <Link to="/admin/auditoria" aria-current={actual==="auditoria"?"page":undefined}><ShieldCheck size={16}/> Seguridad y auditoría</Link>
     <Link to="/legal"><Scale size={16}/> Centro legal</Link>
     {areas.map(({id,titulo,icono:Icono})=><Link key={id} to={`/admin/gestion/${id}`} aria-current={actual===id?"page":undefined}><Icono size={16}/>{titulo}</Link>)}
     <Link to="/admin/zonas"><MapPin size={16}/> Zonas</Link>
@@ -43,3 +43,4 @@ export function EstadoBars({items}:{items:{estado:string;cantidad:number}[]}){
   const total=items.reduce((a,b)=>a+b.cantidad,0);
   return items.length?<div className="owner-bars">{items.map(e=><div key={e.estado}><div><span>{etiqueta(e.estado)}</span><strong>{numero(e.cantidad)} · {porcentajeSobreTotal(e.cantidad,total)??"—"}</strong></div><div className="owner-track"><span style={{width:`${total?100*e.cantidad/total:0}%`}}/></div></div>)}</div>:<p>No hay registros para este filtro.</p>;
 }
+

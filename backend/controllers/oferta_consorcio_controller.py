@@ -1,4 +1,5 @@
 """Complete individual offer workflow in the isolated contractual rehearsal."""
+from services.auditoria_admin_service import registrar_accion_consorcio
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -105,6 +106,8 @@ def enviar(datos: CrearOferta, response: Response, db: Session = Depends(get_db)
                            estado="ENVIADA", vence_en=vence)
     db.add(fila)
     try:
+        db.flush()
+        registrar_accion_consorcio(db, usuario.id, "PROPUESTA_PILOTO_ENVIADA", fila.id, datos.consorcio_id)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -122,6 +125,7 @@ def resolver(db, fila, accion, actor_id):
         raise HTTPException(409, "La propuesta venció")
     fila.estado, fila.resuelto_por, fila.resuelto_en = accion, actor_id, datetime.now(UTC)
     try:
+        registrar_accion_consorcio(db, actor_id, "PROPUESTA_PILOTO_" + accion, fila.id, fila.consorcio_id)
         db.commit()
     except Exception:
         db.rollback()
@@ -170,3 +174,4 @@ def responder(consorcio_id: int, oferta_id: int, datos: ResolverOferta, response
     if datos.sha256 != fila.sha256 or huella(fila.texto) != fila.sha256:
         raise HTTPException(409, "El documento no coincide; volvé a consultarlo")
     return resolver(db, fila, datos.accion, usuario.id)
+

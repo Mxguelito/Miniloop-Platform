@@ -401,7 +401,7 @@ function ConsorcioDetallePage() {
           <h2>Documentación y servicio</h2>
           {renderOpciones([
             ...comunidad.filter(o=>o.ruta==="documentos"),
-            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true}] : []),
+            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true},{titulo:"Historial de operaciones", descripcion:"Acciones y responsables de tu consorcio", ruta:"auditoria", icono:ShieldCheck, lecturaDisponible:true}] : []),
             {titulo:"Centro legal y privacidad", descripcion:"Condiciones generales, derechos y ayuda", ruta:"/legal", icono:Scale, lecturaDisponible:true},
           ])}
         </section>
@@ -444,3 +444,4 @@ function ConsorcioDetallePage() {
 }
 
 export default ConsorcioDetallePage;
+

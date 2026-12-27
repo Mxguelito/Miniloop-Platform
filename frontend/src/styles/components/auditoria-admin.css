@@ -13,3 +13,5 @@
 .audit-pagination {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem}
 .audit-pagination button:disabled {opacity:0.5;cursor:default}
 @media(max-width:440px) {.audit-pagination {justify-content:center}.audit-pagination span {order:-1;flex-basis:100%;text-align:center}}
+
+.audit-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:12px 0 18px}.audit-filters label{display:grid;gap:6px;flex:1 1 145px;min-width:0;font-size:.9rem}.audit-filters input{background:#111d34;border:1px solid #54759b;color:#f5f8ff;border-radius:10px;min-height:44px;width:100%;min-width:0;padding:9px 12px;font:inherit}.audit-filters button{min-height:44px}.audit-local-header{display:grid;gap:10px;margin-bottom:20px}.audit-local-header h1,.audit-local-header p{margin:0}.audit-local-header a{width:fit-content;text-decoration:none}.audit-events li{overflow-wrap:anywhere}.audit-filters input:focus-visible{outline:2px solid #95ceff;outline-offset:2px}

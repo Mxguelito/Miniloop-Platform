@@ -15,7 +15,9 @@ class AuditoriaAdmin(Base):
     accion: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     objeto_tipo: Mapped[str] = mapped_column(String(30), nullable=False)
     objeto_id: Mapped[int] = mapped_column(nullable=False)
+    consorcio_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
     creado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC),
         server_default=func.now(), nullable=False,
     )
+

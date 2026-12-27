@@ -351,7 +351,7 @@ def test_administrador_asigna_unidad(escenario):
     service.repository.asignar_unidad.assert_called_once_with(
         consorcio_id=10,
         usuario_id=2,
-        unidad_id=20
+        unidad_id=20, actor_id=usuario.id
     )
 
 

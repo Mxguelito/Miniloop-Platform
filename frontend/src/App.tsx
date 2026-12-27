@@ -221,6 +221,7 @@ function App() {
 <Route path="/consorcios/:id/comercios" element={<ProtectedRoute><ComerciosComunidadPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/cuentas-corrientes" element={<ProtectedRoute><CuentasCorrientesPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/calendario" element={<ProtectedRoute><CalendarioPage /></ProtectedRoute>} />
+<Route path="/consorcios/:id/auditoria" element={<ProtectedRoute><AuditoriaAdminPage local /></ProtectedRoute>} />
 <Route path="/consorcios/:id/documentos" element={<ProtectedRoute><DocumentosPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/solicitudes" element={<ProtectedRoute><SolicitudesPage /></ProtectedRoute>} />
 <Route
@@ -418,3 +419,4 @@ function App() {
 }
 
 export default App;
+

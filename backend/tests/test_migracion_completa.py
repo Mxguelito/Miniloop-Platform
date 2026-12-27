@@ -280,6 +280,24 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert respuesta(c.get(documentos + "/historial", headers=titular), 200)["items"][0]["accion"] == "PUBLICADO"
         assert c.post(documentos, headers=titular, data=campos, files={"archivo": pdf}).status_code == 402
         assert c.delete(f"{documentos}/{conservado['id']}", headers=titular).status_code == 402
+        # Scoped audit remains readable even with expired subscription.
+        auditoria = ruta + "/auditoria"
+        global_audit = "/admin/plataforma/auditoria"
+        registro = respuesta(c.get(auditoria, headers=titular), 200)
+        assert registro["items"] and all(e["consorcio_id"] == consorcio["id"] for e in registro["items"])
+        assert len([e for e in registro["items"] if e["accion"] == "DOCUMENTO_ELIMINADO"]) == 1
+        assert len([e for e in registro["items"] if e["accion"] == "PROPUESTA_PILOTO_ACEPTADA"]) == 1
+        assert c.get(auditoria, headers=miembro).status_code == 403
+        assert c.get(auditoria, headers=ajeno).status_code == 403
+        assert respuesta(c.get(f"/consorcios/{otro['id']}/auditoria", headers=ajeno), 200)["items"] == []
+        assert c.get(auditoria, headers=titular, params={"accion": "ACCESO_CONFIRMADO"}).status_code == 422
+        accesos = respuesta(c.get(global_audit, headers=plataforma, params={"accion": "ACCESO_CONFIRMADO", "actor_id": administrador}), 200)["items"]
+        assert len(accesos) == 1 and accesos[0]["actor_id"] == administrador and accesos[0]["consorcio_id"] is None
+        assert c.get(global_audit, headers=titular).status_code == 403
+        assert c.get(global_audit, headers=plataforma, params={"consorcio_id": consorcio["id"]}).json() == registro
+        assert c.get(auditoria, headers=titular).headers["Cache-Control"] == "private, no-store"
+        assert c.post(auditoria, headers=titular, json={}).status_code == 405
+
 
     with Session(base_postgresql_migrada) as db:
         assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1
@@ -450,3 +468,4 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
                     conn.execute(text(f'DROP DATABASE "{nombre}"'))
         finally:
             administracion.dispose()
+

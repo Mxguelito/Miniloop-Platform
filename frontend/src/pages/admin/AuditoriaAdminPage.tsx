@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
@@ -19,9 +20,27 @@ const acciones:Record<string,string>={
   DELIVERY_DEVOLUCION_CON_PERDIDA:"Devolución con pérdida",
   DELIVERY_CERRAR_SIN_ACCION:"Incidencia cerrada sin acción",
 };
-const objetos:Record<string,string>={ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
+const accionesConsorcio:Record<string,string>={
+  EXPENSA_PAGO_REGISTRADO:"Pago completo de expensa",COBRO_CAPITAL_REGISTRADO:"Cobro de capital",COBRO_RECARGO_REGISTRADO:"Cobro de recargo",
+  COMPROBANTE_CARGADO:"Comprobante cargado",COMPROBANTE_APROBADO:"Comprobante aprobado",COMPROBANTE_RECHAZADO:"Comprobante rechazado",
+  VENCIMIENTO_ASIGNADO:"Vencimiento asignado",RECARGO_APLICADO:"Recargo aplicado",RECARGO_ANULADO:"Recargo anulado",
+  INVITACION_CREADA:"Invitación creada",MIEMBRO_INCORPORADO:"Miembro incorporado",UNIDAD_ASIGNADA:"Unidad asignada",
+  LIQUIDACION_GENERADA:"Liquidación generada",LIQUIDACION_CERRADA:"Liquidación cerrada",LIQUIDACION_ACLARADA:"Aclaración registrada",
+  DOCUMENTO_PUBLICADO:"Documento publicado",DOCUMENTO_ELIMINADO:"Documento eliminado",
+  PROPUESTA_PILOTO_ENVIADA:"Propuesta de prueba enviada",PROPUESTA_PILOTO_ACEPTADA:"Propuesta de prueba aceptada",
+  PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
+};
+const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado"};
+const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
-export default function AuditoriaAdminPage(){
+export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
+  const {id}=useParams();
+  const consorcioLocal=Number(id);
+  const opciones=local?accionesConsorcio:accionesGlobales;
+  const [actorInput,setActorInput]=useState("");
+  const [consorcioInput,setConsorcioInput]=useState("");
+  const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number}>({});
+  const [filtroError,setFiltroError]=useState("");
   const [accion,setAccion]=useState("");
   const [cursores,setCursores]=useState<(number|null)[]>([null]);
   const [revision,setRevision]=useState(0);
@@ -33,33 +52,42 @@ export default function AuditoriaAdminPage(){
   useEffect(()=>{
     const ctrl=new AbortController();
     setCargando(true);setError("");setItems([]);setSiguiente(null);
-    obtenerAuditoria(accion,cursor,ctrl.signal).then(r=>{
+    if(local&&(!Number.isSafeInteger(consorcioLocal)||consorcioLocal<=0)){setError("Consorcio inválido.");setCargando(false);return;}
+    obtenerAuditoria(accion,cursor,ctrl.signal,{...filtro,local,consorcio:local?consorcioLocal:filtro.consorcio}).then(r=>{
       if(!ctrl.signal.aborted){setItems(r.items);setSiguiente(r.siguiente);}
     }).catch(e=>{if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:"No pudimos cargar la auditoría.");})
       .finally(()=>{if(!ctrl.signal.aborted)setCargando(false);});
     return()=>ctrl.abort();
-  },[accion,cursor,revision]);
+  },[accion,cursor,revision,filtro,local,consorcioLocal]);
   return <div className="platform-control"><PageContainer className="platform-container">
-    <OwnerHeader titulo="Auditoría administrativa" descripcion="Historial de cambios privilegiados." actual="auditoria"/>
+    {local?<header className="audit-local-header"><Link to={`/consorcios/${id}`} className="platform-refresh"><ChevronLeft size={18}/> Volver al consorcio</Link><h1>Historial de operaciones</h1><p>Actividad del consorcio #{id}</p></header>:<OwnerHeader titulo="Seguridad y auditoría" descripcion="Accesos confirmados y operaciones sensibles de la plataforma." actual="auditoria"/>}
     <section className="platform-panel audit-panel">
-      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Acciones confirmadas desde la incorporación de esta función. No incluye actividad histórica. Registra también la consulta de detalles de solicitudes legales.</p></div></div>
+      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Eventos registrados desde la incorporación de cada función. Incluye accesos confirmados y consultas de solicitudes legales para Super Admin; no incluye intentos de acceso fallidos ni un historial retroactivo.</p></div></div>
       <div className="audit-controls">
         <label>Filtrar por acción<select value={accion} onChange={e=>{setAccion(e.target.value);setCursores([null]);setCargando(true);}}>
-          <option value="">Todas las acciones</option>{Object.entries(acciones).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+          <option value="">Todas las acciones</option>{Object.entries(opciones).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>
         <button className="platform-refresh" disabled={cargando} onClick={()=>{setCursores([null]);setRevision(x=>x+1);setCargando(true);}}><RefreshCw size={18}/> Actualizar</button>
       </div>
+      <form className="audit-filters" onSubmit={e=>{e.preventDefault();const valido=(v:string)=>v===""||(/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0&&Number(v)<=2147483647);if(!valido(actorInput)||!valido(consorcioInput)){setFiltroError("Ingresá identificadores numéricos válidos.");return;}setFiltroError("");setFiltro({actor:actorInput?Number(actorInput):undefined,consorcio:consorcioInput?Number(consorcioInput):undefined});setCursores([null]);}}>
+        <label>ID de usuario<input inputMode="numeric" value={actorInput} onChange={e=>setActorInput(e.target.value)} placeholder="Todos"/></label>
+        {!local&&<label>ID de consorcio<input inputMode="numeric" value={consorcioInput} onChange={e=>setConsorcioInput(e.target.value)} placeholder="Todos"/></label>}
+        <button className="platform-refresh" type="submit" disabled={cargando}>Aplicar filtros</button>
+        <button className="platform-refresh" type="button" disabled={cargando} onClick={()=>{setActorInput("");setConsorcioInput("");setFiltro({});setFiltroError("");setCursores([null]);setAccion("");}}>Limpiar</button>
+      </form>
+      {filtroError&&<p role="alert">{filtroError}</p>}
       {cargando?<p role="status">Consultando historial…</p>:error?<p role="alert">{error}</p>:items.length===0?<p role="status">No hay operaciones registradas para este filtro.</p>:
         <ul className="audit-events">{items.map(e=><li key={e.id}>
-          <div><strong>{acciones[e.accion]??e.accion}</strong><span>{objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id}</span></div>
-          <div><span>Administrador #{e.actor_id}</span><time dateTime={e.creado_en}>{fecha(e.creado_en)}</time></div>
+          <div><strong>{opciones[e.accion]??e.accion}</strong><span>{objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id}</span></div>
+          <div><span>Usuario #{e.actor_id}{!local&&e.consorcio_id!==null?` · Consorcio #${e.consorcio_id}`:""}</span><time dateTime={e.creado_en}>{fecha(e.creado_en)}</time></div>
         </li>)}</ul>}
       <div className="audit-pagination">
         <button className="platform-refresh" disabled={cargando||cursores.length===1} onClick={()=>{setCursores(c=>c.slice(0,-1));setCargando(true);}}><ChevronLeft size={18}/> Anterior</button>
         <span>Página {cursores.length}</span>
         <button className="platform-refresh" disabled={cargando||siguiente===null} onClick={()=>{if(siguiente!==null){setCursores(c=>[...c,siguiente]);setCargando(true);}}}>Siguiente <ChevronRight size={18}/></button>
       </div>
-      <small>Horario de Argentina. No se almacenan códigos de entrega, credenciales ni textos de reclamos en este registro.</small>
+      <small>Horario de Argentina. Registro de solo lectura; no incluye credenciales, archivos, códigos de entrega ni contenido privado.</small>
     </section>
   </PageContainer></div>;
 }
+

@@ -14,6 +14,7 @@ import models.pedido_item
 from controllers.cuenta_corriente_controller import router
 from database import get_db
 from dependencies.auth_dependency import get_current_user
+from models.auditoria_admin import AuditoriaAdmin
 from models.consorcio import Consorcio
 from models.expensa import Expensa
 from models.ingreso import Ingreso
@@ -31,7 +32,7 @@ def db():
     engine = create_engine("sqlite:///:memory:", poolclass=StaticPool,
                            connect_args={"check_same_thread": False})
     Consorcio.metadata.create_all(engine, tables=[
-        model.__table__ for model in (Consorcio, Usuario, Unidad, UsuarioConsorcio, Liquidacion, Expensa, RecargoExpensa, Ingreso, ComprobanteExpensa)
+        model.__table__ for model in (Consorcio, Usuario, Unidad, UsuarioConsorcio, Liquidacion, Expensa, RecargoExpensa, Ingreso, ComprobanteExpensa, AuditoriaAdmin)
     ])
     try:
         with Session(engine) as session, patch("services.cuenta_corriente_service.SuscripcionService"):
@@ -214,6 +215,9 @@ def test_cobro_parcial_y_reintento_idempotente(db):
     pago = PagoCuentaRequest(importe="50.25",operacion_id=uuid4())
     primero = service.pagar(1,1,2,pago)
     assert service.pagar(1,1,2,pago) == primero
+    evento = db.scalars(select(AuditoriaAdmin)).one()
+    assert (evento.accion, evento.objeto_id, evento.actor_id, evento.consorcio_id) == (
+        "COBRO_CAPITAL_REGISTRADO", primero["ingreso_id"], 1, 1)
     expensa = db.get(Expensa,2)
     assert expensa.estado == "PENDIENTE"
     assert expensa.capital_pendiente == Decimal("150.00")
@@ -386,3 +390,14 @@ def test_api_periodos_sin_fecha_solo_admin_y_sin_cruzar_consorcios(db):
             "periodos": [{"anio": 2025, "mes": 12, "cantidad": 1}], "sin_periodo": 1,
         }
         assert db.get(Expensa, 5).fecha_vencimiento is None
+
+
+def test_cobro_y_auditoria_atomicamente(db, monkeypatch):
+    def fallo(*args):
+        raise RuntimeError("Fallo de auditoría simulado")
+    monkeypatch.setattr("services.cobranzas_service.registrar_accion_consorcio", fallo)
+    with pytest.raises(RuntimeError, match="Fallo de auditoría"):
+        CobranzasService(db).pagar(1, 1, 2, PagoCuentaRequest(importe="50", operacion_id=uuid4()))
+    assert db.get(Expensa, 2).capital_pendiente == Decimal("200.25")
+    assert db.scalars(select(Ingreso)).all() == []
+    assert db.scalars(select(AuditoriaAdmin)).all() == []

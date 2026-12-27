@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from schemas.auth_schema import LoginRequest, LoginResponse
 from services.usuario_service import UsuarioService
+from services.auditoria_admin_service import registrar_accion_admin
 
 
 router = APIRouter(
@@ -22,4 +23,9 @@ def login(
 ):
     service = UsuarioService(db)
 
-    return service.login(data)
+    resultado = service.login(data)
+    uid = resultado["usuario"].id
+    # Only confirmed authentication, never passwords, email, MFA codes or JWT.
+    registrar_accion_admin(db, uid, "ACCESO_CONFIRMADO", uid)
+    db.commit()
+    return resultado

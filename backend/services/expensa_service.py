@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -347,6 +348,9 @@ class ExpensaService:
                 evidencia.revisado_por = usuario.id
                 evidencia.revisado_en = datetime.now(timezone.utc)
 
+            registrar_accion_consorcio(self.db, usuario.id, "EXPENSA_PAGO_REGISTRADO", expensa.id, consorcio_id)
+            if evidencia is not None:
+                registrar_accion_consorcio(self.db, usuario.id, "COMPROBANTE_APROBADO", evidencia.id, consorcio_id)
             self.db.commit()
             self.db.refresh(expensa)
 

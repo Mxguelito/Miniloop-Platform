@@ -501,3 +501,10 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Se reutilizan pg_dump y pg_restore del contenedor de servicio PostgreSQL 16
   con transferencia binaria por stdin/stdout; no se omite el ensayo ni se
   cambian los controles de integridad. Nuevo CI pendiente.
+
+
+### 27/12/2026 — Centro de seguridad y auditoría
+
+- Super Admin: Seguridad y auditoría (/admin/auditoria), filtro por acción, usuario y consorcio. El administrador de consorcio puede consultar exclusivamente su propio historial desde Documentación y servicio (/consorcios/:id/auditoria), incluso con suscripción vencida.
+- Accesos confirmados, cobros de capital/recargos, pagos completos, comprobantes, vencimientos, recargos, membresías, liquidaciones, documentos y propuestas de prueba registrados por identificadores y fecha UTC; los registros de dominio se confirman en la misma transacción que la operación. No se almacenan contraseñas, tokens, archivos ni motivos privados.
+- Migración aditiva, sin retroactividad y sin borrado desde la API. No acredita una bitácora inviolable ante administradores de la base. Quedan pendientes política de conservación, revisión de permisos y datos, alertas/intentos fallidos, revocación de sesiones y revisión de otras mutaciones (por ejemplo gastos/ingresos manuales). No se habilitan cobros ni lanzamiento comercial.

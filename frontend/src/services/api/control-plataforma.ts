@@ -58,11 +58,21 @@ export function obtenerOperaciones(tipo:TipoOperacion,pagina:number,zona:number|
 export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("calidad",signal)}
 
 export interface EventoAuditoria {
-  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; creado_en:string;
+  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string;
 }
-export function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal) {
+export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean}={}) {
   const q=new URLSearchParams({limite:"25"});
   if(accion)q.set("accion",accion);
   if(antesDe!==null)q.set("antes_de",String(antesDe));
+  if(filtros.actor)q.set("actor_id",String(filtros.actor));
+  if(filtros.consorcio&&!filtros.local)q.set("consorcio_id",String(filtros.consorcio));
+  if(filtros.local){
+    const token=localStorage.getItem("access_token");
+    if(!token)throw new Error("Iniciá sesión nuevamente.");
+    const r=await fetch(`${API_URL}/consorcios/${filtros.consorcio}/auditoria?${q}`,{signal,cache:"no-store",headers:{Authorization:`Bearer ${token}`}});
+    if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos consultar el registro."));
+    return r.json() as Promise<{items:EventoAuditoria[];siguiente:number|null}>;
+  }
   return consultar<{items:EventoAuditoria[];siguiente:number|null}>(`auditoria?${q}`,signal);
 }
+

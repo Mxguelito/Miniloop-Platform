@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -61,6 +62,7 @@ class CobranzasService(CuentaCorrienteService):
             ).order_by(Expensa.id).with_for_update(of=Expensa)).all()
             for e in filas:
                 e.fecha_vencimiento = data.fecha
+                registrar_accion_consorcio(self.db, usuario_id, "VENCIMIENTO_ASIGNADO", e.id, consorcio_id)
             self.db.commit()
             return {"actualizadas": len(filas)}
         except Exception:
@@ -113,9 +115,12 @@ class CobranzasService(CuentaCorrienteService):
                 if not calculados or data.total_confirmado != total or data.huella_previa != huella:
                     raise HTTPException(409, "El saldo o los recargos cambiaron. Revisá la vista previa nuevamente.")
                 for e, base, importe in calculados:
-                    self.db.add(RecargoExpensa(expensa_id=e.id, tipo=data.tipo, periodo=periodo,
+                    recargo = RecargoExpensa(expensa_id=e.id, tipo=data.tipo, periodo=periodo,
                         base=base, porcentaje=data.porcentaje, monto=importe, motivo=data.motivo,
-                        fecha=hoy, creado_por=usuario_id))
+                        fecha=hoy, creado_por=usuario_id)
+                    self.db.add(recargo)
+                    self.db.flush()
+                    registrar_accion_consorcio(self.db, usuario_id, "RECARGO_APLICADO", recargo.id, consorcio_id)
                 self.db.commit()
             return {"total": str(total), "cantidad": len(calculados), "periodo": periodo,
                     "omitidas_por_recargo": len(existentes), "huella_previa": huella,
@@ -186,6 +191,7 @@ class CobranzasService(CuentaCorrienteService):
                 operacion_id=operacion, registrado_por=usuario_id,
             )
             ingreso_id = ingreso.id
+            registrar_accion_consorcio(self.db, usuario_id, "COBRO_RECARGO_REGISTRADO" if es_recargo else "COBRO_CAPITAL_REGISTRADO", ingreso_id, consorcio_id)
             self.db.commit()
             return {"ingreso_id": ingreso_id}
         except IntegrityError as e:
@@ -202,8 +208,10 @@ class CobranzasService(CuentaCorrienteService):
             if r.anulado_en or r.monto_pagado > 0:
                 raise HTTPException(409, "Solo se pueden anular recargos sin cobros registrados")
             r.anulado_en, r.anulado_por, r.motivo_anulacion = hoy_local(), usuario_id, data.motivo
+            registrar_accion_consorcio(self.db, usuario_id, "RECARGO_ANULADO", r.id, consorcio_id)
             self.db.commit()
             return {"anulado": True}
         except Exception:
             self.db.rollback()
             raise
+

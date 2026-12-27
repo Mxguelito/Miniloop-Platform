@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from fastapi import HTTPException
 from sqlalchemy import select
 from models.documento_consorcio import DocumentoConsorcio, EventoDocumentoConsorcio
@@ -38,6 +39,7 @@ class DocumentoConsorcioService:
             self.db.flush()
             self.db.add(EventoDocumentoConsorcio(consorcio_id=consorcio_id,
                 documento_id=documento.id, actor_id=usuario.id, accion="PUBLICADO"))
+            registrar_accion_consorcio(self.db, usuario.id, "DOCUMENTO_PUBLICADO", documento.id, consorcio_id)
             self.db.commit()
         except Exception:
             self.db.rollback()
@@ -60,6 +62,7 @@ class DocumentoConsorcioService:
         try:
             self.db.add(EventoDocumentoConsorcio(consorcio_id=consorcio_id,
                 documento_id=documento.id, actor_id=usuario.id, accion="ELIMINADO"))
+            registrar_accion_consorcio(self.db, usuario.id, "DOCUMENTO_ELIMINADO", documento.id, consorcio_id)
             self.db.delete(documento)
             self.db.commit()
         except Exception:
@@ -74,3 +77,4 @@ class DocumentoConsorcioService:
             consulta = consulta.where(EventoDocumentoConsorcio.id < antes)
         filas = self.db.scalars(consulta.order_by(EventoDocumentoConsorcio.id.desc()).limit(51)).all()
         return {"items": filas[:50], "siguiente": filas[49].id if len(filas) > 50 else None}
+

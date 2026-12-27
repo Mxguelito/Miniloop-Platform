@@ -45,7 +45,7 @@ def test_auditoria_paginada_privada(db):
         assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
         data = r.json()
         assert [e["id"] for e in data["items"]] == [4, 3]
-        assert set(data["items"][0]) == {"id", "actor_id", "accion", "objeto_tipo", "objeto_id", "creado_en"}
+        assert set(data["items"][0]) == {"id", "actor_id", "accion", "objeto_tipo", "objeto_id", "consorcio_id", "creado_en"}
         assert data["items"][0]["creado_en"].endswith(("Z", "+00:00"))
         registrar_accion_admin(db, 1, "ZONA_CREAR", 5)
         db.commit()
@@ -68,3 +68,19 @@ def test_zona_y_auditoria_atomicamente(db, monkeypatch):
     zona = ZonaService(db).crear(ZonaCreate(nombre="Zona prueba"), 1)
     evento = db.scalar(select(AuditoriaAdmin))
     assert (evento.actor_id, evento.accion, evento.objeto_id) == (1, "ZONA_CREAR", zona.id)
+
+
+def test_auditoria_consorcio_filtro_y_paginacion(db):
+    from services.auditoria_admin_service import consultar_auditoria, registrar_accion_consorcio
+    registrar_accion_admin(db, 1, "ACCESO_CONFIRMADO", 1)
+    registrar_accion_consorcio(db, 1, "DOCUMENTO_PUBLICADO", 9, 100)
+    registrar_accion_consorcio(db, 2, "DOCUMENTO_ELIMINADO", 9, 100)
+    registrar_accion_consorcio(db, 1, "DOCUMENTO_PUBLICADO", 10, 200)
+    db.commit()
+    primera = consultar_auditoria(db, 1, None, None, 100)
+    assert [(e["actor_id"], e["consorcio_id"]) for e in primera["items"]] == [(2, 100)]
+    segunda = consultar_auditoria(db, 1, primera["siguiente"], None, 100)
+    assert [(e["actor_id"], e["consorcio_id"]) for e in segunda["items"]] == [(1, 100)]
+    assert segunda["siguiente"] is None
+    assert consultar_auditoria(db, 25, None, None, 100, 2)["items"] == primera["items"]
+    assert consultar_auditoria(db, 25, None, "ACCESO_CONFIRMADO", 100)["items"] == []
