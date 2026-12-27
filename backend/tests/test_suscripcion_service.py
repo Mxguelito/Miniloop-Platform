@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from models.plan import Plan
-from services.suscripcion_service import SuscripcionService
+from services.suscripcion_service import SuscripcionService, contratacion_comercial_habilitada
 
 
 # =========================
@@ -167,7 +167,8 @@ def test_bloquear_plan_inexistente(escenario):
 # =========================
 
 @pytest.fixture
-def escenario_checkout(escenario):
+def escenario_checkout(escenario, monkeypatch):
+    monkeypatch.setattr("services.suscripcion_service.contratacion_comercial_habilitada", lambda: True)
 
     service, db, suscripcion, plan = escenario
 
@@ -353,3 +354,18 @@ def test_checkout_bloquear_vencida_con_renovacion(
     cliente.assert_not_called()
 
     db.rollback.assert_called_once()
+
+def test_checkout_comercial_cerrado_antes_de_generar_o_reutilizar_enlaces(escenario_checkout, monkeypatch):
+    service, db, suscripcion, _, usuario = escenario_checkout
+    monkeypatch.setattr("services.suscripcion_service.contratacion_comercial_habilitada", contratacion_comercial_habilitada)
+    suscripcion.estado = "PENDIENTE"
+    suscripcion.mercado_pago_id = "mp-existente"
+    suscripcion.url_checkout = "https://www.mercadopago.com.ar/checkout"
+    with patch("services.suscripcion_service.MercadoPagoClient") as cliente:
+        with pytest.raises(HTTPException) as error:
+            service.iniciar_checkout(10, usuario)
+        assert error.value.status_code == 409
+        cliente.assert_not_called()
+        db.execute.assert_not_called()
+        service.repository.obtener_ultima.assert_not_called()
+        service.repository.crear_pendiente.assert_not_called()

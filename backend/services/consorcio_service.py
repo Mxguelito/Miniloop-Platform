@@ -218,7 +218,7 @@ class ConsorcioService:
      relacion = self.repository.asignar_unidad(
         consorcio_id=consorcio_id,
         usuario_id=usuario_id,
-        unidad_id=unidad_id
+        unidad_id=unidad_id, actor_id=usuario.id
      )
 
      if not relacion:
@@ -233,3 +233,4 @@ class ConsorcioService:
         "unidad_id": relacion.unidad_id,
         "mensaje": "Unidad asignada correctamente"
     }
+

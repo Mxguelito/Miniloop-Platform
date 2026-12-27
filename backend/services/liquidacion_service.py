@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from decimal import Decimal
 
 from fastapi import HTTPException, status
@@ -173,6 +174,7 @@ class LiquidacionService:
             # 7. GUARDAR TRANSACCIÓN
             # =========================
 
+            registrar_accion_consorcio(self.db, usuario.id, "LIQUIDACION_GENERADA", liquidacion.id, consorcio_id)
             self.db.commit()
 
         # =========================

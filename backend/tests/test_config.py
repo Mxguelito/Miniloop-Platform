@@ -65,3 +65,15 @@ def test_produccion_clave_segura(monkeypatch):
 
     assert config.es_produccion is True
     assert len(config.secret_key) == 64
+
+def test_mfa_required_without_enrollment_fails_startup(monkeypatch):
+    monkeypatch.setenv("SUPER_ADMIN_MFA_REQUIRED", "true")
+    monkeypatch.setenv("SUPER_ADMIN_MFA_SECRETS", "{}")
+    with pytest.raises(ValueError, match="SUPER_ADMIN_MFA_SECRETS"):
+        Configuracion()
+
+
+def test_mfa_default_disabled(monkeypatch):
+    monkeypatch.delenv("SUPER_ADMIN_MFA_REQUIRED", raising=False)
+    monkeypatch.setenv("SUPER_ADMIN_MFA_SECRETS", "{}")
+    assert Configuracion().admin_mfa_required is False

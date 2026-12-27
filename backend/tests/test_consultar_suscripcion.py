@@ -86,6 +86,7 @@ def test_consultar_suscripcion_pendiente(escenario):
 
     assert resultado.estado == "PENDIENTE"
     assert resultado.vigente is False
+    assert resultado.contratacion_disponible is False
 
 
 # =========================

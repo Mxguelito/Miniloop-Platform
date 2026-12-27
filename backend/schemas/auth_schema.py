@@ -1,9 +1,10 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+    codigo_mfa: str | None = Field(default=None, max_length=16)
 
 
 class UsuarioLoginResponse(BaseModel):

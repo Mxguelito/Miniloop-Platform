@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from io import BytesIO
 
 from fastapi import HTTPException
@@ -68,6 +69,8 @@ class ComprobanteExpensaService:
         comprobante = ComprobanteExpensa(expensa_id=expensa_id, usuario_id=usuario.id,
                                        archivo=archivo, tipo_archivo=tipo, estado="EN_REVISION")
         self.db.add(comprobante)
+        self.db.flush()
+        registrar_accion_consorcio(self.db, usuario.id, "COMPROBANTE_CARGADO", comprobante.id, consorcio_id)
         self.db.commit()
         self.db.refresh(comprobante)
         return comprobante
@@ -117,9 +120,11 @@ class ComprobanteExpensaService:
                 comprobante.motivo_rechazo = motivo
                 comprobante.revisado_por = usuario.id
                 comprobante.revisado_en = datetime.now(timezone.utc)
+                registrar_accion_consorcio(self.db, usuario.id, "COMPROBANTE_RECHAZADO", comprobante.id, consorcio_id)
                 self.db.commit()
             self.db.refresh(comprobante)
             return comprobante
         except Exception:
             self.db.rollback()
             raise
+

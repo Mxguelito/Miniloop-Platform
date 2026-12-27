@@ -28,6 +28,11 @@ from repositories.suscripcion_repository import SuscripcionRepository
 from repositories.unidad_repository import UnidadRepository
 
 
+def contratacion_comercial_habilitada() -> bool:
+    """Launch gate: no real checkout until definitive agreements are approved."""
+    return False
+
+
 class SuscripcionService:
 
     def __init__(self, db: Session):
@@ -105,6 +110,7 @@ class SuscripcionService:
             fecha_vencimiento=suscripcion.fecha_vencimiento,
             vigente=vigente,
             renovacion_automatica=suscripcion.renovacion_automatica,
+            contratacion_disponible=contratacion_comercial_habilitada(),
             simulacion_disponible=(
                 obtener_configuracion().enable_payment_simulation
                 and suscripcion.estado == "PENDIENTE"
@@ -294,6 +300,12 @@ class SuscripcionService:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="No tenés permisos para contratar el plan.",
+            )
+
+        if not contratacion_comercial_habilitada():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="La contratación comercial todavía no está habilitada.",
             )
 
         try:

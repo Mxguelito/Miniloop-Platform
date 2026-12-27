@@ -21,6 +21,7 @@ from models.usuario_comercio import UsuarioComercio
 from models.comercio import Comercio
 from models.pedido import Pedido
 from models.reclamo_pedido import ReclamoPedido
+from models.auditoria_admin import AuditoriaAdmin
 from models.notificacion import Notificacion
 from services.notificacion_service import historial
 from services.actividad_service import listar_actividad
@@ -90,6 +91,8 @@ def test_resolucion_no_cambia_pedido_y_avisa_solo_al_reportante(entorno):
     assert c.patch(f"/admin/soporte/{id}",json={"accion":"RESOLVER","respuesta":"   "}).status_code==400
     assert c.patch(f"/admin/soporte/{id}",json={"accion":"RESOLVER","respuesta":"Respuesta privada"}).json()["estado"]=="RESUELTA"
     assert c.patch(f"/admin/soporte/{id}",json={"accion":"RESOLVER","respuesta":"Otra"}).status_code==409
+    eventos=list(db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)))
+    assert [(e.actor_id,e.accion,e.objeto_id) for e in eventos]==[(1,"SOPORTE_REVISAR",id),(1,"SOPORTE_RESOLVER",id)]
     assert db.get(Pedido,1).estado=="ENTREGADO"
     assert not any(i["clave"]==f"reclamo-admin:{id}" for i in listar_actividad(db,1)["items"])
     actor[0]=2

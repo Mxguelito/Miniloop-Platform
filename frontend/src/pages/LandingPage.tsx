@@ -694,6 +694,7 @@ function LandingPage() {
             <a href="#soluciones">Soluciones</a>
             <a href="#consorcios">Consorcios</a>
             <Link to="/login">Mi cuenta</Link>
+            <Link to="/legal">Centro legal y de ayuda (en revisión)</Link>
           </nav>
 
           <small>

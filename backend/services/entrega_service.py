@@ -12,6 +12,7 @@ from models.entrega import Entrega
 from models.producto import Producto
 from models.zona import Zona
 from strategies.delivery_strategy import COSTO_DELIVERY
+from services.auditoria_admin_service import registrar_accion_admin
 from services.incidencias_delivery import BLOQUEOS, TIPOS_REPORTE, acciones_incidente
 
 from repositories.entrega_repository import EntregaRepository
@@ -2395,6 +2396,8 @@ class EntregaService:
                 # Keep the original closed record immutable; create an explicitly linked new case.
                 nueva = self.incidencia_repository.crear(entrega.id, actor_id, incidencia.tipo,
                     f"Recuperación administrativa del caso #{incidencia.id}: {nota}")
+                self.db.flush()
+                registrar_accion_admin(self.db, actor_id, "DELIVERY_REABRIR_BLOQUEO", nueva.id)
                 self.db.commit()
                 self.db.refresh(nueva)
                 return nueva
@@ -2418,6 +2421,7 @@ class EntregaService:
                 if repartidor:
                     repartidor.disponibilidad = "DISPONIBLE"
             self.incidencia_repository.cerrar(incidencia, accion, actor_id, nota)
+            registrar_accion_admin(self.db, actor_id, "DELIVERY_" + accion, incidencia.id)
             self.db.commit()
             self.db.refresh(incidencia)
             return incidencia

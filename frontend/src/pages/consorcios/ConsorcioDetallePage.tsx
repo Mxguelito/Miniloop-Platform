@@ -29,11 +29,12 @@ import {
   CreditCard,
   Lock,
   Store,
+  Scale,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
-import { obtenerConsorcio, iniciarCheckoutSuscripcion,} from "../../services/api";
+import { obtenerConsorcio } from "../../services/api";
 import type { Consorcio } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
@@ -47,6 +48,7 @@ type OpcionConsorcio = {
   descripcion: string;
   ruta: string;
   icono: LucideIcon;
+  lecturaDisponible?: boolean;
 };
 
 function ConsorcioDetallePage() {
@@ -58,50 +60,6 @@ function ConsorcioDetallePage() {
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-
-  const [contratando, setContratando] = useState(false);
-const [errorCheckout, setErrorCheckout] = useState("");
-
-const contratarSuscripcion = async () => {
-  if (
-    !consorcio ||
-    consorcio.rol !== "ADMINISTRADOR" ||
-    contratando
-  ) {
-    return;
-  }
-
-  try {
-    setContratando(true);
-    setErrorCheckout("");
-
-    const resultado = await iniciarCheckoutSuscripcion(
-      consorcio.id
-    );
-
-    const url = new URL(resultado.url_checkout);
-
-    if (
-      url.protocol !== "https:" ||
-      ![
-        "www.mercadopago.com.ar",
-        "mercadopago.com.ar",
-      ].includes(url.hostname)
-    ) {
-      throw new Error("El enlace de contratación no es válido.");
-    }
-
-    window.location.assign(url.href);
-  } catch (err) {
-    setErrorCheckout(
-      err instanceof Error
-        ? err.message
-        : "No se pudo iniciar la contratación."
-    );
-
-    setContratando(false);
-  }
-};
 
   useEffect(() => {
     const cargarConsorcio = async () => {
@@ -190,7 +148,8 @@ const contratarSuscripcion = async () => {
     { titulo: "Calendario", descripcion: "Agenda comunitaria", ruta: "calendario", icono: CalendarDays },
     {
       titulo: "Documentación",
-      descripcion: "Reglamentos y actas",
+      descripcion: esAdministrador ? "Archivos y registro de publicaciones" : "Actas, reglamentos y archivos compartidos",
+      lecturaDisponible: true,
       ruta: "documentos",
       icono: Files,
     },
@@ -289,6 +248,7 @@ const contratarSuscripcion = async () => {
     <div className="consortium-hub__grid">
       {opciones.map((opcion) => {
         const Icono = opcion.icono;
+        const disponible = suscripcionVigente || opcion.lecturaDisponible === true;
         const cantidad=actividad.items.filter(a=>a.area==="consorcio"&&a.contexto===consorcio.id&&a.accion&&a.ruta===base+"/"+opcion.ruta).length;
 
         const contenido = (
@@ -305,7 +265,7 @@ const contratarSuscripcion = async () => {
               <span>{opcion.descripcion}</span>
             </div>
 
-            {suscripcionVigente ? (
+            {disponible ? (
               <ChevronRight
                 className="consortium-hub__arrow"
                 size={17}
@@ -321,7 +281,7 @@ const contratarSuscripcion = async () => {
           </>
         );
 
-        if (!suscripcionVigente) {
+        if (!disponible) {
           return (
             <div
               key={opcion.ruta}
@@ -342,7 +302,7 @@ const contratarSuscripcion = async () => {
             key={opcion.ruta}
             className="consortium-hub__option"
             data-route={opcion.ruta}
-            to={`${base}/${opcion.ruta}`}
+            to={opcion.ruta === "/legal" ? "/legal" : `${base}/${opcion.ruta}`}
           >
             {contenido}
           </Link>
@@ -426,34 +386,10 @@ const contratarSuscripcion = async () => {
                     : "Tu administrador debe activar la suscripción para habilitar las herramientas de tu comunidad."}
                 </p>
 
-                {esAdministrador &&
-                  consorcio.estado === "PENDIENTE_PAGO" && (
-                    <button
-                      type="button"
-                      className="consortium-hub__activation-button"
-                      onClick={contratarSuscripcion}
-                      disabled={contratando}
-                    >
-                      {contratando
-                        ? "Conectando..."
-                        : "Contratar suscripción"}
-
-                      <ChevronRight size={18} />
-                    </button>
-                  )}
-
-                {esAdministrador &&
-                  consorcio.estado === "PENDIENTE_PAGO" && (
-                    <small>
-                      <ShieldCheck size={15} />
-                      Pago seguro con Mercado Pago
-                    </small>
-                  )}
-
-                {errorCheckout && (
-                  <div className="error-message" role="alert">
-                    {errorCheckout}
-                  </div>
+                {esAdministrador && (
+                  <Link className="consortium-hub__activation-button" to={`${base}/suscripcion`}>
+                    Ver plan y contratación <ChevronRight size={18} />
+                  </Link>
                 )}
               </div>
             </div>
@@ -461,13 +397,22 @@ const contratarSuscripcion = async () => {
         )}
 
 
+        <section className="consortium-hub__section consortium-hub__section--documents">
+          <h2>Documentación y servicio</h2>
+          {renderOpciones([
+            ...comunidad.filter(o=>o.ruta==="documentos"),
+            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true},{titulo:"Historial de operaciones", descripcion:"Acciones y responsables de tu consorcio", ruta:"auditoria", icono:ShieldCheck, lecturaDisponible:true}] : []),
+            {titulo:"Centro legal y privacidad", descripcion:"Condiciones generales, derechos y ayuda", ruta:"/legal", icono:Scale, lecturaDisponible:true},
+          ])}
+        </section>
+
         {esAdministrador && <section className="consortium-hub__section consortium-hub__section--admin">
           <h2>Cobranza y expensas</h2>
           {renderOpciones(administracion.filter(o=>["cuentas-corrientes","expensas"].includes(o.ruta)))}
         </section>}
         <section className="consortium-hub__section consortium-hub__section--community">
           <h2>Mi comunidad</h2>
-          {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones"].includes(o.ruta)))}
+          {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones","documentos"].includes(o.ruta)))}
         </section>
         <section className="consortium-hub__section consortium-hub__section--personal">
           <h2>Mis pagos</h2>
@@ -492,37 +437,6 @@ const contratarSuscripcion = async () => {
           </section>
         </>}
         {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
-        {esAdministrador && (
-  <section className="consortium-hub__section">
-    <h2>Mi suscripción</h2>
-
-    <div className="consortium-hub__grid">
-      <Link
-        className="consortium-hub__option"
-        to={`${base}/suscripcion`}
-      >
-        <span
-          className="consortium-hub__icon"
-          aria-hidden="true"
-        >
-          <CreditCard size={23} strokeWidth={2} />
-        </span>
-
-        <div className="consortium-hub__option-content">
-          <strong>Gestionar suscripción</strong>
-
-          <span>Plan, vigencia e historial de pagos</span>
-        </div>
-
-        <ChevronRight
-          className="consortium-hub__arrow"
-          size={17}
-          aria-hidden="true"
-        />
-      </Link>
-    </div>
-  </section>
-)}
 
       </section>
     </PageContainer>
@@ -530,3 +444,4 @@ const contratarSuscripcion = async () => {
 }
 
 export default ConsorcioDetallePage;
+

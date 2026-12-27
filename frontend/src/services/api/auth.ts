@@ -8,6 +8,7 @@ import type { Usuario } from "./users";
 export interface LoginRequest {
   email: string;
   password: string;
+  codigo_mfa?: string;
 }
 
 export interface LoginResponse {
@@ -36,4 +37,12 @@ export async function loginUsuario(
   }
 
   return response.json();
+}
+
+export async function revocarMisSesiones(token: string): Promise<void> {
+  const response = await fetch(`${API_URL}/auth/revocar-sesiones`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("No pudimos confirmar el cierre de todas las sesiones. Volvé a iniciar sesión si el problema continúa.");
 }

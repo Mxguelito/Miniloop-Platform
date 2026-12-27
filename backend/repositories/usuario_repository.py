@@ -35,6 +35,13 @@ class UsuarioRepository:
             .first()
         )
 
+    def bloquear_para_mfa(self, usuario_id: int) -> Usuario | None:
+        return (self.db.query(Usuario).filter(Usuario.id == usuario_id)
+                .populate_existing().with_for_update().first())
+
+    def confirmar_mfa(self) -> None:
+        self.db.commit()
+
     def listar(self) -> list[Usuario]:
         return self.db.query(Usuario).all()
 

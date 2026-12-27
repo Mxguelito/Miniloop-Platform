@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 from hashlib import sha256
 from models.archivo_liquidacion import ArchivoLiquidacion
 from datetime import date, datetime, timezone
@@ -152,6 +153,7 @@ class CierreLiquidacionService:
                 "recargos_pendientes": str(sum((Decimal(x["saldo"]) for x in recargos), Decimal("0"))),
                 "cobros_recargos": str(total([x for x in ingresos_mes if x.tipo == "RECARGO"]))}
             liquidacion.estado = "CERRADA"
+            registrar_accion_consorcio(self.db, usuario.id, "LIQUIDACION_CERRADA", liquidacion.id, consorcio_id)
             self.db.commit()
             return {"estado": "CERRADA"}
         except Exception:
@@ -179,8 +181,10 @@ class CierreLiquidacionService:
             notas.append({"numero": len(notas) + 1, "texto": texto,
                           "fecha": datetime.now(timezone.utc).isoformat(), "autor_id": usuario.id})
             liquidacion.aclaraciones = notas
+            registrar_accion_consorcio(self.db, usuario.id, "LIQUIDACION_ACLARADA", liquidacion_id, consorcio_id)
             self.db.commit()
             return notas[-1]
         except Exception:
             self.db.rollback()
             raise
+

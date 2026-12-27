@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_consorcio
 import secrets
 import string
 
@@ -171,6 +172,7 @@ class InvitacionConsorcioService:
 
             # Confirmar todas las operaciones juntas
 
+            registrar_accion_consorcio(self.db, usuario.id, "MIEMBRO_INCORPORADO", usuario.id, invitacion.consorcio_id)
             self.db.commit()
 
             return consorcio

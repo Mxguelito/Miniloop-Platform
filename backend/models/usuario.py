@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import String, LargeBinary
+from sqlalchemy import String, LargeBinary, BigInteger, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -58,6 +58,14 @@ class Usuario(Base):
         default="USUARIO",
         server_default="USUARIO"
     )
+
+    # Revocation epoch: changes invalidate all previously issued access tokens.
+    session_version: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0, server_default="0")
+
+    # Only counters, never a TOTP seed or code.
+    mfa_last_step: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    mfa_attempt_window: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    mfa_attempt_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     foto_perfil: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
 

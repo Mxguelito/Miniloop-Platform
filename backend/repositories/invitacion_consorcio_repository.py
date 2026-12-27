@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from services.auditoria_admin_service import registrar_accion_consorcio
 
 from models.invitacion_consorcio import InvitacionConsorcio
 
@@ -27,6 +28,8 @@ class InvitacionConsorcioRepository:
         )
 
         self.db.add(invitacion)
+        self.db.flush()
+        registrar_accion_consorcio(self.db, creada_por, "INVITACION_CREADA", invitacion.id, consorcio_id)
         self.db.commit()
         self.db.refresh(invitacion)
 

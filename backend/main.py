@@ -1,3 +1,7 @@
+from controllers.auditoria_consorcio_controller import router as auditoria_consorcio_router
+from controllers.oferta_consorcio_controller import admin_router as ofertas_admin_router, cliente_router as ofertas_cliente_router
+from controllers.contrato_piloto_controller import router as contrato_piloto_router
+from controllers.solicitud_legal_controller import router as solicitud_legal_router
 from controllers.reclamo_pedido_controller import router as reclamo_pedido_router
 from controllers.evento_consorcio_controller import router as evento_consorcio_router
 from controllers.documento_consorcio_controller import router as documento_consorcio_router
@@ -43,6 +47,7 @@ from controllers.webhook_controller import router as webhook_router
 from controllers.control_plataforma_controller import router as control_plataforma_router
 from controllers.actividad_controller import router as actividad_router
 from core.config import obtener_configuracion
+from core.security_headers import SecurityHeadersMiddleware
 
 config = obtener_configuracion()
 
@@ -71,6 +76,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 app.include_router(usuario_router)
 app.include_router(auth_router)
@@ -101,6 +108,11 @@ app.include_router(entrega_router)
 app.include_router(calificacion_repartidor_router)
 app.include_router(analytics_router)
 app.include_router(control_plataforma_router)
+app.include_router(solicitud_legal_router)
+app.include_router(contrato_piloto_router)
+app.include_router(ofertas_admin_router)
+app.include_router(ofertas_cliente_router)
+app.include_router(auditoria_consorcio_router)
 app.include_router(actividad_router)
 app.include_router(reclamo_pedido_router)
 app.include_router(plan_router)
@@ -135,3 +147,4 @@ app.include_router(solicitud_consorcio_router)
 app.include_router(documento_consorcio_router)
 
 app.include_router(evento_consorcio_router)
+

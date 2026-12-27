@@ -12,6 +12,7 @@ from dependencies.auth_dependency import get_current_user
 from controllers.entrega_controller import router
 from models.usuario import Usuario
 from models.zona import Zona
+from models.auditoria_admin import AuditoriaAdmin
 from models.comercio import Comercio
 from models.pedido import Pedido
 from models.pedido_item import PedidoItem
@@ -65,6 +66,8 @@ def test_codigo_bloqueado_no_se_cierra_y_se_regenera(db,estado):
     assert i.resuelto_por_id==1 and i.nota_resolucion=="Identidad verificada" and i.resolucion=="CODIGO_REGENERADO"
     assert e.estado==restaurado and getattr(e,"codigo_"+campo)=="BBBBBB" and getattr(e,"intentos_codigo_"+campo)==0
     with pytest.raises(HTTPException):service.resolver_incidencia_admin(id,"REGENERAR_CODIGO",1,"Reintento")
+    eventos=list(db.scalars(select(AuditoriaAdmin)))
+    assert [(e.actor_id,e.accion,e.objeto_id) for e in eventos]==[(1,"DELIVERY_CODIGO_REGENERADO",id)]
 
 
 @pytest.mark.parametrize("accion,stock,bono",[("DEVOLUCION_OK",5,Decimal("20")),("DEVOLUCION_CON_PERDIDA",3,Decimal("0"))])

@@ -1,3 +1,6 @@
+import models.oferta_consorcio
+import models.aceptacion_contrato_piloto
+import models.solicitud_legal
 import models.reclamo_pedido
 import models.push
 import models.notificacion
@@ -49,6 +52,7 @@ import models.liquidacion
 import models.plan
 import models.suscripcion
 import models.cobro_suscripcion
+import models.auditoria_admin
 
 # =========================================================
 # CONFIGURACIÓN DE ALEMBIC

@@ -28,6 +28,8 @@ import type {
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
+import OfertasConsorcio from "../../components/ui/OfertasConsorcio";
+import "../../styles/components/contrato-piloto.css";
 
 
 // =========================
@@ -189,6 +191,7 @@ function MiSuscripcionPage() {
     if (
       !suscripcion ||
       !puedeContratar ||
+      suscripcion.contratacion_disponible !== true ||
       contratando
     ) {
       return;
@@ -303,7 +306,7 @@ const cancelarRenovacion = async () => {
           </div>
 
           <div>
-            <h1>Mi suscripción</h1>
+            <h1>Mi suscripción y contrato</h1>
             <p>
               Gestioná tu contratación de MiniLoop.
             </p>
@@ -329,6 +332,15 @@ const cancelarRenovacion = async () => {
 
         {!cargando && !error && suscripcion && (
           <>
+            <section className="contract-pilot" aria-label="Documentación del servicio">
+              <header className="contract-pilot-heading"><span className="contract-pilot-icon"><ShieldCheck size={24}/></span>
+                <div><h2>Documentación del servicio</h2><p>Condiciones generales y contrato individual.</p></div>
+              </header>
+              <p>Consultá las condiciones generales y las propuestas individuales en esta sección. Los datos del plan y los cobros no sustituyen el contrato comercial.</p>
+              <Link className="contract-pilot-legal-link" to="/legal">Centro legal y privacidad <ChevronRight size={18}/></Link>
+              <Link className="contract-pilot-legal-link" to={`/consorcios/${id}/documentos`}>Biblioteca de mi consorcio <ChevronRight size={18}/></Link>
+            </section>
+            <OfertasConsorcio key={suscripcion.consorcio_id} consorcioId={suscripcion.consorcio_id}/>
 
             {/* PLAN CONTRATADO */}
 
@@ -508,13 +520,24 @@ const cancelarRenovacion = async () => {
 
               {puedeContratar && (
                 <div className="subscription-hub__checkout">
-                  {puedeRecontratar && (
+                  {puedeRecontratar && suscripcion.contratacion_disponible === true && (
                     <p>
                       Volvé a contratar tu plan para seguir
                       utilizando MiniLoop.
                     </p>
                   )}
 
+                  {suscripcion.contratacion_disponible !== true ? (
+                    <section className="contract-pilot" aria-label="Estado de contratación">
+                      <header className="contract-pilot-heading">
+                        <span className="contract-pilot-icon"><ShieldCheck size={25}/></span>
+                        <div><h2>Contratación en preparación</h2><p>MiniLoop Consorcios</p></div>
+                      </header>
+                      <p>Podés consultar tu plan. Antes de habilitar la contratación recibirás las condiciones definitivas, el precio y la información de privacidad.</p>
+                      <p className="contract-pilot-notice">Todavía no se pueden iniciar nuevos pagos comerciales desde MiniLoop.</p>
+                      <Link className="contract-pilot-legal-link" to="/legal">Ver centro legal y de ayuda <ChevronRight size={18}/></Link>
+                    </section>
+                  ) : <>
                   <button
                     type="button"
                     className="consortium-hub__activation-button"
@@ -530,6 +553,7 @@ const cancelarRenovacion = async () => {
                   </button>
 
                   <small>Pago seguro con Mercado Pago</small>
+                  </>}
                   {suscripcion.simulacion_disponible && (
                     <button type="button" className="subscription-hub__cancel-button"
                       disabled={verificando || contratando} onClick={simularPago}>

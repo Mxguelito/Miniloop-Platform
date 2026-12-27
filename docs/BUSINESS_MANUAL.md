@@ -14,7 +14,8 @@ Construir una empresa tecnológica rentable, sostenible, escalable y legalmente 
 - Mercado inicial: Argentina.
 - Producto prioritario: Consorcios.
 - Ingresos: suscripciones periódicas.
-- Expansión futura: Comercio y Delivery.
+- Expansión futura: Comercio y Delivery, de uso voluntario para propietarios y vecinos. Consorcios es la puerta de entrada comercial, no una condición para comprar o vender.
+- Separar fondos de expensas, suscripciones, compras particulares y logística; no utilizar padrones o morosidad para publicidad ni compartir compras con la administración por su solo rol.
 
 ## Principios empresariales
 

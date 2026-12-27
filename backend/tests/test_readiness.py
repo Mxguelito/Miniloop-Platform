@@ -53,3 +53,14 @@ def test_ready_http_sin_revelar_detalles(monkeypatch, lista):
             assert client.get("/health").json() == {"status": "ok"}
     finally:
         app.dependency_overrides.pop(get_db, None)
+
+
+def test_cabeceras_de_seguridad_en_api_real():
+    with TestClient(app) as client:
+        for path in ("/health", "/consorcios/mios", "/ruta-inexistente"):
+            respuesta = client.get(path)
+            assert "no-store" in respuesta.headers["Cache-Control"]
+            assert respuesta.headers["X-Content-Type-Options"] == "nosniff"
+            assert respuesta.headers["X-Frame-Options"] == "DENY"
+            assert respuesta.headers["Referrer-Policy"] == "no-referrer"
+        assert client.get("/consorcios/mios").status_code in (401, 403)

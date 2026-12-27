@@ -71,3 +71,29 @@ def test_documento_invalido():
 def test_solicitud_vacia():
     with pytest.raises(ValidationError):
         SolicitudCreate(titulo=" ", descripcion="Contenido", categoria="OTRO")
+
+
+def test_historial_documental_reservado_al_administrador():
+    service = DocumentoConsorcioService(MagicMock())
+    service.consorcios = MagicMock()
+    service.consorcios.es_administrador.return_value = False
+    with pytest.raises(HTTPException) as exc:
+        service.historial(1, usuario)
+    assert exc.value.status_code == 403
+    service.db.scalars.assert_not_called()
+
+
+def test_documento_no_confirma_publicacion_si_falla_registro():
+    service = DocumentoConsorcioService(MagicMock())
+    service.acceso = MagicMock()
+    # Simulate the database assigning the document identity during flush.
+    def asignar_id():
+        service.db.add.call_args_list[0].args[0].id = 42
+    service.db.flush.side_effect = asignar_id
+    service.db.commit.side_effect = RuntimeError("error de persistencia")
+    with pytest.raises(RuntimeError, match="error de persistencia"):
+        service.publicar(1, usuario, "Acta", "ACTA", b"%PDF-1.4\n%%EOF")
+    service.db.rollback.assert_called_once()
+    assert service.db.add.call_count == 3
+    auditoria = service.db.add.call_args_list[2].args[0]
+    assert (auditoria.accion, auditoria.objeto_id, auditoria.consorcio_id) == ("DOCUMENTO_PUBLICADO", 42, 1)

@@ -26,6 +26,8 @@ function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mostrarMfa, setMostrarMfa] = useState(false);
+  const [codigoMfa, setCodigoMfa] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
@@ -54,6 +56,7 @@ function LoginPage() {
       const respuesta = await loginUsuario({
         email: emailLimpio,
         password,
+        ...(codigoMfa ? { codigo_mfa: codigoMfa } : {}),
       });
 
       localStorage.setItem(
@@ -85,6 +88,10 @@ function LoginPage() {
       navigate("/app", { replace: true });
 
     } catch (err) {
+      if (err instanceof Error && /código de autenticación/i.test(err.message)) {
+        setMostrarMfa(true);
+        setCodigoMfa("");
+      }
       setError(
         err instanceof Error
           ? err.message
@@ -163,6 +170,20 @@ function LoginPage() {
               autoComplete="current-password"
               disabled={cargando}
             />
+
+            {mostrarMfa ? (
+              <div className="form-field">
+                <label className="form-field__label" htmlFor="login-mfa">Código de autenticación</label>
+                <input id="login-mfa" className="form-field__input" type="text" inputMode="numeric"
+                  autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" value={codigoMfa}
+                  onChange={(e) => setCodigoMfa(e.target.value.replace(/[^0-9]/g, ""))}
+                  disabled={cargando} placeholder="6 dígitos" />
+                <small>Usá el código de tu aplicación de autenticación.</small>
+              </div>
+            ) : (
+              <button type="button" className="login-mfa-toggle" disabled={cargando}
+                onClick={() => setMostrarMfa(true)}>Usar código de autenticación</button>
+            )}
 
             {error && (
               <div className="error-message" role="alert">

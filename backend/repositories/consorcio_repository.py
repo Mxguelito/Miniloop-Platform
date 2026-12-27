@@ -243,7 +243,8 @@ class ConsorcioRepository:
     self,
     consorcio_id: int,
     usuario_id: int,
-    unidad_id: int
+    unidad_id: int,
+    *, actor_id: int | None = None
     ) -> UsuarioConsorcio | None:
 
      relacion = (
@@ -260,6 +261,9 @@ class ConsorcioRepository:
 
      if relacion.unidad_id != unidad_id:
          relacion.ranking_voluntario = False
+         if actor_id is not None:
+             from services.auditoria_admin_service import registrar_accion_consorcio
+             registrar_accion_consorcio(self.db, actor_id, "UNIDAD_ASIGNADA", relacion.id, consorcio_id)
      relacion.unidad_id = unidad_id
 
      self.db.commit()

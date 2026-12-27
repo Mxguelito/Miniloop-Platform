@@ -2,7 +2,7 @@ import { disablePush } from "../utils/push";
 import AccountAvatar from "../components/ui/AccountAvatar";
 import { useEffect, useRef, useState } from "react";
 import { useActivity } from "../components/activity/ActivityCenter";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   obtenerMiPerfil,
@@ -269,6 +269,7 @@ function DashboardPage() {
             />
           </div>
         </section>
+      <footer><Link className="legal-preview-link" to="/legal">Centro legal y de ayuda (en revisión)</Link></footer>
       </PageContainer>
     </div>
   );

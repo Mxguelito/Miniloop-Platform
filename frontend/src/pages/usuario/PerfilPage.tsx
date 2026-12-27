@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, ShieldCheck, ChevronRight, LogOut } from "lucide-react";
 import UserAvatar from "../../components/ui/UserAvatar";
 import { useEffect, useState } from "react";
 import {
@@ -7,7 +7,9 @@ import {
 } from "react-router-dom";
 
 import "../../styles/components/profile.css";
+import "../../styles/components/community-requests.css";
 
+import { revocarMisSesiones } from "../../services/api/auth";
 import Button from "../../components/ui/Button";
 
 import {
@@ -37,6 +39,25 @@ function PerfilPage() {
   const [error, setError] =
     useState("");
 
+
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const [revocando, setRevocando] = useState(false);
+  const [errorSalida, setErrorSalida] = useState("");
+  async function cerrarTodas() {
+    const token = localStorage.getItem("access_token");
+    if (!token || revocando) return;
+    setRevocando(true);
+    setErrorSalida("");
+    try {
+      await revocarMisSesiones(token);
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("usuario");
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setErrorSalida(err instanceof Error ? err.message : "No se pudo confirmar la operación.");
+      setRevocando(false);
+    }
+  }
 
   // =========================
   // CARGAR PERFIL
@@ -194,7 +215,25 @@ function PerfilPage() {
 </div>
 
         </Card>
-
+        <Card className="profile-card">
+          <div className="profile-card__header">
+            <div><h2>Seguridad de tu cuenta</h2><p>Si no reconocés un acceso, podés invalidar las sesiones de todos tus dispositivos.</p></div>
+          </div>
+          <div className="profile-card__actions">
+            {!confirmarSalida ? <Button onClick={() => setConfirmarSalida(true)}><LogOut size={17}/> Cerrar todas mis sesiones</Button> :
+            <div>
+              <p>También se cerrará esta sesión. Tendrás que volver a ingresar en cada dispositivo.</p>
+              {errorSalida && <p className="error-message" role="alert">{errorSalida}</p>}
+              <Button disabled={revocando} onClick={cerrarTodas}>{revocando ? "Cerrando sesiones…" : "Confirmar cierre de todas las sesiones"}</Button>
+              <Button disabled={revocando} onClick={() => { setConfirmarSalida(false); setErrorSalida(""); }}>Volver</Button>
+            </div>}
+          </div>
+        </Card>
+        <Card className="account-legal-card">
+          <Link to="/legal" className="account-legal-link">
+            <ShieldCheck size={24}/><span><strong>Centro legal y privacidad</strong><small>Condiciones de uso, derechos y ayuda</small></span><ChevronRight size={18}/>
+          </Link>
+        </Card>
       </section>
 
     </PageContainer>
