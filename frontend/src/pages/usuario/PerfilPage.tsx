@@ -221,19 +221,17 @@ function PerfilPage() {
           </div>
           <div className="profile-card__actions">
             {!confirmarSalida ? <Button onClick={() => setConfirmarSalida(true)}><LogOut size={17}/> Cerrar todas mis sesiones</Button> :
-            <div>
+            <div className="profile-session-confirmation">
               <p>También se cerrará esta sesión. Tendrás que volver a ingresar en cada dispositivo.</p>
               {errorSalida && <p className="error-message" role="alert">{errorSalida}</p>}
               <Button disabled={revocando} onClick={cerrarTodas}>{revocando ? "Cerrando sesiones…" : "Confirmar cierre de todas las sesiones"}</Button>
-              <Button disabled={revocando} onClick={() => { setConfirmarSalida(false); setErrorSalida(""); }}>Volver</Button>
+              <Button variant="secondary" disabled={revocando} onClick={() => { setConfirmarSalida(false); setErrorSalida(""); }}>Volver</Button>
             </div>}
           </div>
         </Card>
-        <Card className="account-legal-card">
-          <Link to="/legal" className="account-legal-link">
-            <ShieldCheck size={24}/><span><strong>Centro legal y privacidad</strong><small>Condiciones de uso, derechos y ayuda</small></span><ChevronRight size={18}/>
-          </Link>
-        </Card>
+        <Link to="/legal" state={{ returnToProfile: true }} className="account-legal-link account-legal-card">
+          <ShieldCheck size={24}/><span><strong>Centro legal y privacidad</strong><small>Condiciones de uso, derechos y ayuda</small></span><ChevronRight size={18}/>
+        </Link>
       </section>
 
     </PageContainer>

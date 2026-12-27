@@ -287,6 +287,7 @@ function DashboardPreview() {
 }
 
 function LandingPage() {
+  const tieneSesion = Boolean(localStorage.getItem("access_token"));
   return (
     <main className="mlp" id="inicio">
 
@@ -305,11 +306,11 @@ function LandingPage() {
 
           <div className="mlp-navbar__actions">
             <Link to="/login" className="mlp-login">
-              Iniciar sesión
+              {tieneSesion ? "Cambiar cuenta" : "Iniciar sesión"}
             </Link>
 
-            <Link to="/registro" className="mlp-button mlp-button--small">
-              Crear cuenta
+            <Link to={tieneSesion ? "/app" : "/registro"} className="mlp-button mlp-button--small">
+              {tieneSesion ? "Mi cuenta" : "Crear cuenta"}
               <ArrowUpRight size={15} />
             </Link>
           </div>
@@ -348,8 +349,8 @@ function LandingPage() {
 
             <div className="mlp-hero__actions">
 
-              <Link to="/registro" className="mlp-button">
-                Empezar ahora
+              <Link to={tieneSesion ? "/app" : "/registro"} className="mlp-button">
+                {tieneSesion ? "Ir a mi cuenta" : "Empezar ahora"}
                 <ArrowRight size={18} />
               </Link>
 
@@ -662,14 +663,14 @@ function LandingPage() {
 
             <div className="mlp-hero__actions">
 
-              <Link to="/registro" className="mlp-button">
-                Crear mi cuenta
+              <Link to={tieneSesion ? "/app" : "/registro"} className="mlp-button">
+                {tieneSesion ? "Ir a mi cuenta" : "Crear mi cuenta"}
                 <ArrowRight size={18} />
               </Link>
 
-              <Link to="/login" className="mlp-button mlp-button--outline">
+              {!tieneSesion && <Link to="/login" className="mlp-button mlp-button--outline">
                 Iniciar sesión
-              </Link>
+              </Link>}
 
             </div>
 
@@ -693,7 +694,7 @@ function LandingPage() {
           <nav aria-label="Navegación del pie de página">
             <a href="#soluciones">Soluciones</a>
             <a href="#consorcios">Consorcios</a>
-            <Link to="/login">Mi cuenta</Link>
+            <Link to={tieneSesion ? "/app" : "/login"}>Mi cuenta</Link>
             <Link to="/legal">Centro legal y de ayuda (en revisión)</Link>
           </nav>
 

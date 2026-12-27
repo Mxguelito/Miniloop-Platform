@@ -1,14 +1,17 @@
 import { ArrowLeft, FileText, ShieldCheck, ShoppingBag, MessageCircle, CircleAlert, Mail, Building2, LockKeyhole } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import MarketingBrand from "../../components/branding/MarketingBrand";
 import SolicitudLegalPiloto from "./SolicitudLegalPiloto";
+import { regresoCentroLegal } from "../../utils/regresoCentroLegal";
 
 export default function LegalCenterPage() {
+  const { state } = useLocation();
+  const regreso = regresoCentroLegal(localStorage.getItem("access_token"), state);
   return (
     <main className="legal-center">
       <header className="legal-center__top">
-        <MarketingBrand />
-        <Link to="/" className="legal-center__back"><ArrowLeft size={18} /> Inicio</Link>
+        <MarketingBrand to={regreso.ruta} />
+        <Link to={regreso.ruta} className="legal-center__back"><ArrowLeft size={18} /> {regreso.etiqueta}</Link>
       </header>
       <div className="legal-center__hero">
         <ShieldCheck size={36} aria-hidden="true"/>
@@ -83,7 +86,7 @@ export default function LegalCenterPage() {
         <Link className="legal-center__action" to="/mis-pedidos">Ayuda con un pedido</Link>
         <SolicitudLegalPiloto />
       </section>
-      <footer className="legal-center__footer"><Link to="/">Volver al inicio</Link><span>MiniLoop · Documentación en revisión</span></footer>
+      <footer className="legal-center__footer"><Link to={regreso.ruta}>{regreso.volver}</Link><span>MiniLoop · Documentación en revisión</span></footer>
     </main>
   );
 }
