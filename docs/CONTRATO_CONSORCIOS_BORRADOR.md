@@ -1,8 +1,8 @@
 # MiniLoop — Contrato de prestación de servicios de software para consorcios
 
-**Versión 0.1 — 26/12/2026 — Borrador para revisión jurídica. No firmar ni publicar como condiciones vigentes hasta completar los campos, validar la operación y obtener aprobación.**
+**Versión 0.2 — 27/12/2026 — Modelo contractual para revisión jurídica. No firmar ni publicar como condiciones vigentes hasta completar los campos, validar la operación y obtener aprobación.**
 
-Completar este documento y sus anexos fuera del repositorio. No incorporar CUIT, domicilios particulares, actas, identificaciones ni firmas de clientes a Git.
+El fundador confirmó que el primer prestador actuará a título de persona humana y que la propuesta inicial será de ARS 320.000 mensuales por consorcio, según alcance acordado. Completar el documento y sus anexos fuera del repositorio. No incorporar CUIT, domicilios particulares, actas, identificaciones ni firmas de clientes a Git. El nombre MiniLoop es una denominación comercial; no identificarlo como una SRL hasta que exista y se encuentre legitimada para contratar.
 
 ## 1. Partes y representación
 
@@ -14,13 +14,15 @@ Cada parte declara contar con las facultades necesarias. El Prestador verificar�
 
 El Prestador facilita acceso al software MiniLoop Consorcios para las funciones detalladas en el anexo A. El servicio no sustituye la administración legal, contable o fiscal del Consorcio, ni constituye asesoramiento profesional. Las decisiones sobre liquidaciones, expensas, intereses, pagos, gastos y comunicaciones corresponden a quienes se encuentren facultados dentro del Consorcio.
 
+El acceso se concede como un derecho de utilización limitado al servicio contratado, a los usuarios autorizados y a la vigencia del contrato. No se transmite la titularidad del código fuente, diseños, documentación o marcas del Prestador o sus licenciantes; el Prestador debe contar con los derechos necesarios para prestar el servicio. Tampoco adquiere derechos de explotación comercial sobre los registros, comprobantes o documentos aportados por el Consorcio. Se respetan los derechos de terceros y las licencias aplicables.
+
 La incorporación de nuevas funciones no altera por sí sola el precio ni las obligaciones contratadas. El acceso a Mercado y Delivery es voluntario y separado. El Prestador no condicionará las funciones de gestión a la realización de compras ni utilizará los datos de expensas o morosidad para promoción comercial.
 
 ## 3. Precio, vigencia y facturación
 
 El precio, moneda, impuestos, límites del plan, fecha de inicio, ciclo de facturación y duración se detallan en el anexo A. El Prestador entregará el comprobante fiscal que corresponda a la suscripción. Los recibos de expensas y comprobantes de pago de terceros no sustituyen su factura.
 
-Cualquier renovación automática, débito periódico o modificación de precio deberá informarse y aceptarse de acuerdo con las condiciones y la normativa aplicable. La cancelación, los reintegros y el acceso durante el período abonado se regirán por las condiciones expresas del anexo A, sin limitar derechos irrenunciables.
+La tarifa inicial acordada deberá constar expresamente en el anexo A; no se aplicarán cargos de implementación, aumentos, renovaciones automáticas ni cobros periódicos no informados y aceptados conforme al contrato y la normativa aplicable. Todo cambio de precio se comunicará con antelación y se documentará por el medio pactado, sin efecto retroactivo. La cancelación, los reintegros y el acceso durante el período abonado se regirán por las condiciones expresas del anexo A, sin limitar derechos irrenunciables.
 
 ## 4. Obligaciones del Prestador
 
@@ -60,7 +62,9 @@ Las partes intentarán resolver de buena fe las diferencias mediante el canal de
 
 ## 10. Aceptación y documentación
 
-El contrato, el anexo A comercial, el anexo B de tratamiento de datos y la política de privacidad aplicable deberán estar disponibles antes de contratar. Registrar la versión aceptada, las partes, la representación, el momento y una evidencia de aceptación; entregar copia a las partes. El procedimiento de aceptación electrónica deberá verificarse antes de usarlo como evidencia contractual.
+El contrato, el anexo A comercial, el anexo B de tratamiento de datos y la política de privacidad aplicable deberán estar disponibles antes de contratar. El Prestador enviará o pondrá a disposición del representante acreditado el paquete íntegro, con plazo de vigencia de la oferta y un medio de aceptación expreso. La aceptación debe corresponder al texto y precio de esa oferta. Registrar la versión aceptada de cada documento, las partes, la representación, el momento, constancia de recepción y evidencia de aceptación; entregar copia íntegra a las partes. Una cuenta, una casilla marcada o una huella criptográfica no constituyen por sí solas una firma digital. El procedimiento de aceptación electrónica deberá verificarse antes de usarlo como evidencia contractual.
+
+La formación de una sociedad futura no sustituirá automáticamente a quien contrata hoy. Si se propone transferir la posición contractual, se notificará y obtendrá el consentimiento que corresponda; se preservarán las obligaciones y derechos adquiridos.
 
 Lugar y fecha: [completar]. Prestador: [completar]. Consorcio, por representante autorizado: [completar].
 
@@ -70,7 +74,7 @@ Lugar y fecha: [completar]. Prestador: [completar]. Consorcio, por representante
 |---|---|
 | Plan y funciones incluidas | [alcance verificado; módulos y exportación] |
 | Unidades funcionales admitidas | [cantidad] |
-| Precio final, moneda e impuestos | [importe y condición fiscal] |
+| Precio final, moneda e impuestos | Propuesta inicial: ARS 320.000 por mes; confirmar alcance, condición fiscal y precio final inclusive de los impuestos que correspondan antes de emitir la oferta vinculante |
 | Cargo de implementación, si corresponde | [importe, tareas y aceptación] |
 | Facturación y medio de pago | [ciclo, facturación, proveedor y cuenta] |
 | Inicio, renovación, modificación y baja | [condiciones y canal sin obstáculos indebidos] |
@@ -93,7 +97,8 @@ Lugar y fecha: [completar]. Prestador: [completar]. Consorcio, por representante
 
 ### Fuentes para revisión profesional
 
-- Código Civil y Comercial, arts. 2065–2067: https://www.argentina.gob.ar/normativa/nacional/235975/texto
+- Código Civil y Comercial, arts. 971–983, 984–988 y 2065–2067: https://www.argentina.gob.ar/normativa/nacional/235975/texto
+- Ley 25.506, arts. 2–8, firma y evidencia electrónica: https://www.argentina.gob.ar/normativa/nacional/ley-25506-70749/actualizacion
 - Ley 25.326, arts. 4, 6, 9–12, 14, 16, 24 y 25: https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/actualizacion
 - AAIP, obligaciones: https://www.argentina.gob.ar/aaip/datospersonales/responsables/obligaciones
 - AAIP, transferencias: https://www.argentina.gob.ar/transferencias-internacionales

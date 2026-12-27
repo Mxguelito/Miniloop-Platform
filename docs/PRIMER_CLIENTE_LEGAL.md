@@ -82,3 +82,7 @@ Guardar constancias, actas, identificación, acuerdos firmados y datos tributari
 ## Puerta técnica de contratación
 
 El checkout de nuevas suscripciones queda cerrado en el backend hasta aprobar los documentos definitivos e implementar la aceptación comercial y la acreditación del representante. También se bloquea la reutilización de enlaces desde la API; enlaces externos emitidos anteriormente y renovaciones existentes requieren revisión separada. La consulta, cancelación y conciliación de pagos existentes se conservan. La simulación contractual y de pago sigue limitada a los entornos no productivos habilitados. No confundir la aceptación ficticia con autorización comercial.
+
+## Decisiones comerciales del 27/12/2026
+
+El fundador confirmó que contratará inicialmente como persona humana y que la propuesta al primer consorcio será de ARS 320.000 mensuales desde el inicio, sin tarifa escalonada. Ver [ficha comercial del primer cliente](PRIMER_CLIENTE_PROPUESTA.md). Los importes en producción, el checkout y la identidad fiscal no se modificaron. Preparar el anexo individual y revisar el precio final, representación, alcance, soporte, privacidad y condiciones de pago antes de emitir la oferta.
