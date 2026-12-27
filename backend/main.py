@@ -1,3 +1,4 @@
+from controllers.oferta_consorcio_controller import admin_router as ofertas_admin_router, cliente_router as ofertas_cliente_router
 from controllers.contrato_piloto_controller import router as contrato_piloto_router
 from controllers.solicitud_legal_controller import router as solicitud_legal_router
 from controllers.reclamo_pedido_controller import router as reclamo_pedido_router
@@ -108,6 +109,8 @@ app.include_router(analytics_router)
 app.include_router(control_plataforma_router)
 app.include_router(solicitud_legal_router)
 app.include_router(contrato_piloto_router)
+app.include_router(ofertas_admin_router)
+app.include_router(ofertas_cliente_router)
 app.include_router(actividad_router)
 app.include_router(reclamo_pedido_router)
 app.include_router(plan_router)

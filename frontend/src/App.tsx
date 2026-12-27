@@ -55,6 +55,7 @@ const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage")
 const PlatformDirectoryPage = lazy(() => import("./pages/admin/PlatformDirectoryPage"));
 const SolicitudesLegalesAdminPage = lazy(() => import("./pages/admin/SolicitudesLegalesAdminPage"));
 const AuditoriaAdminPage = lazy(() => import("./pages/admin/AuditoriaAdminPage"));
+const ContratosAdminPage = lazy(() => import("./pages/admin/ContratosAdminPage"));
 const PropuestaComercialPage = lazy(() => import("./pages/admin/PropuestaComercialPage"));
 const ControlPlataformaPage = lazy(() => import("./pages/admin/ControlPlataformaPage"));
 const ZonasAdminPage = lazy(() => import("./pages/admin/ZonasAdminPage"));
@@ -382,6 +383,7 @@ function App() {
 ========================= */}
 
 <Route path="/admin/solicitudes-legales" element={<SuperAdminRoute><SolicitudesLegalesAdminPage /></SuperAdminRoute>} />
+<Route path="/admin/contratos" element={<SuperAdminRoute><ContratosAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/propuesta-comercial" element={<SuperAdminRoute><PropuestaComercialPage /></SuperAdminRoute>} />
 <Route path="/admin/auditoria" element={<SuperAdminRoute><AuditoriaAdminPage /></SuperAdminRoute>} />
 <Route path="/admin/operaciones" element={<SuperAdminRoute><OperacionesAdminPage /></SuperAdminRoute>} />

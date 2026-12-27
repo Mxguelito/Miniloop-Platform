@@ -94,3 +94,13 @@ El fundador confirmó que contratará inicialmente como persona humana y que la 
 - Los miembros actuales pueden listar y descargar documentos de su consorcio aunque venza la suscripción; publicar y eliminar siguen reservados al administrador técnico con suscripción vigente. No modifica acceso a otros módulos.
 - La biblioteca registra las publicaciones y eliminaciones nuevas de forma transaccional en `eventos_documento_consorcio`, con identificadores de archivo, consorcio, actor y fecha del servidor. Historial paginado y reservado al administrador de ese mismo consorcio. No incluye descargas, logins, operaciones anteriores a la migración, contenido documental ni recupera archivos eliminados. Revisar posteriormente conservación y exportación de evidencias.
 - El contrato individual definitivo no está disponible: "Mi suscripción y contrato" lo indica y enlaza la información general y la biblioteca; la aceptación de prueba sigue limitada por su bandera. No se activan cobros, clientes ni contratos comerciales.
+
+### Gestor de propuestas individuales (ejercicio funcional)
+- Plataforma: /admin/contratos, desde el menú de administración global.
+- Destinatario: consorcio → Mi suscripción y contrato → Mi contrato.
+- ARS 320.000/mes es el importe inicial de la propuesta de prueba, editable; no configura tarifas ni planes.
+- Selección de administrador ficticio activo (example.com/net/org) y consorcio; envío dentro de la aplicación (sin correo externo).
+- Texto individual exacto, referencia UUID, SHA-256, emisor, destinatario, fechas UTC, aceptación, rechazo o retiro; descarga de texto y evidencia.
+- Una propuesta pendiente por consorcio; vence después de 30 días, puede retirarse; decisiones terminales e idempotentes. No hay eliminación desde la interfaz.
+- Requiere ENABLE_CONTRACT_ACCEPTANCE_PILOT en entorno no productivo; no modifica suscripciones, pagos, tarifas ni permisos.
+- Antes de activar contratación real: verificar identidad fiscal, representación del consorcio, texto jurídico y anexos definitivos, gestión de cambios y conservación de evidencia, y aprobar el lanzamiento expresamente. La huella no es una firma digital ni acredita por sí sola representación.

@@ -28,7 +28,7 @@ import type {
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
-import ContratoPilotoPanel from "./ContratoPilotoPanel";
+import OfertasConsorcio from "../../components/ui/OfertasConsorcio";
 import "../../styles/components/contrato-piloto.css";
 
 
@@ -336,11 +336,11 @@ const cancelarRenovacion = async () => {
               <header className="contract-pilot-heading"><span className="contract-pilot-icon"><ShieldCheck size={24}/></span>
                 <div><h2>Documentación del servicio</h2><p>Condiciones generales y contrato individual.</p></div>
               </header>
-              <p>El contrato comercial individual todavía no está disponible en esta pantalla. Los datos del plan y los cobros no constituyen una copia del contrato.</p>
+              <p>Consultá las condiciones generales y las propuestas individuales en esta sección. Los datos del plan y los cobros no sustituyen el contrato comercial.</p>
               <Link className="contract-pilot-legal-link" to="/legal">Centro legal y privacidad <ChevronRight size={18}/></Link>
               <Link className="contract-pilot-legal-link" to={`/consorcios/${id}/documentos`}>Biblioteca de mi consorcio <ChevronRight size={18}/></Link>
             </section>
-            <ContratoPilotoPanel key={suscripcion.consorcio_id} consorcioId={suscripcion.consorcio_id} />
+            <OfertasConsorcio key={suscripcion.consorcio_id} consorcioId={suscripcion.consorcio_id}/>
 
             {/* PLAN CONTRATADO */}
 

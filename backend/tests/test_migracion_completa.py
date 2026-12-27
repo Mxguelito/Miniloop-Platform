@@ -69,7 +69,7 @@ def test_migracion_desde_base_vacia_postgresql(base_postgresql_migrada):
         assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
         tablas = set(inspect(db.connection()).get_table_names())
         assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
-                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio"} <= tablas
+                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio", "ofertas_consorcio"} <= tablas
 
 
 def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_migrada, monkeypatch):
@@ -155,6 +155,55 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert inicial["simulacion_disponible"]
         assert c.post(unidad, headers=titular, json=datos_unidad).status_code == 402
         assert c.get(contrato).status_code in (401, 403)
+
+        # The individual offer is not the subscription or the legacy pilot.
+        from models.usuario import Usuario
+        super_id, plataforma = registrar("Super ficticio", "super-piloto@example.com")
+        monkeypatch.setattr(config, "admin_mfa_required", False)
+        with Session(base_postgresql_migrada) as db:
+            db.get(Usuario, super_id).rol_global = "SUPER_ADMIN"
+            db.commit()
+        gestor = "/admin/contratos"
+        ofertas = ruta + "/contratos"
+        destinos = respuesta(c.get(gestor + "/destinatarios", headers=plataforma), 200)
+        assert any(d["usuario_id"] == administrador and d["consorcio_id"] == consorcio["id"] for d in destinos["items"])
+        assert c.get(gestor, headers=titular).status_code == 403
+        assert c.get(ofertas, headers=miembro).status_code == 403
+        assert c.get(ofertas, headers=ajeno).status_code == 403
+        propuesta = {"consorcio_id": consorcio["id"], "destinatario_id": administrador,
+                     "monto_ars": 320000, "simulacion": True}
+        assert c.post(gestor, headers=plataforma, json={**propuesta, "simulacion": False}).status_code == 422
+        assert c.post(gestor, headers=plataforma, json={**propuesta, "destinatario_id": miembro_id}).status_code == 422
+        enviada = respuesta(c.post(gestor, headers=plataforma, json=propuesta), 201)
+        assert enviada["monto_ars"] == 320000 and enviada["emisor_id"] == super_id
+        assert enviada["estado"] == "ENVIADA" and enviada["simulacion"]
+        assert sha256(enviada["texto"].encode("utf-8")).hexdigest() == enviada["sha256"]
+        assert respuesta(c.get(ofertas, headers=titular), 200)["items"] == [enviada]
+        assert c.post(gestor, headers=plataforma, json=propuesta).status_code == 409
+        resolver = f"{ofertas}/{enviada['id']}/resolver"
+        decision = {"accion": "ACEPTADA", "sha256": enviada["sha256"], "simulacion": True}
+        assert c.post(resolver, headers=ajeno, json=decision).status_code == 403
+        assert c.post(resolver, headers=titular, json={**decision, "sha256": "0"*64}).status_code == 409
+        assert c.post(resolver, headers=titular, json={**decision, "simulacion": False}).status_code == 422
+        aceptada = respuesta(c.post(resolver, headers=titular, json=decision), 200)
+        assert aceptada["estado"] == "ACEPTADA" and aceptada["resuelto_por"] == administrador
+        assert aceptada["resuelto_en"] and aceptada["texto"] == enviada["texto"]
+        assert respuesta(c.post(resolver, headers=titular, json=decision), 200) == aceptada
+        assert c.post(resolver, headers=titular, json={**decision, "accion": "RECHAZADA"}).status_code == 409
+        assert c.post(f"{gestor}/{enviada['id']}/retirar", headers=plataforma).status_code == 409
+        segunda = respuesta(c.post(gestor, headers=plataforma, json={**propuesta, "monto_ars": 315000}), 201)
+        rechazada = respuesta(c.post(f"{ofertas}/{segunda['id']}/resolver", headers=titular,
+                                     json={**decision, "accion": "RECHAZADA", "sha256": segunda["sha256"]}), 200)
+        assert rechazada["estado"] == "RECHAZADA"
+        tercera = respuesta(c.post(gestor, headers=plataforma, json=propuesta), 201)
+        retirada = respuesta(c.post(f"{gestor}/{tercera['id']}/retirar", headers=plataforma), 200)
+        assert retirada["estado"] == "RETIRADA" and retirada["resuelto_por"] == super_id
+        assert respuesta(c.get(ofertas, headers=titular), 200)["items"] == [retirada, rechazada, aceptada]
+        assert respuesta(c.get(suscripcion, headers=titular), 200) == inicial
+        monkeypatch.setattr(config, "enable_contract_acceptance_pilot", False)
+        assert c.get(gestor, headers=plataforma).status_code == 404
+        assert c.get(ofertas, headers=titular).status_code == 404
+        monkeypatch.setattr(config, "enable_contract_acceptance_pilot", True)
 
         vista = respuesta(c.get(contrato, headers=titular), 200)
         doc = vista["documento"]

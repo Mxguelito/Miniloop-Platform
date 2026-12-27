@@ -21,6 +21,7 @@ export function PlatformNavigation({actual}:{actual:string}){
   return <nav className="owner-nav" aria-label="Administración de plataforma">
     <Link to="/admin" aria-current={actual==="inicio"?"page":undefined}><LayoutDashboard size={16}/> Resumen</Link>
     <Link to="/admin/operaciones" aria-current={actual==="operaciones"?"page":undefined}><LayoutDashboard size={16}/> Operaciones</Link>
+    <Link to="/admin/contratos" aria-current={actual==="contratos"?"page":undefined}><FileText size={16}/> Contratos</Link>
     <Link to="/admin/propuesta-comercial" aria-current={actual==="propuesta"?"page":undefined}><FileText size={16}/> Propuesta comercial</Link>
     <Link to="/admin/solicitudes-legales" aria-current={actual==="legal"?"page":undefined}><ClipboardList size={16}/> Solicitudes legales</Link>
     <Link to="/admin/auditoria" aria-current={actual==="auditoria"?"page":undefined}><ShieldCheck size={16}/> Auditoría</Link>

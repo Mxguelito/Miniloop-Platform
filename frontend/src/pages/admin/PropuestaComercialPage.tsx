@@ -49,6 +49,7 @@ export default function PropuestaComercialPage(){
     <section className="platform-panel commercial-offer-panel">
       <h2>Antes de formalizar</h2>
       <p>Confirmá la identidad fiscal del prestador, la representación del consorcio, las condiciones de servicio, la privacidad y el contrato definitivo. No se habilitan cobros desde esta pantalla.</p>
+      <Link className="commercial-offer-link" to="/admin/contratos">Gestionar propuestas individuales</Link>
       <Link className="commercial-offer-link" to="/legal">Consultar centro legal y de ayuda</Link>
     </section>
   </PageContainer></div>;
