@@ -78,3 +78,7 @@ Guardar constancias, actas, identificación, acuerdos firmados y datos tributari
 - Cada aceptación retiene el texto exacto, identificadores del consorcio y del usuario autenticado, versión, huella y fecha/UTC del servidor, con referencia persistente. La repetición de la misma aceptación devuelve el recibo anterior; una versión discordante se rechaza.
 - El historial API está limitado a las aceptaciones propias del administrador técnico del mismo consorcio; no hay edición ni eliminación de estas evidencias por API. No se registra una firma digital ni se verifica representación legal. No se modifica el flujo de pago, el estado de suscripciones ni el acceso al software.
 - Antes del uso comercial: verificar representación, aprobar documentación y anexos definitivos, diseñar conservación y entrega de copia, revisar seguridad y valor probatorio del mecanismo, y aprobar el alta fiscal y contratación. Este piloto no satisface por sí solo estos requisitos.
+
+## Puerta técnica de contratación
+
+El checkout de nuevas suscripciones queda cerrado en el backend hasta aprobar los documentos definitivos e implementar la aceptación comercial y la acreditación del representante. También se bloquea la reutilización de enlaces desde la API; enlaces externos emitidos anteriormente y renovaciones existentes requieren revisión separada. La consulta, cancelación y conciliación de pagos existentes se conservan. La simulación contractual y de pago sigue limitada a los entornos no productivos habilitados. No confundir la aceptación ficticia con autorización comercial.

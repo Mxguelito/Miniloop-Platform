@@ -33,7 +33,7 @@ import {
 
 import type { LucideIcon } from "lucide-react";
 
-import { obtenerConsorcio, iniciarCheckoutSuscripcion,} from "../../services/api";
+import { obtenerConsorcio } from "../../services/api";
 import type { Consorcio } from "../../services/api";
 
 import PageContainer from "../../components/ui/PageContainer";
@@ -58,50 +58,6 @@ function ConsorcioDetallePage() {
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-
-  const [contratando, setContratando] = useState(false);
-const [errorCheckout, setErrorCheckout] = useState("");
-
-const contratarSuscripcion = async () => {
-  if (
-    !consorcio ||
-    consorcio.rol !== "ADMINISTRADOR" ||
-    contratando
-  ) {
-    return;
-  }
-
-  try {
-    setContratando(true);
-    setErrorCheckout("");
-
-    const resultado = await iniciarCheckoutSuscripcion(
-      consorcio.id
-    );
-
-    const url = new URL(resultado.url_checkout);
-
-    if (
-      url.protocol !== "https:" ||
-      ![
-        "www.mercadopago.com.ar",
-        "mercadopago.com.ar",
-      ].includes(url.hostname)
-    ) {
-      throw new Error("El enlace de contratación no es válido.");
-    }
-
-    window.location.assign(url.href);
-  } catch (err) {
-    setErrorCheckout(
-      err instanceof Error
-        ? err.message
-        : "No se pudo iniciar la contratación."
-    );
-
-    setContratando(false);
-  }
-};
 
   useEffect(() => {
     const cargarConsorcio = async () => {
@@ -426,34 +382,10 @@ const contratarSuscripcion = async () => {
                     : "Tu administrador debe activar la suscripción para habilitar las herramientas de tu comunidad."}
                 </p>
 
-                {esAdministrador &&
-                  consorcio.estado === "PENDIENTE_PAGO" && (
-                    <button
-                      type="button"
-                      className="consortium-hub__activation-button"
-                      onClick={contratarSuscripcion}
-                      disabled={contratando}
-                    >
-                      {contratando
-                        ? "Conectando..."
-                        : "Contratar suscripción"}
-
-                      <ChevronRight size={18} />
-                    </button>
-                  )}
-
-                {esAdministrador &&
-                  consorcio.estado === "PENDIENTE_PAGO" && (
-                    <small>
-                      <ShieldCheck size={15} />
-                      Pago seguro con Mercado Pago
-                    </small>
-                  )}
-
-                {errorCheckout && (
-                  <div className="error-message" role="alert">
-                    {errorCheckout}
-                  </div>
+                {esAdministrador && (
+                  <Link className="consortium-hub__activation-button" to={`${base}/suscripcion`}>
+                    Ver plan y contratación <ChevronRight size={18} />
+                  </Link>
                 )}
               </div>
             </div>

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, FileCheck2, FlaskConical, LockKeyhole, RefreshCw } from "lucide-react";
+import { CheckCircle2, Download, FileCheck2, FlaskConical, LockKeyhole, RefreshCw } from "lucide-react";
 import { confirmarContratoPiloto, obtenerContratoPiloto } from "../../services/api/contrato-piloto";
 import type { EstadoContratoPiloto } from "../../services/api/contrato-piloto";
 import "../../styles/components/contrato-piloto.css";
+import { textoReciboPiloto } from "../../utils/contratoPiloto";
 
 export default function ContratoPilotoPanel({consorcioId}: {consorcioId: number}) {
   const [datos,setDatos] = useState<EstadoContratoPiloto | null>(null);
@@ -60,6 +61,13 @@ export default function ContratoPilotoPanel({consorcioId}: {consorcioId: number}
       <p>Referencia: <strong>{recibo.referencia}</strong></p>
       <p>Fecha: {new Date(recibo.creado_en).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"})}</p>
       <p>Versión registrada: {recibo.version}. No representa un contrato firmado.</p>
+      <button type="button" className="contract-pilot-secondary" onClick={()=>{
+        const url = URL.createObjectURL(new Blob([textoReciboPiloto(recibo)], {type:"text/plain;charset=utf-8"}));
+        const enlace = document.createElement("a");
+        enlace.href=url; enlace.download=`miniloop-prueba-${recibo.referencia}.txt`;
+        document.body.appendChild(enlace); enlace.click(); enlace.remove();
+        window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      }}><Download size={18}/> Descargar comprobante de prueba</button>
     </div></div>:<>
       <label className="contract-pilot-confirm"><input type="checkbox" checked={acepto} disabled={guardando||!!error} onChange={e=>setAcepto(e.target.checked)}/>
       <span>Confirmo que quiero registrar la aceptación de este documento ficticio, sin contratar ni realizar pagos.</span></label>

@@ -19,3 +19,20 @@ export function reciboCoincide(value: unknown, consorcioId: number, doc: Documen
     typeof r.referencia === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.referencia) &&
     typeof r.creado_en === "string" && Number.isFinite(Date.parse(r.creado_en));
 }
+
+export function textoReciboPiloto(recibo: ReciboPiloto): string {
+  return [
+    "MiniLoop — Comprobante de aceptación de prueba",
+    "DOCUMENTO FICTICIO. No constituye un contrato comercial ni una firma digital.",
+    "Referencia: " + recibo.referencia,
+    "Consorcio: " + recibo.consorcio_id,
+    "Usuario: " + recibo.usuario_id,
+    "Fecha registrada (UTC): " + new Date(recibo.creado_en).toISOString(),
+    "Versión: " + recibo.version,
+    "SHA-256 del texto: " + recibo.sha256,
+    "",
+    recibo.titulo,
+    "",
+    recibo.texto,
+  ].join("\n");
+}

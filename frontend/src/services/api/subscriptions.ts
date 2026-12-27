@@ -116,6 +116,7 @@ export interface Suscripcion {
   fecha_vencimiento: string | null;
   vigente: boolean;
   renovacion_automatica: boolean;
+  contratacion_disponible?: boolean;
   simulacion_disponible?: boolean;
 }
 
