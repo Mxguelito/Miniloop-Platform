@@ -69,7 +69,7 @@ def test_migracion_desde_base_vacia_postgresql(base_postgresql_migrada):
         assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
         tablas = set(inspect(db.connection()).get_table_names())
         assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
-                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto"} <= tablas
+                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio"} <= tablas
 
 
 def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_migrada, monkeypatch):
@@ -126,6 +126,7 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert c.get("/ready").status_code == 200
         administrador, titular = registrar("Admin ficticio", "admin-piloto@example.com")
         _, ajeno = registrar("Externo ficticio", "externo-piloto@example.com")
+        miembro_id, miembro = registrar("Miembro ficticio", "miembro-piloto@example.com")
         consorcio = respuesta(c.post("/consorcios", headers=titular, json={
             "nombre": "Consorcio ficticio", "direccion": "Domicilio de prueba",
             "plan_codigo": "piloto_e2e",
@@ -135,6 +136,17 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         contrato = ruta + "/contrato-piloto"
         suscripcion = ruta + "/suscripcion"
         unidad = ruta + "/unidades"
+        documentos = ruta + "/documentos"
+        with Session(base_postgresql_migrada) as db:
+            from repositories.consorcio_repository import ConsorcioRepository
+            ConsorcioRepository(db).agregar_miembro(consorcio["id"], miembro_id)
+        pdf = ("acta.pdf", b"%PDF-1.4\n%%EOF", "application/pdf")
+        campos = {"titulo": "Acta ficticia", "categoria": "ACTA"}
+        assert respuesta(c.get(documentos, headers=miembro), 200) == []
+        assert respuesta(c.get(documentos + "/historial", headers=titular), 200) == {"items": [], "siguiente": None}
+        assert c.get(documentos, headers=ajeno).status_code == 403
+        assert c.get(documentos + "/historial", headers=miembro).status_code == 403
+        assert c.post(documentos, headers=titular, data=campos, files={"archivo": pdf}).status_code == 402
         pago = suscripcion + "/simular-pago"
         datos_unidad = {"identificador": "TEST-01", "metros_cuadrados": 50}
 
@@ -180,6 +192,45 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert respuesta(c.get(unidad, headers=titular), 200) == [creada]
         assert c.get(unidad, headers=ajeno).status_code == 403
         assert c.post(unidad, headers=ajeno, json=datos_unidad).status_code == 403
+
+        doc_publicado = respuesta(c.post(documentos, headers=titular, data=campos, files={"archivo": pdf}), 201)
+        archivo_ruta = f"{documentos}/{doc_publicado['id']}/archivo"
+        assert respuesta(c.get(documentos, headers=miembro), 200) == [doc_publicado]
+        assert c.get(archivo_ruta, headers=miembro).content == pdf[1]
+        assert c.get(archivo_ruta, headers=ajeno).status_code == 403
+        assert c.post(documentos, headers=miembro, data=campos, files={"archivo": pdf}).status_code == 403
+        assert c.delete(f"{documentos}/{doc_publicado['id']}", headers=miembro).status_code == 403
+        assert c.get(documentos + "/historial", headers=ajeno).status_code == 403
+        historial = respuesta(c.get(documentos + "/historial", headers=titular), 200)
+        evento = historial["items"][0]
+        assert evento["actor_id"] == administrador and evento["accion"] == "PUBLICADO"
+        assert evento["documento_id"] == doc_publicado["id"]
+        otro = respuesta(c.post("/consorcios", headers=ajeno, json={
+            "nombre": "Consorcio externo ficticio", "direccion": "Otro domicilio de prueba",
+            "plan_codigo": "piloto_e2e",
+        }), 201)
+        assert respuesta(c.get(f"/consorcios/{otro['id']}/documentos/historial", headers=ajeno), 200)["items"] == []
+        assert c.get(documentos + "/historial", headers=ajeno).status_code == 403
+        assert c.delete(f"{documentos}/{doc_publicado['id']}", headers=titular).status_code == 204
+        assert c.delete(f"{documentos}/{doc_publicado['id']}", headers=titular).status_code == 404
+        eventos = respuesta(c.get(documentos + "/historial", headers=titular), 200)["items"]
+        assert [e["accion"] for e in eventos] == ["ELIMINADO", "PUBLICADO"]
+        assert respuesta(c.get(documentos + "/historial", headers=titular, params={"antes": eventos[0]["id"]}), 200)["items"] == [evento]
+        assert c.get(archivo_ruta, headers=miembro).status_code == 404
+        conservado = respuesta(c.post(documentos, headers=titular, data=campos, files={"archivo": pdf}), 201)
+        # Expire a fictional subscription, without invoking a payment provider.
+        from models.suscripcion import Suscripcion
+        from datetime import datetime, timedelta, timezone
+        with Session(base_postgresql_migrada) as db:
+            subs = db.scalar(select(Suscripcion).where(Suscripcion.consorcio_id == consorcio["id"]))
+            subs.fecha_inicio = datetime.now(timezone.utc) - timedelta(days=2)
+            subs.fecha_vencimiento = datetime.now(timezone.utc) - timedelta(days=1)
+            db.commit()
+        assert respuesta(c.get(documentos, headers=miembro), 200) == [conservado]
+        assert c.get(f"{documentos}/{conservado['id']}/archivo", headers=miembro).content == pdf[1]
+        assert respuesta(c.get(documentos + "/historial", headers=titular), 200)["items"][0]["accion"] == "PUBLICADO"
+        assert c.post(documentos, headers=titular, data=campos, files={"archivo": pdf}).status_code == 402
+        assert c.delete(f"{documentos}/{conservado['id']}", headers=titular).status_code == 402
 
     with Session(base_postgresql_migrada) as db:
         assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1

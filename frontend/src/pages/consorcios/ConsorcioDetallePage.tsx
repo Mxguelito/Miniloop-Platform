@@ -29,6 +29,7 @@ import {
   CreditCard,
   Lock,
   Store,
+  Scale,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -47,6 +48,7 @@ type OpcionConsorcio = {
   descripcion: string;
   ruta: string;
   icono: LucideIcon;
+  lecturaDisponible?: boolean;
 };
 
 function ConsorcioDetallePage() {
@@ -146,7 +148,8 @@ function ConsorcioDetallePage() {
     { titulo: "Calendario", descripcion: "Agenda comunitaria", ruta: "calendario", icono: CalendarDays },
     {
       titulo: "Documentación",
-      descripcion: "Reglamentos y actas",
+      descripcion: esAdministrador ? "Archivos y registro de publicaciones" : "Actas, reglamentos y archivos compartidos",
+      lecturaDisponible: true,
       ruta: "documentos",
       icono: Files,
     },
@@ -245,6 +248,7 @@ function ConsorcioDetallePage() {
     <div className="consortium-hub__grid">
       {opciones.map((opcion) => {
         const Icono = opcion.icono;
+        const disponible = suscripcionVigente || opcion.lecturaDisponible === true;
         const cantidad=actividad.items.filter(a=>a.area==="consorcio"&&a.contexto===consorcio.id&&a.accion&&a.ruta===base+"/"+opcion.ruta).length;
 
         const contenido = (
@@ -261,7 +265,7 @@ function ConsorcioDetallePage() {
               <span>{opcion.descripcion}</span>
             </div>
 
-            {suscripcionVigente ? (
+            {disponible ? (
               <ChevronRight
                 className="consortium-hub__arrow"
                 size={17}
@@ -277,7 +281,7 @@ function ConsorcioDetallePage() {
           </>
         );
 
-        if (!suscripcionVigente) {
+        if (!disponible) {
           return (
             <div
               key={opcion.ruta}
@@ -298,7 +302,7 @@ function ConsorcioDetallePage() {
             key={opcion.ruta}
             className="consortium-hub__option"
             data-route={opcion.ruta}
-            to={`${base}/${opcion.ruta}`}
+            to={opcion.ruta === "/legal" ? "/legal" : `${base}/${opcion.ruta}`}
           >
             {contenido}
           </Link>
@@ -393,13 +397,22 @@ function ConsorcioDetallePage() {
         )}
 
 
+        <section className="consortium-hub__section consortium-hub__section--documents">
+          <h2>Documentación y servicio</h2>
+          {renderOpciones([
+            ...comunidad.filter(o=>o.ruta==="documentos"),
+            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true}] : []),
+            {titulo:"Centro legal y privacidad", descripcion:"Condiciones generales, derechos y ayuda", ruta:"/legal", icono:Scale, lecturaDisponible:true},
+          ])}
+        </section>
+
         {esAdministrador && <section className="consortium-hub__section consortium-hub__section--admin">
           <h2>Cobranza y expensas</h2>
           {renderOpciones(administracion.filter(o=>["cuentas-corrientes","expensas"].includes(o.ruta)))}
         </section>}
         <section className="consortium-hub__section consortium-hub__section--community">
           <h2>Mi comunidad</h2>
-          {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones"].includes(o.ruta)))}
+          {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones","documentos"].includes(o.ruta)))}
         </section>
         <section className="consortium-hub__section consortium-hub__section--personal">
           <h2>Mis pagos</h2>
@@ -424,37 +437,6 @@ function ConsorcioDetallePage() {
           </section>
         </>}
         {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
-        {esAdministrador && (
-  <section className="consortium-hub__section">
-    <h2>Mi suscripción</h2>
-
-    <div className="consortium-hub__grid">
-      <Link
-        className="consortium-hub__option"
-        to={`${base}/suscripcion`}
-      >
-        <span
-          className="consortium-hub__icon"
-          aria-hidden="true"
-        >
-          <CreditCard size={23} strokeWidth={2} />
-        </span>
-
-        <div className="consortium-hub__option-content">
-          <strong>Gestionar suscripción</strong>
-
-          <span>Plan, vigencia e historial de pagos</span>
-        </div>
-
-        <ChevronRight
-          className="consortium-hub__arrow"
-          size={17}
-          aria-hidden="true"
-        />
-      </Link>
-    </div>
-  </section>
-)}
 
       </section>
     </PageContainer>

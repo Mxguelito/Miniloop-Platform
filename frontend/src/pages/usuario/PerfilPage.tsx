@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, ShieldCheck, ChevronRight } from "lucide-react";
 import UserAvatar from "../../components/ui/UserAvatar";
 import { useEffect, useState } from "react";
 import {
@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import "../../styles/components/profile.css";
+import "../../styles/components/community-requests.css";
 
 import Button from "../../components/ui/Button";
 
@@ -194,7 +195,11 @@ function PerfilPage() {
 </div>
 
         </Card>
-
+        <Card className="account-legal-card">
+          <Link to="/legal" className="account-legal-link">
+            <ShieldCheck size={24}/><span><strong>Centro legal y privacidad</strong><small>Condiciones de uso, derechos y ayuda</small></span><ChevronRight size={18}/>
+          </Link>
+        </Card>
       </section>
 
     </PageContainer>

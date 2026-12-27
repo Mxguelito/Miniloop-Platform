@@ -306,7 +306,7 @@ const cancelarRenovacion = async () => {
           </div>
 
           <div>
-            <h1>Mi suscripción</h1>
+            <h1>Mi suscripción y contrato</h1>
             <p>
               Gestioná tu contratación de MiniLoop.
             </p>
@@ -332,6 +332,14 @@ const cancelarRenovacion = async () => {
 
         {!cargando && !error && suscripcion && (
           <>
+            <section className="contract-pilot" aria-label="Documentación del servicio">
+              <header className="contract-pilot-heading"><span className="contract-pilot-icon"><ShieldCheck size={24}/></span>
+                <div><h2>Documentación del servicio</h2><p>Condiciones generales y contrato individual.</p></div>
+              </header>
+              <p>El contrato comercial individual todavía no está disponible en esta pantalla. Los datos del plan y los cobros no constituyen una copia del contrato.</p>
+              <Link className="contract-pilot-legal-link" to="/legal">Centro legal y privacidad <ChevronRight size={18}/></Link>
+              <Link className="contract-pilot-legal-link" to={`/consorcios/${id}/documentos`}>Biblioteca de mi consorcio <ChevronRight size={18}/></Link>
+            </section>
             <ContratoPilotoPanel key={suscripcion.consorcio_id} consorcioId={suscripcion.consorcio_id} />
 
             {/* PLAN CONTRATADO */}

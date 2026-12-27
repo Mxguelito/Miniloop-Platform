@@ -86,3 +86,11 @@ El checkout de nuevas suscripciones queda cerrado en el backend hasta aprobar lo
 ## Decisiones comerciales del 27/12/2026
 
 El fundador confirmó que contratará inicialmente como persona humana y que la propuesta al primer consorcio será de ARS 320.000 mensuales desde el inicio, sin tarifa escalonada. Ver [ficha comercial del primer cliente](PRIMER_CLIENTE_PROPUESTA.md). Los importes en producción, el checkout y la identidad fiscal no se modificaron. Preparar el anexo individual y revisar el precio final, representación, alcance, soporte, privacidad y condiciones de pago antes de emitir la oferta.
+
+
+## Documentación visible y actividad del consorcio
+
+- En el panel de cada consorcio, "Documentación y servicio" diferencia biblioteca comunitaria (miembros), suscripción y contrato (administrador técnico) y Centro legal (público). También se enlaza el Centro legal desde el perfil y la navegación Super Admin.
+- Los miembros actuales pueden listar y descargar documentos de su consorcio aunque venza la suscripción; publicar y eliminar siguen reservados al administrador técnico con suscripción vigente. No modifica acceso a otros módulos.
+- La biblioteca registra las publicaciones y eliminaciones nuevas de forma transaccional en `eventos_documento_consorcio`, con identificadores de archivo, consorcio, actor y fecha del servidor. Historial paginado y reservado al administrador de ese mismo consorcio. No incluye descargas, logins, operaciones anteriores a la migración, contenido documental ni recupera archivos eliminados. Revisar posteriormente conservación y exportación de evidencias.
+- El contrato individual definitivo no está disponible: "Mi suscripción y contrato" lo indica y enlaza la información general y la biblioteca; la aceptación de prueba sigue limitada por su bandera. No se activan cobros, clientes ni contratos comerciales.
