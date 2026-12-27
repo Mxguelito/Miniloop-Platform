@@ -30,7 +30,7 @@ const accionesConsorcio:Record<string,string>={
   PROPUESTA_PILOTO_ENVIADA:"Propuesta de prueba enviada",PROPUESTA_PILOTO_ACEPTADA:"Propuesta de prueba aceptada",
   PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
 };
-const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado"};
+const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones"};
 const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){

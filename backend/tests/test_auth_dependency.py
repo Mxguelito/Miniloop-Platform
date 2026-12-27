@@ -18,6 +18,7 @@ def test_usuario_activo():
     usuario = MagicMock()
     usuario.id = 1
     usuario.estado = "ACTIVO"
+    usuario.session_version = 0
 
     db.query.return_value.filter.return_value.first.return_value = usuario
 
@@ -27,8 +28,8 @@ def test_usuario_activo():
     )
 
     with patch(
-        "dependencies.auth_dependency.obtener_usuario_id_desde_token",
-        return_value=1,
+        "dependencies.auth_dependency.obtener_identidad_sesion",
+        return_value=(1, 0),
     ):
         resultado = get_current_user(credentials, db)
 
@@ -47,8 +48,8 @@ def test_usuario_inexistente():
     )
 
     with patch(
-        "dependencies.auth_dependency.obtener_usuario_id_desde_token",
-        return_value=1,
+        "dependencies.auth_dependency.obtener_identidad_sesion",
+        return_value=(1, 0),
     ):
         with pytest.raises(HTTPException) as error:
             get_current_user(credentials, db)
@@ -72,8 +73,8 @@ def test_usuario_inactivo():
     )
 
     with patch(
-        "dependencies.auth_dependency.obtener_usuario_id_desde_token",
-        return_value=1,
+        "dependencies.auth_dependency.obtener_identidad_sesion",
+        return_value=(1, 0),
     ):
         with pytest.raises(HTTPException) as error:
             get_current_user(credentials, db)
@@ -114,7 +115,7 @@ def test_token_invalido():
     )
 
     with patch(
-        "dependencies.auth_dependency.obtener_usuario_id_desde_token",
+        "dependencies.auth_dependency.obtener_identidad_sesion",
         side_effect=HTTPException(
             status_code=401,
             detail="Token inválido",

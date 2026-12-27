@@ -90,13 +90,14 @@ class UsuarioService:
             if step is not None:
                 usuario.mfa_last_step = step
             uid = usuario.id
+            version = usuario.session_version
             self.repository.confirmar_mfa()
             logger.info("admin_mfa_result user_id=%s success=%s", uid, step is not None)
             if step is None:
                 raise HTTPException(403, "Código de autenticación inválido o ya utilizado")
-            access_token = crear_access_token(uid, admin_mfa_seed=seed)
+            access_token = crear_access_token(uid, admin_mfa_seed=seed, session_version=version)
         else:
-            access_token = crear_access_token(usuario.id)
+            access_token = crear_access_token(usuario.id, session_version=usuario.session_version)
 
         return {
             "access_token": access_token,

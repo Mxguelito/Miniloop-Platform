@@ -14,6 +14,7 @@ def test_login_correcto():
     # Simulamos un usuario activo.
     usuario = SimpleNamespace(
         id=123,
+        session_version=0,
         email="usuario@miniloop.test",
         password_hash=password_hash.hash("ClaveSegura123"),
         estado="ACTIVO",
@@ -69,6 +70,7 @@ def test_login_password_incorrecta():
     # Simulamos un usuario registrado y activo.
     usuario = SimpleNamespace(
         id=123,
+        session_version=0,
         email="usuario@example.com",
         password_hash=password_hash.hash("ClaveSegura123"),
         estado="ACTIVO",
@@ -98,6 +100,7 @@ def test_login_usuario_inactivo():
     # Simulamos un usuario con cuenta inactiva.
     usuario = SimpleNamespace(
         id=123,
+        session_version=0,
         email="usuario@example.com",
         password_hash=password_hash.hash("ClaveSegura123"),
         estado="INACTIVO",

@@ -20,7 +20,7 @@ def setup(monkeypatch):
     monkeypatch.setattr("services.usuario_service.obtener_configuracion", lambda: policy)
     monkeypatch.setattr("dependencies.auth_dependency.obtener_configuracion", lambda: policy)
     monkeypatch.setattr("services.usuario_service.time", lambda: 600)
-    user = SimpleNamespace(id=1, email="fake@example.com", estado="ACTIVO",
+    user = SimpleNamespace(id=1, session_version=0, email="fake@example.com", estado="ACTIVO",
                            rol_global="SUPER_ADMIN", password_hash=password_hash.hash("test-password"),
                            mfa_last_step=None, mfa_attempt_window=None, mfa_attempt_count=None)
     svc = UsuarioService.__new__(UsuarioService)

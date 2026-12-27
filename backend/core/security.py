@@ -13,7 +13,7 @@ from core.config import obtener_configuracion
 config = obtener_configuracion()
 
 
-def crear_access_token(usuario_id: int, *, admin_mfa_seed: bytes | None = None) -> str:
+def crear_access_token(usuario_id: int, *, admin_mfa_seed: bytes | None = None, session_version: int = 0) -> str:
     """
     Genera un token JWT para un usuario.
     """
@@ -24,7 +24,8 @@ def crear_access_token(usuario_id: int, *, admin_mfa_seed: bytes | None = None) 
 
     payload = {
         "sub": str(usuario_id),
-        "exp": expiracion
+        "exp": expiracion,
+        "sv": session_version
     }
 
     if admin_mfa_seed is not None:
@@ -37,7 +38,7 @@ def crear_access_token(usuario_id: int, *, admin_mfa_seed: bytes | None = None) 
     )
 
 
-def obtener_usuario_id_desde_token(token: str) -> int:
+def obtener_identidad_sesion(token: str) -> tuple[int, int]:
     """
     Valida un token JWT y devuelve el ID del usuario.
     """
@@ -60,7 +61,10 @@ def obtener_usuario_id_desde_token(token: str) -> int:
                 detail="Token inválido"
             )
 
-        return int(usuario_id)
+        version = payload.get("sv", 0)
+        if type(version) is not int or version < 0:
+            raise ValueError("Versión de sesión inválida")
+        return int(usuario_id), version
 
     except jwt.ExpiredSignatureError:
         raise HTTPException(
@@ -73,6 +77,10 @@ def obtener_usuario_id_desde_token(token: str) -> int:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido"
         )
+
+
+def obtener_usuario_id_desde_token(token: str) -> int:
+    return obtener_identidad_sesion(token)[0]
 
 
 def token_admin_verificado(token: str, usuario_id: int, seed: bytes) -> bool:

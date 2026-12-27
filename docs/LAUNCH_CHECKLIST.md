@@ -508,3 +508,19 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - Super Admin: Seguridad y auditoría (/admin/auditoria), filtro por acción, usuario y consorcio. El administrador de consorcio puede consultar exclusivamente su propio historial desde Documentación y servicio (/consorcios/:id/auditoria), incluso con suscripción vencida.
 - Accesos confirmados, cobros de capital/recargos, pagos completos, comprobantes, vencimientos, recargos, membresías, liquidaciones, documentos y propuestas de prueba registrados por identificadores y fecha UTC; los registros de dominio se confirman en la misma transacción que la operación. No se almacenan contraseñas, tokens, archivos ni motivos privados.
 - Migración aditiva, sin retroactividad y sin borrado desde la API. No acredita una bitácora inviolable ante administradores de la base. Quedan pendientes política de conservación, revisión de permisos y datos, alertas/intentos fallidos, revocación de sesiones y revisión de otras mutaciones (por ejemplo gastos/ingresos manuales). No se habilitan cobros ni lanzamiento comercial.
+
+### 27/12/2026 — Revocación de sesiones y aceptación integral
+
+- Revocación voluntaria desde Mi perfil: generación de sesión persistente,
+  invalida JWT previos para nuevas solicitudes de la misma cuenta, incluso JWT
+  antiguos sin generación (generación cero). No cancela solicitudes ya en curso,
+  cambia contraseña ni revoca suscripciones push. Registrar la revocación en
+  auditoría; no almacenar tokens. Migración aditiva.
+- Señal de acceso no completado en log del servidor, agregable por estado HTTP
+  (401/403/429, incluye MFA pendiente); sin email, contraseña, IP ni token en
+  esa señal. No constituye una alerta, bloqueo de fuerza bruta ni historial
+  persistente; pendientes retención, monitoreo operativo y alertas.
+- [Prueba integral de aceptación](PRUEBA_INTEGRAL_CONSORCIOS.md) para verificar
+  documentación, privacidad, oferta ficticia, control de permisos y seguridad.
+  Frontend: compilación y 51 pruebas locales aprobadas. Backend: compilación
+  Python exitosa; CI completo pendiente. No hay despliegue comercial.

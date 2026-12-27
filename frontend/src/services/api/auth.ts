@@ -38,3 +38,11 @@ export async function loginUsuario(
 
   return response.json();
 }
+
+export async function revocarMisSesiones(token: string): Promise<void> {
+  const response = await fetch(`${API_URL}/auth/revocar-sesiones`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error("No pudimos confirmar el cierre de todas las sesiones. Volvé a iniciar sesión si el problema continúa.");
+}
