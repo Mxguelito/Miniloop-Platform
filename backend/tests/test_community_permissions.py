@@ -86,8 +86,14 @@ def test_historial_documental_reservado_al_administrador():
 def test_documento_no_confirma_publicacion_si_falla_registro():
     service = DocumentoConsorcioService(MagicMock())
     service.acceso = MagicMock()
+    # Simulate the database assigning the document identity during flush.
+    def asignar_id():
+        service.db.add.call_args_list[0].args[0].id = 42
+    service.db.flush.side_effect = asignar_id
     service.db.commit.side_effect = RuntimeError("error de persistencia")
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError, match="error de persistencia"):
         service.publicar(1, usuario, "Acta", "ACTA", b"%PDF-1.4\n%%EOF")
     service.db.rollback.assert_called_once()
-    assert service.db.add.call_count == 2
+    assert service.db.add.call_count == 3
+    auditoria = service.db.add.call_args_list[2].args[0]
+    assert (auditoria.accion, auditoria.objeto_id, auditoria.consorcio_id) == ("DOCUMENTO_PUBLICADO", 42, 1)
