@@ -34,7 +34,7 @@ export function pulsoEntrega(estado:string):number|null{
 }
 
 // Cosmetic lifetime milestones only. Never count a booking, elapsed time or projected payment.
-const reconocimientos=[
+export const reconocimientosPulso=[
   {desde:0,nombre:"Sin insignia"},
   {desde:1,nombre:"Chispa"},
   {desde:5,nombre:"Órbita"},
@@ -44,7 +44,7 @@ const reconocimientos=[
 export function trayectoriaPulso(total:number){
   if(!Number.isSafeInteger(total)||total<0)return null;
   let nivel=0;
-  for(let i=1;i<reconocimientos.length;i++)if(total>=reconocimientos[i].desde)nivel=i;
-  const actual=reconocimientos[nivel],siguiente=reconocimientos[nivel+1];
+  for(let i=1;i<reconocimientosPulso.length;i++)if(total>=reconocimientosPulso[i].desde)nivel=i;
+  const actual=reconocimientosPulso[nivel],siguiente=reconocimientosPulso[nivel+1];
   return {nombre:actual.nombre,total,siguiente:siguiente?.nombre??null,meta:siguiente?.desde??null};
 }

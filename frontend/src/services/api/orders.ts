@@ -340,3 +340,21 @@ export async function obtenerPedidoComercio(
 
   return response.json();
 }
+
+
+export interface ResumenLogrosCompras {
+  compras_entregadas:number;
+  comercios_distintos:number;
+  retiros:number;
+  delivery:number;
+}
+
+export async function obtenerMisLogrosCompras(signal?:AbortSignal):Promise<ResumenLogrosCompras>{
+  const token=localStorage.getItem("access_token");
+  if(!token)throw new Error("Tenés que iniciar sesión");
+  const response=await fetch(`${API_URL}/pedidos/mios/logros`,{
+    signal,cache:"no-store",headers:{Authorization:`Bearer ${token}`}
+  });
+  if(!response.ok)throw new Error("No pudimos consultar tus logros de compras.");
+  return response.json();
+}

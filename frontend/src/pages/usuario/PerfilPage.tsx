@@ -1,5 +1,6 @@
 import { Pencil, ShieldCheck, ChevronRight, LogOut } from "lucide-react";
 import UserAvatar from "../../components/ui/UserAvatar";
+import { AccesoVitrina } from "../../components/commerce/VitrinaLogros";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -215,6 +216,7 @@ function PerfilPage() {
 </div>
 
         </Card>
+        <AccesoVitrina/>
         <Card className="profile-card">
           <div className="profile-card__header">
             <div><h2>Seguridad de tu cuenta</h2><p>Si no reconocés un acceso, podés invalidar las sesiones de todos tus dispositivos.</p></div>

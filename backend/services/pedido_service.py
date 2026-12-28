@@ -537,6 +537,9 @@ class PedidoService:
 
 
 
+    def resumen_logros_usuario(self, usuario_id: int) -> dict[str, int]:
+        return self.repository.resumen_logros_usuario(usuario_id)
+
     def listar_del_usuario(
 
         self,

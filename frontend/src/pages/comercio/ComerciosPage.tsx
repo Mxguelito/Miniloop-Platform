@@ -8,12 +8,13 @@ import type { Comercio, Zona } from "../../services/api";
 import PageContainer from "../../components/ui/PageContainer";
 import FotoComercio from "../../components/commerce/FotoComercio";
 import CatalogoExplorador from "../../components/commerce/CatalogoExplorador";
+import VitrinaLogros, { AccesoVitrina } from "../../components/commerce/VitrinaLogros";
 import { obtenerResumenComercial } from "../../services/api/resumen-comercial";
 import { estadoComercio } from "../../utils/estadoComercio";
 import { filtrarComercios } from "../../utils/filtrarComercios";
 import "../../styles/components/commerce-market.css";
 
-type Vista = "productos" | "comercios" | "negocio";
+type Vista = "productos" | "comercios" | "negocio" | "logros";
 type Carga<T> = { estado:"cargando" } | { estado:"error"; mensaje:string } | { estado:"lista"; datos:T };
 const mensajeError = (error:unknown, alternativa:string) => error instanceof Error ? error.message : alternativa;
 const tabs = [
@@ -34,7 +35,7 @@ function Estado({ titulo, texto, accion, onClick, error=false }:
 export default function ComerciosPage() {
   const actividad=useActivity();
   const [params,setParams]=useSearchParams();
-  const vista:Vista=params.get("vista")==="comercios"?"comercios":params.get("vista")==="negocio"?"negocio":"productos";
+  const vista:Vista=params.get("vista")==="logros"?"logros":params.get("vista")==="comercios"?"comercios":params.get("vista")==="negocio"?"negocio":"productos";
   const cambiarVista=(v:Vista)=>setParams(prev=>{const siguiente=new URLSearchParams(prev); if(v==="productos")siguiente.delete("vista");else siguiente.set("vista",v);return siguiente;});
   const [zonas,setZonas]=useState<Carga<Zona[]>>({estado:"cargando"});
   const [reintento,setReintento]=useState(0);
@@ -58,6 +59,8 @@ export default function ComerciosPage() {
         <p>Descubrí productos y negocios por zona, y comprá local.</p>
       </div></div>
     </header>
+    {vista==="logros"?<VitrinaLogros/>:<>
+    <AccesoVitrina/>
     <nav className="market-tabs" aria-label="Secciones del mercado">
       {tabs.map(({id,etiqueta,icono:Icono})=><button key={id} type="button" aria-pressed={vista===id}
         onClick={()=>cambiarVista(id)}><Icono size={19} aria-hidden="true"/><span>{etiqueta}</span>{id==="negocio"&&actividad.count("comercio")>0&&<b className="module-count">{actividad.count("comercio")}</b>}</button>)}
@@ -68,6 +71,7 @@ export default function ComerciosPage() {
     </>}
     {vista==="comercios"&&<Directorio zonas={zonas.estado==="lista"?zonas.datos:[]} abrirProductos={()=>cambiarVista("productos")} abrirNegocio={()=>cambiarVista("negocio")}/>}
     {vista==="negocio"&&<MisNegocios zonas={zonas} reintentarZonas={()=>setReintento(n=>n+1)}/>}
+    </>}
   </PageContainer></div>;
 }
 

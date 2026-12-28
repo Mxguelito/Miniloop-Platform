@@ -1,3 +1,4 @@
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from models.pedido import Pedido
@@ -105,6 +106,16 @@ class PedidoRepository:
             )
             .all()
         )
+
+    def resumen_logros_usuario(self, usuario_id: int) -> dict[str, int]:
+        # Una consulta agregada, sin cargar pedidos, importes ni relaciones.
+        stmt = select(
+            func.count(Pedido.id).label("compras_entregadas"),
+            func.count(func.distinct(Pedido.comercio_id)).label("comercios_distintos"),
+            func.count(case((Pedido.tipo_entrega == "RETIRO", 1))).label("retiros"),
+            func.count(case((Pedido.tipo_entrega == "DELIVERY", 1))).label("delivery"),
+        ).where(Pedido.usuario_id == usuario_id, Pedido.estado == "ENTREGADO")
+        return dict(self.db.execute(stmt).mappings().one())
 
     # =========================
     # PEDIDOS DEL COMERCIO

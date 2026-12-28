@@ -189,3 +189,19 @@ normal de entrega. Los importes registrados no prueban una transferencia.
 - Ensayar el recorrido completo ficticio, incluyendo verificación final fallida,
   devolución, recarga, error de conexión, lectura móvil y reducción de movimiento.
   La UI no requiere tocar el teléfono para cargar el medidor.
+
+## C32 — Vitrina personal de logros
+
+- Acceso desde Mercado, Mis pedidos y Mi perfil; colección Compras en azul y
+  Delivery en rosa, este último solo para cuentas con perfil repartidor.
+- El GET autenticado /pedidos/mios/logros devuelve cuatro conteos agregados
+  de pedidos ENTREGADO de la propia cuenta (compras, comercios distintos,
+  retiros y delivery). Sin transferir pedidos ni importes, sin parámetro de
+  usuario ni almacenamiento de insignias adicional; encabezado private, no-store.
+- Las insignias se derivan del estado actual; una corrección de datos puede
+  cambiar la colección. Primera compra, Encuentro local (retiro), Conexión
+  Delivery (entrega a domicilio), Red local (dos comercios distintos). Reutiliza
+  los niveles de Pulso de repartidor, sin premios económicos ni fechas límite.
+- Probar aislamiento entre cuentas, entregados frente a cancelados/abiertos,
+  duplicidad por comercio, ausencia de historial, error de cada módulo, recarga
+  y navegación móvil. Sin cambios de pagos, promociones, puntos o liquidaciones.

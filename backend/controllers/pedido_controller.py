@@ -9,6 +9,7 @@ from schemas.pedido import (
     PedidoDetalleResponse,
     PedidoEstadoUpdate,
     PedidoResponse,
+    PedidoLogrosResponse,
     PedidoCancelarComercioRequest,
 )
 from services.pedido_service import PedidoService
@@ -60,6 +61,16 @@ def listar_mis_pedidos(
     return service.listar_del_usuario(
         usuario_id=usuario.id
     )
+
+
+@router.get("/pedidos/mios/logros", response_model=PedidoLogrosResponse)
+def consultar_mis_logros(
+    response: Response,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return PedidoService(db).resumen_logros_usuario(usuario.id)
 
 
 # =========================

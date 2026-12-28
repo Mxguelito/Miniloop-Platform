@@ -139,3 +139,10 @@ class PedidoEstadoUpdate(BaseModel):
 
 class PedidoCancelarComercioRequest(BaseModel):
     motivo: str
+
+# Vitrina privada: solo conteos de las compras de la cuenta.
+class PedidoLogrosResponse(BaseModel):
+    compras_entregadas: int = Field(ge=0)
+    comercios_distintos: int = Field(ge=0)
+    retiros: int = Field(ge=0)
+    delivery: int = Field(ge=0)
