@@ -172,3 +172,20 @@ de etapa o asignación no se debe mostrar un código anterior. En el ensayo de
 devolución comprobar que el estado EN_DEVOLUCION permita registrar llegada
 al comercio; si queda pendiente de inspección o bloqueado, no mostrar progreso
 normal de entrega. Los importes registrados no prueban una transferencia.
+
+## C31 — Pulso MiniLoop (Delivery)
+
+- Medidor visual de cuatro hitos confirmados por el servidor: llegada validada,
+  retiro, llegada al destino y entrega final. La asignación y el tiempo en tránsito
+  no completan etapas; devoluciones, cancelaciones, incidencias de verificación y
+  estados desconocidos no muestran progreso ordinario.
+- Insignias visuales personales por entregas remuneradas registradas: Chispa (1),
+  Órbita (5), Constelación (20), Galaxia (50). No hay premios de dinero, rachas,
+  objetivos de velocidad, penalizaciones, ranking ni estado nuevo en la base.
+- Separar importe previsto de la entrega en curso del importe acumulado histórico
+  registrado por el backend. Ante fallo de consulta conservar la última lectura
+  identificada; no mostrar el importe previsto como cobrado, ni presentarlo como
+  transferencia bancaria. No cambiar el mecanismo existente de bonos ni pagos.
+- Ensayar el recorrido completo ficticio, incluyendo verificación final fallida,
+  devolución, recarga, error de conexión, lectura móvil y reducción de movimiento.
+  La UI no requiere tocar el teléfono para cargar el medidor.

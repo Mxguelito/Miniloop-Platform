@@ -19,3 +19,32 @@ export function estadoRepartidor(estado:string){return etiquetas[estado]??"Estad
 export function esDevolucionEnCamino(estado:string){return estado==="EN_DEVOLUCION";}
 export function puedeMostrarRetiro(estado:string,pedidoEstado?:string|null){return estado==="LLEGADA_CONFIRMADA"&&pedidoEstado==="LISTO";}
 export function identidadEntrega(e:{id:number;estado:string;cantidad_liberaciones:number}|null){return e?`${e.id}:${e.estado}:${e.cantidad_liberaciones}`:"";}
+
+// Four distinct server-confirmed milestones, not an estimate of distance, time or money.
+export const hitosPulso = ["Llegada validada","Pedido retirado","En destino","Entrega confirmada"] as const;
+export function pulsoEntrega(estado:string):number|null{
+  switch(estado){
+    case "ASIGNADA":case "EN_COMERCIO":return 0;
+    case "LLEGADA_CONFIRMADA":return 1;
+    case "RETIRADO":case "EN_CAMINO":return 2;
+    case "ESPERANDO_AL_CLIENTE":return 3;
+    case "ENTREGADO":return 4;
+    default:return null;
+  }
+}
+
+// Cosmetic lifetime milestones only. Never count a booking, elapsed time or projected payment.
+const reconocimientos=[
+  {desde:0,nombre:"Sin insignia"},
+  {desde:1,nombre:"Chispa"},
+  {desde:5,nombre:"Órbita"},
+  {desde:20,nombre:"Constelación"},
+  {desde:50,nombre:"Galaxia"},
+] as const;
+export function trayectoriaPulso(total:number){
+  if(!Number.isSafeInteger(total)||total<0)return null;
+  let nivel=0;
+  for(let i=1;i<reconocimientos.length;i++)if(total>=reconocimientos[i].desde)nivel=i;
+  const actual=reconocimientos[nivel],siguiente=reconocimientos[nivel+1];
+  return {nombre:actual.nombre,total,siguiente:siguiente?.nombre??null,meta:siguiente?.desde??null};
+}

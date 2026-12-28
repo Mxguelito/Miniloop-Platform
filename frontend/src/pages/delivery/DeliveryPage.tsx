@@ -1,11 +1,11 @@
 import delivery3d from "../../assets/dashboard/delivery-3d.webp";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft, CheckCircle2, Power, Store, ChevronDown, AlertTriangle, Clock, Star, Radio } from "lucide-react";
+import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft, CheckCircle2, Power, Store, ChevronDown, AlertTriangle, Clock, Star, Radio, Flame, Orbit, Sparkles } from "lucide-react";
 import "../../styles/components/delivery-operacion.css";
 import "../../styles/components/mobile-workspaces.css";
 import "../../styles/components/delivery-workspace.css";
 import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
-import { etapaRepartidor, pasosRepartidor, estadoRepartidor, esDevolucionEnCamino, puedeMostrarRetiro, identidadEntrega } from "../../utils/jornadaDelivery";
+import { etapaRepartidor, hitosPulso, pulsoEntrega, trayectoriaPulso, estadoRepartidor, esDevolucionEnCamino, puedeMostrarRetiro, identidadEntrega } from "../../utils/jornadaDelivery";
 import { monedaPedido } from "../../components/orders/OrderReceipt";
 import { useNavigate } from "react-router-dom";
 
@@ -48,6 +48,7 @@ function DeliveryPage() {
   const navigate = useNavigate();
   const confirmation=useConfirmation();
   const [aviso,setAviso]=useState("");
+  const [pulsoFinalizado,setPulsoFinalizado]=useState(false);
   const [ultimaConsulta,setUltimaConsulta]=useState<Date|null>(null);
   const [errorSync,setErrorSync]=useState(false);
   const [actualizandoActiva,setActualizandoActiva]=useState(false);
@@ -245,7 +246,7 @@ const tiempoRestante = `${String(
       setRepartidor(actualizado);
 
       setEntregasDisponibles([]);
-      setAviso("Jornada iniciada. Ya podés recibir oportunidades.");
+      setPulsoFinalizado(false);setAviso("Jornada iniciada. Ya podés recibir oportunidades.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -271,7 +272,7 @@ const tiempoRestante = `${String(
 
       setRepartidor(actualizado);
       setEntregasDisponibles([]);
-      setAviso("Jornada finalizada.");
+      setPulsoFinalizado(false);setAviso("Jornada finalizada.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -294,7 +295,7 @@ const tiempoRestante = `${String(
     const oferta=entregasDisponibles.find(e=>e.id===entregaId);
     if(!oferta||!await confirmation.ask({title:"Aceptar entrega",message:"Confirmá que podés retirar el pedido y llevarlo al destino. La disponibilidad se valida al aceptar.",detail:`Pedido #${oferta.pedido_id} · ${oferta.comercio_nombre}\nImporte previsto: ${monedaPedido(oferta.ganancia_repartidor)}`,confirmLabel:"Aceptar entrega"}))return;
     try {
-      setError("");setAviso("");
+      setError("");setAviso("");setPulsoFinalizado(false);
       setProcesando(true);
 
       const entregaAceptada =
@@ -511,9 +512,11 @@ const handleConfirmarEntregaFinal = async () => {
     setError("");
     setProcesando(true);
 
-    await confirmarCodigoFinal(entregaActiva.id, codigo);
+    const confirmada=await confirmarCodigoFinal(entregaActiva.id, codigo);
 
-    setAviso(`Pedido #${entregaActiva.pedido_id} · Entrega verificada correctamente.`);
+    setPulsoFinalizado(confirmada.estado==="ENTREGADO");
+    setAviso(confirmada.estado==="ENTREGADO"?`Pulso completo · Pedido #${entregaActiva.pedido_id} verificado.`:`Pedido #${entregaActiva.pedido_id} · Consultá el estado actualizado.`);
+    setErrorEstadisticas("Actualizando importes registrados…");
     setCodigoFinal("");
     setEntregaActiva(null);
     setEntregasDisponibles([]);
@@ -681,7 +684,7 @@ const handleActualizarEntrega = async () => {
 
       setTipoIncidencia("");
       setDescripcionIncidencia("");
-      setAviso("Incidencia registrada. El equipo de soporte podrá revisarla.");
+      setPulsoFinalizado(false);setAviso("Incidencia registrada. El equipo de soporte podrá revisarla.");
     } catch (error) {
       setError(
         error instanceof Error
@@ -847,13 +850,19 @@ const handleActualizarEntrega = async () => {
 
   const disponible=repartidor.estado==="ACTIVO"&&repartidor.disponibilidad==="DISPONIBLE"&&!entregaActiva;
   const etapa=entregaActiva?etapaRepartidor(entregaActiva.estado):-1;
+  const trayectoria=estadisticas?trayectoriaPulso(estadisticas.entregas_completadas):null;
+  const Insignia=trayectoria?.nombre==="Chispa"?Flame:trayectoria?.nombre==="Constelación"?Sparkles:trayectoria?.nombre==="Galaxia"?Star:Orbit;
   const estadoJornada=entregaActiva?"En entrega":repartidor.estado!=="ACTIVO"?"Perfil inactivo":disponible?"Disponible":repartidor.disponibilidad==="OCUPADO"?"En entrega":"Fuera de jornada";
   return (
     <PageContainer className="delivery-workspace mobile-workspace courier-workspace">
       <ConfirmationDialog {...confirmation}/>
       <nav className="courier-nav"><button className="flow-back" type="button" disabled={procesando} onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button><button type="button" className="courier-refresh" disabled={procesando} onClick={()=>void handleActualizarEntrega()}><RefreshCw size={17}/> Actualizar</button></nav>
       <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Mi jornada</h1><p>Gestioná tus entregas y tu actividad.</p></div></header>
-      {aviso&&<div className="courier-notice" role="status"><CheckCircle2 size={20}/><span>{aviso}</span><button type="button" aria-label="Cerrar aviso" onClick={()=>setAviso("")}>×</button></div>}
+      {aviso&&<div className="courier-notice" role="status" data-pulse={pulsoFinalizado&&!entregaActiva}>
+        {pulsoFinalizado&&!entregaActiva?<Flame size={25}/>:<CheckCircle2 size={20}/>}
+        <span>{aviso}{pulsoFinalizado&&!entregaActiva&&<span className="courier-pulse-finished" aria-label="4 de 4 etapas confirmadas">{hitosPulso.map(hito=><i key={hito}/>)}</span>}</span>
+        <button type="button" aria-label="Cerrar aviso" onClick={()=>{setAviso("");setPulsoFinalizado(false)}}>×</button>
+      </div>}
       {error && (
         <div
           className="error-message"
@@ -1013,25 +1022,15 @@ const handleActualizarEntrega = async () => {
               <span className="courier-stage-badge" data-stage={etapa>=0?"normal":"attention"}>{estadoRepartidor(entregaActiva.estado)}</span>
             </div>
 
-            {etapa>=0&&<ol className="courier-progress" aria-label="Etapas de la entrega">{pasosRepartidor.map((paso,i)=><li key={paso} data-step={i<etapa?"done":i===etapa?"current":"pending"} aria-current={i===etapa?"step":undefined}><span>{i<etapa?<CheckCircle2 size={18}/>:i+1}</span><small>{paso}</small></li>)}</ol>}
+            <PulsoEntrega estado={entregaActiva.estado} desactualizado={errorSync}/>
             <div className="courier-sync" data-error={errorSync}><span><Radio size={16}/> {errorSync?"Sin actualización":actualizandoActiva?"Consultando…":"Seguimiento automático"}</span>{ultimaConsulta&&<time dateTime={ultimaConsulta.toISOString()}>{ultimaConsulta.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</time>}</div>
             {errorSync&&<p className="courier-warning">Mostramos el último estado conocido. Actualizá antes de continuar.</p>}
-            <div className="delivery-ruta courier-route"><div><Store size={21}/><span>Retiro en el comercio</span><strong>{entregaActiva.comercio_nombre}</strong><small>{entregaActiva.comercio_direccion}</small></div><div><MapPin size={21}/><span>Destino del pedido</span><strong>{entregaActiva.destino}</strong><small>Dirección privada · solo para esta entrega</small></div></div>
-            <div className="delivery-profile-grid">
-              <div className="delivery-info-item">
-                <span>Importe previsto por entrega</span>
-                <strong>
-                  $
-                  {Number(
-                    entregaActiva.ganancia_repartidor
-                  ).toLocaleString("es-AR", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </strong>
-              </div>
+            <div className="courier-pulse-finances">
+              <div><span>Importe previsto de esta entrega</span><strong>{monedaPedido(entregaActiva.ganancia_repartidor)}</strong><small>No se suma hasta el cierre confirmado.</small></div>
+              <div><span>Importe acumulado registrado</span><strong>{estadisticas?monedaPedido(estadisticas.ganancia_total):"—"}</strong><small>{errorEstadisticas?"Última consulta disponible":"Histórico · no es saldo bancario"}</small></div>
             </div>
 
+            <div className="delivery-ruta courier-route"><div><Store size={21}/><span>Retiro en el comercio</span><strong>{entregaActiva.comercio_nombre}</strong><small>{entregaActiva.comercio_direccion}</small></div><div><MapPin size={21}/><span>Destino del pedido</span><strong>{entregaActiva.destino}</strong><small>Dirección privada · solo para esta entrega</small></div></div>
             <div className="delivery-active-actions">
               {etapa<0&&<div className="courier-warning"><AlertTriangle size={18}/> {entregaActiva.estado.startsWith("BLOQUEADA")?"La verificación está bloqueada. Reportá el problema y aguardá la intervención de soporte.":entregaActiva.estado==="DEVOLUCION_CONFIRMADA"?"El comercio debe inspeccionar la devolución antes del cierre.":entregaActiva.estado==="DEVOLUCION_CON_PROBLEMA"?"La devolución requiere revisión de soporte.":estadoRepartidor(entregaActiva.estado)}</div>}
 
@@ -1384,27 +1383,20 @@ const handleActualizarEntrega = async () => {
             <Wallet size={20}/> Mi actividad
           </h2>
 
+          <Card className="courier-pulse-profile">
+            <div className="courier-pulse-profile-header">
+              <span className="courier-pulse-emblem" data-earned={Boolean(trayectoria&&trayectoria.total>0)} aria-hidden="true"><Insignia size={29}/><Sparkles size={13}/></span>
+              <div><h3>Tu trayectoria</h3><p>{trayectoria?trayectoria.nombre:"Reconocimiento no disponible"}</p></div>
+              {trayectoria&&<div className="courier-pulse-total"><strong>{trayectoria.total.toLocaleString("es-AR")}</strong><span>entregas completadas</span></div>}
+            </div>
+            {trayectoria&&<div className="courier-pulse-milestone">
+              <div><span>{trayectoria.siguiente?`Próxima insignia: ${trayectoria.siguiente}`:"Insignia Galaxia alcanzada"}</span><strong>{trayectoria.meta?`${trayectoria.total.toLocaleString("es-AR")} / ${trayectoria.meta}`:"Completada"}</strong></div>
+              <progress max={trayectoria.meta??100} value={trayectoria.meta?trayectoria.total:100} aria-label={trayectoria.siguiente?`Entregas confirmadas hacia ${trayectoria.siguiente}`:"Trayectoria completada"}/>
+              <small>Reconocimiento visual, sin valor monetario.</small>
+            </div>}
+            <div className="courier-pulse-registered"><Wallet size={20}/><div><span>Importe acumulado registrado</span><strong>{monedaPedido(estadisticas.ganancia_total)}</strong><small>{errorEstadisticas?"Última consulta disponible":"Histórico de entregas remuneradas"}</small></div></div>
+          </Card>
           <div className="delivery-stats-grid">
-            <Card className="delivery-stat-card">
-              <span><Package size={16}/> Entregas completadas</span>
-              <strong>
-                {estadisticas.entregas_completadas}
-              </strong>
-            </Card>
-
-            <Card className="delivery-stat-card">
-              <span><Wallet size={16}/> Importe registrado</span>
-              <strong>
-                $
-                {Number(
-                  estadisticas.ganancia_total
-                ).toLocaleString("es-AR", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </strong>
-            </Card>
-
             <Card className="delivery-stat-card">
               <span><Star size={16}/> Calificación</span>
               <strong>
@@ -1477,6 +1469,23 @@ const handleActualizarEntrega = async () => {
 
     </PageContainer>
   );
+}
+
+function PulsoEntrega({estado,desactualizado}:{estado:string;desactualizado:boolean}){
+  const carga=pulsoEntrega(estado);
+  return <section className="courier-pulse" aria-label="Pulso de la entrega">
+    <div className="courier-pulse-top">
+      <span className="courier-pulse-core" data-charged={carga!==null&&carga>0} aria-hidden="true"><Flame size={32}/></span>
+      <div><h3>Pulso de la entrega</h3><p>{carga===null?"Seguimiento especial":carga===4?"Entrega verificada":`${carga} de 4 etapas confirmadas`}</p></div>
+    </div>
+    {carga===null?<p className="courier-pulse-paused">El recorrido normal está pausado. Consultá el estado y las acciones disponibles.</p>:<>
+      <div className="courier-pulse-segments" role="progressbar" aria-label="Etapas confirmadas" aria-valuemin={0} aria-valuemax={4} aria-valuenow={carga} aria-valuetext={`${carga} de 4 etapas`}>
+        {hitosPulso.map((hito,i)=><span key={hito} data-filled={i<carga}/>)}
+      </div>
+      <ol className="courier-progress courier-pulse-steps" aria-label="Etapas de la entrega">{hitosPulso.map((hito,i)=><li key={hito} data-step={i<carga?"done":i===carga?"current":"pending"} aria-current={i===carga?"step":undefined}><span>{i<carga?<CheckCircle2 size={17}/>:i+1}</span><small>{hito}</small></li>)}</ol>
+      <p className="courier-pulse-note">{desactualizado?"Último estado consultado.":"La carga avanza con cada verificación, no por velocidad."}</p>
+    </>}
+  </section>;
 }
 
 export default DeliveryPage;

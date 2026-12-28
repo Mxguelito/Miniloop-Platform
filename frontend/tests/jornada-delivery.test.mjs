@@ -17,3 +17,18 @@ test("código de retiro disponible solo para un pedido listo; los códigos se in
   assert.notEqual(identidadEntrega(e),identidadEntrega({...e,cantidad_liberaciones:1}));
   assert.notEqual(identidadEntrega(e),identidadEntrega({...e,id:2}));
 });
+
+test("el Pulso solo carga hitos realmente confirmados, no tiempo, aceptación o distancia",async()=>{
+  const {pulsoEntrega,hitosPulso}=await import("../src/utils/jornadaDelivery.ts");
+  assert.equal(hitosPulso.length,4);
+  for(const [estado,carga] of [["ASIGNADA",0],["EN_COMERCIO",0],["LLEGADA_CONFIRMADA",1],["RETIRADO",2],["EN_CAMINO",2],["ESPERANDO_AL_CLIENTE",3],["ENTREGADO",4]])assert.equal(pulsoEntrega(estado),carga);
+  for(const estado of ["EN_DEVOLUCION","DEVOLUCION_EN_COMERCIO","DEVOLUCION_CONFIRMADA","DEVOLUCION_CON_PROBLEMA","DEVUELTO","CANCELADA","CONVERTIDA_A_RETIRO","BLOQUEADA_CODIGO_LLEGADA","BLOQUEADA_CODIGO_RETIRO","BLOQUEADA_CODIGO_FINAL","BLOQUEADA_CODIGO_DEVOLUCION","DESCONOCIDO"])assert.equal(pulsoEntrega(estado),null);
+});
+test("las insignias son acumulativas, no dependen de velocidad ni fecha y no inventan entregas",async()=>{
+  const {trayectoriaPulso}=await import("../src/utils/jornadaDelivery.ts");
+  for(const [total,nombre,meta] of [[0,"Sin insignia",1],[1,"Chispa",5],[4,"Chispa",5],[5,"Órbita",20],[20,"Constelación",50],[50,"Galaxia",null],[200000,"Galaxia",null]]) {
+    const nivel=trayectoriaPulso(total);
+    assert.equal(nivel.nombre,nombre);assert.equal(nivel.meta,meta);assert.equal(nivel.total,total);
+  }
+  for(const total of [-1,NaN,Infinity,1.5])assert.equal(trayectoriaPulso(total),null);
+});
