@@ -1,6 +1,7 @@
 import { useActivity } from "../../components/activity/ActivityCenter";
 import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
+import CommunityPulse from "../../components/ui/CommunityPulse";
 import "../../styles/components/community-grid.css";
 import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
@@ -62,6 +63,7 @@ function ConsorcioDetallePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let vigente = true;
     const cargarConsorcio = async () => {
       try {
         setCargando(true);
@@ -76,22 +78,24 @@ function ConsorcioDetallePage() {
 
         const data = await obtenerConsorcio(consorcioId);
 
-        setConsorcio(data);
+        if (vigente) setConsorcio(data);
       } catch (err) {
+        if (!vigente) return;
         setError(
           err instanceof Error
             ? err.message
             : "No se pudo cargar el consorcio"
         );
       } finally {
-        setCargando(false);
+        if (vigente) setCargando(false);
       }
     };
 
     cargarConsorcio();
+    return () => { vigente = false; };
   }, [id]);
 
-  if (cargando) {
+  if (cargando || (consorcio && consorcio.id !== Number(id) && !error)) {
     return (
       <PageContainer>
         <LoadingState message="Cargando consorcio..." />
@@ -365,7 +369,9 @@ function ConsorcioDetallePage() {
 
         </header>
 
+        {suscripcionVigente && <CommunityPulse key={consorcio.id} id={consorcio.id} />}
         {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
+        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
 
 
         {!suscripcionVigente && (
@@ -436,8 +442,6 @@ function ConsorcioDetallePage() {
             {renderOpciones([...administracion.filter(o=>o.ruta==="unidades"),...comunidad.filter(o=>o.ruta==="invitaciones")])}
           </section>
         </>}
-        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
-
       </section>
     </PageContainer>
   );

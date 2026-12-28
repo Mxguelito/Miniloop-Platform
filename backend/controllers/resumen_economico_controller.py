@@ -37,6 +37,7 @@ router = APIRouter(
 )
 def obtener_resumen_economico(
     consorcio_id: int,
+    response: Response,
     mes: int | None = Query(
         default=None,
         ge=1,
@@ -47,17 +48,20 @@ def obtener_resumen_economico(
         ge=1,
         le=9999
     ),
+    incluir_historial: bool = Query(default=True),
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user)
 ):
 
+    response.headers["Cache-Control"] = "private, no-store"
     service = ResumenEconomicoService(db)
 
     return service.obtener(
         consorcio_id=consorcio_id,
         usuario=usuario,
         mes=mes,
-        anio=anio
+        anio=anio,
+        incluir_historial=incluir_historial
     )
 
 

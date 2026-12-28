@@ -1,1 +1,24 @@
 .community-recognition{border:1px solid #d4af3745;border-radius:18px;background:linear-gradient(120deg,#d4af3710,transparent);margin:16px 0;overflow:hidden}.community-recognition__toggle{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}.community-recognition__toggle>svg:first-child,.community-recognition__rank>svg{color:#d4af37;flex-shrink:0}.community-recognition__toggle>span{flex:1;min-width:0;display:grid;gap:4px}.community-recognition small{display:block;opacity:.75;font-size:.82rem}.community-recognition__body{display:grid;gap:12px;padding:0 18px 18px}.community-recognition__body h3,.community-recognition__body p{margin:0}.community-recognition__score{padding:14px;border-radius:12px;background:#8b5cf619}.community-recognition__score strong{font-size:2rem;color:#a78bfa;margin-right:8px}.community-recognition__badges{display:flex;flex-wrap:wrap;gap:8px}.community-recognition__badges span{display:flex;align-items:center;gap:6px;border:1px solid #d4af3745;padding:8px;border-radius:10px}.community-recognition__badges svg{color:#d4af37}.community-recognition__rank{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff20;border-radius:12px}.community-recognition__rank strong{color:#d4af37;font-size:1.3rem}.community-recognition__rank span{flex:1;overflow-wrap:anywhere}.community-recognition__consent{display:flex;gap:10px;align-items:flex-start;padding-top:12px;border-top:1px solid #ffffff20}.community-recognition__consent input{accent-color:#8b5cf6;width:18px;height:18px;flex-shrink:0}.community-recognition :focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+
+/* Vitrina personal, independiente del ranking compartido. */
+.community-recognition{background:radial-gradient(ellipse at 0 0,#b6944b14,transparent 65%),#1a302e;border-color:#c6ae725f}
+.community-recognition__toggle{min-height:56px}
+.community-recognition__toggle>svg:last-child{transition:transform .2s ease}
+.community-recognition__toggle[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.community-recognition__score{background:#244b3d;border:1px solid #8dc4a34b;color:#d0e9d7;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.community-recognition__score strong{color:#a7edc2;font-variant-numeric:tabular-nums}
+.community-recognition__badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.community-recognition__medal{display:grid;align-content:start;gap:5px;min-width:0;background:#132e2a;border:1px solid #ffffff26;border-radius:13px;padding:12px}
+.community-recognition__medal strong{font-size:.88rem;color:#e8f5ec;overflow-wrap:anywhere}
+.community-recognition__medal small{font-size:.75rem;opacity:1;color:#bed0c7}
+.community-recognition__medal[data-earned=true]{background:radial-gradient(ellipse at 20% 0%,#d9af552e,transparent 68%),#254333;border-color:#e3c7809a}
+.community-recognition__badges .community-recognition__medal-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:12px;background:#ffffff0c;border-color:#ffffff26}
+.community-recognition__medal:not([data-earned=true]) svg{color:#a8b9b0}
+.community-recognition__badges .community-recognition__medal-status{display:flex;align-items:center;gap:4px;border:0;padding:0;font-size:.71rem;color:#bdcfc6;background:none}
+.community-recognition__medal[data-earned=true] .community-recognition__medal-status{color:#b7efc8}
+.community-recognition__medal[data-earned=true] .community-recognition__medal-status svg{color:#b7efc8}
+.community-recognition__private{font-size:.76rem;color:#bed0c7;line-height:1.45}
+.community-recognition__ranking-title{padding-top:14px;border-top:1px solid #ffffff22;font-size:1rem}
+@media(min-width:700px){.community-recognition__badges{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.community-recognition__badges{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.community-recognition__toggle>svg:last-child{transition:none}}

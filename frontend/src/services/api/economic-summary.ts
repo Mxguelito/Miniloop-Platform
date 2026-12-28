@@ -52,7 +52,9 @@ export interface ResumenEconomico {
 export async function obtenerResumenEconomico(
   consorcioId: number,
   mes?: number,
-  anio?: number
+  anio?: number,
+  signal?: AbortSignal,
+  incluirHistorial = true
 ): Promise<ResumenEconomico> {
 
   const token = localStorage.getItem(
@@ -75,6 +77,8 @@ export async function obtenerResumenEconomico(
     parametros.set("anio", String(anio));
   }
 
+  if (!incluirHistorial) parametros.set("incluir_historial", "false");
+
   const query = parametros.toString();
 
   const url =
@@ -84,6 +88,8 @@ export async function obtenerResumenEconomico(
   const response = await fetch(
     url,
     {
+      signal,
+      cache: "no-store",
       headers: {
         Authorization: `Bearer ${token}`,
       },

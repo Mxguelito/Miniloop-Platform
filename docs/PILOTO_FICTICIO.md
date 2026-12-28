@@ -205,3 +205,19 @@ normal de entrega. Los importes registrados no prueban una transferencia.
 - Probar aislamiento entre cuentas, entregados frente a cancelados/abiertos,
   duplicidad por comercio, ausencia de historial, error de cada módulo, recarga
   y navegación móvil. Sin cambios de pagos, promociones, puntos o liquidaciones.
+
+## C33 — Pulso económico de la comunidad
+
+- Vista de lectura en Mi consorcio (suscripción vigente) y en Resumen económico.
+  Reutiliza la consulta autenticada existente, exclusivamente para miembros
+  habilitados, con encabezado private, no-store y petición sin caché. La portada
+  omite las consultas históricas; el resumen detallado conserva los seis meses.
+- Saldo registrado acumulado = ingresos menos gastos registrados; no equivale a
+  saldo bancario ni a fondos de MiniLoop. Comparación gráfica con escala común.
+- Recaudación del período vigente: importe liquidado, recaudado y pendiente.
+  Sin porcentaje cuando no existe importe liquidado; error no equivale a cero.
+  No se modifican expensas, pagos, derechos de acceso ni reglas de reconocimiento.
+- Vitrina comunitaria con insignias existentes de constancia de 3, 6 y 12 meses;
+  estados obtenida/no obtenida derivados del servidor. Participación voluntaria
+  y privacidad sin cambios. Probar saldo negativo, cero movimientos, recaudación
+  parcial, sin liquidación, cambios de consorcio, suscripción y lectura móvil.

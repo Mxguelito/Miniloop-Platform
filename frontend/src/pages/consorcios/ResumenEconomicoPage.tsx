@@ -6,9 +6,6 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ChartNoAxesCombined,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
   CalendarDays,
   Download,
   Building2,
@@ -29,6 +26,7 @@ import type {
 
 import PageContainer from "../../components/ui/PageContainer";
 import LoadingState from "../../components/ui/LoadingState";
+import { PulsoEconomico } from "../../components/ui/CommunityPulse";
 
 const MESES = [
   "Enero",
@@ -65,8 +63,9 @@ function ResumenEconomicoPage() {
     hoy.getFullYear()
   );
 
-  const [resumen, setResumen] =
-    useState<ResumenEconomico | null>(null);
+  const claveLectura = `${id}:${mes}:${anio}`;
+  const [lectura, setLectura] = useState<{clave: string; datos: ResumenEconomico} | null>(null);
+  const resumen = lectura?.clave === claveLectura ? lectura.datos : null;
 
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -79,6 +78,7 @@ function ResumenEconomicoPage() {
 
   useEffect(() => {
     let activo = true;
+    const ctrl = new AbortController();
 
     const cargarResumen = async () => {
       try {
@@ -95,11 +95,12 @@ function ResumenEconomicoPage() {
         const data = await obtenerResumenEconomico(
           consorcioId,
           mes,
-          anio
+          anio,
+          ctrl.signal
         );
 
         if (activo) {
-          setResumen(data);
+          setLectura({clave: claveLectura, datos: data});
         }
       } catch (err) {
         if (activo) {
@@ -120,8 +121,9 @@ function ResumenEconomicoPage() {
 
     return () => {
       activo = false;
+      ctrl.abort();
     };
-  }, [id, mes, anio]);
+  }, [id, mes, anio, claveLectura]);
 
   // =========================
   // DESCARGAR INFORME
@@ -241,67 +243,7 @@ function ResumenEconomicoPage() {
 
         {resumen && !error && !cargando && (
 
-          <div className="finance-hub__metrics">
-
-            <article className="finance-hub__metric finance-hub__metric--income">
-
-              <div className="finance-hub__metric-icon">
-                <TrendingUp size={23} />
-              </div>
-
-              <span>Ingresos acumulados</span>
-
-              <strong>
-                {formatearDinero(
-                  resumen.total_ingresos
-                )}
-              </strong>
-
-              <small>Dinero recibido</small>
-
-            </article>
-
-            <article className="finance-hub__metric finance-hub__metric--expense">
-
-              <div className="finance-hub__metric-icon">
-                <TrendingDown size={23} />
-              </div>
-
-              <span>Gastos acumulados</span>
-
-              <strong>
-                {formatearDinero(
-                  resumen.total_gastos
-                )}
-              </strong>
-
-              <small>Egresos registrados</small>
-
-            </article>
-
-            <article className="finance-hub__metric finance-hub__metric--balance">
-
-              <div className="finance-hub__metric-icon">
-                <Wallet size={23} />
-              </div>
-
-              <span>Saldo registrado</span>
-
-              <strong
-                className={
-                  Number(resumen.saldo) < 0
-                    ? "finance-hub__negative"
-                    : undefined
-                }
-              >
-                {formatearDinero(resumen.saldo)}
-              </strong>
-
-              <small>Ingresos menos gastos registrados</small>
-
-            </article>
-
-          </div>
+          <PulsoEconomico resumen={resumen} id={Number(id)} />
 
         )}
 

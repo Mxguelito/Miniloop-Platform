@@ -465,3 +465,56 @@ def test_unidad_con_varias_expensas(escenario):
     assert recaudacion.total_liquidado == Decimal("27000.00")
     assert recaudacion.total_recaudado == Decimal("6500.00")
     assert recaudacion.total_pendiente == Decimal("20500.00")
+
+def test_pulso_portada_omite_historial_sin_cambiar_totales(escenario):
+    service, usuario, _ = escenario
+    resumen = service.obtener(10, usuario, 11, 2026, incluir_historial=False)
+    assert resumen.total_ingresos == Decimal("216500.00")
+    assert resumen.total_gastos == Decimal("40000.00")
+    assert resumen.saldo == Decimal("176500.00")
+    assert resumen.recaudacion.total_recaudado == Decimal("6500.00")
+    assert resumen.historial == []
+    service.ingreso_repository.obtener_total_por_periodo.assert_not_called()
+    service.gasto_repository.obtener_total_por_periodo.assert_not_called()
+
+
+def test_pulso_portada_conserva_control_de_acceso(escenario):
+    service, usuario, _ = escenario
+    service.consorcio_repository.es_miembro.return_value = False
+    with pytest.raises(HTTPException) as exc:
+        service.obtener(10, usuario, 11, 2026, incluir_historial=False)
+    assert exc.value.status_code == 403
+    service.ingreso_repository.obtener_total.assert_not_called()
+
+    service.consorcio_repository.es_miembro.return_value = True
+    service.suscripcion_service = MagicMock()
+    service.suscripcion_service.validar_acceso.side_effect = HTTPException(403, "Sin suscripción")
+    with pytest.raises(HTTPException) as exc:
+        service.obtener(10, usuario, 11, 2026, incluir_historial=False)
+    assert exc.value.status_code == 403
+    service.ingreso_repository.obtener_total.assert_not_called()
+
+
+def test_respuesta_pulso_sin_cache_y_parametro_opcional(escenario):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from controllers.resumen_economico_controller import router
+    from database import get_db
+    from dependencies.auth_dependency import get_current_user
+
+    service, usuario, _ = escenario
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[get_db] = lambda: MagicMock()
+    app.dependency_overrides[get_current_user] = lambda: usuario
+    with patch("controllers.resumen_economico_controller.ResumenEconomicoService", return_value=service):
+        with TestClient(app) as client:
+            preview = client.get("/consorcios/10/resumen-economico?mes=11&anio=2026&incluir_historial=false")
+            assert preview.status_code == 200
+            assert preview.headers["Cache-Control"] == "private, no-store"
+            assert preview.json()["historial"] == []
+            assert preview.json()["saldo"] == "176500.00"
+            detalle = client.get("/consorcios/10/resumen-economico?mes=11&anio=2026")
+            assert detalle.status_code == 200
+            assert len(detalle.json()["historial"]) == 6
+            assert detalle.json()["saldo"] == preview.json()["saldo"]

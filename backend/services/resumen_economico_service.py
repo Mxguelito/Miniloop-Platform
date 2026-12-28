@@ -37,7 +37,8 @@ class ResumenEconomicoService:
         consorcio_id: int,
         usuario: Usuario,
         mes: int | None = None,
-        anio: int | None = None
+        anio: int | None = None,
+        incluir_historial: bool = True
     ) -> ResumenEconomicoResponse:
 
         es_miembro = (
@@ -95,7 +96,7 @@ class ResumenEconomicoService:
             consorcio_id,
             hoy.month,
             hoy.year
-        )
+        ) if incluir_historial else []
 
         return ResumenEconomicoResponse(
             total_ingresos=total_ingresos,
