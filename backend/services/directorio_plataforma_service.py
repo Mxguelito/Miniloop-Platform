@@ -123,6 +123,29 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
              if situacion is not None else db.scalar(select(func.count()).select_from(consulta.subquery())) or 0)
     filas = db.execute(consulta.order_by(modelo.id.desc()).offset((pagina - 1) * limite).limit(limite)).mappings()
     registros = [{k: str(v) if isinstance(v, Decimal) else v for k, v in fila.items()} for fila in filas]
+    if area == "consorcios" and registros:
+        ids = [r["id"] for r in registros]
+        administradores = dict(db.execute(
+            select(UsuarioConsorcio.consorcio_id, func.count(func.distinct(UsuarioConsorcio.usuario_id)))
+            .where(UsuarioConsorcio.consorcio_id.in_(ids), UsuarioConsorcio.rol == "ADMINISTRADOR")
+            .group_by(UsuarioConsorcio.consorcio_id)).all())
+        planes = {}
+        for cid, sid, nombre, vencimiento, estado_plan in db.execute(
+            select(Suscripcion.consorcio_id, Suscripcion.id, Plan.nombre,
+                   Suscripcion.fecha_vencimiento, vigencia)
+            .join(Plan, Plan.id == Suscripcion.plan_id)
+            .where(Suscripcion.consorcio_id.in_(ids), Suscripcion.estado == "ACTIVA",
+                   Suscripcion.fecha_inicio <= ahora, Suscripcion.fecha_vencimiento > ahora)
+            .order_by(Suscripcion.id.desc())):
+            planes.setdefault(cid, (sid, nombre, vencimiento, estado_plan))
+        for r in registros:
+            r["administradores_vinculados"] = administradores.get(r["id"], 0)
+            # Do not pick a single plan when the current count is ambiguous.
+            plan = planes.get(r["id"]) if r["suscripciones_vigentes"] == 1 else None
+            r["suscripcion_id"], r["plan_vigente"], r["fecha_vencimiento_plan"], r["vigencia_plan"] = (
+                plan if plan else (None, None, None, None))
+            if r["fecha_vencimiento_plan"] is not None and r["fecha_vencimiento_plan"].tzinfo is None:
+                r["fecha_vencimiento_plan"] = r["fecha_vencimiento_plan"].replace(tzinfo=UTC)
     if area == "usuarios" and registros:
         ids = [r["id"] for r in registros]
         # Page-bounded queries; do not load individual membership rows or personal data.

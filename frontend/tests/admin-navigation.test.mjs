@@ -41,3 +41,12 @@ test("million records remain navigable; exact ID avoids a name scan",()=>{
  assert.equal(adminExactId("#2147483648"),undefined);
  assert.equal(adminExactId("#0"),undefined);
 });
+import {adminAuditCategory} from "../src/utils/adminNavigation.ts";
+test("audit categories distinguish operational context and unknown events",()=>{
+ assert.deepEqual(adminAuditCategory("ACCESO_CONFIRMADO"),{theme:"legal",label:"Seguridad de cuenta"});
+ assert.equal(adminAuditCategory("DELIVERY_CERRAR_SIN_ACCION").theme,"delivery");
+ assert.equal(adminAuditCategory("SOPORTE_RESOLVER").theme,"support");
+ assert.equal(adminAuditCategory("DOCUMENTO_PUBLICADO").theme,"community");
+ assert.equal(adminAuditCategory("PROPUESTA_PILOTO_ACEPTADA").theme,"finance");
+ assert.equal(adminAuditCategory("DESCONOCIDA").theme,"platform");
+});

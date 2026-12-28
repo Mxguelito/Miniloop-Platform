@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, UserRound, Clock3, ChevronDown, Building2, Bike, Store, Headphones, CreditCard, Activity } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
-import { OwnerHeader, fecha } from "./PlatformShared";
+import { OwnerHeader, fecha, etiqueta } from "./PlatformShared";
+import { adminAuditCategory } from "../../utils/adminNavigation";
 import "../../styles/components/control-plataforma.css";
 import "../../styles/components/auditoria-admin.css";
 
@@ -64,7 +65,7 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   return <div className="platform-control"><PageContainer className="platform-container">
     {local?<header className="audit-local-header"><Link to={`/consorcios/${id}`} className="platform-refresh"><ChevronLeft size={18}/> Volver al consorcio</Link><h1>Historial de operaciones</h1><p>Actividad del consorcio #{id}</p></header>:<OwnerHeader titulo="Seguridad y auditoría" descripcion="Accesos confirmados y operaciones sensibles de la plataforma." actual="auditoria"/>}
     <section className="platform-panel audit-panel">
-      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Eventos registrados desde la incorporación de cada función. Incluye accesos confirmados y consultas de solicitudes legales para Super Admin; no incluye intentos de acceso fallidos ni un historial retroactivo.</p></div></div>
+      <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Consultá quién realizó una operación, cuándo y sobre qué registro.</p></div></div><details className="audit-scope"><summary>Qué registra la auditoría <ChevronDown size={16}/></summary><p>Eventos registrados desde la incorporación de cada función. Incluye accesos confirmados y consultas de solicitudes legales para Super Admin; no incluye intentos de acceso fallidos ni un historial retroactivo.</p></details>
       <div className="audit-controls">
         <label>Filtrar por acción<select value={accion} onChange={e=>{setAccion(e.target.value);setCursores([null]);setCargando(true);}}>
           <option value="">Todas las acciones</option>{Object.entries(opciones).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -79,13 +80,21 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
       </form>
       {filtroError&&<p role="alert">{filtroError}</p>}
       {cargando?<p role="status">Consultando historial…</p>:error?<p role="alert">{error}</p>:items.length===0?<p role="status">No hay operaciones registradas para este filtro.</p>:
-        <ul className="audit-events">{items.map(e=><li key={e.id}>
-          <div><strong>{opciones[e.accion]??e.accion}</strong><span>{objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id} · Evento #{e.id}</span><time dateTime={e.creado_en}>{fecha(e.creado_en)}</time></div>
-          <div className="audit-identity"><span className="audit-actor-icon"><UserRound size={19}/></span><div>
-           {local?<strong>Usuario #{e.actor_id}</strong>:<><Link to={`/admin/gestion/usuarios?registro_id=${e.actor_id}`}>{e.actor_nombre_actual||`Usuario #${e.actor_id}`}</Link><small>Cuenta #{e.actor_id}{e.actor_rol_global_actual?` · ${e.actor_rol_global_actual==="SUPER_ADMIN"?"Super Admin":"Usuario"} (actual)`:" · Identidad actual no disponible"}</small></>}
-           {!local&&e.consorcio_id!==null&&<Link to={`/admin/gestion/consorcios?registro_id=${e.consorcio_id}`}>Consorcio #{e.consorcio_id}</Link>}
-          </div></div>
-        </li>)}</ul>}
+        <ul className="audit-events">{items.map(e=>{
+          const categoria=adminAuditCategory(e.accion);
+          const Icon={legal:ShieldCheck,community:Building2,delivery:Bike,commerce:Store,support:Headphones,finance:CreditCard,platform:Activity,orders:Activity}[categoria.theme];
+          return <li key={e.id} data-admin-theme={categoria.theme}>
+            <div className="audit-event-info"><span className="audit-event-kind"><Icon size={15}/>{categoria.label}</span><strong>{opciones[e.accion]??e.accion}</strong>
+              <div className="audit-event-meta"><time dateTime={e.creado_en}><Clock3 size={14}/>{fecha(e.creado_en)}</time><span>Evento #{e.id}</span></div>
+              {!(e.objeto_tipo==="USUARIO"&&e.objeto_id===e.actor_id)&&<span>Registro: {objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id}</span>}
+            </div>
+            <div className="audit-identity" data-admin-theme="platform"><span className="audit-actor-icon">{e.actor_rol_global_actual==="SUPER_ADMIN"&&!local?<ShieldCheck size={19}/>:<UserRound size={19}/>}</span><div>
+              <small>Realizado por</small>
+              {local?<strong>Usuario #{e.actor_id}</strong>:<><Link to={`/admin/gestion/usuarios?registro_id=${e.actor_id}`}>{e.actor_nombre_actual||`Usuario #${e.actor_id}`}</Link><small>Cuenta #{e.actor_id}{e.actor_rol_global_actual?` · ${e.actor_rol_global_actual==="SUPER_ADMIN"?"Super Admin":etiqueta(e.actor_rol_global_actual)} (actual)`:" · Identidad actual no disponible"}</small></>}
+              {!local&&e.consorcio_id!==null&&<Link className="audit-consortium-link" to={`/admin/gestion/consorcios?registro_id=${e.consorcio_id}`}><Building2 size={15}/> Consorcio #{e.consorcio_id}</Link>}
+            </div></div>
+          </li>
+        })}</ul>}
       <div className="audit-pagination">
         <button className="platform-refresh" disabled={cargando||cursores.length===1} onClick={()=>{setCursores(c=>c.slice(0,-1));setCargando(true);}}><ChevronLeft size={18}/> Anterior</button>
         <span>Página {cursores.length}</span>

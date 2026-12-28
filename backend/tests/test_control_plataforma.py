@@ -229,7 +229,19 @@ def test_directorios_periodo_y_privacidad():
                 assert c.get(base+"usuarios?q=%25").json()["total"]==0
                 assert c.get(base+"usuarios?q=Vecino").json()["total"]==1
                 assert c.get(base+"comercios?estado=SIN_ZONA_ACTIVA").json()["total"]==1
-                assert c.get(base+"consorcios").json()["registros"][0]["unidades"]==1
+                edificio=c.get(base+"consorcios").json()["registros"][0]
+                assert edificio["unidades"]==1
+                assert edificio["administradores_vinculados"]==0
+                assert edificio["suscripcion_id"]==1 and edificio["plan_vigente"]=="Plan"
+                assert edificio["vigencia_plan"]=="POR_VENCER"
+                assert edificio["fecha_vencimiento_plan"] is not None
+                db.add_all([UsuarioConsorcio(usuario_id=1,consorcio_id=1,rol="ADMINISTRADOR"),
+                            Consorcio(id=2,nombre="Sin suscripción",direccion="PRIVADO")])
+                db.commit()
+                assert c.get(base+"consorcios?registro_id=1").json()["registros"][0]["administradores_vinculados"]==1
+                sin_plan=c.get(base+"consorcios?registro_id=2").json()["registros"][0]
+                assert sin_plan["suscripciones_vigentes"]==0 and sin_plan["suscripcion_id"] is None
+                assert sin_plan["plan_vigente"] is None and sin_plan["administradores_vinculados"]==0
                 assert c.get(base+"suscripciones?estado=POR_VENCER").json()["total"]==1
                 assert c.get(base+"pedidos?mes=2026-12").json()["total"]==2
                 assert c.get(base+"entregas?estado=SIN_ASIGNAR").json()["total"]==1

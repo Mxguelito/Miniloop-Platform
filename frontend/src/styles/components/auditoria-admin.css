@@ -27,3 +27,23 @@
 .audit-heading>svg{color:var(--accent)}
 .audit-controls select,.audit-filters input{background:var(--admin-input);border-color:var(--line);min-height:44px}
 @media(max-width:700px){.audit-events li{display:grid;gap:10px}.audit-identity{border-top:1px solid var(--line);padding-top:8px}.audit-panel{gap:12px}.audit-filters{margin:0}}
+
+.audit-scope{border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#ffffff03}
+.audit-scope summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;color:var(--accent);cursor:pointer;font-size:.82rem;font-weight:650;list-style:none}
+.audit-scope summary::-webkit-details-marker{display:none}
+.audit-scope[open] summary svg{transform:rotate(180deg)}
+.audit-scope[open] p{margin:0 0 12px}
+.audit-events li[data-admin-theme]{border-left-color:var(--identity);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.audit-events li .audit-event-info{align-content:start;gap:7px}
+.audit-events .audit-event-kind{display:inline-flex;align-items:center;gap:5px;width:fit-content;padding:4px 7px;border-radius:6px;background:var(--identity-bg);color:var(--identity);font-size:.72rem}
+.audit-event-kind svg,.audit-event-meta svg{flex-shrink:0}
+.audit-event-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.audit-event-meta time{display:flex;align-items:center;gap:5px}
+.audit-events li .audit-event-meta span,.audit-events li .audit-event-meta time{font-size:.75rem;color:var(--muted)}
+.audit-events li .audit-identity{border:1px solid var(--line);border-radius:9px;padding:9px;background:#ffffff04}
+.audit-identity .audit-actor-icon{background:var(--identity-bg);color:var(--identity)!important}
+.audit-identity a{color:var(--identity);font-size:.9rem;min-height:32px;display:flex;align-items:center;gap:5px}
+.audit-identity .audit-consortium-link{color:#b0efbf}
+.audit-controls select,.audit-filters input{font-size:1rem}
+.audit-filters button[type=submit]{background:var(--admin-selected);border-color:var(--accent);color:var(--accent)}
+@media(max-width:700px){.audit-events li[data-admin-theme]{grid-template-columns:1fr}.audit-event-meta{justify-content:space-between}.audit-controls>label{flex-basis:100%}.audit-controls button{min-height:44px}}

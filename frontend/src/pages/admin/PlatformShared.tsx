@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Building2, CreditCard, LayoutDashboard, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck, Headphones, Activity } from "lucide-react";
+import { Building2, CreditCard, LayoutDashboard, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck, Headphones, Activity } from "lucide-react";
 
 export const areas=[
   {id:"usuarios",titulo:"Usuarios",icono:Users},
@@ -32,7 +32,7 @@ export function PlatformNavigation({actual}:{actual:string}){
   </nav>;
 }
 export function OwnerHeader({titulo,descripcion,actual}:{titulo:string;descripcion:string;actual:string}){
-  return <><header className="platform-header" data-admin-theme={adminThemeFor(actual)}><nav className="platform-top"><Link to="/app"><ArrowLeft size={18}/> MiniLoop</Link><span>Superadministración</span></nav><div className="platform-title"><div><h1>{titulo}</h1><p>{descripcion}</p></div></div></header><PlatformNavigation actual={actual}/></>;
+  return <><header className="platform-header" data-admin-theme={adminThemeFor(actual)}><div className="platform-title"><div><h1>{titulo}</h1><p>{descripcion}</p></div></div></header><PlatformNavigation actual={actual}/></>;
 }
 export function Metrics({items}:{items:{label:string;value:string|number;detail?:string}[]}){
   return <div className="platform-kpis">{items.map(x=><article key={x.label}><span>{x.label}</span><strong>{x.value}</strong>{x.detail&&<small>{x.detail}</small>}</article>)}</div>;

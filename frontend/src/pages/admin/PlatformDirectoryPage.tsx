@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Search, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, Building2, Store, Bike, UserRound } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, Building2, Store, Bike, UserRound, Users, House, CreditCard, History } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerDirectorio, type Area, type Directorio, type Registro } from "../../services/api/control-plataforma";
 import { areas, OwnerHeader, EstadoBars, dinero, etiqueta, fecha, mesActual, numero } from "./PlatformShared";
@@ -47,7 +47,23 @@ function Roles({r}:{r:Registro}){
   {disponibles&&r.rol_global==="USUARIO"&&!r.roles_consorcio&&!r.roles_comercio&&!r.perfil_repartidor&&<small>Sin otros vínculos registrados.</small>}
  </div>;
 }
+function ConsorcioCard({r}:{r:Registro}){
+ const adminDisponible=typeof r.administradores_vinculados==="number";
+ const tienePlan=typeof r.suscripcion_id==="number"&&typeof r.plan_vigente==="string";
+ const vigente=r.suscripciones_vigentes;
+ const tono=tienePlan?adminStatusTone(String(r.vigencia_plan)):typeof vigente==="number"&&vigente>0?"success":"neutral";
+ const resumen=tienePlan?String(r.plan_vigente):vigente===0?"Sin suscripción vigente":typeof vigente==="number"?numero(vigente)+" suscripciones vigentes":"Suscripción no informada";
+ const metricas=[{label:"Unidades",value:r.unidades,Icon:House},{label:"Vínculos",value:r.vinculos,Icon:Users},{label:adminDisponible?"Administradores vinculados":"Suscripciones vigentes",value:adminDisponible?r.administradores_vinculados:vigente,Icon:adminDisponible?ShieldCheck:CreditCard}];
+ const planContenido=<><CreditCard size={21}/><div><small>Suscripción del servicio</small><strong>{resumen}</strong>{tienePlan&&<><span className="owner-state" data-tone={tono}>{r.vigencia_plan==="POR_VENCER"?"Vence pronto":r.vigencia_plan==="VIGENTE"?"Vigente":"Vigencia no informada"}</span>{r.fecha_vencimiento_plan&&<small>Vence: {new Date(String(r.fecha_vencimiento_plan)).toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"})}</small>}<small>Ver suscripción</small></>}</div>{tienePlan&&<ChevronRight size={17}/>}</>;
+ return <article className="admin-record admin-consortium-record" data-admin-theme="community">
+  <div className="admin-record-heading"><div className="admin-record-icon"><Building2 size={24}/></div><div className="admin-record-name"><strong>{r.nombre??"Consorcio"}</strong><small>Consorcio #{r.id}</small></div><span className="owner-state" data-tone={adminStatusTone(String(r.estado))}>{r.estado==="PENDIENTE_PAGO"?"Pago pendiente":valor(r,"estado")}</span></div>
+  <dl className="admin-consortium-metrics">{metricas.map(({label,value,Icon})=><div key={label}><Icon aria-hidden="true"/><dt>{label}</dt><dd>{typeof value==="number"?numero(value):"—"}</dd></div>)}</dl>
+  {tienePlan?<Link className="admin-consortium-plan" data-tone={tono} to={`/admin/gestion/suscripciones?registro_id=${r.suscripcion_id}`} aria-label={`Ver suscripción #${r.suscripcion_id} de ${r.nombre}`}>{planContenido}</Link>:<div className="admin-consortium-plan" data-tone={tono}>{planContenido}</div>}
+  <Link className="admin-record-audit" to={`/admin/auditoria?consorcio_id=${r.id}`}><History size={17}/> Ver historial <ChevronRight size={15}/></Link>
+ </article>;
+}
 function RegistroCard({r,area}:{r:Registro;area:Area}){
+ if(area==="consorcios")return <ConsorcioCard r={r}/>;
  const meta=encabezado[area], Icon=areas.find(a=>a.id===area)!.icono;
  const nombre=meta.field&&r[meta.field]!=null?String(r[meta.field]):meta.singular+" #"+r.id;
  const primary=config[area].columnas.filter(([k])=>meta.primary.includes(k)&&k!=="rol_global");
@@ -58,7 +74,7 @@ function RegistroCard({r,area}:{r:Registro;area:Area}){
   {area==="usuarios"&&<Roles r={r}/>}
   {primary.length>0&&<dl className="admin-record-facts">{primary.map(([k,l])=><div key={k}><dt>{l}</dt><dd>{valor(r,k)}</dd></div>)}</dl>}
   {extra.length>0&&<details className="admin-record-details"><summary>Más información</summary><dl className="admin-record-facts">{extra.map(([k,l])=><div key={k}><dt>{l}</dt><dd>{valor(r,k)}</dd></div>)}</dl></details>}
-  {(area==="usuarios"||area==="consorcios")&&<Link className="admin-record-audit" to={`/admin/auditoria?${area==="usuarios"?"actor_id":"consorcio_id"}=${r.id}`}>Ver historial <ChevronRight size={15}/></Link>}
+  {area==="usuarios"&&<Link className="admin-record-audit" to={`/admin/auditoria?actor_id=${r.id}`}>Ver historial <ChevronRight size={15}/></Link>}
  </article>;
 }
 function DirectorioVista({area}:{area:Area}){
@@ -83,14 +99,14 @@ function DirectorioVista({area}:{area:Area}){
   {area==="comercios"&&<Link className="platform-link" to="/admin/zonas">Gestionar zonas comerciales</Link>}
   <section className="platform-panel">
    {registroId&&<div className="platform-panel-title"><span>Registro exacto #{registroId}</span><button className="platform-refresh" onClick={()=>{const nuevo=new URLSearchParams(params);nuevo.delete("registro_id");setParams(nuevo);setPagina(1)}}>Ver todos los registros</button></div>}
-   <form className="owner-filters" onSubmit={e=>{e.preventDefault();setBusqueda(q.trim());setPerfilAplicado(perfil);setPagina(1);setSalto("");}}>
+   <form className="owner-filters admin-directory-filters" onSubmit={e=>{e.preventDefault();setBusqueda(q.trim());setPerfilAplicado(perfil);setPagina(1);setSalto("");}}>
      {c.mes&&<label className="owner-check"><input type="checkbox" checked={historico} onChange={e=>{setHistorico(e.target.checked);setPagina(1);setEstado("");}}/> Todo el historial</label>}
      {c.mes&&!historico&&<label>Mes de consulta<input type="month" min="2000-01" max="2099-12" value={mes} onChange={e=>{if(e.target.value){setMes(e.target.value);setPagina(1);setEstado("");}}}/></label>}
      <label className="owner-search">Buscar por nombre o #ID exacto<input value={q} maxLength={100} placeholder="Ej. nombre o #123" onChange={e=>setQ(e.target.value)}/></label>
      {area==="usuarios"&&<label>Perfil vinculado<select value={perfil} onChange={e=>setPerfil(e.target.value)}><option value="">Todos los perfiles</option><option value="SUPER_ADMIN">Super Admin</option><option value="CONSORCIO">Consorcio</option><option value="COMERCIO">Comercio</option><option value="DELIVERY">Delivery</option><option value="SIN_VINCULOS">Sin vínculos</option></select></label>}
+     <div className="admin-filter-actions"><button type="submit"><Search size={17}/> Buscar</button>
      {(q||busqueda||estado||perfil||perfilAplicado)&&<button type="button" onClick={()=>{setQ("");setBusqueda("");setEstado("");setPerfil("");setPerfilAplicado("");setPagina(1);setSalto("");}}>Limpiar filtros</button>}
-     <button type="submit"><Search size={17}/> Buscar</button>
-     <button type="button" onClick={()=>setRevision(x=>x+1)} disabled={cargando}><RefreshCw size={17}/> Actualizar</button>
+     <button type="button" onClick={()=>setRevision(x=>x+1)} disabled={cargando}><RefreshCw size={17}/> Actualizar</button></div>
    </form>
    {error&&<p role="alert" className="platform-error">{error}</p>}
    {cargando&&<p role="status">Cargando registros…</p>}
@@ -100,7 +116,7 @@ function DirectorioVista({area}:{area:Area}){
     <div className="platform-panel-title"><h2>{titulo}</h2><span>{numero(datos.total)} resultados</span></div>
     {datos.registros.length?<div className="admin-record-list">{datos.registros.map(r=><RegistroCard key={String(r.id)} r={r} area={area}/>)}</div>:<p role="status">No hay registros con estos filtros.</p>}
     {datos.registros.length>0&&<small>Mostrando {numero((pagina-1)*datos.limite+1)}–{numero((pagina-1)*datos.limite+datos.registros.length)} de {numero(datos.total)}</small>}
-    <div className="owner-pages"><button disabled={pagina<=1} onClick={()=>setPagina(p=>p-1)}><ChevronLeft size={18}/> Anterior</button><span>Página {pagina} de {Math.max(1,Math.ceil(datos.total/datos.limite))}</span><button disabled={pagina>=100000||pagina*datos.limite>=datos.total} onClick={()=>setPagina(p=>p+1)}>Siguiente <ChevronRight size={18}/></button></div>
+    {(datos.total>datos.limite||pagina>1)&&<div className="owner-pages"><button disabled={pagina<=1} onClick={()=>setPagina(p=>p-1)}><ChevronLeft size={18}/> Anterior</button><span>Página {pagina} de {Math.max(1,Math.ceil(datos.total/datos.limite))}</span><button disabled={pagina>=100000||pagina*datos.limite>=datos.total} onClick={()=>setPagina(p=>p+1)}>Siguiente <ChevronRight size={18}/></button></div>}
     {datos.total>datos.limite&&<form className="owner-filters admin-page-jump" onSubmit={e=>{e.preventDefault();const p=directoryPage(salto,datos.total,datos.limite);if(p!==null){setPagina(p);setSalto("");}}}>
       <label>Ir a página<input type="number" min={1} max={Math.min(100000,Math.ceil(datos.total/datos.limite))} step={1} value={salto} onChange={e=>setSalto(e.target.value)} placeholder={String(pagina)}/></label><button type="submit" disabled={directoryPage(salto,datos.total,datos.limite)===null}>Ir</button>
     </form>}

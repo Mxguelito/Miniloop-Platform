@@ -80,8 +80,6 @@
 .platform-control .offers-workspace .offers-notice{background:#483728;color:var(--admin-warning);border-color:#ffd29a55}
 /* Preserve the notification inbox, but never cover admin records with its launcher. */
 .ml-world[data-world=admin][data-activity-inline=true]{padding-bottom:0}
-.ml-world[data-world=admin]>.activity-inline-bar{display:flex;justify-content:flex-end;max-width:1180px;margin:auto;padding:8px 16px 0}
-.ml-world[data-world=admin]>.activity-inline-bar .activity-launch{position:static;min-height:40px;padding:8px 12px;font-size:.8rem;box-shadow:none;border-radius:9px}
 
 /* Identity is distinct from operational state. Scoped to the platform workspace. */
 .platform-control {--identity:#d8c0ff;--identity-bg:#33264d;--accent:#d8c0ff;--admin-selected:#33264d}
@@ -154,3 +152,40 @@
 .platform-control .legal-admin-detail{border-color:var(--accent)}
 .platform-control .legal-admin-list>li{border-left:3px solid var(--accent)}
 .platform-control .delivery-control-case,.platform-control .support-case{border-left:3px solid var(--accent)}
+
+/* Consistent controls, with the notification inbox in the shared shell. */
+.ml-world[data-world=admin] .platform-control{min-height:calc(100dvh - 64px)}
+.platform-control .platform-container{padding-top:14px}
+.platform-control .platform-header{gap:10px}
+.platform-control .admin-nav-groups a,.platform-control .admin-nav-links a{min-height:44px}
+.platform-control .admin-nav-groups a[data-active=false]:hover,.platform-control .admin-nav-links a:not([aria-current=page]):hover{background:transparent;color:var(--muted)}
+@media(hover:hover){.platform-control .admin-nav-groups a[data-active=false]:hover,.platform-control .admin-nav-links a:not([aria-current=page]):hover{background:#ffffff12;color:#fff}}
+.platform-control .admin-directory-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.admin-directory-filters .owner-search{grid-column:1/-1;min-width:0}
+.admin-directory-filters label{min-width:0}
+.admin-directory-filters .admin-filter-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.admin-directory-filters .admin-filter-actions button[type=submit]{flex:1;min-width:100px}
+.admin-directory-filters .admin-filter-actions button{min-height:44px}
+.platform-control .owner-status-filters button{min-height:44px}
+.platform-control .admin-record-audit{min-height:44px}
+.admin-consortium-record{background:linear-gradient(125deg,#24433736,#ffffff03 58%);gap:12px}
+.admin-consortium-record .admin-record-heading{align-items:start}
+.admin-consortium-record .admin-record-icon{flex-basis:44px;height:44px}
+.admin-consortium-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.admin-consortium-metrics>div{display:grid;gap:5px;align-content:start;padding:9px 7px;background:#ffffff05;border:1px solid var(--line);border-radius:9px;min-width:0}
+.admin-consortium-metrics svg{color:var(--identity);width:17px;height:17px}
+.admin-consortium-metrics dd{grid-row:2;font-size:1.25rem;line-height:1.15;margin:0;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin-consortium-metrics dt{grid-row:3;color:var(--muted);font-size:.71rem;line-height:1.25;overflow-wrap:anywhere}
+.admin-consortium-plan{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;background:#22434a45;border:1px solid #9fe5e52b;border-radius:10px;text-decoration:none;color:inherit}
+.admin-consortium-plan>svg{flex-shrink:0;color:#9fe5e5}
+.admin-consortium-plan>div{flex:1;display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.admin-consortium-plan strong{font-size:.85rem}
+.admin-consortium-plan small{font-size:.72rem}
+.admin-consortium-plan[data-tone=warning]{background:#48372860;border-color:#ffd29a44}
+.admin-consortium-plan[data-tone=warning]>svg{color:var(--admin-warning)}
+.admin-consortium-plan[data-tone=neutral]{background:#ffffff04;border-color:var(--line)}
+.admin-consortium-plan[data-tone=neutral]>svg{color:var(--muted)}
+.admin-consortium-plan .owner-state{font-size:.7rem;justify-self:start}
+.platform-control .admin-filter-count{font-variant-numeric:tabular-nums}
+@media(max-width:440px){.admin-directory-filters>label{grid-column:1/-1}.admin-directory-filters .admin-filter-actions button{flex:1 1 auto}.admin-consortium-metrics dt{font-size:.73rem}.admin-consortium-metrics dd{font-size:1.15rem}}
+@media(max-width:320px){.admin-consortium-metrics{grid-template-columns:1fr}.admin-consortium-metrics>div{grid-template-columns:20px 1fr auto;align-items:center}.admin-consortium-metrics dt{grid-column:2;grid-row:1}.admin-consortium-metrics dd{grid-column:3;grid-row:1}}

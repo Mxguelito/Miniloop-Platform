@@ -204,3 +204,21 @@ No hay migración de esquema para este hito.
 - Validación local: 555 pruebas backend aprobadas, 29 omitidas, 13 subpruebas
   aprobadas; 59 pruebas frontend y compilación de producción. SQL offline
   de migración revisado. Falta verificación visual móvil y despliegue.
+
+## C26 — Experiencia de administración y fichas de consorcio (28/12/2026)
+
+- Encabezado único de Superadministración con Actividad integrada, sin barra
+  separada ni botón flotante sobre los datos. Se conserva el centro de actividad
+  y sus funciones existentes; los demás paneles mantienen su navegación.
+- Ficha de consorcio con identidad verde, estado independiente, unidades,
+  vínculos, administradores vinculados e información del plan vigente cuando
+  existe una única suscripción vigente, con enlace al registro exacto.
+  Los nuevos datos se obtienen en consultas por lote limitadas a la página;
+  no se cargan vínculos ni suscripciones de todo el directorio.
+- Auditoría: categoría de operación, actor actual identificado, fecha e ID del
+  evento, sin inferir roles históricos. El alcance del registro sigue visible.
+- Operaciones: señales de atención, cobertura y calidad con jerarquía y colores
+  semánticos; se mantiene la distinción entre disponibilidad declarada y GPS.
+- No cambia el esquema, los permisos, los datos existentes ni la habilitación
+  comercial. Se mantiene el desafío de validar escala real en PostgreSQL y
+  concurrencia. La comprobación visual en dispositivos físicos queda pendiente.

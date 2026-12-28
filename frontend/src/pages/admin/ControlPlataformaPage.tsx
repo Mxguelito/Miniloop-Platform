@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowLeft, ArrowRight, Bike, Building2, CircleAlert, CreditCard, MapPin, RefreshCw, ShoppingBag, Store, Users } from "lucide-react";
+import { Activity, ArrowRight, Bike, Building2, CircleAlert, CreditCard, MapPin, RefreshCw, ShoppingBag, Store, Users } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerControlPlataforma, type ControlPlataforma } from "../../services/api/control-plataforma";
 import "../../styles/components/control-plataforma.css";
@@ -39,7 +39,7 @@ export default function ControlPlataformaPage(){
   ]:[];
   return <div className="platform-control"><PageContainer className="platform-container">
     <header className="platform-header">
-      <nav className="platform-top"><Link to="/app"><ArrowLeft size={18}/> MiniLoop</Link><span>Superadministración</span></nav>
+
       <div className="platform-title"><div><h1>Centro de control</h1><p>El estado de MiniLoop, en una sola vista.</p></div>
         <button className="platform-refresh" aria-label="Actualizar indicadores" disabled={cargando} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={19}/><span>Actualizar</span></button>
       </div>

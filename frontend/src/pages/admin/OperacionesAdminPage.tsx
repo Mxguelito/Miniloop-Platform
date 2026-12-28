@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowLeft, ArrowRight, Bike, CheckCircle2, Clock, Headphones, MapPin, Package, RefreshCw, Store } from "lucide-react";
+import { AlertCircle, ArrowRight, Bike, CheckCircle2, Clock, Headphones, MapPin, Package, RefreshCw, Store } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerCalidad, obtenerOperaciones, type Calidad, type Operacion, type Operaciones, type TipoOperacion } from "../../services/api/control-plataforma";
 import { etiqueta, fecha, numero, PlatformNavigation } from "./PlatformShared";
+import { adminStatusTone } from "../../utils/adminNavigation";
 import { porcentajeSobreTotal } from "../../utils/periodoAdmin";
 import "../../styles/components/control-plataforma.css";
 import "../../styles/components/operaciones.css";
@@ -34,7 +35,7 @@ export default function OperacionesAdminPage(){
  const hayAlertas=ops?.categorias.some(c=>c.cantidad>0);
  return <div className="platform-control operaciones-control"><PageContainer className="platform-container">
  <header className="platform-header">
-  <nav className="platform-top"><Link className="operaciones-back" to="/admin"><ArrowLeft size={18}/> Centro de control</Link><span>Superadministración</span></nav>
+
   <div className="platform-title"><div><h1>Torre de control</h1><p>Detectá demoras y problemas antes de que crezcan.</p></div><button className="platform-refresh" aria-label="Actualizar operaciones" onClick={()=>setRevision(n=>n+1)} disabled={cargando}><RefreshCw size={18}/><span>Actualizar</span></button></div>
   {ops&&<small className="platform-timestamp">Datos al {fecha(ops.actualizado_en)} · Actualización cada 30 s mientras esta pantalla está abierta.</small>}
  </header>
@@ -53,19 +54,19 @@ export default function OperacionesAdminPage(){
   {visible&&visible.items.length===0&&<div className="operaciones-empty"><CheckCircle2 size={26}/><span>No hay registros que coincidan con este criterio.</span></div>}
   {visible?.items.map(r=><article className="operaciones-row" key={`${tipo}:${r.id}`}>
     <div><strong>{tipo.startsWith("COMERCIO_")?"Comercio":tipo==="INCIDENCIAS"?"Incidencia":tipo==="RECLAMO_ANTIGUO"?"Reclamo":tipo==="CONFIRMACION"||tipo==="PEDIDO_ANTIGUO"?"Pedido":"Entrega"} #{r.id}</strong><small>{r.comercio} · {r.zona??"Sin zona"}</small>{r.detalle&&<small>{etiqueta(r.detalle)}</small>}</div>
-    <div><span className="owner-state">{etiqueta(r.estado)}</span>{!tipo.startsWith("COMERCIO_")&&<small>{tiempo(r.minutos)}</small>}</div>
+    <div><span className="owner-state" data-tone={adminStatusTone(r.estado)}>{etiqueta(r.estado)}</span>{!tipo.startsWith("COMERCIO_")&&<small>{tiempo(r.minutos)}</small>}</div>
     <Link to={destino(tipo,r)} aria-label={`Consultar registro #${r.id}`} className="operaciones-open"><ArrowRight size={19}/></Link>
   </article>)}
   {visible&&visible.total>visible.limite&&<div className="owner-pages"><button disabled={pagina===1||cargando} onClick={()=>setPagina(n=>n-1)}>Anterior</button><span>{pagina} / {Math.ceil(visible.total/visible.limite)}</span><button disabled={pagina*visible.limite>=visible.total||cargando} onClick={()=>setPagina(n=>n+1)}>Siguiente</button></div>}
  </section>
- <section className="platform-panel"><h2><Bike size={22}/> Cobertura operativa por zona</h2>
+ <section className="platform-panel" data-admin-theme="delivery"><h2><Bike size={22}/> Cobertura operativa por zona</h2>
   <p>Disponibilidad declarada y solicitudes publicadas; no representa posición GPS ni asignación garantizada.</p>
   {errorCalidad&&<p role="alert" className="platform-error">{errorCalidad}</p>}
   {calidad?.zonas.length===0&&<p>No hay zonas configuradas.</p>}
-  {calidad?.zonas.map(z=><article className="operaciones-zone" key={z.id}><div className="platform-panel-title"><h3>{z.nombre}</h3><span>{etiqueta(z.estado)}</span></div><div className="operaciones-zone-metrics"><div><strong>{z.disponibles}</strong><small>Disponibles declarados</small></div><div><strong>{z.buscando}</strong><small>En búsqueda</small></div><div data-alert={z.sin_repartidor>0}><strong>{z.sin_repartidor}</strong><small>Sin repartidor</small></div></div><button className="platform-refresh" onClick={()=>{setZona(z.id);setTipo("SIN_REPARTIDOR");setPagina(1);setOps(null);setRevision(n=>n+1);window.scrollTo({top:0,behavior:"smooth"})}}>Revisar entregas <ArrowRight size={16}/></button></article>)}
+  {calidad?.zonas.map(z=><article className="operaciones-zone" key={z.id}><div className="platform-panel-title"><h3>{z.nombre}</h3><span className="owner-state" data-tone={adminStatusTone(z.estado)}>{etiqueta(z.estado)}</span></div><div className="operaciones-zone-metrics"><div data-admin-theme="delivery"><Bike size={17}/><strong>{numero(z.disponibles)}</strong><small>Disponibles declarados</small></div><div data-admin-theme="orders"><Clock size={17}/><strong>{numero(z.buscando)}</strong><small>En búsqueda</small></div><div data-alert={z.sin_repartidor>0}><AlertCircle size={17}/><strong>{numero(z.sin_repartidor)}</strong><small>Sin repartidor</small></div></div><button className="platform-refresh" onClick={()=>{setZona(z.id);setTipo("SIN_REPARTIDOR");setPagina(1);setOps(null);setRevision(n=>n+1);window.scrollTo({top:0,behavior:"smooth"})}}>Revisar entregas <ArrowRight size={16}/></button></article>)}
  </section>
- <section className="platform-panel"><h2><Package size={22}/> Calidad de servicio</h2><p>Pedidos creados en {calidad?.mes??"el mes actual"}, evaluados por su estado actual en toda la plataforma.</p>
- {calidad&&<><div className="operaciones-quality"><div><small>Pedidos creados</small><strong>{numero(calidad.pedidos)}</strong></div><div><small>Entregados</small><strong>{numero(calidad.entregados)}</strong><span>{porcentajeSobreTotal(calidad.entregados,calidad.pedidos)??"—"}</span></div><div><small>Cancelados</small><strong>{numero(calidad.cancelados)}</strong><span>{porcentajeSobreTotal(calidad.cancelados,calidad.pedidos)??"—"}</span></div><div><small>Pedidos con reclamo</small><strong>{numero(calidad.pedidos_con_reclamo)}</strong><span>{porcentajeSobreTotal(calidad.pedidos_con_reclamo,calidad.pedidos)??"—"}</span></div></div>
+ <section className="platform-panel" data-admin-theme="orders"><h2><Package size={22}/> Calidad de servicio</h2><p>Pedidos creados en {calidad?.mes??"el mes actual"}, evaluados por su estado actual en toda la plataforma.</p>
+ {calidad&&<><div className="operaciones-quality"><div data-admin-theme="orders"><Package size={17}/><small>Pedidos creados</small><strong>{numero(calidad.pedidos)}</strong></div><div data-tone="success"><CheckCircle2 size={17}/><small>Entregados</small><strong>{numero(calidad.entregados)}</strong><span>{porcentajeSobreTotal(calidad.entregados,calidad.pedidos)??"—"}</span></div><div data-tone="danger"><AlertCircle size={17}/><small>Cancelados</small><strong>{numero(calidad.cancelados)}</strong><span>{porcentajeSobreTotal(calidad.cancelados,calidad.pedidos)??"—"}</span></div><div data-admin-theme="support"><Headphones size={17}/><small>Pedidos con reclamo</small><strong>{numero(calidad.pedidos_con_reclamo)}</strong><span>{porcentajeSobreTotal(calidad.pedidos_con_reclamo,calidad.pedidos)??"—"}</span></div></div>
  <h3>Motivos de reclamos creados este mes</h3>{calidad.motivos.length===0?<p>Sin reclamos registrados en este período.</p>:calidad.motivos.map(m=><div className="operaciones-motivo" key={m.motivo}><span>{etiqueta(m.motivo)}</span><strong>{numero(m.cantidad)}</strong></div>)}
  <small>La proporción de reclamos no es una medición de satisfacción. Puede haber varios casos por pedido.</small></>}
  <Link className="platform-link" to="/admin/estadisticas">Análisis comercial detallado <ArrowRight size={17}/></Link>

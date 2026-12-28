@@ -191,3 +191,15 @@ dialog.activity-panel[open] { display: flex; }
   .activity-overview { padding:8px 10px; }
   .activity-scroll { padding-inline:10px; }
 }
+
+/* One compact masthead for the Super Admin workspace, no floating launcher. */
+.ml-world[data-world=admin][data-activity-inline=true]{padding-bottom:0;background:#151225}
+.admin-shell-bar{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #ffffff19;background:#151225;min-height:64px}
+.admin-shell-home{display:flex;gap:8px;align-items:center;min-width:0;min-height:44px;color:#e5d7ff;text-decoration:none}
+.admin-shell-home>svg{flex-shrink:0}
+.admin-shell-home>span{display:grid;gap:2px;min-width:0}
+.admin-shell-home strong{font-size:.96rem;line-height:1.1;color:#f5f1ff}
+.admin-shell-home small{font-size:.68rem;line-height:1.25;color:#c5bdd5;overflow-wrap:anywhere}
+.ml-world[data-world=admin] .admin-shell-bar .activity-launch{position:static;z-index:auto;min-height:44px;gap:6px;padding:8px 11px;border:1px solid #b9a1f04d;border-radius:10px;background:#33264d;color:#e5d7ff;box-shadow:none;font-size:.8rem;flex-shrink:0}
+.admin-shell-home:focus-visible{outline:2px solid #d8c0ff;outline-offset:2px}
+@media(max-width:340px){.admin-shell-bar{padding-inline:10px;gap:5px}.admin-shell-bar .activity-launch{padding-inline:8px}.admin-shell-home{gap:5px}}

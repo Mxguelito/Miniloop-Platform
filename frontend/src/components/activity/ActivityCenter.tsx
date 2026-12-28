@@ -203,7 +203,10 @@ function ActivityProvider({token,world,inlineLauncher,children}:{token:string;wo
       {error&&<span className="activity-warning" aria-label="Sin actualizar">!</span>}
     </button>;
   return <Context.Provider value={{count,limited,ready:!!data&&!error,items}}><div className="ml-world" data-world={world} data-activity-inline={inlineLauncher||undefined}>
-    {inlineLauncher&&<div className="activity-inline-bar">{launcher}</div>}
+    {world==="admin"?<header className="admin-shell-bar">
+      <Link to="/app" className="admin-shell-home" aria-label="Volver a MiniLoop"><ArrowLeft size={19}/><span><strong>MiniLoop</strong><small>Superadministración</small></span></Link>
+      {launcher}
+    </header>:inlineLauncher&&<div className="activity-inline-bar">{launcher}</div>}
     {children}
     <audio ref={audio} src={sound} preload="none"/>
     {!inlineLauncher&&launcher}

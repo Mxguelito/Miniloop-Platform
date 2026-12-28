@@ -39,3 +39,16 @@ export function adminExactId(value:string):number|undefined{
  const id=Number(m[1]);
  return Number.isSafeInteger(id)&&id>0&&id<=2147483647?id:undefined;
 }
+
+// An event's identity is based on the recorded action, never on the actor's current role.
+export function adminAuditCategory(action:string):{theme:AdminTheme;label:string}{
+ if(action==="ACCESO_CONFIRMADO"||action==="SESIONES_REVOCADAS")return {theme:"legal",label:"Seguridad de cuenta"};
+ if(action.startsWith("LEGAL_"))return {theme:"legal",label:"Solicitud legal"};
+ if(action.startsWith("DELIVERY_"))return {theme:"delivery",label:"Delivery"};
+ if(action.startsWith("SOPORTE_"))return {theme:"support",label:"Atención"};
+ if(action.startsWith("ZONA_"))return {theme:"commerce",label:"Zona comercial"};
+ if(action.startsWith("PROPUESTA_"))return {theme:"finance",label:"Propuesta comercial"};
+ if(/^(EXPENSA_|COBRO_|COMPROBANTE_|VENCIMIENTO_|RECARGO_|LIQUIDACION_)/.test(action))return {theme:"community",label:"Gestión de consorcio"};
+ if(/^(INVITACION_|MIEMBRO_|UNIDAD_|DOCUMENTO_)/.test(action))return {theme:"community",label:"Comunidad"};
+ return {theme:"platform",label:"Operación registrada"};
+}
