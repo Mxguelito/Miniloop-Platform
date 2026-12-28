@@ -4,6 +4,7 @@ from datetime import UTC
 from sqlalchemy import select
 
 from models.auditoria_admin import AuditoriaAdmin as A
+from models.usuario import Usuario
 
 ACCIONES_CONSORCIO = {
     "EXPENSA_PAGO_REGISTRADO": "EXPENSA",
@@ -63,7 +64,7 @@ def registrar_accion_consorcio(db, actor_id, accion, objeto_id, consorcio_id):
 
 
 def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | None,
-                       consorcio_id: int | None = None, actor_id: int | None = None):
+                       consorcio_id: int | None = None, actor_id: int | None = None, *, identidad_actual: bool = False):
     q = select(A)
     if consorcio_id is not None:
         q = q.where(A.consorcio_id == consorcio_id, A.accion.in_(ACCIONES_CONSORCIO))
@@ -75,11 +76,19 @@ def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | Non
         q = q.where(A.accion == accion)
     filas = list(db.scalars(q.order_by(A.id.desc()).limit(limite + 1)))
     pagina = filas[:limite]
+    actores = {}
+    if identidad_actual and pagina:
+        actores = {u.id: (u.nombre, u.rol_global) for u in db.execute(
+            select(Usuario.id, Usuario.nombre, Usuario.rol_global).where(
+                Usuario.id.in_({r.actor_id for r in pagina}))) }
     return {
         "items": [
             dict(id=r.id, actor_id=r.actor_id, accion=r.accion, objeto_tipo=r.objeto_tipo,
                  objeto_id=r.objeto_id, consorcio_id=r.consorcio_id, creado_en=r.creado_en.replace(tzinfo=UTC)
-                 if r.creado_en.tzinfo is None else r.creado_en)
+                 if r.creado_en.tzinfo is None else r.creado_en,
+                 **({"actor_nombre_actual": actores.get(r.actor_id, (None, None))[0],
+                     "actor_rol_global_actual": actores.get(r.actor_id, (None, None))[1]}
+                    if identidad_actual else {}))
             for r in pagina
         ],
         "siguiente": pagina[-1].id if len(filas) > limite else None,

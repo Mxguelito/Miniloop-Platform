@@ -11,12 +11,31 @@ export function adminGroupFor(actual:string){
 }
 export function adminStatusTone(value:string):"success"|"warning"|"danger"|"info"|"neutral" {
  if(["ACTIVO","ACTIVA","VIGENTE","ENTREGADO","ENTREGADA","RESUELTA","CERRADA","DISPONIBLE","ACEPTADA","APROBADO"].includes(value))return "success";
- if(["POR_VENCER","PENDIENTE","ABIERTA","SIN_ASIGNAR","SIN_REPARTIDOR","SIN_ZONA_ACTIVA","PENDIENTES"].includes(value))return "warning";
- if(["BLOQUEADO","BLOQUEADA","VENCIDA","RECHAZADA","RECHAZADO","ERROR"].includes(value))return "danger";
+ if(["POR_VENCER","PENDIENTE_PAGO","PENDIENTE","ABIERTA","SIN_ASIGNAR","SIN_REPARTIDOR","SIN_ZONA_ACTIVA","PENDIENTES"].includes(value))return "warning";
+ if(["BLOQUEADO","BLOQUEADA","CUENTA_INACTIVA","VENCIDA","RECHAZADA","RECHAZADO","ERROR"].includes(value))return "danger";
  if(["EN_REVISION","PROGRAMADA","EN_PREPARACION","EN_CAMINO","CONFIRMADO","CONFIRMADA"].includes(value))return "info";
  return "neutral";
 }
 export function directoryPage(value:string,total:number,limit:number):number|null{
  const page=Number(value);
  return /^\d+$/.test(value)&&Number.isSafeInteger(page)&&page>=1&&page<=Math.min(100000,Math.max(1,Math.ceil(total/limit)))?page:null;
+}
+
+export type AdminTheme = "platform"|"community"|"commerce"|"delivery"|"orders"|"finance"|"legal"|"support";
+export function adminThemeFor(actual:string):AdminTheme{
+ if(["consorcios","clientes"].includes(actual))return "community";
+ if(["comercios","zonas"].includes(actual))return "commerce";
+ if(["entregas","repartidores","incidencias"].includes(actual))return "delivery";
+ if(actual==="pedidos")return "orders";
+ if(["comercial","contratos","propuesta","suscripciones","cobros"].includes(actual))return "finance";
+ if(["seguridad","auditoria","legal","centro-legal"].includes(actual))return "legal";
+ if(["soporte","atencion"].includes(actual))return "support";
+ if(actual==="operaciones")return "commerce";
+ return "platform";
+}
+export function adminExactId(value:string):number|undefined{
+ const m=value.trim().match(/^#([0-9]+)$/);
+ if(!m)return undefined;
+ const id=Number(m[1]);
+ return Number.isSafeInteger(id)&&id>0&&id<=2147483647?id:undefined;
 }

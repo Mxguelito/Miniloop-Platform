@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
 import { OwnerHeader, fecha } from "./PlatformShared";
@@ -36,10 +36,12 @@ const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const {id}=useParams();
   const consorcioLocal=Number(id);
+  const [params]=useSearchParams();
+  const initialId=(key:string)=>{const v=params.get(key)??"";return /^\d+$/.test(v)&&Number(v)>0&&Number(v)<=2147483647?v:""};
   const opciones=local?accionesConsorcio:accionesGlobales;
-  const [actorInput,setActorInput]=useState("");
-  const [consorcioInput,setConsorcioInput]=useState("");
-  const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number}>({});
+  const [actorInput,setActorInput]=useState(()=>local?"":initialId("actor_id"));
+  const [consorcioInput,setConsorcioInput]=useState(()=>local?"":initialId("consorcio_id"));
+  const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number}>(()=>local?{}:{actor:Number(initialId("actor_id"))||undefined,consorcio:Number(initialId("consorcio_id"))||undefined});
   const [filtroError,setFiltroError]=useState("");
   const [accion,setAccion]=useState("");
   const [cursores,setCursores]=useState<(number|null)[]>([null]);
@@ -78,15 +80,18 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
       {filtroError&&<p role="alert">{filtroError}</p>}
       {cargando?<p role="status">Consultando historial…</p>:error?<p role="alert">{error}</p>:items.length===0?<p role="status">No hay operaciones registradas para este filtro.</p>:
         <ul className="audit-events">{items.map(e=><li key={e.id}>
-          <div><strong>{opciones[e.accion]??e.accion}</strong><span>{objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id}</span></div>
-          <div><span>Usuario #{e.actor_id}{!local&&e.consorcio_id!==null?` · Consorcio #${e.consorcio_id}`:""}</span><time dateTime={e.creado_en}>{fecha(e.creado_en)}</time></div>
+          <div><strong>{opciones[e.accion]??e.accion}</strong><span>{objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id} · Evento #{e.id}</span><time dateTime={e.creado_en}>{fecha(e.creado_en)}</time></div>
+          <div className="audit-identity"><span className="audit-actor-icon"><UserRound size={19}/></span><div>
+           {local?<strong>Usuario #{e.actor_id}</strong>:<><Link to={`/admin/gestion/usuarios?registro_id=${e.actor_id}`}>{e.actor_nombre_actual||`Usuario #${e.actor_id}`}</Link><small>Cuenta #{e.actor_id}{e.actor_rol_global_actual?` · ${e.actor_rol_global_actual==="SUPER_ADMIN"?"Super Admin":"Usuario"} (actual)`:" · Identidad actual no disponible"}</small></>}
+           {!local&&e.consorcio_id!==null&&<Link to={`/admin/gestion/consorcios?registro_id=${e.consorcio_id}`}>Consorcio #{e.consorcio_id}</Link>}
+          </div></div>
         </li>)}</ul>}
       <div className="audit-pagination">
         <button className="platform-refresh" disabled={cargando||cursores.length===1} onClick={()=>{setCursores(c=>c.slice(0,-1));setCargando(true);}}><ChevronLeft size={18}/> Anterior</button>
         <span>Página {cursores.length}</span>
         <button className="platform-refresh" disabled={cargando||siguiente===null} onClick={()=>{if(siguiente!==null){setCursores(c=>[...c,siguiente]);setCargando(true);}}}>Siguiente <ChevronRight size={18}/></button>
       </div>
-      <small>Horario de Argentina. Registro de solo lectura; no incluye credenciales, archivos, códigos de entrega ni contenido privado.</small>
+      <small>Horario de Argentina. {!local&&"Nombre y rol global corresponden a la cuenta actual, no al momento del evento. "}Registro de solo lectura; no incluye credenciales, archivos, códigos de entrega ni contenido privado.</small>
     </section>
   </PageContainer></div>;
 }

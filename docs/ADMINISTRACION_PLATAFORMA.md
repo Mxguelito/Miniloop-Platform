@@ -177,3 +177,30 @@ No hay migración de esquema para este hito.
   La infraestructura gratuita no se declara suficiente para esa escala.
 - Sin cambios de API, esquema, permisos, precios, contratos ni habilitación
   comercial. No se modifican los datos existentes.
+
+
+## C25 — Identidad y jerarquía de información (28/12/2026)
+
+- Directorios compactos por entidad, con nombre/ID, estado, métricas principales,
+  detalle expandible y enlaces contextuales a auditoría. Perfiles de usuario
+  múltiples y filtro en servidor: Super Admin, consorcio, comercio, delivery,
+  sin vínculos. Se mantienen resultados paginados (25 por consulta).
+- Identidad visual por dominio, separada de los estados: violeta plataforma,
+  verde consorcios, azul comercios, rosa delivery, ámbar pedidos, turquesa
+  finanzas, índigo legal y durazno atención. Etiquetas e iconos complementan colores.
+- Auditoría global: nombre y rol global actuales del actor, si se encuentran,
+  sin incorporar correo ni datos privados; no se presentan como identidad
+  histórica. Identidad faltante conserva ID. La auditoría del consorcio no recibe
+  los nuevos campos. Enlaces dirigidos al ID exacto del registro o actor.
+- Índices de vínculos de usuarios y consorcios/comercios: migración aditiva
+  d4a6b8c2e901. No habilita contratación comercial ni cambia permisos.
+- Prueba sintética reproducible: `python scripts/benchmark_admin_directory.py`
+  desde backend. SQLite en memoria, 1.000.000 de consorcios ficticios, sin
+  carga concurrente ni vínculos representativos. Primera página 0,275 s,
+  página 40.000 0,240 s, ID exacto 0,003 s, filtro pendiente 0,227 s en la
+  ejecución local. No certifica capacidad de PostgreSQL/Render ni tráfico real.
+  Se conserva paginación por offset; quedan pendientes pruebas de PostgreSQL
+  con volumen relacional, concurrencia, p95 y presupuesto de infraestructura.
+- Validación local: 555 pruebas backend aprobadas, 29 omitidas, 13 subpruebas
+  aprobadas; 59 pruebas frontend y compilación de producción. SQL offline
+  de migración revisado. Falta verificación visual móvil y despliegue.

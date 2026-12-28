@@ -44,7 +44,7 @@ export default function OperacionesAdminPage(){
   <p>Los criterios son señales de revisión, no sanciones ni promesas de tiempo de entrega. Un pedido puede aparecer en más de una categoría.</p>
   {error&&<p role="alert" className="platform-error">{error}</p>}
   {!ops&&cargando&&<p role="status">Consultando operaciones…</p>}
-  {ops&&<div className="operaciones-categories">{ops.categorias.map(c=>{const Icon=iconos[c.tipo];return <button key={c.tipo} className="operacion-category" data-alert={c.cantidad>0} aria-pressed={tipo===c.tipo} disabled={cargando} onClick={()=>seleccionar(c.tipo)}><Icon size={19}/><strong>{numero(c.cantidad)}</strong><span>{c.titulo}</span></button>})}</div>}
+  {ops&&<div className="operaciones-categories">{ops.categorias.map(c=>{const Icon=iconos[c.tipo];return <button key={c.tipo} className="operacion-category" data-admin-theme={c.tipo.startsWith("COMERCIO_")?"commerce":c.tipo==="INCIDENCIAS"||c.tipo==="SIN_REPARTIDOR"||c.tipo==="LLEGADA_COMERCIO"?"delivery":c.tipo==="RECLAMO_ANTIGUO"?"support":"orders"} data-alert={c.cantidad>0} aria-pressed={tipo===c.tipo} disabled={cargando} onClick={()=>seleccionar(c.tipo)}><Icon size={19}/><strong>{numero(c.cantidad)}</strong><span>{c.titulo}</span></button>})}</div>}
  </section>
  <section className="platform-panel" aria-busy={cargando}>
   <div className="platform-panel-title"><h2>{categoria?.titulo??"Registros para revisar"}</h2>{visible&&<span>{numero(visible.total)} registros</span>}</div>

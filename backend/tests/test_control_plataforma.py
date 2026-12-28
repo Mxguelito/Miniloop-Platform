@@ -165,6 +165,7 @@ def test_directorios_periodo_y_privacidad():
     from models.producto import Producto
     from models.unidad import Unidad
     from models.usuario_consorcio import UsuarioConsorcio
+    from models.usuario_comercio import UsuarioComercio
     from models.pedido_item import PedidoItem
     from controllers.analytics_controller import router as analytics_router
 
@@ -172,7 +173,7 @@ def test_directorios_periodo_y_privacidad():
     try:
         Base.metadata.create_all(engine,tables=[m.__table__ for m in (
             Usuario,Zona,Comercio,Consorcio,ZonaComercialConsorcio,Pedido,Repartidor,
-            Entrega,IncidenciaEntrega,ReclamoPedido,Plan,Suscripcion,CobroSuscripcion,Producto,Unidad,UsuarioConsorcio,PedidoItem)])
+            Entrega,IncidenciaEntrega,ReclamoPedido,Plan,Suscripcion,CobroSuscripcion,Producto,Unidad,UsuarioConsorcio,UsuarioComercio,PedidoItem)])
         with Session(engine) as db:
             admin=Usuario(id=1,nombre="Dueño",email="dueño@example.test",password_hash="NO_PUBLICAR",rol_global="SUPER_ADMIN")
             vecino=Usuario(id=2,nombre="Vecino",email="vecino@example.test",password_hash="NO_PUBLICAR")
@@ -183,7 +184,8 @@ def test_directorios_periodo_y_privacidad():
                         Repartidor(id=1,usuario_id=2,zona_id=1,transporte="BICICLETA"),
                         Producto(id=1,comercio_id=1,nombre="Pan",precio=50,stock=0),
                         Unidad(id=1,consorcio_id=1,identificador="PRIVADO"),
-                        UsuarioConsorcio(usuario_id=2,consorcio_id=1,unidad_id=1,rol="PROPIETARIO")])
+                        UsuarioConsorcio(usuario_id=2,consorcio_id=1,unidad_id=1,rol="PROPIETARIO"),
+                        UsuarioComercio(usuario_id=2,comercio_id=1,rol="PROPIETARIO")])
             ahora=datetime.now(UTC)
             db.add(Suscripcion(id=1,consorcio_id=1,plan_id=1,precio_contratado=100,estado="ACTIVA",
                 fecha_inicio=ahora-timedelta(days=20),fecha_vencimiento=ahora+timedelta(days=3),url_checkout="PRIVADO"))
@@ -215,6 +217,14 @@ def test_directorios_periodo_y_privacidad():
                     assert "PRIVADO" not in r.text and "NO_PUBLICAR" not in r.text and "@example" not in r.text
                 r=c.get(base+"usuarios?limite=1").json()
                 assert r["total"]==2 and len(r["registros"])==1
+                assert r["registros"][0]["roles_consorcio"]=="PROPIETARIO"
+                assert r["registros"][0]["roles_comercio"]=="PROPIETARIO"
+                assert r["registros"][0]["perfil_repartidor"] is True
+                for perfil in ("CONSORCIO", "COMERCIO", "DELIVERY"):
+                    assert c.get(base+"usuarios",params={"perfil":perfil}).json()["registros"][0]["id"]==2
+                assert c.get(base+"usuarios?perfil=SUPER_ADMIN").json()["registros"][0]["id"]==1
+                assert c.get(base+"usuarios?perfil=SIN_VINCULOS").json()["total"]==0
+                assert c.get(base+"consorcios?perfil=DELIVERY").status_code==422
                 assert c.get(base+"usuarios?pagina=2&limite=1").json()["registros"][0]["id"]==1
                 assert c.get(base+"usuarios?q=%25").json()["total"]==0
                 assert c.get(base+"usuarios?q=Vecino").json()["total"]==1

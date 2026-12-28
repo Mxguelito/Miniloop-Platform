@@ -4,6 +4,7 @@ import { Activity, ArrowLeft, ArrowRight, Bike, Building2, CircleAlert, CreditCa
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerControlPlataforma, type ControlPlataforma } from "../../services/api/control-plataforma";
 import "../../styles/components/control-plataforma.css";
+import { adminThemeFor } from "../../utils/adminNavigation";
 import { PlatformNavigation } from "./PlatformShared";
 
 const numero=(n:number)=>n.toLocaleString("es-AR");
@@ -49,7 +50,7 @@ export default function ControlPlataformaPage(){
     {error&&<div className="platform-error" role="alert">{error} <button onClick={()=>setRevision(n=>n+1)}>Reintentar</button></div>}
     {datos&&<>
       <section className="platform-section"><h2>Indicadores principales</h2>
-        <div className="platform-kpis">{kpis.map(({nombre,valor,icono:Icono,link})=><article key={nombre}><Link className="admin-kpi-link" to={link}><Icono size={20}/><span>{nombre}</span><strong>{numero(valor)}</strong><ArrowRight size={16} className="admin-kpi-arrow"/></Link></article>)}</div>
+        <div className="platform-kpis">{kpis.map(({nombre,valor,icono:Icono,link})=><article key={nombre} data-admin-theme={adminThemeFor(link.split("/").at(-1)??"")}><Link className="admin-kpi-link" to={link}><Icono size={20}/><span>{nombre}</span><strong>{numero(valor)}</strong><ArrowRight size={16} className="admin-kpi-arrow"/></Link></article>)}</div>
       </section>
       <div className="platform-two">
         <section className="platform-panel"><h2><CircleAlert size={20}/> Pendientes de atención</h2>
@@ -58,20 +59,20 @@ export default function ControlPlataformaPage(){
           <small>{numero(datos.pedidos_abiertos)} pedidos en preparación o pendientes de completar.</small>
           <Link className="platform-link" to="/admin/operaciones">Abrir torre de control <ArrowRight size={16}/></Link>
         </section>
-        <section className="platform-panel"><h2><CreditCard size={20}/> Suscripciones</h2>
+        <section className="platform-panel" data-admin-theme="finance"><h2><CreditCard size={20}/> Suscripciones</h2>
           <div className="platform-sub-count"><strong>{numero(datos.suscripciones_vigentes)}</strong><span>Suscripciones vigentes</span></div>
           <h3>Cobros registrados este mes</h3>
           <div className="platform-money">{datos.cobros_suscripcion_mes.length?datos.cobros_suscripcion_mes.map(c=><div key={c.moneda}><strong>{moneda(c.importe,c.moneda)}</strong><small>{c.moneda} · {numero(c.cantidad)} cobros</small></div>):<p>No hay cobros de suscripción registrados en el mes.</p>}</div>
           <Link className="platform-link" to="/admin/gestion/cobros">Ver registro de cobros <ArrowRight size={16}/></Link><small>Importes brutos registrados. No representan ganancias netas, saldo bancario ni fondos de expensas.</small>
         </section>
       </div>
-      <section className="platform-panel"><h2><Activity size={20}/> Actividad comercial del mes</h2>
+      <section className="platform-panel" data-admin-theme="orders"><h2><Activity size={20}/> Actividad comercial del mes</h2>
         <p>Pedidos creados en {datos.periodo}, según su estado actual.</p>
         <div className="platform-order-grid"><div><strong>{numero(datos.pedidos_mes)}</strong><span>Creados</span></div><div><strong>{numero(datos.pedidos_mes_entregados)}</strong><span>Entregados</span></div><div><strong>{numero(datos.pedidos_mes_cancelados)}</strong><span>Cancelados</span></div></div>
         {datos.pedidos_mes>0&&<div className="platform-order-track" role="img" aria-label={`${datos.pedidos_mes_entregados} entregados de ${datos.pedidos_mes} creados`}><span style={{width:`${100*datos.pedidos_mes_entregados/datos.pedidos_mes}%`}}/><span style={{width:`${100*datos.pedidos_mes_cancelados/datos.pedidos_mes}%`}}/></div>}
         <Link className="platform-link" to="/admin/estadisticas">Ver estadísticas detalladas <ArrowRight size={16}/></Link>
       </section>
-      <section className="platform-panel"><div className="platform-panel-title"><h2><MapPin size={20}/> Cobertura comercial</h2><span>{numero(datos.zonas_activas)} zonas activas</span></div>
+      <section className="platform-panel" data-admin-theme="commerce"><div className="platform-panel-title"><h2><MapPin size={20}/> Cobertura comercial</h2><span>{numero(datos.zonas_activas)} zonas activas</span></div>
         {datos.cobertura.length===0?<p>No hay zonas activas. Creá la primera para organizar el barrio.</p>:<div className="platform-zone-list">{datos.cobertura.slice(0,3).map(z=><article key={z.zona_id}><h3>{z.nombre}</h3><div><span><Store size={16}/> {numero(z.comercios)} comercios</span><span><Building2 size={16}/> {numero(z.consorcios)} consorcios</span><span><Bike size={16}/> {numero(z.repartidores)} repartidores</span></div></article>)}</div>}
         {datos.cobertura.length>3&&<small>Se muestran 3 de {numero(datos.cobertura.length)} zonas.</small>}<small>Perfiles activos y consorcios vinculados; no indica ubicación GPS ni repartidores libres en tiempo real.</small>
         <Link className="platform-link" to="/admin/zonas">Gestionar zonas <ArrowRight size={16}/></Link>

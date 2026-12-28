@@ -23,3 +23,21 @@ test("direct page jump handles 100,000 records without requesting all records",(
  assert.equal(directoryPage("1",0,25),1);
  assert.equal(directoryPage("100001",10000000,25),null);
 });
+import {adminThemeFor,adminExactId} from "../src/utils/adminNavigation.ts";
+test("identity colors distinguish consorcios, commerce, delivery and legal, independently from status",()=>{
+ assert.equal(adminThemeFor("consorcios"),"community");
+ assert.equal(adminThemeFor("repartidores"),"delivery");
+ assert.equal(adminThemeFor("incidencias"),"delivery");
+ assert.equal(adminThemeFor("comercios"),"commerce");
+ assert.equal(adminThemeFor("auditoria"),"legal");
+ assert.equal(adminStatusTone("PENDIENTE_PAGO"),"warning");
+ assert.equal(adminStatusTone("CUENTA_INACTIVA"),"danger");
+});
+test("million records remain navigable; exact ID avoids a name scan",()=>{
+ assert.equal(directoryPage("40000",1000000,25),40000);
+ assert.equal(directoryPage("40001",1000000,25),null);
+ assert.equal(adminExactId("#1000000"),1000000);
+ assert.equal(adminExactId("123"),undefined);
+ assert.equal(adminExactId("#2147483648"),undefined);
+ assert.equal(adminExactId("#0"),undefined);
+});

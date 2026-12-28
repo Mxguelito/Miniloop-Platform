@@ -29,6 +29,7 @@ def db():
 
 
 def test_auditoria_paginada_privada(db):
+    db.add(Usuario(id=1, nombre="Actor actual", email="privado@example.test", password_hash="NO_PUBLICAR", rol_global="SUPER_ADMIN"))
     for n in range(1, 4):
         registrar_accion_admin(db, 1, "ZONA_CREAR", n)
     registrar_accion_admin(db, 1, "SOPORTE_RESOLVER", 42)
@@ -45,7 +46,10 @@ def test_auditoria_paginada_privada(db):
         assert r.status_code == 200 and r.headers["Cache-Control"] == "private, no-store"
         data = r.json()
         assert [e["id"] for e in data["items"]] == [4, 3]
-        assert set(data["items"][0]) == {"id", "actor_id", "accion", "objeto_tipo", "objeto_id", "consorcio_id", "creado_en"}
+        assert set(data["items"][0]) == {"id", "actor_id", "accion", "objeto_tipo", "objeto_id", "consorcio_id", "creado_en", "actor_nombre_actual", "actor_rol_global_actual"}
+        assert data["items"][0]["actor_nombre_actual"] == "Actor actual"
+        assert data["items"][0]["actor_rol_global_actual"] == "SUPER_ADMIN"
+        assert "privado@example.test" not in r.text and "NO_PUBLICAR" not in r.text
         assert data["items"][0]["creado_en"].endswith(("Z", "+00:00"))
         registrar_accion_admin(db, 1, "ZONA_CREAR", 5)
         db.commit()
@@ -79,6 +83,7 @@ def test_auditoria_consorcio_filtro_y_paginacion(db):
     db.commit()
     primera = consultar_auditoria(db, 1, None, None, 100)
     assert [(e["actor_id"], e["consorcio_id"]) for e in primera["items"]] == [(2, 100)]
+    assert "actor_nombre_actual" not in primera["items"][0]
     segunda = consultar_auditoria(db, 1, primera["siguiente"], None, 100)
     assert [(e["actor_id"], e["consorcio_id"]) for e in segunda["items"]] == [(1, 100)]
     assert segunda["siguiente"] is None

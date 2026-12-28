@@ -35,10 +35,11 @@ async function consultar<T>(ruta:string, signal?:AbortSignal):Promise<T>{
   if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos consultar los registros."));
   return r.json();
 }
-export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number;registro_id?:number},signal?:AbortSignal){
+export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number;registro_id?:number;perfil?:string},signal?:AbortSignal){
   const p=new URLSearchParams({q:filtro.q,pagina:String(filtro.pagina),limite:"25"});
   if(filtro.mes)p.set("mes",filtro.mes);
   if(filtro.estado)p.set("estado",filtro.estado);
+  if(filtro.perfil)p.set("perfil",filtro.perfil);
   if(filtro.registro_id)p.set("registro_id",String(filtro.registro_id));
   return consultar<Directorio>(`registros/${area}?${p}`,signal);
 }
@@ -58,7 +59,7 @@ export function obtenerOperaciones(tipo:TipoOperacion,pagina:number,zona:number|
 export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("calidad",signal)}
 
 export interface EventoAuditoria {
-  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string;
+  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string; actor_nombre_actual?:string|null; actor_rol_global_actual?:string|null;
 }
 export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean}={}) {
   const q=new URLSearchParams({limite:"25"});

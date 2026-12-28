@@ -294,7 +294,12 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         accesos = respuesta(c.get(global_audit, headers=plataforma, params={"accion": "ACCESO_CONFIRMADO", "actor_id": administrador}), 200)["items"]
         assert len(accesos) == 1 and accesos[0]["actor_id"] == administrador and accesos[0]["consorcio_id"] is None
         assert c.get(global_audit, headers=titular).status_code == 403
-        assert c.get(global_audit, headers=plataforma, params={"consorcio_id": consorcio["id"]}).json() == registro
+        registro_global = respuesta(c.get(global_audit, headers=plataforma, params={"consorcio_id": consorcio["id"]}), 200)
+        assert registro_global["siguiente"] == registro["siguiente"]
+        assert all("actor_nombre_actual" not in e for e in registro["items"])
+        assert all("actor_nombre_actual" in e and "actor_rol_global_actual" in e for e in registro_global["items"])
+        assert [{k:v for k,v in e.items() if k not in {"actor_nombre_actual", "actor_rol_global_actual"}}
+                for e in registro_global["items"]] == registro["items"]
         assert c.get(auditoria, headers=titular).headers["Cache-Control"] == "private, no-store"
         assert c.post(auditoria, headers=titular, json={}).status_code == 405
 

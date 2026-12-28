@@ -8,6 +8,7 @@ from models.usuario import Usuario
 from models.consorcio import Consorcio
 from models.unidad import Unidad
 from models.usuario_consorcio import UsuarioConsorcio
+from models.usuario_comercio import UsuarioComercio
 from models.comercio import Comercio
 from models.producto import Producto
 from models.zona import Zona
@@ -25,7 +26,7 @@ def _cantidad(modelo, *condiciones):
     return select(func.count()).select_from(modelo).where(*condiciones).scalar_subquery()
 
 
-def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None, registro_id=None):
+def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None, registro_id=None, perfil=None):
     ahora = ahora or datetime.now(UTC)
     limites_mes(mes)  # validate even on current-state views
     vigencia = case(
@@ -39,6 +40,14 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
         modelo, situacion = Usuario, Usuario.estado
         consulta = select(Usuario.id, Usuario.nombre, Usuario.estado, Usuario.rol_global)
         busqueda = [Usuario.nombre]
+        if perfil:
+            consorcio = select(UsuarioConsorcio.id).where(UsuarioConsorcio.usuario_id == Usuario.id).exists()
+            comercio = select(UsuarioComercio.id).where(UsuarioComercio.usuario_id == Usuario.id).exists()
+            delivery = select(Repartidor.id).where(Repartidor.usuario_id == Usuario.id).exists()
+            filtros = {"SUPER_ADMIN": Usuario.rol_global == "SUPER_ADMIN",
+                       "CONSORCIO": consorcio, "COMERCIO": comercio, "DELIVERY": delivery,
+                       "SIN_VINCULOS": and_(Usuario.rol_global == "USUARIO", ~consorcio, ~comercio, ~delivery)}
+            consulta = consulta.where(filtros[perfil])
     elif area == "consorcios":
         modelo, situacion = Consorcio, Consorcio.estado
         consulta = select(Consorcio.id, Consorcio.nombre, Consorcio.estado,
@@ -109,10 +118,24 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
     ]
     if estado and situacion is not None:
         consulta = consulta.where(situacion == estado)
-    total = db.scalar(select(func.count()).select_from(consulta.subquery())) or 0
+    # Reuse the grouped counts instead of scanning the same filtered set twice.
+    total = (sum(e["cantidad"] for e in estados if not estado or e["estado"] == estado)
+             if situacion is not None else db.scalar(select(func.count()).select_from(consulta.subquery())) or 0)
     filas = db.execute(consulta.order_by(modelo.id.desc()).offset((pagina - 1) * limite).limit(limite)).mappings()
-    return {"total": total, "pagina": pagina, "limite": limite, "estados": estados,
-            "registros": [{k: str(v) if isinstance(v, Decimal) else v for k, v in fila.items()} for fila in filas]}
+    registros = [{k: str(v) if isinstance(v, Decimal) else v for k, v in fila.items()} for fila in filas]
+    if area == "usuarios" and registros:
+        ids = [r["id"] for r in registros]
+        # Page-bounded queries; do not load individual membership rows or personal data.
+        for tabla, campo in ((UsuarioConsorcio, "roles_consorcio"), (UsuarioComercio, "roles_comercio")):
+            roles = {}
+            for uid, rol in db.execute(select(tabla.usuario_id, tabla.rol).where(tabla.usuario_id.in_(ids)).distinct()):
+                roles.setdefault(uid, set()).add(rol)
+            for r in registros:
+                r[campo] = ", ".join(sorted(roles.get(r["id"], ())))
+        repartidores = set(db.scalars(select(Repartidor.usuario_id).where(Repartidor.usuario_id.in_(ids))))
+        for r in registros:
+            r["perfil_repartidor"] = r["id"] in repartidores
+    return {"total": total, "pagina": pagina, "limite": limite, "estados": estados, "registros": registros}
 
 
 def resumen_periodo(db, mes):

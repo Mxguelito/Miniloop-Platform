@@ -11,6 +11,7 @@ class UsuarioComercio(Base):
 
     usuario_id: Mapped[int] = mapped_column(
         ForeignKey("usuarios.id"),
+        index=True,
         nullable=False
     )
 

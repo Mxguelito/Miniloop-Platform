@@ -13,11 +13,13 @@ class UsuarioConsorcio(Base):
 
     usuario_id: Mapped[int] = mapped_column(
         ForeignKey("usuarios.id"),
+        index=True,
         nullable=False,
     )
 
     consorcio_id: Mapped[int] = mapped_column(
         ForeignKey("consorcios.id"),
+        index=True,
         nullable=False,
     )
 

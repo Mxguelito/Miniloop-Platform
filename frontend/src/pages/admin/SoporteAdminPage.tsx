@@ -1,5 +1,5 @@
 import { useEffect,useRef,useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { RefreshCw,Search } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { reclamosAdmin,actualizarReclamo,motivos,estados,fechaReclamo,type ReclamoAdmin,type EstadoReclamo } from "../../services/api/reclamos";
@@ -34,11 +34,11 @@ export default function SoporteAdminPage(){
  {cargando&&<p role="status">Consultando reclamos…</p>}
  {data?.items.length===0&&<div className="support-case"><h2>No hay reclamos en esta vista</h2><p>Los casos de compradores y comercios aparecerán acá.</p></div>}
  {data?.items.map(r=><article key={r.id} className="support-case">
- <div className="support-line"><small>Reclamo #{r.id} · {r.rol_reportante==="CLIENTE"?"Cliente":"Comercio"}</small><span className="support-status" data-state={r.estado}>{estados[r.estado]}</span></div>
+ <div className="support-line"><small>Reclamo #{r.id} · <span className="admin-role" data-admin-theme={r.rol_reportante==="CLIENTE"?"platform":"commerce"}>{r.rol_reportante==="CLIENTE"?"Cliente":"Comercio"}</span></small><span className="support-status" data-state={r.estado}>{estados[r.estado]}</span></div>
  <h2>{motivos[r.rol_reportante][r.motivo]??r.motivo}</h2><p>{r.descripcion}</p>
- <dl><div><dt>Pedido</dt><dd>#{r.pedido_id} · {r.estado_pedido}</dd></div><div><dt>Comercio</dt><dd>{r.comercio}</dd></div><div><dt>Reportante</dt><dd>Usuario #{r.reportante_id}</dd></div><div><dt>Fecha</dt><dd>{fechaReclamo(r.creado_en)}</dd></div></dl>
- {r.revisado_por_id&&<small>Revisado por admin #{r.revisado_por_id} · {r.revisado_en&&fechaReclamo(r.revisado_en)}</small>}
- {r.respuesta&&<div className="support-answer"><strong>Respuesta enviada</strong><p>{r.respuesta}</p><small>Admin #{r.resuelto_por_id} · {r.resuelto_en&&fechaReclamo(r.resuelto_en)}</small></div>}
+ <dl><div><dt>Pedido</dt><dd><Link className="admin-case-link" to={`/admin/gestion/pedidos?mes=todo&registro_id=${r.pedido_id}`}>#{r.pedido_id}</Link> · {r.estado_pedido}</dd></div><div><dt>Comercio</dt><dd>{r.comercio}</dd></div><div><dt>Reportante</dt><dd><Link className="admin-case-link" to={`/admin/gestion/usuarios?registro_id=${r.reportante_id}`}>Usuario #{r.reportante_id}</Link></dd></div><div><dt>Fecha</dt><dd>{fechaReclamo(r.creado_en)}</dd></div></dl>
+ {r.revisado_por_id&&<small>Revisado por <Link className="admin-case-link" to={`/admin/gestion/usuarios?registro_id=${r.revisado_por_id}`}>responsable #{r.revisado_por_id}</Link> · {r.revisado_en&&fechaReclamo(r.revisado_en)}</small>}
+ {r.respuesta&&<div className="support-answer"><strong>Respuesta enviada</strong><p>{r.respuesta}</p><small>{r.resuelto_por_id?<Link className="admin-case-link" to={`/admin/gestion/usuarios?registro_id=${r.resuelto_por_id}`}>Responsable #{r.resuelto_por_id}</Link>:"Responsable no registrado"} · {r.resuelto_en&&fechaReclamo(r.resuelto_en)}</small></div>}
  {r.estado!=="RESUELTA"&&<div className="support-actions">{r.estado==="ABIERTA"&&<button className="support-secondary" disabled={guardando} onClick={()=>void cambiar(r,"REVISAR")}>Tomar en revisión</button>}<button className="support-primary" disabled={guardando} onClick={()=>{setSeleccion(r);setRespuesta("");setErrorAccion("")}}>Responder y resolver</button></div>}
  </article>)}
  {data&&data.total>25&&<div className="support-line"><button disabled={pagina===1||guardando} onClick={()=>setPagina(n=>n-1)}>Anterior</button><span>{pagina} / {Math.ceil(data.total/25)}</span><button disabled={pagina*25>=data.total||guardando} onClick={()=>setPagina(n=>n+1)}>Siguiente</button></div>}

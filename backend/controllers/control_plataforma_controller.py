@@ -28,12 +28,15 @@ def registros(
     estado: str | None = Query(None, max_length=40),
     q: str = Query("", max_length=100),
     pagina: int = Query(1, ge=1, le=100000),
-    registro_id: int | None = Query(None, gt=0),
+    registro_id: int | None = Query(None, gt=0, le=2147483647),
+    perfil: Literal["SUPER_ADMIN", "CONSORCIO", "COMERCIO", "DELIVERY", "SIN_VINCULOS"] | None = None,
     limite: int = Query(25, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "private, no-store"
-    return consultar_directorio(db, area, mes, estado, q, pagina, limite, registro_id=registro_id)
+    if perfil and area != "usuarios":
+        raise HTTPException(422, "El filtro de perfil corresponde a usuarios")
+    return consultar_directorio(db, area, mes, estado, q, pagina, limite, registro_id=registro_id, perfil=perfil)
 
 
 @router.get("/periodo")
@@ -66,5 +69,5 @@ def auditoria(response: Response, limite: int = Query(25, ge=1, le=100),
     response.headers["Cache-Control"] = "private, no-store"
     if accion is not None and accion not in ACCIONES:
         raise HTTPException(422, "Acción de auditoría inválida")
-    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id)
+    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True)
 
