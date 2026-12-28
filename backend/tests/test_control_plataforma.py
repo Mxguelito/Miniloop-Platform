@@ -46,7 +46,7 @@ def test_control_plataforma_periodos_cobertura_y_permisos():
                         Comercio(id=3,nombre="Local 3",categoria="Kiosco",direccion="Ficticia"),
                         Comercio(id=4,nombre="Local 4",categoria="Kiosco",direccion="Ficticia",estado="INACTIVO",zona_id=1)])
             db.add_all([Consorcio(id=i,nombre=f"Consorcio {i}",direccion="Ficticia") for i in range(1,4)])
-            db.add(ZonaComercialConsorcio(consorcio_id=1,zona_id=1))
+            db.add_all([ZonaComercialConsorcio(consorcio_id=1,zona_id=1), ZonaComercialConsorcio(consorcio_id=2,zona_id=2)])
             db.add_all([Repartidor(id=1,usuario_id=2,zona_id=1,transporte="BICICLETA"),
                         Repartidor(id=2,usuario_id=3,zona_id=1,transporte="BICICLETA"),
                         Plan(id=1,codigo="PRUEBA",nombre="Prueba",precio_mensual=100,limite_unidades=10)])
@@ -75,6 +75,7 @@ def test_control_plataforma_periodos_cobertura_y_permisos():
             assert (r["suscripciones_vigentes"],r["suscripciones_vencen_7_dias"])==(1,1)
             assert (r["pedidos_hoy"],r["pedidos_mes"],r["pedidos_mes_entregados"],r["pedidos_mes_cancelados"])==(1,3,1,1)
             assert (r["pedidos_abiertos"],r["entregas_sin_repartidor"],r["incidencias_abiertas"],r["comercios_sin_zona_activa"])==(1,1,1,2)
+            assert r["consorcios_sin_zona_activa"]==2
             assert r["cobertura"]==[{"zona_id":1,"nombre":"Barrio","comercios":1,"consorcios":1,"repartidores":1}]
             assert [(c["moneda"],c["cantidad"],Decimal(c["importe"])) for c in r["cobros_suscripcion_mes"]]==[("ARS",1,Decimal("100")),("USD",1,Decimal("10"))]
             actual=normal
@@ -231,13 +232,23 @@ def test_directorios_periodo_y_privacidad():
                 assert c.get(base+"comercios?estado=SIN_ZONA_ACTIVA").json()["total"]==1
                 edificio=c.get(base+"consorcios").json()["registros"][0]
                 assert edificio["unidades"]==1
+                assert edificio["zona_id"] is None
+                assert c.get(base+"consorcios?sin_zona_activa=true").json()["total"]==1
+                assert c.get(base+"usuarios?zona_id=1").status_code==422
+                assert c.get(base+"consorcios?zona_id=1&sin_zona_activa=true").status_code==422
                 assert edificio["administradores_vinculados"]==0
                 assert edificio["suscripcion_id"]==1 and edificio["plan_vigente"]=="Plan"
                 assert edificio["vigencia_plan"]=="POR_VENCER"
                 assert edificio["fecha_vencimiento_plan"] is not None
                 db.add_all([UsuarioConsorcio(usuario_id=1,consorcio_id=1,rol="ADMINISTRADOR"),
                             Consorcio(id=2,nombre="Sin suscripción",direccion="PRIVADO")])
+                db.add(ZonaComercialConsorcio(consorcio_id=1,zona_id=1))
                 db.commit()
+                vinculados=c.get(base+"consorcios?zona_id=1").json()
+                assert vinculados["total"]==1 and vinculados["registros"][0]["zona"]=="Centro"
+                assert vinculados["registros"][0]["zona_estado"]=="ACTIVA"
+                assert c.get(base+"consorcios?sin_zona_activa=true").json()["registros"][0]["id"]==2
+                assert c.get(base+"consorcios?zona_id=987").json()["total"]==0
                 assert c.get(base+"consorcios?registro_id=1").json()["registros"][0]["administradores_vinculados"]==1
                 sin_plan=c.get(base+"consorcios?registro_id=2").json()["registros"][0]
                 assert sin_plan["suscripciones_vigentes"]==0 and sin_plan["suscripcion_id"] is None

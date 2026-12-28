@@ -30,13 +30,20 @@ def registros(
     pagina: int = Query(1, ge=1, le=100000),
     registro_id: int | None = Query(None, gt=0, le=2147483647),
     perfil: Literal["SUPER_ADMIN", "CONSORCIO", "COMERCIO", "DELIVERY", "SIN_VINCULOS"] | None = None,
+    zona_id: int | None = Query(None, gt=0, le=2147483647),
+    sin_zona_activa: bool = False,
     limite: int = Query(25, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "private, no-store"
     if perfil and area != "usuarios":
         raise HTTPException(422, "El filtro de perfil corresponde a usuarios")
-    return consultar_directorio(db, area, mes, estado, q, pagina, limite, registro_id=registro_id, perfil=perfil)
+    if (zona_id is not None or sin_zona_activa) and area != "consorcios":
+        raise HTTPException(422, "El filtro de zona corresponde a consorcios")
+    if zona_id is not None and sin_zona_activa:
+        raise HTTPException(422, "Elegí un único filtro de zona")
+    return consultar_directorio(db, area, mes, estado, q, pagina, limite, registro_id=registro_id,
+                                perfil=perfil, zona_id=zona_id, sin_zona_activa=sin_zona_activa)
 
 
 @router.get("/periodo")

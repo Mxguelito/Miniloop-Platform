@@ -12,6 +12,7 @@ from models.usuario_comercio import UsuarioComercio
 from models.comercio import Comercio
 from models.producto import Producto
 from models.zona import Zona
+from models.zona_comercial_consorcio import ZonaComercialConsorcio
 from models.repartidor import Repartidor
 from models.pedido import Pedido
 from models.entrega import Entrega
@@ -26,7 +27,7 @@ def _cantidad(modelo, *condiciones):
     return select(func.count()).select_from(modelo).where(*condiciones).scalar_subquery()
 
 
-def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None, registro_id=None, perfil=None):
+def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite=25, ahora=None, registro_id=None, perfil=None, zona_id=None, sin_zona_activa=False):
     ahora = ahora or datetime.now(UTC)
     limites_mes(mes)  # validate even on current-state views
     vigencia = case(
@@ -57,6 +58,14 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
                 Suscripcion.estado == "ACTIVA", Suscripcion.fecha_inicio <= ahora,
                 Suscripcion.fecha_vencimiento > ahora).label("suscripciones_vigentes"))
         busqueda = [Consorcio.nombre]
+        if zona_id is not None:
+            consulta = consulta.where(select(ZonaComercialConsorcio.consorcio_id).where(
+                ZonaComercialConsorcio.consorcio_id == Consorcio.id,
+                ZonaComercialConsorcio.zona_id == zona_id).exists())
+        if sin_zona_activa:
+            consulta = consulta.where(~select(ZonaComercialConsorcio.consorcio_id)
+                .join(Zona, Zona.id == ZonaComercialConsorcio.zona_id)
+                .where(ZonaComercialConsorcio.consorcio_id == Consorcio.id, Zona.estado == "ACTIVA").exists())
     elif area == "comercios":
         modelo = Comercio
         situacion = case((Comercio.estado != "ACTIVO", Comercio.estado),
@@ -129,6 +138,10 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
             select(UsuarioConsorcio.consorcio_id, func.count(func.distinct(UsuarioConsorcio.usuario_id)))
             .where(UsuarioConsorcio.consorcio_id.in_(ids), UsuarioConsorcio.rol == "ADMINISTRADOR")
             .group_by(UsuarioConsorcio.consorcio_id)).all())
+        zonas = {cid: (zid, nombre, estado) for cid, zid, nombre, estado in db.execute(
+            select(ZonaComercialConsorcio.consorcio_id, Zona.id, Zona.nombre, Zona.estado)
+            .join(Zona, Zona.id == ZonaComercialConsorcio.zona_id)
+            .where(ZonaComercialConsorcio.consorcio_id.in_(ids)))}
         planes = {}
         for cid, sid, nombre, vencimiento, estado_plan in db.execute(
             select(Suscripcion.consorcio_id, Suscripcion.id, Plan.nombre,
@@ -139,6 +152,7 @@ def consultar_directorio(db, area, mes=None, estado=None, q="", pagina=1, limite
             .order_by(Suscripcion.id.desc())):
             planes.setdefault(cid, (sid, nombre, vencimiento, estado_plan))
         for r in registros:
+            r["zona_id"], r["zona"], r["zona_estado"] = zonas.get(r["id"], (None, None, None))
             r["administradores_vinculados"] = administradores.get(r["id"], 0)
             # Do not pick a single plan when the current count is ambiguous.
             plan = planes.get(r["id"]) if r["suscripciones_vigentes"] == 1 else None

@@ -5,7 +5,7 @@ export interface ControlPlataforma {
   usuarios_activos:number; consorcios_activos:number; comercios_activos:number; zonas_activas:number;
   suscripciones_vigentes:number; suscripciones_vencen_7_dias:number;
   pedidos_hoy:number; pedidos_mes:number; pedidos_mes_entregados:number; pedidos_mes_cancelados:number;
-  pedidos_abiertos:number; entregas_sin_repartidor:number; incidencias_abiertas:number; reclamos_pendientes:number; comercios_sin_zona_activa:number;
+  pedidos_abiertos:number; entregas_sin_repartidor:number; incidencias_abiertas:number; reclamos_pendientes:number; comercios_sin_zona_activa:number; consorcios_sin_zona_activa?:number;
   cobros_suscripcion_mes:{moneda:string;cantidad:number;importe:string}[];
   cobertura:{zona_id:number;nombre:string;comercios:number;consorcios:number;repartidores:number}[];
 }
@@ -35,11 +35,13 @@ async function consultar<T>(ruta:string, signal?:AbortSignal):Promise<T>{
   if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos consultar los registros."));
   return r.json();
 }
-export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number;registro_id?:number;perfil?:string},signal?:AbortSignal){
+export function obtenerDirectorio(area:Area, filtro:{mes?:string;estado:string;q:string;pagina:number;registro_id?:number;perfil?:string;zona_id?:number;sin_zona_activa?:boolean},signal?:AbortSignal){
   const p=new URLSearchParams({q:filtro.q,pagina:String(filtro.pagina),limite:"25"});
   if(filtro.mes)p.set("mes",filtro.mes);
   if(filtro.estado)p.set("estado",filtro.estado);
   if(filtro.perfil)p.set("perfil",filtro.perfil);
+  if(filtro.zona_id)p.set("zona_id",String(filtro.zona_id));
+  if(filtro.sin_zona_activa)p.set("sin_zona_activa","true");
   if(filtro.registro_id)p.set("registro_id",String(filtro.registro_id));
   return consultar<Directorio>(`registros/${area}?${p}`,signal);
 }

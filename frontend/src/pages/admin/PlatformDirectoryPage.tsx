@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Search, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, Building2, Store, Bike, UserRound, Users, House, CreditCard, History } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, Building2, Store, Bike, UserRound, Users, House, CreditCard, History, MapPin } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerDirectorio, type Area, type Directorio, type Registro } from "../../services/api/control-plataforma";
 import { areas, OwnerHeader, EstadoBars, dinero, etiqueta, fecha, mesActual, numero } from "./PlatformShared";
@@ -57,6 +57,7 @@ function ConsorcioCard({r}:{r:Registro}){
  const planContenido=<><CreditCard size={21}/><div><small>Suscripción del servicio</small><strong>{resumen}</strong>{tienePlan&&<><span className="owner-state" data-tone={tono}>{r.vigencia_plan==="POR_VENCER"?"Vence pronto":r.vigencia_plan==="VIGENTE"?"Vigente":"Vigencia no informada"}</span>{r.fecha_vencimiento_plan&&<small>Vence: {new Date(String(r.fecha_vencimiento_plan)).toLocaleDateString("es-AR",{timeZone:"America/Argentina/Buenos_Aires"})}</small>}<small>Ver suscripción</small></>}</div>{tienePlan&&<ChevronRight size={17}/>}</>;
  return <article className="admin-record admin-consortium-record" data-admin-theme="community">
   <div className="admin-record-heading"><div className="admin-record-icon"><Building2 size={24}/></div><div className="admin-record-name"><strong>{r.nombre??"Consorcio"}</strong><small>Consorcio #{r.id}</small></div><span className="owner-state" data-tone={adminStatusTone(String(r.estado))}>{r.estado==="PENDIENTE_PAGO"?"Pago pendiente":valor(r,"estado")}</span></div>
+  {r.zona_id!==undefined&&<div className="admin-consortium-zone"><MapPin size={18}/><div><small>Zona comercial</small><strong>{r.zona??"Sin zona vinculada"}</strong>{r.zona_estado&&r.zona_estado!=="ACTIVA"&&<small>Zona inactiva</small>}{!r.zona_id&&<small>El administrador del consorcio puede elegirla desde Comercios de mi comunidad.</small>}</div></div>}
   <dl className="admin-consortium-metrics">{metricas.map(({label,value,Icon})=><div key={label}><Icon aria-hidden="true"/><dt>{label}</dt><dd>{typeof value==="number"?numero(value):"—"}</dd></div>)}</dl>
   {tienePlan?<Link className="admin-consortium-plan" data-tone={tono} to={`/admin/gestion/suscripciones?registro_id=${r.suscripcion_id}`} aria-label={`Ver suscripción #${r.suscripcion_id} de ${r.nombre}`}>{planContenido}</Link>:<div className="admin-consortium-plan" data-tone={tono}>{planContenido}</div>}
   <Link className="admin-record-audit" to={`/admin/auditoria?consorcio_id=${r.id}`}><History size={17}/> Ver historial <ChevronRight size={15}/></Link>
@@ -80,6 +81,8 @@ function RegistroCard({r,area}:{r:Registro;area:Area}){
 function DirectorioVista({area}:{area:Area}){
  const c=config[area], titulo=areas.find(x=>x.id===area)!.titulo;
  const [params,setParams]=useSearchParams();
+ const zonaId=area==="consorcios"?adminExactId("#"+(params.get("zona_id")??"")):undefined;
+ const sinZona=area==="consorcios"&&params.get("sin_zona_activa")==="true"&&!zonaId;
  const registroId=adminExactId("#"+(params.get("registro_id")??""));
  const [perfil,setPerfil]=useState(""),[perfilAplicado,setPerfilAplicado]=useState("");
  const [historico,setHistorico]=useState(params.get("mes")==="todo");
@@ -88,16 +91,17 @@ function DirectorioVista({area}:{area:Area}){
  const [datos,setDatos]=useState<Directorio|null>(null),[error,setError]=useState(""),[cargando,setCargando]=useState(true);
  useEffect(()=>{
    const ctrl=new AbortController();setCargando(true);setDatos(null);setError("");
-   obtenerDirectorio(area,{mes:c.mes&&!historico?mes:undefined,estado,q:adminExactId(busqueda)?"":busqueda,pagina,registro_id:registroId??adminExactId(busqueda),perfil:perfilAplicado||undefined},ctrl.signal)
+   obtenerDirectorio(area,{mes:c.mes&&!historico?mes:undefined,estado,q:adminExactId(busqueda)?"":busqueda,pagina,registro_id:registroId??adminExactId(busqueda),perfil:perfilAplicado||undefined,zona_id:zonaId,sin_zona_activa:sinZona},ctrl.signal)
     .then(r=>{if(!ctrl.signal.aborted)setDatos(r);}).catch(e=>{if(!ctrl.signal.aborted)setError(e.message);})
     .finally(()=>{if(!ctrl.signal.aborted)setCargando(false);});
    return ()=>ctrl.abort();
- },[area,c.mes,mes,historico,estado,busqueda,pagina,revision,registroId,perfilAplicado]);
+ },[area,c.mes,mes,historico,estado,busqueda,pagina,revision,registroId,perfilAplicado,zonaId,sinZona]);
  return <div className="platform-control"><PageContainer className="platform-container">
   <OwnerHeader titulo={titulo} descripcion={c.descripcion} actual={area}/>
   {area==="entregas"&&<Link className="platform-link" to="/admin/delivery">Gestionar incidencias de entrega</Link>}
   {area==="comercios"&&<Link className="platform-link" to="/admin/zonas">Gestionar zonas comerciales</Link>}
   <section className="platform-panel">
+   {(zonaId||sinZona)&&<div className="platform-zone-warning"><MapPin size={20}/><span><strong>{sinZona?"Sin zona activa":datos?.registros[0]?.zona??`Zona #${zonaId}`}</strong><small>Filtro de cobertura comercial</small></span><button className="platform-refresh" onClick={()=>{const nuevo=new URLSearchParams(params);nuevo.delete("zona_id");nuevo.delete("sin_zona_activa");setParams(nuevo);setPagina(1);}}>Quitar zona</button></div>}
    {registroId&&<div className="platform-panel-title"><span>Registro exacto #{registroId}</span><button className="platform-refresh" onClick={()=>{const nuevo=new URLSearchParams(params);nuevo.delete("registro_id");setParams(nuevo);setPagina(1)}}>Ver todos los registros</button></div>}
    <form className="owner-filters admin-directory-filters" onSubmit={e=>{e.preventDefault();setBusqueda(q.trim());setPerfilAplicado(perfil);setPagina(1);setSalto("");}}>
      {c.mes&&<label className="owner-check"><input type="checkbox" checked={historico} onChange={e=>{setHistorico(e.target.checked);setPagina(1);setEstado("");}}/> Todo el historial</label>}

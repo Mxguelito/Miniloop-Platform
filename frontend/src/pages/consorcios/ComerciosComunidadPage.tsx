@@ -44,7 +44,7 @@ function Directorio({ id }: { id: number }) {
     try {
       const resultado = await configurarZonaComercial(id, zona ? Number(zona) : null);
       setDatos(resultado); setCategoria(""); setBusqueda("");
-      setAviso(resultado.zona ? "Zona comercial actualizada." : "Directorio comunitario desactivado.");
+      setAviso(resultado.zona ? "Barrio vinculado. Ya aparece en la cobertura comercial de MiniLoop." : "Directorio comunitario desactivado.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos guardar la zona.");
     } finally { setGuardando(false); }

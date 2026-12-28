@@ -71,6 +71,9 @@ def obtener_control_plataforma(db: Session, ahora: datetime | None = None) -> di
                                          Entrega.estado.in_(["PENDIENTE", "SIN_REPARTIDOR"])),
         "reclamos_pendientes": contar(ReclamoPedido, ReclamoPedido.estado != "RESUELTA"),
         "incidencias_abiertas": contar(IncidenciaEntrega, IncidenciaEntrega.estado == "ABIERTA"),
+        "consorcios_sin_zona_activa": contar(Consorcio, Consorcio.estado == "ACTIVO",
+            ~select(ZonaComercialConsorcio.consorcio_id).join(Zona, Zona.id == ZonaComercialConsorcio.zona_id)
+             .where(ZonaComercialConsorcio.consorcio_id == Consorcio.id, Zona.estado == "ACTIVA").exists()),
         "comercios_sin_zona_activa": contar(Comercio, Comercio.estado == "ACTIVO",
                                            ~select(Zona.id).where(Zona.id == Comercio.zona_id,
                                                                    Zona.estado == "ACTIVA").exists()),

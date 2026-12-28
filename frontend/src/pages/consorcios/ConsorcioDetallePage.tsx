@@ -132,7 +132,7 @@ function ConsorcioDetallePage() {
 
 
   const comunidad: OpcionConsorcio[] = [
-    { titulo: "Comercios de mi comunidad", descripcion: "Comprá en negocios de tu zona", ruta: "comercios", icono: Store },
+    { titulo: "Comercios de mi comunidad", descripcion: esAdministrador ? "Configurá el barrio y conocé los comercios" : "Comprá en negocios de tu zona", ruta: "comercios", icono: Store },
     {
       titulo: "Miembros",
       descripcion: "Tu comunidad",

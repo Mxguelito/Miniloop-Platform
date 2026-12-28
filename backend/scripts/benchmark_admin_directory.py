@@ -7,6 +7,9 @@ from sqlalchemy.orm import Session
 from main import app as _app  # register application models
 from database import Base
 from models.consorcio import Consorcio
+from models.zona import Zona
+from models.zona_comercial_consorcio import ZonaComercialConsorcio
+from models.plan import Plan
 from models.unidad import Unidad
 from models.usuario_consorcio import UsuarioConsorcio
 from models.suscripcion import Suscripcion
@@ -17,7 +20,7 @@ def main():
     engine = create_engine("sqlite://")
     try:
         Base.metadata.create_all(engine, tables=[m.__table__ for m in
-            (Consorcio, Unidad, UsuarioConsorcio, Suscripcion)])
+            (Consorcio, Unidad, UsuarioConsorcio, Suscripcion, Plan, Zona, ZonaComercialConsorcio)])
         with engine.begin() as conn:
             conn.execute(text("""
                 WITH RECURSIVE numbers(n) AS (
@@ -28,12 +31,19 @@ def main():
                     CASE WHEN n%10=0 THEN 'PENDIENTE_PAGO' ELSE 'ACTIVO' END
                 FROM numbers
             """))
+            conn.execute(text("INSERT INTO zonas (id, nombre, estado) VALUES (1, 'Barrio A', 'ACTIVA'), (2, 'Barrio B', 'ACTIVA')"))
+            conn.execute(text("""
+                INSERT INTO zonas_comerciales_consorcios (consorcio_id, zona_id)
+                SELECT id, CASE WHEN id%4=0 THEN 1 ELSE 2 END FROM consorcios WHERE id%2=0
+            """))
         with Session(engine) as db:
             for label, options, expected in [
                 ("primera página", {}, (1000000, 1000000)),
                 ("página 40000", {"pagina": 40000}, (1000000, 25)),
                 ("ID exacto", {"registro_id": 543210}, (1, 543210)),
                 ("pendientes", {"estado": "PENDIENTE_PAGO"}, (100000, 1000000)),
+                ("zona exacta", {"zona_id": 1}, (250000, 1000000)),
+                ("sin zona activa", {"sin_zona_activa": True}, (500000, 999999)),
             ]:
                 start = perf_counter()
                 r = consultar_directorio(db, "consorcios", **options)

@@ -194,7 +194,7 @@ No hay migración de esquema para este hito.
   los nuevos campos. Enlaces dirigidos al ID exacto del registro o actor.
 - Índices de vínculos de usuarios y consorcios/comercios: migración aditiva
   d4a6b8c2e901. No habilita contratación comercial ni cambia permisos.
-- Prueba sintética reproducible: `python scripts/benchmark_admin_directory.py`
+- Prueba sintética reproducible: `python -m scripts.benchmark_admin_directory`
   desde backend. SQLite en memoria, 1.000.000 de consorcios ficticios, sin
   carga concurrente ni vínculos representativos. Primera página 0,275 s,
   página 40.000 0,240 s, ID exacto 0,003 s, filtro pendiente 0,227 s en la
@@ -222,3 +222,23 @@ No hay migración de esquema para este hito.
 - No cambia el esquema, los permisos, los datos existentes ni la habilitación
   comercial. Se mantiene el desafío de validar escala real en PostgreSQL y
   concurrencia. La comprobación visual en dispositivos físicos queda pendiente.
+
+## C27 — Cobertura por barrio y acceso al centro legal (28/12/2026)
+
+- La cobertura comercial cuenta consorcios activos vinculados por su
+  administrador a una zona activa. No se deduce el barrio por domicilio ni se
+  modifica la selección voluntaria desde Superadministración.
+- El resumen distingue los consorcios activos sin zona activa; incluye enlace
+  al directorio filtrado. Las tarjetas de zona muestran perfiles activos por
+  categoría y permiten consultar los consorcios vinculados. El directorio
+  permite filtrar por zona exacta o ausencia de zona activa desde esos enlaces,
+  y muestra el barrio seleccionado en cada ficha con consultas por página.
+- La selección sigue en Mi consorcio > Comercios de mi comunidad > Guardar zona.
+  No se altera el acceso, la contratación ni la configuración de datos reales.
+- Se reemplaza el enlace legal aislado del inicio privado por una tarjeta
+  accesible que conserva el aviso de documentación en revisión.
+- Validación local: 555 pruebas backend aprobadas (29 omitidas, 13 subpruebas
+  aprobadas); 60 pruebas frontend y compilación exitosa. Benchmark SQLite en
+  memoria con 1.000.000 de consorcios y 500.000 vínculos ficticios: filtro exacto
+  de zona 0,194 s; sin zona activa 0,301 s (25 filas por página). No certifica
+  capacidad real de PostgreSQL, concurrencia ni infraestructura de Render.

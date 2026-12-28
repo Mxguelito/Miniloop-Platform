@@ -1,3 +1,4 @@
+import { ShieldCheck, ChevronRight } from "lucide-react";
 import { disablePush } from "../utils/push";
 import AccountAvatar from "../components/ui/AccountAvatar";
 import { useEffect, useRef, useState } from "react";
@@ -269,7 +270,7 @@ function DashboardPage() {
             />
           </div>
         </section>
-      <footer><Link className="legal-preview-link" to="/legal">Centro legal y de ayuda (en revisión)</Link></footer>
+      <footer className="dashboard-legal-footer"><Link className="dashboard-legal-card" to="/legal"><span className="dashboard-legal-icon"><ShieldCheck size={23}/></span><span className="dashboard-legal-copy"><strong>Centro legal y de ayuda</strong><small>Condiciones, privacidad y derechos</small><span className="dashboard-legal-status">Documentación en revisión</span></span><ChevronRight size={19}/></Link></footer>
       </PageContainer>
     </div>
   );
