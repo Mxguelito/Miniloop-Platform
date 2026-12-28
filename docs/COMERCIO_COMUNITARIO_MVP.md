@@ -600,3 +600,22 @@ apareciendo en la lista privada, pero no en la selección pública.
 - En el piloto móvil se detectaron colores heredados del tema claro sobre superficies oscuras. El historial usa textos claros, estados contrastados y metadatos adaptables; la cancelación tiene un encabezado legible y una acción visualmente secundaria.
 - La última actualización se muestra en un indicador compacto con hora de la última consulta exitosa y estado de actualización automática, consulta, interrupción o seguimiento finalizado. Se conserva el intervalo existente de 15 segundos, sin mostrar esa explicación técnica en el historial.
 - Sin cambios a las transiciones de pedidos, validaciones o datos de producción. Pendiente comprobar la apariencia en el dispositivo del fundador después del despliegue.
+
+## C28 — Vinculación del barrio durante el alta
+
+- El formulario de alta consulta las zonas activas existentes y exige una
+  elección explícita: barrio real o continuar sin vínculo comercial si no está
+  disponible o se prefiere no vincular. No se deduce el barrio de la dirección.
+- El POST de consorcios admite `zona_id` opcional para conservar compatibilidad
+  con clientes anteriores. Si se informa un ID, el servidor comprueba que la
+  zona exista y esté activa; el alta del consorcio, vínculo administrativo,
+  suscripción pendiente y relación de zona se confirman en una única transacción.
+- No cambia el estado pendiente de pago ni habilita cobros o acceso comercial.
+  La cobertura del Super Admin cuenta consorcios activos; los pendientes con
+  zona guardada se pueden consultar en el directorio filtrado por barrio.
+- Se conserva la configuración voluntaria posterior por el administrador y no
+  se modifican registros históricos. No hay geocodificación ni verificación de
+  la dirección física.
+- Compras comunitarias separa productos y comercios, compacta la ubicación
+  confirmada, conserva favoritos, promociones y búsqueda, muestra foto o
+  ilustración del negocio y sitúa Actividad en la navegación superior.

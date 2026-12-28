@@ -431,3 +431,96 @@ def test_no_asignar_unidad_a_usuario_externo(escenario):
         )
 
     assert error.value.status_code == 404
+
+
+@pytest.fixture
+def alta_db():
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+    from database import Base
+    from models.usuario import Usuario
+    from models.consorcio import Consorcio
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.unidad import Unidad
+    from models.zona import Zona
+    from models.zona_comercial_consorcio import ZonaComercialConsorcio
+    from models.plan import Plan
+    from models.suscripcion import Suscripcion
+    import models.pedido  # noqa: F401
+    import models.pedido_item  # noqa: F401
+
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine, tables=[m.__table__ for m in (
+        Usuario, Consorcio, UsuarioConsorcio, Unidad, Zona,
+        ZonaComercialConsorcio, Plan, Suscripcion,
+    )])
+    try:
+        with Session(engine) as db:
+            usuario = Usuario(nombre="Persona ficticia", email="alta@example.com", password_hash="ficticio")
+            db.add_all([usuario, Zona(id=1, nombre="Barrio A"), Zona(id=2, nombre="Barrio B", estado="INACTIVA"),
+                        Plan(codigo="test", nombre="Plan de prueba", precio_mensual=100, limite_unidades=12)])
+            db.commit()
+            yield db, usuario
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("zona_id", [1, None])
+def test_alta_guarda_zona_y_suscripcion_pendiente(alta_db, zona_id):
+    from sqlalchemy import select
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.zona_comercial_consorcio import ZonaComercialConsorcio
+    from models.suscripcion import Suscripcion
+
+    db, usuario = alta_db
+    resultado = ConsorcioService(db).crear(ConsorcioCreate(
+        nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=zona_id
+    ), usuario)
+    db.expire_all()
+    assert resultado.estado == "PENDIENTE_PAGO"
+    vinculo = db.get(ZonaComercialConsorcio, resultado.id)
+    assert (vinculo.zona_id if vinculo else None) == zona_id
+    miembro = db.scalar(select(UsuarioConsorcio).where(UsuarioConsorcio.consorcio_id == resultado.id))
+    assert miembro.usuario_id == usuario.id and miembro.rol == "ADMINISTRADOR"
+    suscripcion = db.scalar(select(Suscripcion).where(Suscripcion.consorcio_id == resultado.id))
+    assert suscripcion.estado == "PENDIENTE"
+
+
+@pytest.mark.parametrize("zona_id", [2, 999])
+def test_alta_rechaza_zona_inactiva_o_inexistente(alta_db, zona_id):
+    from sqlalchemy import select, func
+    from models.consorcio import Consorcio
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.zona_comercial_consorcio import ZonaComercialConsorcio
+    from models.suscripcion import Suscripcion
+
+    db, usuario = alta_db
+    with pytest.raises(HTTPException) as error:
+        ConsorcioService(db).crear(ConsorcioCreate(
+            nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=zona_id
+        ), usuario)
+    assert error.value.status_code == 422
+    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion):
+        assert db.scalar(select(func.count()).select_from(modelo)) == 0
+
+
+def test_alta_revierte_todo_si_falla_suscripcion(alta_db):
+    from sqlalchemy import select, func
+    from models.consorcio import Consorcio
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.zona_comercial_consorcio import ZonaComercialConsorcio
+    from models.suscripcion import Suscripcion
+
+    db, usuario = alta_db
+    service = ConsorcioService(db)
+    crear_pendiente = service.suscripcion_repository.crear_pendiente
+    def fallar_despues_de_insertar(**kwargs):
+        crear_pendiente(**kwargs)
+        raise RuntimeError("Fallo simulado")
+    service.suscripcion_repository.crear_pendiente = fallar_despues_de_insertar
+    with pytest.raises(RuntimeError):
+        service.crear(ConsorcioCreate(
+            nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=1
+        ), usuario)
+    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion):
+        assert db.scalar(select(func.count()).select_from(modelo)) == 0

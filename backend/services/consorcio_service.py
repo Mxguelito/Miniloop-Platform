@@ -1,7 +1,10 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from models.consorcio import Consorcio
 from models.usuario import Usuario
+from models.zona import Zona
+from models.zona_comercial_consorcio import ZonaComercialConsorcio
 from repositories.consorcio_repository import ConsorcioRepository
 from repositories.unidad_repository import UnidadRepository
 from schemas.consorcio import ConsorcioCreate
@@ -45,6 +48,14 @@ class ConsorcioService:
         )
 
         try:
+            # La selección es voluntaria, pero una zona informada debe existir
+            # y estar activa al momento del alta.
+            if data.zona_id is not None:
+                zona = self.db.scalar(select(Zona).where(
+                    Zona.id == data.zona_id, Zona.estado == "ACTIVA"
+                ).with_for_update(read=True))
+                if zona is None:
+                    raise HTTPException(422, "Elegí una zona activa o continuá sin vincular un barrio.")
 
             # Crear consorcio pendiente de pago
             consorcio = self.repository.crear(
@@ -60,6 +71,11 @@ class ConsorcioService:
                 consorcio_id=consorcio.id,
                 plan=plan
             )
+
+            if data.zona_id is not None:
+                self.db.add(ZonaComercialConsorcio(
+                    consorcio_id=consorcio.id, zona_id=data.zona_id
+                ))
 
             # Confirmar toda la transaccion
             self.db.commit()

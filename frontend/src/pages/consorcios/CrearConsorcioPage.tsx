@@ -24,6 +24,8 @@ import {
 import {
   crearConsorcio,
   listarPlanes,
+  listarZonas,
+  type Zona,
   type Plan,
 } from "../../services/api";
 
@@ -75,6 +77,24 @@ function CrearConsorcioPage() {
 
   const [nombre, setNombre] = useState("");
   const [direccion, setDireccion] = useState("");
+
+  const [zonas, setZonas] = useState<Zona[]>([]);
+  const [zona, setZona] = useState("");
+  const [estadoZonas, setEstadoZonas] = useState<"cargando" | "lista" | "error">("cargando");
+  const [intentoZonas, setIntentoZonas] = useState(0);
+
+  useEffect(() => {
+    let vigente = true;
+    setEstadoZonas("cargando");
+    listarZonas().then(data => {
+      if (!vigente) return;
+      const activas = data.filter(z => z.estado === "ACTIVA").sort((a, b) => a.nombre.localeCompare(b.nombre, "es-AR"));
+      setZonas(activas);
+      setZona(prev => prev === "sin-zona" || activas.some(z => String(z.id) === prev) ? prev : "");
+      setEstadoZonas("lista");
+    }).catch(() => { if (vigente) setEstadoZonas("error"); });
+    return () => { vigente = false; };
+  }, [intentoZonas]);
 
   const [error, setError] = useState("");
   const [creando, setCreando] = useState(false);
@@ -157,6 +177,11 @@ function CrearConsorcioPage() {
       return;
     }
 
+    if (estadoZonas !== "lista" || !zona || (zona !== "sin-zona" && !zonas.some(z => String(z.id) === zona))) {
+      setError("Confirmá el barrio o elegí continuar sin zona comercial.");
+      return;
+    }
+
     try {
       setCreando(true);
 
@@ -164,6 +189,7 @@ function CrearConsorcioPage() {
         nombre: nombre.trim(),
         direccion: direccion.trim(),
         plan_codigo: planSeleccionado.codigo,
+        zona_id: zona === "sin-zona" ? null : Number(zona),
       });
 
       navigate(`/consorcios/${consorcio.id}`, {
@@ -413,6 +439,22 @@ function CrearConsorcioPage() {
                 </div>
               </label>
 
+              <div className="ml-onboarding__zone">
+                <label htmlFor="alta-consorcio-zona">
+                  <span className="ml-onboarding__zone-title"><MapPin size={20}/> Barrio o zona comercial</span>
+                  <select id="alta-consorcio-zona" required value={zona} disabled={creando || estadoZonas !== "lista"}
+                    onChange={e => { setZona(e.target.value); setError(""); }}>
+                    <option value="">{estadoZonas === "cargando" ? "Cargando barrios…" : "Seleccioná el barrio"}</option>
+                    {zonas.map(z => <option key={z.id} value={z.id}>{z.nombre}</option>)}
+                    <option value="sin-zona">Mi barrio no está disponible / prefiero no vincularlo</option>
+                  </select>
+                </label>
+                {estadoZonas === "error" ? <div role="alert">No pudimos consultar las zonas. <button type="button" onClick={() => setIntentoZonas(i => i + 1)}>Reintentar</button></div> :
+                  <p>{estadoZonas === "lista" && !zonas.length ? "Todavía no hay barrios habilitados. Podés continuar sin vincular uno." : "Elegí el barrio real del consorcio para mostrar los comercios de esa zona. Podés cambiarlo más adelante."}</p>}
+                {zona && zona !== "sin-zona" && <p className="ml-onboarding__zone-confirm"><CheckCircle2 size={17}/> {zonas.find(z => String(z.id) === zona)?.nombre} · se guardará al crear el consorcio.</p>}
+                {zona === "sin-zona" && <p>Podrás vincular un barrio cuando esté disponible.</p>}
+              </div>
+
               <div className="ml-onboarding__benefits">
                 <h3>
                   Todo lo que tu comunidad necesita
@@ -443,7 +485,8 @@ function CrearConsorcioPage() {
                   cargando ||
                   !planSeleccionado ||
                   !nombre.trim() ||
-                  !direccion.trim()
+                  !direccion.trim() ||
+                  estadoZonas !== "lista" || !zona
                 }
               >
                 {creando ? (

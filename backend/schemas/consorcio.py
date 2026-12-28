@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 class ConsorcioCreate(BaseModel):
     nombre: str
     direccion: str
+    zona_id: int | None = Field(default=None, gt=0)
     plan_codigo: str | None = Field(
         default=None,
         min_length=1,

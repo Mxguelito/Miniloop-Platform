@@ -29,10 +29,11 @@ export function ActivityShell({children}:{children:ReactNode}){
   const publicPage=["/","/login","/registro","/soluciones/consorcios","/legal"].includes(location.pathname);
   const world=worldForPath(location.pathname);
   if(!token||publicPage)return <>{children}</>;
-  return <ActivityProvider key={token} token={token} world={world} inlineLauncher={world==="admin"||activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;
+  const communityId = location.pathname.match(/^\/consorcios\/(\d+)\/comercios\/?$/)?.[1];
+  return <ActivityProvider key={token} communityId={communityId} token={token} world={world} inlineLauncher={world==="admin"||!!communityId||activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;
 }
 
-function ActivityProvider({token,world,inlineLauncher,children}:{token:string;world:string;inlineLauncher:boolean;children:ReactNode}){
+function ActivityProvider({token,world,inlineLauncher,communityId,children}:{token:string;world:string;inlineLauncher:boolean;communityId?:string;children:ReactNode}){
   const [data,setData]=useState<ActivitySnapshot|null>(null),[seen,setSeen]=useState(new Set<string>());
   const [error,setError]=useState(false),[open,setOpen]=useState(false),[busy,setBusy]=useState(false);
   const [filter,setFilter]=useState<ActivityArea|"todo">("todo"),[enabled,setEnabled]=useState(false);
@@ -206,7 +207,7 @@ function ActivityProvider({token,world,inlineLauncher,children}:{token:string;wo
     {world==="admin"?<header className="admin-shell-bar">
       <Link to="/app" className="admin-shell-home" aria-label="Volver a MiniLoop"><ArrowLeft size={19}/><span><strong>MiniLoop</strong><small>Superadministración</small></span></Link>
       {launcher}
-    </header>:inlineLauncher&&<div className="activity-inline-bar">{launcher}</div>}
+    </header>:communityId?<header className="comunidad-shell-bar"><Link to={`/consorcios/${communityId}`}><ArrowLeft size={18}/> Mi consorcio</Link>{launcher}</header>:inlineLauncher&&<div className="activity-inline-bar">{launcher}</div>}
     {children}
     <audio ref={audio} src={sound} preload="none"/>
     {!inlineLauncher&&launcher}

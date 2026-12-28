@@ -757,3 +757,12 @@
   }
 }
 
+
+/* Confirmación territorial del alta: identidad verde del consorcio. */
+.ml-onboarding__zone{display:grid;gap:10px;min-width:0;padding:16px;border:1px solid #81d8a55c;border-radius:16px;background:#17362d}
+.ml-onboarding__zone-title{display:flex;align-items:center;gap:8px;color:#b1f0cd}
+.ml-onboarding__zone select{font:inherit;font-weight:500;width:100%;min-width:0;min-height:48px;padding:9px 12px;border:1px solid #7ab398;border-radius:10px;background:#122921;color:#f5fff9;color-scheme:dark}
+.ml-onboarding__zone p{font-size:.88rem;line-height:1.5;color:#c4ddcf;margin:0}
+.ml-onboarding__zone .ml-onboarding__zone-confirm{display:flex;align-items:flex-start;gap:7px;color:#b1f0cd;font-weight:600}
+.ml-onboarding__zone-confirm svg{flex:none;margin-top:2px}
+.ml-onboarding__zone button{font:inherit;color:#b1f0cd;background:transparent;border:1px solid #7ab398;border-radius:8px;min-height:44px;padding:6px 12px}
