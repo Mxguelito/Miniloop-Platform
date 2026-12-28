@@ -242,3 +242,25 @@ No hay migración de esquema para este hito.
   memoria con 1.000.000 de consorcios y 500.000 vínculos ficticios: filtro exacto
   de zona 0,194 s; sin zona activa 0,301 s (25 filas por página). No certifica
   capacidad real de PostgreSQL, concurrencia ni infraestructura de Render.
+
+## C29 — Inteligencia de negocio y MiniLoop Run (28/12/2026)
+
+- Estadísticas: panel oscuro coherente con Superadministración, identidades
+  por categoría, gráfico diario completo adaptable al ancho disponible y
+  distinción de días analizados frente a días con pedidos. Detalle de
+  frecuencias por fecha, incluido el filtro de días sin pedidos.
+- Pareto por unidades o importes, participación individual y acumulada
+  con referencia del 80%, primeras diez posiciones y listado completo
+  paginado en el cliente. Se preservan importes, comercio y stock actual.
+- Caja y bigotes, atípicos paginados, histograma y frecuencias agrupadas
+  accesibles en la misma estética. Se mantiene el alcance descriptivo y
+  la separación de fondos propios, ventas de terceros y expensas.
+- MiniLoop Run: tres recorridos originales de dificultad creciente, avance
+  automático, paquetes, barreras, salto táctil o teclado, pausa y reintento.
+  No registra datos de juego ni se relaciona con pedidos o entregas reales.
+- No cambia permisos, APIs, migraciones, pagos ni habilitación comercial.
+  La paginación visual de Pareto no certifica escala del backend: todavía
+  recibe el conjunto devuelto por la API; se requiere validar PostgreSQL y
+  concurrencia para grandes volúmenes.
+- Validación local: 67 pruebas frontend aprobadas, incluidas siete pruebas
+  nuevas de indicadores y juego. Pendiente verificación visual en iPhone.
