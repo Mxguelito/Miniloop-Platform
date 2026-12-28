@@ -1,3 +1,4 @@
+import models.proyecto_comunidad
 import models.oferta_consorcio
 import models.aceptacion_contrato_piloto
 import models.solicitud_legal

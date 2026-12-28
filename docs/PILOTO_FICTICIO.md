@@ -221,3 +221,20 @@ normal de entrega. Los importes registrados no prueban una transferencia.
   estados obtenida/no obtenida derivados del servidor. Participación voluntaria
   y privacidad sin cambios. Probar saldo negativo, cero movimientos, recaudación
   parcial, sin liquidación, cambios de consorcio, suscripción y lectura móvil.
+
+## C34 — Pulso de proyectos comunitarios
+
+- Proyectos independientes de la contabilidad, con cuatro hitos confirmados por
+  la administración: plan definido, trabajo iniciado, trabajo terminado, revisión
+  y cierre. La barra representa hitos, no porcentaje físico ni certificación.
+- Presupuesto estimado opcional; gastos vinculados a registros existentes del
+  mismo consorcio, una sola asociación por gasto. No crea pagos ni altera montos,
+  liquidaciones o saldos. Una desvinculación requiere motivo y preserva el gasto.
+- Lectura exclusiva de miembros con acceso vigente; creación, cambios de etapa y
+  vínculos exclusivos de administradores. Notas visibles a la comunidad; identidad
+  actual del responsable solo para administración. Evitar datos personales.
+- Corrección de etapa adyacente, cancelación y reapertura con motivo; control de
+  versión para actualizaciones; historial y auditoría de operaciones.
+- Paginación por cursor y agregación de gastos por página. Migración aditiva sin
+  datos ficticios. Probar aislamiento, permisos, historial, gastos duplicados,
+  presupuesto excedido, avance y correcciones, y recorrido móvil.

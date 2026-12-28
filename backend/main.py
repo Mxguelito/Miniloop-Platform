@@ -1,3 +1,4 @@
+from controllers.proyecto_comunidad_controller import router as proyecto_comunidad_router
 from controllers.auditoria_consorcio_controller import router as auditoria_consorcio_router
 from controllers.oferta_consorcio_controller import admin_router as ofertas_admin_router, cliente_router as ofertas_cliente_router
 from controllers.contrato_piloto_controller import router as contrato_piloto_router
@@ -148,3 +149,5 @@ app.include_router(documento_consorcio_router)
 
 app.include_router(evento_consorcio_router)
 
+
+app.include_router(proyecto_comunidad_router)

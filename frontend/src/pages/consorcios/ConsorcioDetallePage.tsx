@@ -2,6 +2,7 @@ import { useActivity } from "../../components/activity/ActivityCenter";
 import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
 import CommunityPulse from "../../components/ui/CommunityPulse";
+import {AccesoProyectos} from "./ProyectosComunidadPage";
 import "../../styles/components/community-grid.css";
 import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
@@ -370,6 +371,7 @@ function ConsorcioDetallePage() {
         </header>
 
         {suscripcionVigente && <CommunityPulse key={consorcio.id} id={consorcio.id} />}
+        {suscripcionVigente && <AccesoProyectos id={consorcio.id} />}
         {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
         {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
 

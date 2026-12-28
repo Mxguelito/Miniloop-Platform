@@ -29,6 +29,7 @@ const UnirseConsorcioPage = lazy(() => import("./pages/consorcios/UnirseConsorci
 const MiembrosConsorcioPage = lazy(() => import("./pages/consorcios/MiembrosConsorcioPage"));
 const CalendarioPage = lazy(() => import("./pages/consorcios/CalendarioPage"));
 const DocumentosPage = lazy(() => import("./pages/consorcios/DocumentosPage"));
+const ProyectosComunidadPage = lazy(() => import("./pages/consorcios/ProyectosComunidadPage"));
 const SolicitudesPage = lazy(() => import("./pages/consorcios/SolicitudesPage"));
 const ComunicadosConsorcioPage = lazy(() => import("./pages/consorcios/ComunicadosConsorcioPage"));
 const PerfilPage = lazy(() => import("./pages/usuario/PerfilPage"));
@@ -223,6 +224,8 @@ function App() {
 <Route path="/consorcios/:id/calendario" element={<ProtectedRoute><CalendarioPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/auditoria" element={<ProtectedRoute><AuditoriaAdminPage local /></ProtectedRoute>} />
 <Route path="/consorcios/:id/documentos" element={<ProtectedRoute><DocumentosPage /></ProtectedRoute>} />
+<Route path="/consorcios/:id/proyectos" element={<ProtectedRoute><ProyectosComunidadPage /></ProtectedRoute>} />
+<Route path="/consorcios/:id/proyectos/:pid" element={<ProtectedRoute><ProyectosComunidadPage /></ProtectedRoute>} />
 <Route path="/consorcios/:id/solicitudes" element={<ProtectedRoute><SolicitudesPage /></ProtectedRoute>} />
 <Route
   path="/consorcios/:id/comunicados"

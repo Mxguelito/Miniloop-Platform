@@ -27,12 +27,14 @@ const accionesConsorcio:Record<string,string>={
   VENCIMIENTO_ASIGNADO:"Vencimiento asignado",RECARGO_APLICADO:"Recargo aplicado",RECARGO_ANULADO:"Recargo anulado",
   INVITACION_CREADA:"Invitación creada",MIEMBRO_INCORPORADO:"Miembro incorporado",UNIDAD_ASIGNADA:"Unidad asignada",
   LIQUIDACION_GENERADA:"Liquidación generada",LIQUIDACION_CERRADA:"Liquidación cerrada",LIQUIDACION_ACLARADA:"Aclaración registrada",
+  PROYECTO_CREADO:"Proyecto comunitario creado",PROYECTO_ETAPA_MODIFICADA:"Proyecto actualizado",
+  PROYECTO_GASTO_VINCULADO:"Gasto vinculado al proyecto",PROYECTO_GASTO_DESVINCULADO:"Gasto desvinculado del proyecto",
   DOCUMENTO_PUBLICADO:"Documento publicado",DOCUMENTO_ELIMINADO:"Documento eliminado",
   PROPUESTA_PILOTO_ENVIADA:"Propuesta de prueba enviada",PROPUESTA_PILOTO_ACEPTADA:"Propuesta de prueba aceptada",
   PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
 };
 const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones"};
-const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
+const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const {id}=useParams();
