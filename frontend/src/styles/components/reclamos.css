@@ -26,3 +26,14 @@
 .support-search>div{display:flex;gap:8px}.support-case dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid #ffffff22;padding:10px 0;margin:10px 0}.support-case dt{font-size:.75rem;color:#cfc0e5}.support-case dd{margin:3px 0;font-weight:600;overflow-wrap:anywhere}
 .support-error,.support-success{padding:10px;border-radius:10px;background:#512233;color:#ffcdde!important}.support-success{background:#214937;color:#c9ffdf!important}
 .support-dialog{background:var(--sup-card);color:#fff;border:1px solid var(--sup-border);border-radius:20px;padding:20px;max-height:90dvh;overflow:auto;width:min(480px,calc(100% - 30px));box-sizing:border-box}.support-dialog:not([open]){display:none}.support-dialog[open]{display:grid;gap:10px}.support-dialog::backdrop{background:#080511bb;backdrop-filter:blur(4px)}
+
+/* Back-office support shares the control-center palette; buyer and merchant styles stay intact. */
+.platform-control .support-admin{--sup-accent:var(--accent);--sup-border:var(--line);--sup-card:var(--panel);--sup-bg:var(--admin-input);color:inherit;max-width:1180px}
+.platform-control .support-admin .support-primary{background:var(--admin-selected);border-color:#a7efd040;color:var(--accent);box-shadow:none}
+.platform-control .support-admin button[aria-pressed=true]{background:var(--admin-selected);border-color:#a7efd040;color:var(--accent)}
+.platform-control .support-case{background:var(--panel)}
+.platform-control .support-case :is(small,dt){color:var(--muted)}
+.platform-control .support-metrics button:nth-child(1) strong{color:var(--admin-warning)}
+.platform-control .support-metrics button:nth-child(2) strong{color:var(--admin-info)}
+.platform-control .support-metrics button:nth-child(3) strong{color:var(--admin-success)}
+.platform-control .support-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}

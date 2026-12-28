@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowLeft, ArrowRight, BarChart3, Bike, Building2, CircleAlert, CreditCard, MapPin, RefreshCw, ShoppingBag, Store, Users } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, Bike, Building2, CircleAlert, CreditCard, MapPin, RefreshCw, ShoppingBag, Store, Users } from "lucide-react";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerControlPlataforma, type ControlPlataforma } from "../../services/api/control-plataforma";
 import "../../styles/components/control-plataforma.css";
@@ -25,16 +25,16 @@ export default function ControlPlataformaPage(){
 
   const alertas=datos?[
     {nombre:"Reclamos de pedidos pendientes",valor:datos.reclamos_pendientes,link:"/admin/soporte"},
-    {nombre:"Incidencias abiertas",valor:datos.incidencias_abiertas,link:"/admin/delivery"},
+    {nombre:"Incidencias de delivery abiertas",valor:datos.incidencias_abiertas,link:"/admin/delivery"},
     {nombre:"Entregas sin asignar",valor:datos.entregas_sin_repartidor,link:"/admin/gestion/entregas?mes=todo&estado=SIN_ASIGNAR"},
     {nombre:"Comercios sin zona activa",valor:datos.comercios_sin_zona_activa,link:"/admin/gestion/comercios?estado=SIN_ZONA_ACTIVA"},
     {nombre:"Suscripciones que vencen en 7 días",valor:datos.suscripciones_vencen_7_dias,link:"/admin/gestion/suscripciones?estado=POR_VENCER"},
   ]:[];
   const kpis=datos?[
-    {nombre:"Usuarios activos",valor:datos.usuarios_activos,icono:Users},
-    {nombre:"Consorcios activos",valor:datos.consorcios_activos,icono:Building2},
-    {nombre:"Comercios activos",valor:datos.comercios_activos,icono:Store},
-    {nombre:"Pedidos creados hoy",valor:datos.pedidos_hoy,icono:ShoppingBag},
+    {nombre:"Usuarios activos",valor:datos.usuarios_activos,icono:Users,link:"/admin/gestion/usuarios"},
+    {nombre:"Consorcios activos",valor:datos.consorcios_activos,icono:Building2,link:"/admin/gestion/consorcios"},
+    {nombre:"Comercios activos",valor:datos.comercios_activos,icono:Store,link:"/admin/gestion/comercios"},
+    {nombre:"Pedidos creados hoy",valor:datos.pedidos_hoy,icono:ShoppingBag,link:"/admin/gestion/pedidos"},
   ]:[];
   return <div className="platform-control"><PageContainer className="platform-container">
     <header className="platform-header">
@@ -45,24 +45,15 @@ export default function ControlPlataformaPage(){
       {datos&&<p className="platform-timestamp">Actualizado: {new Date(datos.actualizado_en).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"})} (Argentina)</p>}
     </header>
     <PlatformNavigation actual="inicio"/>
-    <nav className="platform-nav" aria-label="Herramientas del propietario">
-      {[
-        {titulo:"Torre de control",texto:"Demoras, riesgos y calidad",link:"/admin/operaciones",icono:Activity},
-        {titulo:"Zonas comerciales",texto:"Cobertura y altas",link:"/admin/zonas",icono:MapPin},
-        {titulo:"Atención al cliente",texto:"Reclamos y seguimiento",link:"/admin/soporte",icono:CircleAlert},
-        {titulo:"Delivery",texto:"Incidencias y atención",link:"/admin/delivery",icono:Bike},
-        {titulo:"Estadísticas",texto:"Análisis y evolución",link:"/admin/estadisticas",icono:BarChart3},
-      ].map(({titulo,texto,link,icono:Icono})=><Link key={link} to={link}><span className="platform-nav-icon"><Icono size={22}/></span><span><strong>{titulo}</strong><small>{texto}</small></span><ArrowRight size={18}/></Link>)}
-    </nav>
     {cargando&&<p className="platform-note" role="status">Consultando indicadores…</p>}
     {error&&<div className="platform-error" role="alert">{error} <button onClick={()=>setRevision(n=>n+1)}>Reintentar</button></div>}
     {datos&&<>
-      <section className="platform-section"><h2>Comunidad y actividad</h2>
-        <div className="platform-kpis">{kpis.map(({nombre,valor,icono:Icono})=><article key={nombre}><Icono size={22}/><span>{nombre}</span><strong>{numero(valor)}</strong></article>)}</div>
+      <section className="platform-section"><h2>Indicadores principales</h2>
+        <div className="platform-kpis">{kpis.map(({nombre,valor,icono:Icono,link})=><article key={nombre}><Link className="admin-kpi-link" to={link}><Icono size={20}/><span>{nombre}</span><strong>{numero(valor)}</strong><ArrowRight size={16} className="admin-kpi-arrow"/></Link></article>)}</div>
       </section>
       <div className="platform-two">
-        <section className="platform-panel"><h2><CircleAlert size={20}/> Atención operativa</h2>
-          <p>Indicadores que requieren revisión.</p>
+        <section className="platform-panel"><h2><CircleAlert size={20}/> Pendientes de atención</h2>
+          <p>Revisá los casos desde su área correspondiente.</p>
           <div className="platform-alerts">{alertas.map(a=><div key={a.nombre}><span>{a.nombre}</span><strong data-alert={a.valor>0}>{numero(a.valor)}</strong>{a.link&&<Link to={a.link} aria-label={`Abrir ${a.nombre}`}><ArrowRight size={17}/></Link>}</div>)}</div>
           <small>{numero(datos.pedidos_abiertos)} pedidos en preparación o pendientes de completar.</small>
           <Link className="platform-link" to="/admin/operaciones">Abrir torre de control <ArrowRight size={16}/></Link>
@@ -81,8 +72,8 @@ export default function ControlPlataformaPage(){
         <Link className="platform-link" to="/admin/estadisticas">Ver estadísticas detalladas <ArrowRight size={16}/></Link>
       </section>
       <section className="platform-panel"><div className="platform-panel-title"><h2><MapPin size={20}/> Cobertura comercial</h2><span>{numero(datos.zonas_activas)} zonas activas</span></div>
-        {datos.cobertura.length===0?<p>No hay zonas activas. Creá la primera para organizar el barrio.</p>:<div className="platform-zone-list">{datos.cobertura.map(z=><article key={z.zona_id}><h3>{z.nombre}</h3><div><span><Store size={16}/> {numero(z.comercios)} comercios</span><span><Building2 size={16}/> {numero(z.consorcios)} consorcios</span><span><Bike size={16}/> {numero(z.repartidores)} repartidores</span></div></article>)}</div>}
-        <small>Perfiles activos y consorcios vinculados; no indica ubicación GPS ni repartidores libres en tiempo real.</small>
+        {datos.cobertura.length===0?<p>No hay zonas activas. Creá la primera para organizar el barrio.</p>:<div className="platform-zone-list">{datos.cobertura.slice(0,3).map(z=><article key={z.zona_id}><h3>{z.nombre}</h3><div><span><Store size={16}/> {numero(z.comercios)} comercios</span><span><Building2 size={16}/> {numero(z.consorcios)} consorcios</span><span><Bike size={16}/> {numero(z.repartidores)} repartidores</span></div></article>)}</div>}
+        {datos.cobertura.length>3&&<small>Se muestran 3 de {numero(datos.cobertura.length)} zonas.</small>}<small>Perfiles activos y consorcios vinculados; no indica ubicación GPS ni repartidores libres en tiempo real.</small>
         <Link className="platform-link" to="/admin/zonas">Gestionar zonas <ArrowRight size={16}/></Link>
       </section>
     </>}

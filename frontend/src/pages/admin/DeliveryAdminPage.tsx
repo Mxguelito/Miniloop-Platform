@@ -1,9 +1,10 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
-import { ArrowLeft, Bike, AlertTriangle, CheckCircle2, RefreshCw, Search, ClipboardList, ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RefreshCw, Search, Layers, ClipboardList, ChevronLeft, ChevronRight } from "lucide-react";
 import { listarCasosDelivery, resolverIncidenciaDelivery, type AccionIncidencia, type CasoDelivery, type CasosDelivery } from "../../services/api";
 import PageContainer from "../../components/ui/PageContainer";
 import "../../styles/components/delivery-admin.css";
+import { OwnerHeader, fecha } from "./PlatformShared";
 
 const ACCIONES: Record<AccionIncidencia, {label:string;detalle:string}> = {
   REGENERAR_CODIGO:{label:"Regenerar código bloqueado",detalle:"Invalida el código anterior, reinicia los intentos y vuelve a la etapa previa. No confirma la entrega."},
@@ -13,7 +14,6 @@ const ACCIONES: Record<AccionIncidencia, {label:string;detalle:string}> = {
   REABRIR_BLOQUEO:{label:"Recuperar caso bloqueado",detalle:"Abre un nuevo caso vinculado si la entrega sigue bloqueada y no existe otro caso abierto. Conserva el registro anterior."},
 };
 const texto=(s:string)=>s.replaceAll("_"," ").toLowerCase().replace(/^./,c=>c.toUpperCase());
-const fecha=(s:string)=>new Date(s).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"});
 
 export default function DeliveryAdminPage(){
   const [params,setParams]=useSearchParams();
@@ -50,16 +50,15 @@ export default function DeliveryAdminPage(){
     }catch(e){setErrorAccion(e instanceof Error?e.message:"No pudimos guardar la resolución");setRecarga(v=>v+1);}
     finally{lock.current=false;setGuardando(false);}
   };
-  return <PageContainer className="delivery-control">
-    <div className="delivery-control-nav"><Link className="delivery-control-back" to="/admin"><ArrowLeft size={18}/> Centro de control</Link><button disabled={cargando||guardando} onClick={()=>setRecarga(v=>v+1)} aria-label="Actualizar casos"><RefreshCw size={18}/></button></div>
-    <header className="delivery-control-hero"><span className="delivery-control-icon"><Bike size={32}/></span><div><h1>Operaciones Delivery</h1><p>Revisá los casos, resolvé bloqueos y conservá el historial.</p></div></header>
-    <div className="delivery-control-metrics"><button disabled={guardando} onClick={()=>{setEstado("ABIERTA");setPagina(1)}}><AlertTriangle size={19}/><strong>{data?.abiertos??"—"}</strong><span>Requieren revisión</span></button><button disabled={guardando} onClick={()=>{setEstado("CERRADA");setPagina(1)}}><CheckCircle2 size={19}/><strong>{data?.cerrados??"—"}</strong><span>Casos cerrados</span></button></div>
+  return <div className="platform-control"><PageContainer className="platform-container delivery-control">
+    <OwnerHeader titulo="Incidencias de delivery" descripcion="Revisá los casos, resolvé bloqueos y conservá el historial." actual="incidencias"/>
+    <div className="admin-toolbar"><button className="platform-refresh" disabled={cargando||guardando} onClick={()=>setRecarga(v=>v+1)}><RefreshCw size={18}/> Actualizar casos</button></div>
+    <div className="delivery-control-metrics" role="group" aria-label="Filtrar incidencias por estado"><button aria-pressed={estado==="ABIERTA"} disabled={guardando} onClick={()=>{setEstado("ABIERTA");setPagina(1)}}><AlertTriangle size={19}/><strong>{data?.abiertos??"—"}</strong><span>Requieren revisión</span></button><button aria-pressed={estado==="CERRADA"} disabled={guardando} onClick={()=>{setEstado("CERRADA");setPagina(1)}}><CheckCircle2 size={19}/><strong>{data?.cerrados??"—"}</strong><span>Casos cerrados</span></button><button aria-pressed={estado==="TODAS"} disabled={guardando} onClick={()=>{setEstado("TODAS");setPagina(1)}}><Layers size={19}/><strong>{data?data.abiertos+data.cerrados:"—"}</strong><span>Todos</span></button></div>
     <nav className="delivery-control-links"><Link to="/admin/gestion/entregas">Ver todas las entregas <ChevronRight size={16}/></Link><Link to="/admin/gestion/repartidores">Ver repartidores <ChevronRight size={16}/></Link></nav>
     <form className="delivery-control-search" onSubmit={e=>{e.preventDefault();setParams(busqueda.trim()?{entrega:busqueda.trim()}:{});setPagina(1)}}>
       <label htmlFor="delivery-case-search">Buscar por número de entrega</label><div><input id="delivery-case-search" type="number" min="1" step="1" value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Ej. 1042"/><button type="submit" disabled={guardando}><Search size={17}/> Buscar</button></div>
       {entrega&&<button className="delivery-control-secondary" type="button" onClick={()=>{setParams({});setBusqueda("")}}>Quitar filtro de entrega #{entrega}</button>}
     </form>
-    <div className="delivery-control-tabs" aria-label="Estado de casos">{(["ABIERTA","CERRADA","TODAS"] as const).map(e=><button type="button" key={e} aria-pressed={estado===e} disabled={guardando} onClick={()=>{setEstado(e);setPagina(1)}}>{e==="ABIERTA"?"Abiertos":e==="CERRADA"?"Historial":"Todos"}</button>)}</div>
     {mensaje&&<p role="status" className="delivery-control-success">{mensaje}</p>}
     {error&&<p role="alert" className="delivery-control-error">{error}</p>}
     {cargando&&<p role="status">Consultando incidencias…</p>}
@@ -78,5 +77,5 @@ export default function DeliveryAdminPage(){
       {errorAccion&&<p role="alert" className="delivery-control-error">{errorAccion}</p>}
       <div className="delivery-control-actions"><button disabled={guardando||!confirmado||!nota.trim()} onClick={()=>void ejecutar()}>{guardando?"Registrando…":"Confirmar resolución"}</button><button className="delivery-control-secondary" disabled={guardando} onClick={()=>setSeleccion(null)}>Volver</button></div>
     </dialog>}
-  </PageContainer>;
+  </PageContainer></div>;
 }

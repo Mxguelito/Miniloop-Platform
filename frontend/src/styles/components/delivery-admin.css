@@ -29,3 +29,31 @@
 .delivery-control-confirm[open]{display:grid}
 .delivery-control-confirm{color:#fff;width:min(calc(100% - 32px),500px);max-height:90dvh;overflow:auto;border:1px solid #bd73d5;background:#30203e;border-radius:20px;padding:20px;display:grid;gap:10px;box-sizing:border-box}
 .delivery-control-check{display:flex;align-items:start;gap:8px}.delivery-control-check input{accent-color:#b96ad7;flex-shrink:0;width:18px;height:18px}
+
+/* Superadmin only: status colors are semantic, not the delivery brand palette. */
+.platform-control .delivery-control{--dc:var(--accent);color:inherit;max-width:1180px}
+.platform-control .delivery-control :is(button,a.delivery-control-back){background:var(--panel);border-color:var(--line);color:inherit;box-shadow:none}
+.platform-control .delivery-control :is(button,a,input,textarea):focus-visible{outline-color:var(--accent)}
+.platform-control .delivery-control p{color:var(--muted)}
+.platform-control .delivery-control-metrics{margin:0}
+.platform-control .delivery-control-metrics button{background:var(--panel);border-color:var(--line)}
+.platform-control .delivery-control-metrics button[aria-pressed=true]{border-color:var(--accent)}
+.platform-control .delivery-control-metrics button:first-child svg{color:var(--admin-warning)}
+.platform-control .delivery-control-metrics button:last-child svg{color:var(--admin-success)}
+.platform-control .delivery-control-links{margin:0}.platform-control .delivery-control-links a{color:var(--accent);min-height:44px}
+.platform-control .delivery-control-search{margin:0}
+.platform-control .delivery-control :is(input:not([type=checkbox]),textarea){background:var(--admin-input);border-color:var(--line);color:inherit}
+.platform-control :is(.delivery-control-search label,.delivery-control-confirm label){color:var(--muted)}
+.platform-control .delivery-control-tabs{background:var(--admin-input);margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.platform-control .delivery-control-tabs button{background:transparent;border-color:transparent;color:var(--muted)}
+.platform-control .delivery-control-tabs button[aria-pressed=true]{background:var(--admin-selected);border-color:#a7efd040;color:var(--accent)}
+.platform-control :is(.delivery-control-case,.delivery-control-empty,.delivery-control-confirm){background:var(--panel);border-color:var(--line);color:inherit}
+.platform-control :is(.delivery-control-case-top,.delivery-control-case dt,.delivery-control-audit){color:var(--muted)}
+.platform-control .delivery-control-empty svg{color:var(--accent)}
+.platform-control .delivery-control-check input{accent-color:var(--accent)}
+.platform-control .delivery-control-confirm .delivery-control-secondary{background:var(--admin-input)}
+.platform-control .delivery-control-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.platform-control .delivery-control-metrics button:nth-child(2) svg{color:var(--admin-success)}
+.platform-control .delivery-control-metrics button:nth-child(3) svg{color:var(--muted)}
+.platform-control .delivery-control-metrics button{min-width:0;padding:10px;font-size:.78rem;overflow-wrap:anywhere}
+.platform-control .delivery-control-metrics strong{font-size:clamp(1.3rem,4vw,1.8rem)}

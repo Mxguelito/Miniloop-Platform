@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, BarChart3, Building2, CreditCard, LayoutDashboard, MapPin, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck, ClipboardList, FileText, Scale } from "lucide-react";
+import { ArrowLeft, Building2, CreditCard, LayoutDashboard, Package, ReceiptText, Store, Truck, Users, Bike, ShieldCheck, Headphones, Activity } from "lucide-react";
 
 export const areas=[
   {id:"usuarios",titulo:"Usuarios",icono:Users},
@@ -17,20 +17,18 @@ export { mesArgentina as mesActual } from "../../utils/periodoAdmin";
 import { porcentajeSobreTotal } from "../../utils/periodoAdmin";
 export const fecha=(v:string)=>new Date(v).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"});
 export const etiqueta=(s:string)=>s.replaceAll("_"," ").toLowerCase().replace(/^./,x=>x.toUpperCase());
+import { adminGroups, adminGroupFor } from "../../utils/adminNavigation";
+import "../../styles/components/control-plataforma.css";
+
 export function PlatformNavigation({actual}:{actual:string}){
-  return <nav className="owner-nav" aria-label="Administración de plataforma">
-    <Link to="/admin" aria-current={actual==="inicio"?"page":undefined}><LayoutDashboard size={16}/> Resumen</Link>
-    <Link to="/admin/operaciones" aria-current={actual==="operaciones"?"page":undefined}><LayoutDashboard size={16}/> Operaciones</Link>
-    <Link to="/admin/contratos" aria-current={actual==="contratos"?"page":undefined}><FileText size={16}/> Contratos</Link>
-    <Link to="/admin/propuesta-comercial" aria-current={actual==="propuesta"?"page":undefined}><FileText size={16}/> Propuesta comercial</Link>
-    <Link to="/admin/solicitudes-legales" aria-current={actual==="legal"?"page":undefined}><ClipboardList size={16}/> Solicitudes legales</Link>
-    <Link to="/admin/auditoria" aria-current={actual==="auditoria"?"page":undefined}><ShieldCheck size={16}/> Seguridad y auditoría</Link>
-    <Link to="/legal"><Scale size={16}/> Centro legal</Link>
-    {areas.map(({id,titulo,icono:Icono})=><Link key={id} to={`/admin/gestion/${id}`} aria-current={actual===id?"page":undefined}><Icono size={16}/>{titulo}</Link>)}
-    <Link to="/admin/zonas"><MapPin size={16}/> Zonas</Link>
-    <Link to="/admin/soporte" aria-current={actual==="soporte"?"page":undefined}><ReceiptText size={16}/> Soporte</Link>
-    <Link to="/admin/delivery"><Truck size={16}/> Incidencias</Link>
-    <Link to="/admin/estadisticas" aria-current={actual==="estadisticas"?"page":undefined}><BarChart3 size={16}/> Estadísticas</Link>
+  const group=adminGroupFor(actual);
+  const icons={resumen:LayoutDashboard,clientes:Building2,comercial:CreditCard,operaciones:Activity,atencion:Headphones,seguridad:ShieldCheck};
+  return <nav className="admin-navigation" aria-label="Administración de plataforma">
+    <div className="admin-nav-groups">{adminGroups.map(g=>{
+      const Icon=icons[g.id];
+      return <Link key={g.id} to={g.links[0].path} data-active={g.id===group.id}><Icon size={18}/><span>{g.label}</span></Link>;
+    })}</div>
+    <div className="admin-nav-links" role="group" aria-label={group.label}>{group.links.map(l=><Link key={l.id} to={l.path} aria-current={actual===l.id?"page":undefined}>{l.label}</Link>)}</div>
   </nav>;
 }
 export function OwnerHeader({titulo,descripcion,actual}:{titulo:string;descripcion:string;actual:string}){

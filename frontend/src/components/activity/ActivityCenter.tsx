@@ -29,7 +29,7 @@ export function ActivityShell({children}:{children:ReactNode}){
   const publicPage=["/","/login","/registro","/soluciones/consorcios","/legal"].includes(location.pathname);
   const world=worldForPath(location.pathname);
   if(!token||publicPage)return <>{children}</>;
-  return <ActivityProvider key={token} token={token} world={world} inlineLauncher={activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;
+  return <ActivityProvider key={token} token={token} world={world} inlineLauncher={world==="admin"||activityInMerchantHeader(location.pathname)}>{children}</ActivityProvider>;
 }
 
 function ActivityProvider({token,world,inlineLauncher,children}:{token:string;world:string;inlineLauncher:boolean;children:ReactNode}){

@@ -154,3 +154,26 @@ No hay migración de esquema para este hito.
 - Actualización manual y cada 30 s con la vista visible. No genera notificaciones
   por reloj ni reasigna automáticamente. Sin nueva migración. Validar visualmente
   y ajustar los umbrales con datos del piloto antes de comprometer tiempos.
+
+## C24 — Consola administrativa organizada (28/12/2026)
+
+- Seis áreas: Resumen, Clientes, Comercial, Operaciones, Atención y Legal
+  y seguridad. Cada destino tiene un único grupo. El menú adapta sus columnas
+  al ancho de pantalla y elimina el desplazamiento horizontal de las secciones.
+- Resumen con indicadores y accesos contextuales, sin repetir el menú completo.
+  Reclamos de compras y bloqueos de delivery siguen siendo expedientes distintos.
+  Zonas, soporte y delivery comparten encabezado, navegación y diseño oscuro.
+- Estados: verde (vigente/resuelto), ámbar (requiere atención), rojo
+  (bloqueado/vencido), azul (en proceso), neutro (otros). Siempre con etiqueta.
+  Actividad permanece accesible en una barra superior, no flotante.
+- Directorios: búsqueda y filtro de estado combinables, limpieza y salto directo
+  de página. Se mantienen 25 registros por consulta y autorización Super Admin
+  existente. Prueba unitaria verifica la página 4000 para 100.000 registros.
+- Capacidad objetivo, no certificada: medir con PostgreSQL aislado y 100.000
+  consorcios ficticios, distribución realista de unidades y vínculos, búsquedas
+  por ID/nombre, estados, primeras/últimas páginas y concurrencia; analizar
+  EXPLAIN ANALYZE, índices, latencias p95, consumo RAM y errores. Evaluar
+  paginación por cursor para grandes offsets y optimizar consultas según evidencia.
+  La infraestructura gratuita no se declara suficiente para esa escala.
+- Sin cambios de API, esquema, permisos, precios, contratos ni habilitación
+  comercial. No se modifican los datos existentes.
