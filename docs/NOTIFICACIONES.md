@@ -35,3 +35,18 @@
   los permisos, la lectura persistente y las rutas a las operaciones originales.
 - Sin migración ni cambios en entrega de mensajes. Falta validación de interacción
   en iPhone/Android, prueba con varias cuentas y habilitación autorizada de Web Push.
+
+## C30 — Bandeja de actividad intuitiva
+
+- Tres vistas excluyentes en interfaz: **Por atender** (acciones pendientes incluso
+  si se vieron), **Avisos** (seguimientos y otros avisos operativos) e **Historial**
+  persistente. Se priorizan acciones y luego movimientos sin leer al abrir.
+- Selector de categorías sin desplazamiento horizontal; filtro de no leídos en
+  Historial, agrupación por fecha local de Argentina y acción de lectura explícita.
+  Los filtros históricos siguen limitados a páginas cargadas y no son búsquedas
+  exhaustivas; la actualización periódica vuelve a consultar la página más reciente.
+- Estados reconocidos se traducen a etiquetas legibles sin cambiar los estados de
+  negocio ni asignar tareas por texto; estados desconocidos conservan el texto.
+  Cada módulo conserva su color, ícono y destino original.
+- Sin cambios en backend, controles de acceso, pagos, sonidos o envío Web Push.
+  Verificación física en iPhone/Android pendiente.

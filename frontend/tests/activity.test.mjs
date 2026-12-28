@@ -68,3 +68,40 @@ test("Actividad no tapa el formulario de alta de productos",async()=>{
   assert.equal(activityInMerchantHeader("/mis-comercios/5/pedidos"),true);
   assert.equal(activityInMerchantHeader("/mis-pedidos/1"),true);
 });
+
+test("por atender y avisos son listas distintas aunque se marquen como vistos",async()=>{
+  const {initialInboxView,inboxItems,historyItems}=await import("../src/utils/activity.ts");
+  const seen=new Set([activityKey(pending),activityKey(news)]);
+  assert.equal(initialInboxView(2,8),"actions");
+  assert.equal(initialInboxView(0,8),"history");
+  assert.equal(initialInboxView(0,0),"current");
+  assert.deepEqual(inboxItems([pending,news],seen,"todo","actions"),[pending]);
+  assert.deepEqual(inboxItems([pending,news],seen,"todo","current"),[news]);
+  assert.deepEqual(inboxItems([pending,news],seen,"delivery","actions"),[]);
+  const history=[{id:1,area:"pedidos",leida:true},{id:2,area:"delivery",leida:false}];
+  assert.deepEqual(historyItems(history,"todo",true),[history[1]]);
+  assert.deepEqual(historyItems(history,"pedidos",false),[history[0]]);
+});
+test("estados operativos conocidos se presentan sin códigos técnicos y sin alterar la ruta",async()=>{
+  const {activityPresentation}=await import("../src/utils/activity.ts");
+  const event={area:"delivery",titulo:"Tu entrega",detalle:"Estado de entrega: ENTREGADO",ruta:"/delivery"};
+  assert.deepEqual(activityPresentation(event),{title:"Entrega completada",detail:"",status:{text:"Entregado",tone:"success"},action:"Ir a Delivery"});
+  const waiting=activityPresentation({...event,detalle:"Estado de entrega: ESPERANDO AL CLIENTE"});
+  assert.equal(waiting.title,"Esperando al cliente");
+  assert.equal(waiting.status.tone,"warning");
+  const unknown=activityPresentation({...event,detalle:"Estado: NUEVO_ESTADO"});
+  assert.equal(unknown.detail,"Estado: NUEVO_ESTADO");
+  assert.equal(unknown.status,undefined);
+  const sale=activityPresentation({...event,area:"comercio",titulo:"Pedido #42",detalle:"Estado: PENDIENTE",ruta:"/mis-comercios/1/pedidos/42"});
+  assert.equal(sale.title,"Pedido recibido #42");
+  assert.equal(sale.status.text,"Pendiente de confirmación");
+  assert.equal(sale.action,"Ver pedido");
+});
+test("las fechas del historial corresponden al día y hora en Argentina",async()=>{
+  const {activityDate}=await import("../src/utils/activity.ts");
+  const now=new Date("2026-12-28T15:00:00Z");
+  assert.equal(activityDate("2026-12-28T02:30:00Z",now).label,"Ayer");
+  assert.equal(activityDate("2026-12-28T02:30:00Z",now).time,"23:30");
+  assert.equal(activityDate("2026-12-28T03:00:00Z",now).label,"Hoy");
+  assert.equal(activityDate("invalid",now).label,"Fecha no disponible");
+});

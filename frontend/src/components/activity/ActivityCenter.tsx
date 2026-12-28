@@ -1,8 +1,8 @@
 import { createContext,useContext,useEffect,useRef,useState,type ReactNode } from "react";
 import { Link,useLocation } from "react-router-dom";
-import { Bell, BellOff, Check, ChevronRight, X, RefreshCw, Volume2, ShoppingBag, Package, Building2, Bike, Settings2, Inbox, Clock3, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Bell, BellOff, Check, ChevronRight, X, RefreshCw, Volume2, ShoppingBag, Package, Building2, Bike, Settings2, Inbox, Clock3, ArrowLeft, CheckCircle2, ListChecks, SlidersHorizontal, ArrowRight, CircleAlert } from "lucide-react";
 import { API_URL } from "../../services/api/client";
-import { activityKey,unseen,changed,countArea,worldForPath,activityInMerchantHeader,isIncomingSale,filterActivity,initialActivityView,operationalActivity,type ActivityArea,type ActivitySnapshot,type ActivityItem,type NotificationHistory,type NotificationItem } from "../../utils/activity";
+import { activityKey,unseen,changed,countArea,worldForPath,activityInMerchantHeader,isIncomingSale,initialInboxView,inboxItems,historyItems,activityPresentation,activityDate,type InboxView,type ActivityArea,type ActivitySnapshot,type ActivityItem,type NotificationHistory,type NotificationItem } from "../../utils/activity";
 import {pushStatus,enablePush,disablePush,supportsPush} from "../../utils/push";
 import sound from "../../assets/audio/miniloop-notification.mp3";
 import saleSound from "../../assets/audio/miniloop-sale.mp3";
@@ -56,7 +56,9 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
     }catch(e){setPushMessage(e instanceof Error?e.message:"No pudimos configurar el dispositivo.");}
     finally{setPushBusy(false);}
   };
-  const [history,setHistory]=useState<NotificationHistory|null>(null),[historyMode,setHistoryMode]=useState(false);
+  const [history,setHistory]=useState<NotificationHistory|null>(null),[view,setView]=useState<InboxView>("current");
+  const [unreadOnly,setUnreadOnly]=useState(false);
+  const historyMode=view==="history";
   const [historyError,setHistoryError]=useState(false),[historyBusy,setHistoryBusy]=useState(false);
   const historyRequest=useRef(false),historyVersion=useRef(0),marking=useRef(false);
   const lastHistory=useRef<number|null>(null);
@@ -116,11 +118,11 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
   useEffect(()=>{
     const requested=new URLSearchParams(location.search).get("actividad")==="1";
     setOpen(requested);setSettings(false);setFilter("todo");
-    if(requested)setHistoryMode(true);
+    if(requested){setView("history");setUnreadOnly(false);}
   },[location.pathname,location.search]);
   useEffect(()=>{
     if(!("serviceWorker" in navigator))return;
-    const receive=(e:MessageEvent)=>{if(e.data?.type==="MINILOOP_ACTIVITY_OPEN"){setOpen(true);setSettings(false);setFilter("todo");setHistoryMode(true);refresh.current();}};
+    const receive=(e:MessageEvent)=>{if(e.data?.type==="MINILOOP_ACTIVITY_OPEN"){setOpen(true);setSettings(false);setFilter("todo");setView("history");setUnreadOnly(false);refresh.current();}};
     navigator.serviceWorker.addEventListener("message",receive);
     return()=>navigator.serviceWorker.removeEventListener("message",receive);
   },[]);
@@ -171,7 +173,9 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
   },[open]);
   useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),6500);return()=>window.clearTimeout(timer)},[toast]);
   const items=data?.items??[], pending=unseen(items,seen), acciones=items.filter(i=>i.accion).length;
-  const totalAtencion=history?.sin_leer||items.filter(i=>i.accion||!seen.has(activityKey(i))).length;
+  const currentUnseen=pending.filter(i=>!i.accion).length;
+  const totalAtencion=acciones||history?.sin_leer||currentUnseen;
+  const otherCount=items.filter(i=>!i.accion).length;
   const count=(area:ActivityArea,context?:number)=>countArea(items,seen,area,context);
   const limited=(area:ActivityArea)=>data?.limitados.includes(area)??false;
   const mark=(selected:ActivityItem[])=>{
@@ -190,17 +194,21 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
     // Reuse the gesture-authorized audio element for both effects.
     if(audio.current.getAttribute("src")!==source)audio.current.src=source;
     audio.current.currentTime=0;void audio.current.play().then(()=>setSoundMessage("")).catch(()=>setSoundMessage("Tocá Probar sonido para habilitarlo en este navegador."));}}
-  const visible=operationalActivity(items,seen,filter);
-  const historical=filterActivity(history?.items??[],filter);
+  const visible=inboxItems(items,seen,filter,view==="actions"?"actions":"current");
+  const historical=historyItems(history?.items??[],filter,unreadOnly);
+  const toastInfo=toast?activityPresentation({...toast,ruta:""}):null;
+  const scroll=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=0;},[view,filter,unreadOnly,open]);
+  const chooseView=(next:InboxView)=>{setView(next);setUnreadOnly(false);if(next==="history"&&!history)void loadHistory()};
   const openPanel=()=>{
     setSettings(false);setFilter("todo");
-    setHistoryMode(initialActivityView(acciones,history?.sin_leer??0)==="history");
+    setView(initialInboxView(acciones,history?.sin_leer??0));setUnreadOnly(false);
     setOpen(true);refresh.current();
   };
   const launcher=<button ref={button} type="button" className="activity-launch" aria-controls="ml-activity-panel" aria-expanded={open}
       aria-label={data?("Actividad, "+(history?.sin_leer??0)+" movimientos sin leer y "+acciones+" acciones pendientes"):"Abrir actividad"}
       onClick={openPanel} aria-haspopup="dialog">
-      <Bell size={20}/><span>Actividad</span>{totalAtencion>0&&<b className="activity-badge">{totalAtencion}{data?.limitados.length?"+":""}</b>}
+      <Bell size={20}/><span>Actividad</span>{totalAtencion>0&&<b className="activity-badge">{totalAtencion}{acciones>0&&data?.limitados.length?"+":""}</b>}
       {error&&<span className="activity-warning" aria-label="Sin actualizar">!</span>}
     </button>;
   return <Context.Provider value={{count,limited,ready:!!data&&!error,items}}><div className="ml-world" data-world={world} data-activity-inline={inlineLauncher||undefined}>
@@ -211,14 +219,14 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
     {children}
     <audio ref={audio} src={sound} preload="none"/>
     {!inlineLauncher&&launcher}
-    {!open&&toast&&<aside className="activity-toast" data-area={toast.area} aria-live="polite"><button type="button" className="activity-toast-main" onClick={()=>{setToast(null);setOpen(true);setSettings(false);setFilter(toast.area);setHistoryMode(!!toast.historical)}}><Bell size={19}/><span><strong>{toast.titulo}</strong><small>{toast.detalle}</small></span><ChevronRight size={17}/></button><button type="button" aria-label="Descartar aviso visual" className="activity-icon-btn" onClick={()=>setToast(null)}><X size={17}/></button></aside>}
-    {open&&<dialog ref={dialog} id="ml-activity-panel" className="activity-panel" aria-labelledby="activity-title"
+    {!open&&toast&&<aside className="activity-toast" data-area={toast.area} aria-live="polite"><button type="button" className="activity-toast-main" onClick={()=>{setToast(null);setOpen(true);setSettings(false);setFilter(toast.area);setView(toast.historical?"history":items.some(i=>i.accion&&i.area===toast.area)?"actions":"current");setUnreadOnly(false)}}><Bell size={19}/><span><strong>{toastInfo?.title}</strong><small>{toastInfo?.detail||toastInfo?.status?.text}</small></span><ChevronRight size={17}/></button><button type="button" aria-label="Descartar aviso visual" className="activity-icon-btn" onClick={()=>setToast(null)}><X size={17}/></button></aside>}
+    {open&&<dialog ref={dialog} id="ml-activity-panel" className="activity-panel activity-panel--pro" aria-labelledby="activity-title"
       onCancel={e=>{e.preventDefault();closePanel()}}
       onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}}}>
       <header className="activity-panel-head">
         <div className="activity-title-row">
           <span className="activity-heading-icon"><Bell size={23}/></span>
-          <div><h2 id="activity-title">{settings?"Preferencias":"Actividad"}</h2><p>{settings?"Elegí cómo recibir avisos":"Tu bandeja de novedades"}</p></div>
+          <div><h2 id="activity-title">{settings?"Preferencias":"Actividad"}</h2><p>{settings?"Elegí cómo recibir avisos":"Tus novedades, en un solo lugar"}</p></div>
         </div>
         <div className="activity-head-tools">
           {!settings&&<button type="button" className="activity-icon-btn" aria-label="Preferencias de notificaciones" onClick={()=>setSettings(true)}><Settings2 size={20}/></button>}
@@ -241,36 +249,59 @@ function ActivityProvider({token,world,inlineLauncher,communityId,children}:{tok
         </section>
         <p className="activity-note">El sonido de las notificaciones fuera de MiniLoop depende del dispositivo.</p>
       </div>:<>
-        <div className="activity-overview" aria-live="polite">
-          <button type="button" aria-pressed={!historyMode} onClick={()=>{setFilter("todo");setHistoryMode(false)}}><span>Requieren acción</span><strong>{data?acciones+(data.limitados.length?"+":""):"—"}</strong></button>
-          <button type="button" aria-pressed={historyMode} onClick={()=>{setFilter("todo");setHistoryMode(true);void loadHistory()}}><span>Sin leer</span><strong>{history?history.sin_leer:"—"}</strong></button>
+        <nav className="activity-inbox-nav" aria-label="Bandeja de actividad">
+          <button type="button" data-tab="actions" aria-pressed={view==="actions"} onClick={()=>chooseView("actions")}><ListChecks size={19}/><span>Por atender</span><strong>{data?acciones+(data.limitados.length?"+":""):"—"}</strong></button>
+          <button type="button" data-tab="current" aria-pressed={view==="current"} onClick={()=>chooseView("current")}><Inbox size={19}/><span>Avisos</span><strong>{data?otherCount:"—"}</strong></button>
+          <button type="button" data-tab="history" aria-pressed={view==="history"} onClick={()=>chooseView("history")}><Clock3 size={19}/><span>Historial</span><strong>{history?history.sin_leer+" sin leer":"—"}</strong></button>
+        </nav>
+        <div className="activity-inbox-tools">
+          <label className="activity-category-select"><SlidersHorizontal size={17}/><select aria-label="Categoría de avisos" value={filter} onChange={e=>setFilter(e.target.value as ActivityArea|"todo")}><option value="todo">Todas las categorías</option>{areas.map(a=><option key={a} value={a}>{categories[a].label}</option>)}</select></label>
+          <button className="activity-icon-btn" type="button" disabled={busy||historyBusy} aria-label="Actualizar actividad" title="Actualizar actividad" onClick={()=>refresh.current()}><RefreshCw size={19}/></button>
         </div>
-        <div className="activity-tabs activity-view-tabs" aria-label="Tipo de actividad">
-          <button type="button" aria-pressed={!historyMode} onClick={()=>setHistoryMode(false)}><Inbox size={17}/> En curso</button>
-          <button type="button" aria-pressed={historyMode} onClick={()=>{setHistoryMode(true);void loadHistory()}}><Clock3 size={17}/> Historial</button>
-        </div>
-        <div className="activity-tabs activity-filters" aria-label="Filtrar actividad">
-          <button type="button" aria-pressed={filter==="todo"} onClick={()=>setFilter("todo")}>Todo</button>
-          {areas.map(a=>{const Icon=categories[a].Icon;return <button type="button" key={a} data-area={a} aria-pressed={filter===a} onClick={()=>setFilter(a)}><Icon size={15}/>{categories[a].label}{!historyMode&&count(a)>0&&<b>{count(a)}{limited(a)?"+":""}</b>}</button>})}
-        </div>
-        <div className="activity-toolbar">
-          <button type="button" className="activity-read" disabled={historyMode?!history?.sin_leer||historyBusy:!pending.length} onClick={()=>historyMode?void readHistory():mark(items)}><Check size={16}/>{historyMode?"Leer todo":"Marcar todo visto"}</button>
-          <button type="button" className="activity-icon-btn" disabled={busy||historyBusy} aria-label="Actualizar actividad" onClick={()=>refresh.current()}><RefreshCw size={18}/></button>
-        </div>
-        <div className="activity-scroll">
-          {(error||historyError&&historyMode)&&<p role="alert" className="activity-note">No pudimos actualizar. {data?"Mostramos la última consulta.":"Reintentá."}</p>}
+        <div className="activity-scroll activity-inbox-scroll" ref={scroll}>
+          {(error||historyError&&historyMode)&&<p role="alert" className="activity-inbox-error"><CircleAlert size={17}/> No pudimos actualizar. {data?"Mostramos la última consulta.":"Reintentá."}</p>}
+          <div className="activity-list-heading">
+            <div><h3>{view==="actions"?"Necesitan tu atención":view==="current"?"Seguimientos y avisos":"Movimientos registrados"}</h3><p>{view==="actions"?"Abrí cada tarea para resolverla.":view==="current"?"Consultá el estado de tus operaciones.":"Consultá los cambios anteriores."}</p></div>
+            {historyMode?<button type="button" className="activity-unread-toggle" aria-pressed={unreadOnly} onClick={()=>setUnreadOnly(v=>!v)}>Solo sin leer</button>:null}
+          </div>
+          {historyMode&&!!history?.sin_leer&&<button type="button" className="activity-read activity-mark-top" disabled={historyBusy} onClick={()=>void readHistory()}><Check size={17}/> Marcar todo el historial como leído</button>}
+          {view==="current"&&visible.some(i=>!seen.has(activityKey(i)))&&<button type="button" className="activity-read activity-mark-top" onClick={()=>mark(visible.filter(i=>!seen.has(activityKey(i))))}><Check size={17}/> Marcar estos avisos como vistos</button>}
           {historyMode?<div className="activity-list">
-            {!history?<p className="activity-empty">{historyError?"Historial no disponible.":"Consultando historial…"}</p>:historical.length===0?<div className="activity-empty"><Clock3 size={28}/><strong>{filter==="todo"?"Todavía no hay movimientos":"No hay movimientos de esta área en la página cargada"}</strong><span>Los cambios registrados aparecen acá.</span></div>:historical.map(i=>{const Icon=categories[i.area].Icon;return <Link key={i.id} className="activity-item" data-area={i.area} data-unread={!i.leida} to={i.ruta} onClick={()=>{if(!i.leida)void readHistory(i);closePanel()}}>
-              <span className="activity-item-icon"><Icon size={21}/></span><span><span className="activity-item-category">{categories[i.area].label}{!i.leida&&<b>Nuevo</b>}</span><strong>{i.titulo}</strong><small>{i.detalle}</small><small className="activity-date">{new Date(i.creada_en).toLocaleString("es-AR",{dateStyle:"short",timeStyle:"short"})}</small></span><ChevronRight size={18}/></Link>})}
-            {history?.siguiente&&<button className="activity-read activity-more" disabled={historyBusy} onClick={()=>void loadHistory(history.siguiente??undefined)}>Ver movimientos anteriores</button>}
+            {!history?<p className="activity-empty">{historyError?"Historial no disponible.":"Consultando historial…"}</p>:historical.length===0?<div className="activity-empty"><Clock3 size={30}/><strong>{unreadOnly?"No hay avisos sin leer en esta vista":filter==="todo"?"Todavía no hay movimientos":"No hay movimientos de esta categoría"}</strong><span>{history.siguiente?"Podés consultar movimientos anteriores.":"Los movimientos registrados aparecerán acá."}</span></div>:historical.map((i,index)=>{
+              const day=activityDate(i.creada_en),previous=index>0?activityDate(historical[index-1].creada_en).key:null;
+              return <div className="activity-history-entry" key={i.id}>
+                {day.key!==previous&&<h4 className="activity-day-label">{day.label}</h4>}
+                <ActivityNotice item={i} unread={!i.leida} date={day.time} onOpen={()=>{if(!i.leida)void readHistory(i);closePanel()}}/>
+              </div>;
+            })}
+            {history?.siguiente&&<button className="activity-read activity-more" disabled={historyBusy} onClick={()=>void loadHistory(history.siguiente??undefined)}>{historyBusy?"Cargando…":"Ver movimientos anteriores"}</button>}
+            {(filter!=="todo"||unreadOnly)&&history?.siguiente&&<p className="activity-note">El filtro se aplica a las páginas cargadas.</p>}
           </div>:<div className="activity-list">
-            {!data?<p className="activity-empty">{error?"Actividad no disponible.":"Consultando avisos…"}</p>:visible.length===0?<div className="activity-empty"><CheckCircle2 size={32}/><strong>{filter==="todo"?"Estás al día":"No hay avisos en esta sección"}</strong><span>Las tareas y seguimientos aparecerán acá.</span></div>:visible.map(i=>{const Icon=categories[i.area].Icon;const isNew=!seen.has(activityKey(i));return <Link key={activityKey(i)} className="activity-item" data-area={i.area} data-unread={isNew} to={i.ruta} onClick={()=>{mark([i]);closePanel()}}>
-              <span className="activity-item-icon"><Icon size={21}/></span><span><span className="activity-item-category">{categories[i.area].label}{isNew&&<b>Nuevo</b>}</span><strong>{i.titulo}</strong><small>{i.detalle}</small><span className="activity-item-status">{i.accion&&<b className="activity-pending">Requiere acción</b>}{!i.accion&&i.seguimiento&&<b>En curso</b>}</span></span><ChevronRight size={18}/></Link>})}
-            {data?.limitados.length?<p className="activity-note">Hay más registros. Entrá al módulo para verlos todos.</p>:null}
+            {!data?<p className="activity-empty">{error?"Actividad no disponible.":"Consultando actividad…"}</p>:visible.length===0?<div className="activity-empty"><CheckCircle2 size={34}/><strong>{view==="actions"?(filter==="todo"&&!data.limitados.length?"¡Estás al día!":"Sin tareas en esta vista"):"No hay seguimientos ni avisos"}</strong><span>{view==="actions"?"No hay tareas pendientes en esta vista.":"Los avisos de tus operaciones aparecerán acá."}</span>{view==="actions"&&<button className="activity-read" onClick={()=>{setFilter("todo");chooseView("current")}}>Ver seguimientos <ArrowRight size={15}/></button>}</div>:visible.map(i=><ActivityNotice key={activityKey(i)} item={i} unread={!seen.has(activityKey(i))} onOpen={()=>{mark([i]);closePanel()}}/>)}
+            {data?.limitados.length?<p className="activity-note">Hay más registros. Entrá al módulo correspondiente para consultar todos.</p>:null}
           </div>}
+          <div className="activity-inbox-bottom">
+          <p>{historyMode?"Leer no elimina los movimientos.":view==="actions"?"Una tarea permanece pendiente hasta que se resuelve en su módulo.":"Marcar visto no cambia el estado de una operación."}</p>
+          </div>
         </div>
-        <footer>{soundMessage&&<p role="status">{soundMessage}</p>}<span>{historyMode?"Leer un aviso no elimina el historial.":"Marcar visto no resuelve una tarea."}</span><small>Actualización cada 30 s con MiniLoop abierto.</small></footer>
+        <footer className="activity-inbox-footer">{soundMessage&&<p role="status">{soundMessage}</p>}<span><i data-error={error||historyError}/>{error||historyError?"Sin actualizar":busy||historyBusy?"Actualizando…":"Actualización cada 30 s con la app abierta"}</span></footer>
       </>}
     </dialog>}
   </div></Context.Provider>
+}
+
+
+function ActivityNotice({item,unread,date,onOpen}:{item:ActivityItem|NotificationItem;unread:boolean;date?:string;onOpen:()=>void}){
+  const Icon=categories[item.area].Icon, info=activityPresentation(item);
+  const action="accion" in item&&item.accion,tracking="seguimiento" in item&&item.seguimiento;
+  return <Link className="activity-item activity-notice" data-area={item.area} data-unread={unread} data-action={action} to={item.ruta} onClick={onOpen}>
+    <span className="activity-item-icon"><Icon size={22}/></span>
+    <span className="activity-notice-body">
+      <span className="activity-item-category">{categories[item.area].label}{date&&<time className="activity-date">{date}</time>}{unread&&<b>Nuevo</b>}</span>
+      <strong data-tone={info.status?.text===info.title?info.status.tone:undefined}>{info.title}</strong>
+      {info.detail&&<small>{info.detail}</small>}
+      {((info.status&&info.status.text!==info.title)||action||tracking)&&<span className="activity-notice-tags">{info.status&&info.status.text!==info.title&&<span className="activity-status-pill" data-tone={info.status.tone}>{info.status.text}</span>}{action&&<span className="activity-status-pill" data-tone="warning">Requiere acción</span>}{tracking&&!action&&<span className="activity-status-pill" data-tone="info">En curso</span>}</span>}
+      <span className="activity-notice-link">{info.action} <ArrowRight size={15}/></span>
+    </span>
+  </Link>;
 }
