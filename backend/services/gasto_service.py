@@ -11,11 +11,13 @@ from repositories.comprobante_gasto_repository import ComprobanteGastoRepository
 
 from schemas.gasto import GastoCreate, GastoResponse
 from services.suscripcion_service import SuscripcionService
+from services.auditoria_admin_service import registrar_accion_consorcio
 
 
 class GastoService:
 
     def __init__(self, db: Session):
+        self.db = db
 
         self.gasto_repository = GastoRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
@@ -55,12 +57,24 @@ class GastoService:
             consorcio_id
         )
 
-        return self.gasto_repository.crear(
-            consorcio_id=consorcio_id,
-            concepto=data.concepto.strip(),
-            monto=data.monto,
-            fecha=data.fecha
-        )
+        try:
+            gasto = self.gasto_repository.crear(
+                consorcio_id=consorcio_id,
+                concepto=data.concepto.strip(),
+                monto=data.monto,
+                fecha=data.fecha,
+                commit=False
+            )
+            registrar_accion_consorcio(
+                self.db, usuario.id, "GASTO_REGISTRADO", gasto.id, consorcio_id
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
+        self.db.refresh(gasto)
+        return gasto
 
     # =========================
     # LISTAR GASTOS

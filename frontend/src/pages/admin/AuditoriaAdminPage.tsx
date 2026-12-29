@@ -22,6 +22,8 @@ const acciones:Record<string,string>={
   DELIVERY_CERRAR_SIN_ACCION:"Incidencia cerrada sin acción",
 };
 const accionesConsorcio:Record<string,string>={
+  CONSORCIO_CREADO:"Consorcio creado",CONSORCIO_ZONA_VINCULADA:"Barrio vinculado",CONSORCIO_ZONA_DESVINCULADA:"Barrio desvinculado",
+  INGRESO_MANUAL_REGISTRADO:"Ingreso manual registrado",GASTO_REGISTRADO:"Gasto registrado",
   EXPENSA_PAGO_REGISTRADO:"Pago completo de expensa",COBRO_CAPITAL_REGISTRADO:"Cobro de capital",COBRO_RECARGO_REGISTRADO:"Cobro de recargo",
   COMPROBANTE_CARGADO:"Comprobante cargado",COMPROBANTE_APROBADO:"Comprobante aprobado",COMPROBANTE_RECHAZADO:"Comprobante rechazado",
   VENCIMIENTO_ASIGNADO:"Vencimiento asignado",RECARGO_APLICADO:"Recargo aplicado",RECARGO_ANULADO:"Recargo anulado",
@@ -34,7 +36,7 @@ const accionesConsorcio:Record<string,string>={
   PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
 };
 const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones"};
-const objetos:Record<string,string>={USUARIO:"Usuario",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
+const objetos:Record<string,string>={USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const {id}=useParams();

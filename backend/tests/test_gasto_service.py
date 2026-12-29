@@ -88,7 +88,8 @@ def test_administrador_registra_gasto(escenario):
         consorcio_id=10,
         concepto="Mantenimiento",
         monto=Decimal("25000.00"),
-        fecha=date(2026, 11, 29)
+        fecha=date(2026, 11, 29),
+        commit=False
     )
 
 
@@ -182,7 +183,8 @@ def test_limpiar_concepto(escenario):
         consorcio_id=10,
         concepto="Mantenimiento",
         monto=Decimal("25000.00"),
-        fecha=date(2026, 11, 29)
+        fecha=date(2026, 11, 29),
+        commit=False
     )
 
 
@@ -211,7 +213,8 @@ def test_precision_monetaria(escenario):
         consorcio_id=10,
         concepto="Reparación",
         monto=Decimal("1500.75"),
-        fecha=date(2026, 11, 29)
+        fecha=date(2026, 11, 29),
+        commit=False
     )
 
 

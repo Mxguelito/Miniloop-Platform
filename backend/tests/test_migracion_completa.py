@@ -125,7 +125,7 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
 
         assert c.get("/ready").status_code == 200
         administrador, titular = registrar("Admin ficticio", "admin-piloto@example.com")
-        _, ajeno = registrar("Externo ficticio", "externo-piloto@example.com")
+        ajeno_id, ajeno = registrar("Externo ficticio", "externo-piloto@example.com")
         miembro_id, miembro = registrar("Miembro ficticio", "miembro-piloto@example.com")
         consorcio = respuesta(c.post("/consorcios", headers=titular, json={
             "nombre": "Consorcio ficticio", "direccion": "Domicilio de prueba",
@@ -289,7 +289,15 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert len([e for e in registro["items"] if e["accion"] == "PROPUESTA_PILOTO_ACEPTADA"]) == 1
         assert c.get(auditoria, headers=miembro).status_code == 403
         assert c.get(auditoria, headers=ajeno).status_code == 403
-        assert respuesta(c.get(f"/consorcios/{otro['id']}/auditoria", headers=ajeno), 200)["items"] == []
+        # The unrelated consortium now has its own creation event, but no activity from the first.
+        otros_eventos = respuesta(c.get(f"/consorcios/{otro['id']}/auditoria", headers=ajeno), 200)["items"]
+        assert [(e["accion"], e["actor_id"], e["consorcio_id"], e["objeto_id"]) for e in otros_eventos] == [
+            ("CONSORCIO_CREADO", ajeno_id, otro["id"], otro["id"]),
+        ]
+        alta = respuesta(c.get(auditoria, headers=titular, params={"accion": "CONSORCIO_CREADO"}), 200)["items"]
+        assert [(e["actor_id"], e["consorcio_id"], e["objeto_id"]) for e in alta] == [
+            (administrador, consorcio["id"], consorcio["id"]),
+        ]
         assert c.get(auditoria, headers=titular, params={"accion": "ACCESO_CONFIRMADO"}).status_code == 422
         accesos = respuesta(c.get(global_audit, headers=plataforma, params={"accion": "ACCESO_CONFIRMADO", "actor_id": administrador}), 200)["items"]
         assert len(accesos) == 1 and accesos[0]["actor_id"] == administrador and accesos[0]["consorcio_id"] is None

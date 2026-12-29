@@ -47,6 +47,8 @@ export function adminAuditCategory(action:string):{theme:AdminTheme;label:string
  if(action.startsWith("DELIVERY_"))return {theme:"delivery",label:"Delivery"};
  if(action.startsWith("SOPORTE_"))return {theme:"support",label:"Atención"};
  if(action.startsWith("ZONA_"))return {theme:"commerce",label:"Zona comercial"};
+ if(action.startsWith("CONSORCIO_"))return {theme:"community",label:"Consorcio"};
+ if(action==="INGRESO_MANUAL_REGISTRADO"||action==="GASTO_REGISTRADO")return {theme:"community",label:"Economía del consorcio"};
  if(action.startsWith("PROYECTO_"))return {theme:"community",label:"Proyecto comunitario"};
  if(action.startsWith("PROPUESTA_"))return {theme:"finance",label:"Propuesta comercial"};
  if(/^(EXPENSA_|COBRO_|COMPROBANTE_|VENCIMIENTO_|RECARGO_|LIQUIDACION_)/.test(action))return {theme:"community",label:"Gestión de consorcio"};

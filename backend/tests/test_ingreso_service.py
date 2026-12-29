@@ -211,6 +211,7 @@ def test_registrar_ingreso_administrador(escenario):
         fecha=date(2026, 11, 29)
     )
 
+    service.ingreso_repository.crear.return_value.id = 30
     resultado = service.crear(10, data, usuario)
 
     service.ingreso_repository.crear.assert_called_once_with(
@@ -218,7 +219,8 @@ def test_registrar_ingreso_administrador(escenario):
         concepto="Alquiler de salón común",
         monto=Decimal("10000.00"),
         fecha=date(2026, 11, 29),
-        tipo="MANUAL"
+        tipo="MANUAL",
+        commit=False
     )
 
     assert resultado is service.ingreso_repository.crear.return_value

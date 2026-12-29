@@ -4,6 +4,7 @@ import pytest
 from fastapi import HTTPException
 
 from services.consorcio_service import ConsorcioService
+from models.auditoria_admin import AuditoriaAdmin
 from schemas.consorcio import ConsorcioCreate
 
 
@@ -452,7 +453,7 @@ def alta_db():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Consorcio, UsuarioConsorcio, Unidad, Zona,
-        ZonaComercialConsorcio, Plan, Suscripcion,
+        ZonaComercialConsorcio, Plan, Suscripcion, AuditoriaAdmin,
     )])
     try:
         with Session(engine) as db:
@@ -484,6 +485,12 @@ def test_alta_guarda_zona_y_suscripcion_pendiente(alta_db, zona_id):
     assert miembro.usuario_id == usuario.id and miembro.rol == "ADMINISTRADOR"
     suscripcion = db.scalar(select(Suscripcion).where(Suscripcion.consorcio_id == resultado.id))
     assert suscripcion.estado == "PENDIENTE"
+    eventos = db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)).all()
+    esperados = [("CONSORCIO_CREADO", resultado.id)]
+    if zona_id is not None:
+        esperados.append(("CONSORCIO_ZONA_VINCULADA", zona_id))
+    assert [(e.accion, e.objeto_id) for e in eventos] == esperados
+    assert all(e.actor_id == usuario.id and e.consorcio_id == resultado.id for e in eventos)
 
 
 @pytest.mark.parametrize("zona_id", [2, 999])
@@ -500,7 +507,7 @@ def test_alta_rechaza_zona_inactiva_o_inexistente(alta_db, zona_id):
             nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=zona_id
         ), usuario)
     assert error.value.status_code == 422
-    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion):
+    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion, AuditoriaAdmin):
         assert db.scalar(select(func.count()).select_from(modelo)) == 0
 
 
@@ -522,5 +529,30 @@ def test_alta_revierte_todo_si_falla_suscripcion(alta_db):
         service.crear(ConsorcioCreate(
             nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=1
         ), usuario)
-    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion):
+    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion, AuditoriaAdmin):
+        assert db.scalar(select(func.count()).select_from(modelo)) == 0
+
+
+def test_alta_revierte_todo_si_falla_auditoria(alta_db, monkeypatch):
+    from sqlalchemy import func, select
+    from models.consorcio import Consorcio
+    from models.usuario_consorcio import UsuarioConsorcio
+    from models.zona_comercial_consorcio import ZonaComercialConsorcio
+    from models.suscripcion import Suscripcion
+    import services.consorcio_service as servicio
+
+    db, usuario = alta_db
+    original = servicio.registrar_accion_consorcio
+
+    def fallar_despues_del_evento(*args):
+        original(*args)
+        db.flush()
+        raise RuntimeError("Fallo simulado de auditoría")
+
+    monkeypatch.setattr(servicio, "registrar_accion_consorcio", fallar_despues_del_evento)
+    with pytest.raises(RuntimeError):
+        ConsorcioService(db).crear(ConsorcioCreate(
+            nombre="Edificio ficticio", direccion="Calle ficticia", plan_codigo="test", zona_id=1
+        ), usuario)
+    for modelo in (Consorcio, UsuarioConsorcio, ZonaComercialConsorcio, Suscripcion, AuditoriaAdmin):
         assert db.scalar(select(func.count()).select_from(modelo)) == 0
