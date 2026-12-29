@@ -13,6 +13,6 @@ export default function CommunityAttention({id,admin}:{id:number;admin:boolean})
   return <section className="community-attention" aria-label="Actividad de tu comunidad">
     <div className="community-attention__heading"><div><h2>Tu comunidad al día</h2><p>Revisá lo que requiere tu atención.</p></div></div>
     {!activity.ready?<p role="status">Consultando actividad. Si no se actualiza, abrí el centro de actividad.</p>:
-      <div className="community-attention__grid">{routes.map(({route,label,Icon})=><Link key={route} to={base+"/"+route}><Icon size={22}/><div><strong>{count(route)}{activity.limited("consorcio")?"+":""}</strong><span>{label}</span></div></Link>)}</div>}
+      <div className="community-attention__grid">{routes.map(({route,label,Icon})=><Link key={route} to={base+"/"+route} data-pending={count(route)>0}><Icon size={22}/><div><strong>{count(route)}{activity.limited("consorcio")?"+":""}</strong><span>{label}</span></div></Link>)}</div>}
   </section>;
 }

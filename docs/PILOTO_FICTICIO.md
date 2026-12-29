@@ -238,3 +238,15 @@ normal de entrega. Los importes registrados no prueban una transferencia.
 - Paginación por cursor y agregación de gastos por página. Migración aditiva sin
   datos ficticios. Probar aislamiento, permisos, historial, gastos duplicados,
   presupuesto excedido, avance y correcciones, y recorrido móvil.
+
+## C35 — Portada de Mi consorcio
+
+- Navegación por áreas: inicio, comunidad, economía, gestión (administrador)
+  y documentos. La vista se conserva mediante la URL y no cambia permisos.
+- Inicio prioriza actividad pendiente, accesos de pagos, Pulso económico,
+  proyectos y reconocimientos; conserva el acceso a documentos y ayuda aun
+  sin suscripción vigente. Los demás módulos mantienen sus rutas existentes.
+- Actividad integrada en la cabecera de Mi consorcio sin botón flotante sobre
+  el contenido. Colores de área, foco visible y distinción textual de estados.
+- Probar navegación directa, retroceso, cambio de rol, suscripción inactiva,
+  nombres largos y anchos móviles. Sin cambios de datos, pagos o normativa.

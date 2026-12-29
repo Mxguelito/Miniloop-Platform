@@ -3,11 +3,12 @@ import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
 import CommunityPulse from "../../components/ui/CommunityPulse";
 import {AccesoProyectos} from "./ProyectosComunidadPage";
-import "../../styles/components/community-grid.css";
+import "../../styles/components/consortium-command.css";
+import {vistasConsorcio, vistaConsorcio} from "../../utils/consortiumHub";
 import { ChevronRight as AccountChevron } from "lucide-react";
 import AccountAvatar from "../../components/ui/AccountAvatar";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -32,6 +33,8 @@ import {
   Lock,
   Store,
   Scale,
+  LayoutDashboard,
+  Settings2,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -56,6 +59,7 @@ type OpcionConsorcio = {
 function ConsorcioDetallePage() {
   const { id } = useParams();
   const actividad=useActivity();
+  const [params,setParams]=useSearchParams();
 
   const [consorcio, setConsorcio] =
     useState<Consorcio | null>(null);
@@ -98,24 +102,25 @@ function ConsorcioDetallePage() {
 
   if (cargando || (consorcio && consorcio.id !== Number(id) && !error)) {
     return (
-      <PageContainer>
-        <LoadingState message="Cargando consorcio..." />
+      <PageContainer className="consortium-command-page">
+        <div className="consortium-hub consortium-command"><nav className="consortium-hub__navigation"><Link className="consortium-hub__back" to="/consorcios"><ArrowLeft size={17}/> Mis consorcios</Link><div className="consortium-command__tools">{actividad.hubLauncher}</div></nav>
+        <LoadingState message="Cargando consorcio..." /></div>
       </PageContainer>
     );
   }
 
   if (error || !consorcio) {
     return (
-      <PageContainer>
-        <section className="consortium-hub">
-          <Link
+      <PageContainer className="consortium-command-page">
+        <section className="consortium-hub consortium-command">
+          <nav className="consortium-hub__navigation"><Link
             className="consortium-hub__back"
             to="/consorcios"
           >
             <ArrowLeft size={17} />
             Mis consorcios
           </Link>
-
+          <div className="consortium-command__tools">{actividad.hubLauncher}</div></nav>
           <div className="error-message">
             {error || "Consorcio no encontrado"}
           </div>
@@ -132,6 +137,15 @@ function ConsorcioDetallePage() {
     consorcio.suscripcion_vigente === true;
 
   const base = `/consorcios/${consorcio.id}`;
+  const iconos = {inicio:LayoutDashboard, comunidad:Users, economia:ChartNoAxesCombined, gestion:Settings2, documentos:Files};
+  const vistas = vistasConsorcio(esAdministrador).map(v=>({...v,icono:iconos[v.id]}));
+  const vista = vistaConsorcio(params.get("vista"), esAdministrador);
+  const cambiarVista=(valor:string)=>{
+    const next=new URLSearchParams(params);
+    next.delete("actividad");
+    if(valor==="inicio")next.delete("vista");else next.set("vista",valor);
+    setParams(next,{preventScrollReset:true});
+  };
 
 
 
@@ -268,6 +282,7 @@ function ConsorcioDetallePage() {
             <div className="consortium-hub__option-content">
               <strong>{opcion.titulo}{cantidad>0&&<span className="module-count" aria-label={cantidad+" pendientes"}>{cantidad}{actividad.limited("consorcio")?"+":""}</span>}</strong>
               <span>{opcion.descripcion}</span>
+              {!disponible&&<small className="consortium-command__lock-note">Requiere suscripción</small>}
             </div>
 
             {disponible ? (
@@ -295,6 +310,7 @@ function ConsorcioDetallePage() {
                 consortium-hub__option--locked
               "
               aria-disabled="true"
+              data-route={opcion.ruta}
               title="Requiere una suscripción vigente"
             >
               {contenido}
@@ -318,8 +334,8 @@ function ConsorcioDetallePage() {
 
 
   return (
-    <PageContainer>
-      <section className="consortium-hub">
+    <PageContainer className="consortium-command-page">
+      <section className="consortium-hub consortium-command">
 
         <nav className="consortium-hub__navigation">
           <Link
@@ -330,7 +346,10 @@ function ConsorcioDetallePage() {
             Mis consorcios
           </Link>
 
-          <Link to="/perfil" className="avatar-account-link"><AccountAvatar /><span>Mi cuenta</span><AccountChevron size={16} /></Link>
+          <div className="consortium-command__tools">
+            {actividad.hubLauncher}
+            <Link to="/perfil" className="avatar-account-link" aria-label="Mi cuenta"><AccountAvatar /><span>Mi cuenta</span><AccountChevron size={16} /></Link>
+          </div>
         </nav>
 
         <header className="consortium-hub__header">
@@ -370,13 +389,29 @@ function ConsorcioDetallePage() {
 
         </header>
 
-        {suscripcionVigente && <CommunityPulse key={consorcio.id} id={consorcio.id} />}
-        {suscripcionVigente && <AccesoProyectos id={consorcio.id} />}
-        {suscripcionVigente && <CommunityAttention id={consorcio.id} admin={esAdministrador} />}
-        {suscripcionVigente && <CommunityRecognition key={consorcio.id} id={consorcio.id} />}
+        <nav className="consortium-command__tabs" aria-label="Áreas del consorcio">
+          {vistas.map(({id:valor,titulo,icono:Icono})=><button key={valor} type="button" aria-pressed={vista===valor} data-view={valor} onClick={()=>cambiarVista(valor)}><Icono size={21} aria-hidden="true"/><span>{titulo}</span></button>)}
+        </nav>
+
+        {vista==="inicio"&&suscripcionVigente&&<div className="consortium-command__overview" key={consorcio.id}>
+          <CommunityAttention id={consorcio.id} admin={esAdministrador}/>
+          <section className="consortium-hub__section consortium-hub__section--personal consortium-command__quick">
+            <h2>Accesos rápidos</h2>
+            {renderOpciones([
+              ...comunidad.filter(o=>o.ruta==="mis-expensas"),
+              ...(esAdministrador?administracion.filter(o=>o.ruta==="cuentas-corrientes"):comunidad.filter(o=>o.ruta==="cuentas-corrientes")),
+            ])}
+          </section>
+          <div className="consortium-command__pulse"><CommunityPulse key={consorcio.id} id={consorcio.id}/></div>
+          <section className="consortium-command__growth" aria-label="Progreso y reconocimientos">
+            <h2>Progreso de tu comunidad</h2>
+            <AccesoProyectos id={consorcio.id}/>
+            <CommunityRecognition key={consorcio.id} id={consorcio.id}/>
+          </section>
+        </div>}
 
 
-        {!suscripcionVigente && (
+        {!suscripcionVigente && vista==="inicio" && (
           <section className="consortium-hub__section">
             <h2>Suscripción</h2>
 
@@ -401,28 +436,31 @@ function ConsorcioDetallePage() {
                 )}
               </div>
             </div>
+            <button className="consortium-command__secondary" onClick={()=>cambiarVista("documentos")}>Ver documentos y ayuda <ChevronRight size={18}/></button>
           </section>
         )}
 
-
-        <section className="consortium-hub__section consortium-hub__section--documents">
+        {!suscripcionVigente&&vista!=="inicio"&&vista!=="documentos"&&<div className="consortium-command__restricted" role="status"><Lock size={18} aria-hidden="true"/><span>Estas herramientas requieren una suscripción vigente.</span></div>}
+        {vista==="documentos"&&<section className="consortium-hub__section consortium-hub__section--documents">
           <h2>Documentación y servicio</h2>
           {renderOpciones([
             ...comunidad.filter(o=>o.ruta==="documentos"),
             ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true},{titulo:"Historial de operaciones", descripcion:"Acciones y responsables de tu consorcio", ruta:"auditoria", icono:ShieldCheck, lecturaDisponible:true}] : []),
             {titulo:"Centro legal y privacidad", descripcion:"Condiciones generales, derechos y ayuda", ruta:"/legal", icono:Scale, lecturaDisponible:true},
           ])}
-        </section>
+        </section>}
 
-        {esAdministrador && <section className="consortium-hub__section consortium-hub__section--admin">
+        {vista==="gestion"&&esAdministrador && <section className="consortium-hub__section consortium-hub__section--admin">
           <h2>Cobranza y expensas</h2>
           {renderOpciones(administracion.filter(o=>["cuentas-corrientes","expensas"].includes(o.ruta)))}
         </section>}
-        <section className="consortium-hub__section consortium-hub__section--community">
+        {vista==="comunidad"&&<><section className="consortium-hub__section consortium-hub__section--community">
           <h2>Mi comunidad</h2>
           {renderOpciones(comunidad.filter(o=>!["mis-expensas","cuentas-corrientes","invitaciones","documentos"].includes(o.ruta)))}
         </section>
-        <section className="consortium-hub__section consortium-hub__section--personal">
+        {suscripcionVigente&&<section className="consortium-command__growth"><h2>Proyectos y reconocimientos</h2><AccesoProyectos id={consorcio.id}/><CommunityRecognition key={consorcio.id} id={consorcio.id}/></section>}
+        </>}
+        {vista==="economia"&&<><section className="consortium-hub__section consortium-hub__section--personal">
           <h2>Mis pagos</h2>
           {renderOpciones(comunidad.filter(o=>["mis-expensas","cuentas-corrientes"].includes(o.ruta)))}
         </section>
@@ -430,7 +468,9 @@ function ConsorcioDetallePage() {
           <h2>Transparencia económica</h2>
           {renderOpciones(economia)}
         </section>
-        {esAdministrador&&<>
+        {suscripcionVigente&&<div className="consortium-command__economic-pulse"><CommunityPulse key={consorcio.id} id={consorcio.id}/></div>}
+        </>}
+        {vista==="gestion"&&esAdministrador&&<>
           <section className="consortium-hub__section consortium-hub__section--movements">
             <h2>Registrar movimientos</h2>
             {renderOpciones(administracion.filter(o=>["ingresos/nuevo","gastos/nuevo"].includes(o.ruta)))}
