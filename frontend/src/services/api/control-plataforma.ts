@@ -79,3 +79,12 @@ export async function obtenerAuditoria(accion:string, antesDe:number|null, signa
   return consultar<{items:EventoAuditoria[];siguiente:number|null}>(`auditoria?${q}`,signal);
 }
 
+
+export type MetricaSeguridad = "accesos_confirmados" | "sesiones_revocadas" | "login_401" | "login_403" | "login_429" | "api_401" | "api_403" | "api_429";
+export type PuntoSeguridad = {hora:string} & Record<MetricaSeguridad,number>;
+export interface MonitoreoSeguridad {
+  horas:24|168; actualizado_en:string; serie:PuntoSeguridad[]; totales:Record<MetricaSeguridad,number>;
+}
+export function obtenerMonitoreoSeguridad(horas:24|168,signal?:AbortSignal){
+  return consultar<MonitoreoSeguridad>(`monitoreo-seguridad?horas=${horas}`,signal);
+}

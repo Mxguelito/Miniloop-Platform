@@ -54,6 +54,7 @@ import models.plan
 import models.suscripcion
 import models.cobro_suscripcion
 import models.auditoria_admin
+import models.senal_seguridad
 
 # =========================================================
 # CONFIGURACIÓN DE ALEMBIC
