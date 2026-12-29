@@ -8,6 +8,7 @@ from models.comercio import Comercio
 from models.zona import Zona
 from repositories.comercio_repository import ComercioRepository
 from services.foto_producto_service import optimizar_foto
+from services.auditoria_admin_service import registrar_accion_admin
 
 
 class FotoComercioService:
@@ -25,8 +26,12 @@ class FotoComercioService:
                 raise HTTPException(404, "Comercio no encontrado")
             if foto is not None and comercio.estado != "ACTIVO":
                 raise HTTPException(409, "El comercio debe estar activo")
+            version = sha256(foto).hexdigest() if foto is not None else None
+            if comercio.foto_perfil_version != version:
+                registrar_accion_admin(self.db, usuario_id,
+                    "COMERCIO_FOTO_MODIFICADA" if foto is not None else "COMERCIO_FOTO_ELIMINADA", comercio_id)
             comercio.foto_perfil = foto
-            comercio.foto_perfil_version = sha256(foto).hexdigest() if foto is not None else None
+            comercio.foto_perfil_version = version
             self.db.commit()
             self.db.refresh(comercio)
             return comercio

@@ -609,3 +609,48 @@ def test_guardian_directorio_100k_consorcios_concurrente(base_postgresql_migrada
         duraciones = list(pool.map(consultar, ids * 4))
     assert len(duraciones) == 32
     print("Guardian, 32 consultas exactas / 8 workers, máximo observado:", max(duraciones))
+
+    # Actual API route, signed session and independent HTTP clients; not a network load test.
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from controllers.control_plataforma_controller import router
+    from core.security import crear_access_token
+    from database import get_db
+    from models.usuario import Usuario
+    with Session(engine) as db:
+        admin = Usuario(nombre="Guardian", email="guardian@example.invalid",
+                        password_hash="unused-fixture", estado="ACTIVO", rol_global="SUPER_ADMIN")
+        usuario = Usuario(nombre="Guardian usuario", email="usuario@example.invalid",
+                          password_hash="unused-fixture", estado="ACTIVO", rol_global="USUARIO")
+        db.add_all([admin, usuario])
+        db.flush()
+        admin_token = crear_access_token(admin.id)
+        user_token = crear_access_token(usuario.id)
+        db.commit()
+
+    app = FastAPI()
+    app.include_router(router)
+    def db_ficticia():
+        with Session(engine) as db:
+            db.execute(text("SET LOCAL statement_timeout = '15s'"))
+            yield db
+    app.dependency_overrides[get_db] = db_ficticia
+    url = "/admin/plataforma/registros/consorcios"
+
+    def consultar_http(id):
+        inicio = perf_counter()
+        with TestClient(app) as client:
+            r = client.get(url, params={"registro_id": id},
+                           headers={"Authorization": f"Bearer {admin_token}"})
+            assert r.status_code == 200
+            assert r.headers["Cache-Control"] == "private, no-store"
+            assert r.json()["total"] == 1
+            assert [item["id"] for item in r.json()["registros"]] == [id]
+        return perf_counter() - inicio
+
+    with TestClient(app) as client:
+        assert client.get(url, headers={"Authorization": f"Bearer {user_token}"}).status_code == 403
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        tiempos = list(pool.map(consultar_http, ids * 4))
+    assert len(tiempos) == 32
+    print("Guardian API ASGI, 32 solicitudes / 8 workers; máximo observado:", max(tiempos))
