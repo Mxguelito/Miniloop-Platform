@@ -73,11 +73,12 @@ def auditoria(response: Response, limite: int = Query(25, ge=1, le=100),
               accion: str | None = Query(None, max_length=50),
               consorcio_id: int | None = Query(None, gt=0),
               actor_id: int | None = Query(None, gt=0),
+              rol_evento: Literal["USUARIO", "SUPER_ADMIN", "SIN_REGISTRO"] | None = None,
               db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "private, no-store"
     if accion is not None and accion not in ACCIONES:
         raise HTTPException(422, "Acción de auditoría inválida")
-    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True)
+    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True, rol_evento=rol_evento)
 
 
 

@@ -61,13 +61,14 @@ export function obtenerOperaciones(tipo:TipoOperacion,pagina:number,zona:number|
 export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("calidad",signal)}
 
 export interface EventoAuditoria {
-  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string; actor_nombre_actual?:string|null; actor_rol_global_actual?:string|null;
+  id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string; actor_nombre_actual?:string|null; actor_rol_global_actual?:string|null; actor_rol_global_evento?:string|null; actor_rol_consorcio_evento?:string|null;
 }
-export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean}={}) {
+export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean;rolEvento?:string}={}) {
   const q=new URLSearchParams({limite:"25"});
   if(accion)q.set("accion",accion);
   if(antesDe!==null)q.set("antes_de",String(antesDe));
   if(filtros.actor)q.set("actor_id",String(filtros.actor));
+  if(filtros.rolEvento&&!filtros.local)q.set("rol_evento",filtros.rolEvento);
   if(filtros.consorcio&&!filtros.local)q.set("consorcio_id",String(filtros.consorcio));
   if(filtros.local){
     const token=localStorage.getItem("access_token");

@@ -5,6 +5,7 @@ from sqlalchemy import select
 
 from models.auditoria_admin import AuditoriaAdmin as A
 from models.usuario import Usuario
+from models.usuario_consorcio import UsuarioConsorcio
 
 ACCIONES_CONSORCIO = {
     "CONSORCIO_CREADO": "CONSORCIO",
@@ -43,6 +44,10 @@ ACCIONES = {
     **ACCIONES_CONSORCIO,
     "ACCESO_CONFIRMADO": "USUARIO",
     "SESIONES_REVOCADAS": "USUARIO",
+    "USUARIO_NOMBRE_MODIFICADO": "USUARIO",
+    "USUARIO_EMAIL_MODIFICADO": "USUARIO",
+    "USUARIO_AVATAR_MODIFICADO": "USUARIO",
+    "USUARIO_AVATAR_ELIMINADO": "USUARIO",
     "ZONA_CREAR": "ZONA",
     "LEGAL_CONSULTAR": "SOLICITUD_LEGAL",
     "LEGAL_EN_REVISION": "SOLICITUD_LEGAL",
@@ -57,28 +62,60 @@ ACCIONES = {
 }
 
 
+def roles_observados(db, actor_id: int, consorcio_id: int | None = None):
+    """Read only roles in the current transaction, not names or credentials.
+
+    A membership created earlier in the transaction is already flushed by the
+    corresponding domain repository. Ambiguous membership roles are unknown.
+    """
+    if consorcio_id is None:
+        global_ = db.scalar(select(Usuario.rol_global).where(Usuario.id == actor_id))
+        local = None
+    else:
+        v = UsuarioConsorcio
+        filas = db.execute(
+            select(Usuario.rol_global, v.rol)
+            .outerjoin(v, (v.usuario_id == Usuario.id) & (v.consorcio_id == consorcio_id))
+            .where(Usuario.id == actor_id).distinct().limit(2)
+        ).all()
+        global_ = filas[0][0] if filas else None
+        local = filas[0][1] if len(filas) == 1 else None
+    return {
+        "actor_rol_global_evento": global_ if global_ in ("USUARIO", "SUPER_ADMIN") else None,
+        "actor_rol_consorcio_evento": local if local in ("ADMINISTRADOR", "MIEMBRO") else None,
+    }
+
+
 def registrar_accion_admin(db, actor_id: int, accion: str, objeto_id: int):
     if actor_id <= 0 or objeto_id <= 0:
         raise ValueError("Identificadores de auditoría inválidos")
     if accion in ACCIONES_CONSORCIO:
         raise ValueError("La acción requiere un consorcio")
-    db.add(A(actor_id=actor_id, accion=accion, objeto_tipo=ACCIONES[accion], objeto_id=objeto_id))
+    objeto_tipo = ACCIONES[accion]
+    db.add(A(actor_id=actor_id, accion=accion, objeto_tipo=objeto_tipo, objeto_id=objeto_id,
+             **roles_observados(db, actor_id)))
 
 
 def registrar_accion_consorcio(db, actor_id, accion, objeto_id, consorcio_id):
     if actor_id <= 0 or objeto_id <= 0 or consorcio_id <= 0:
         raise ValueError("Identificadores de auditoría inválidos")
-    db.add(A(actor_id=actor_id, accion=accion, objeto_tipo=ACCIONES_CONSORCIO[accion],
-             objeto_id=objeto_id, consorcio_id=consorcio_id))
+    objeto_tipo = ACCIONES_CONSORCIO[accion]
+    db.add(A(actor_id=actor_id, accion=accion, objeto_tipo=objeto_tipo,
+             objeto_id=objeto_id, consorcio_id=consorcio_id,
+             **roles_observados(db, actor_id, consorcio_id)))
 
 
 def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | None,
-                       consorcio_id: int | None = None, actor_id: int | None = None, *, identidad_actual: bool = False):
+                       consorcio_id: int | None = None, actor_id: int | None = None, *, identidad_actual: bool = False, rol_evento: str | None = None):
     q = select(A)
     if consorcio_id is not None:
         q = q.where(A.consorcio_id == consorcio_id, A.accion.in_(ACCIONES_CONSORCIO))
     if actor_id is not None:
         q = q.where(A.actor_id == actor_id)
+    if rol_evento is not None:
+        if not identidad_actual:
+            raise ValueError("Filtro global no disponible")
+        q = q.where(A.actor_rol_global_evento.is_(None) if rol_evento == "SIN_REGISTRO" else A.actor_rol_global_evento == rol_evento)
     if antes_de is not None:
         q = q.where(A.id < antes_de)
     if accion:
@@ -93,9 +130,11 @@ def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | Non
     return {
         "items": [
             dict(id=r.id, actor_id=r.actor_id, accion=r.accion, objeto_tipo=r.objeto_tipo,
-                 objeto_id=r.objeto_id, consorcio_id=r.consorcio_id, creado_en=r.creado_en.replace(tzinfo=UTC)
+                 objeto_id=r.objeto_id, consorcio_id=r.consorcio_id,
+                 actor_rol_consorcio_evento=r.actor_rol_consorcio_evento, creado_en=r.creado_en.replace(tzinfo=UTC)
                  if r.creado_en.tzinfo is None else r.creado_en,
-                 **({"actor_nombre_actual": actores.get(r.actor_id, (None, None))[0],
+                 **({"actor_rol_global_evento": r.actor_rol_global_evento,
+                     "actor_nombre_actual": actores.get(r.actor_id, (None, None))[0],
                      "actor_rol_global_actual": actores.get(r.actor_id, (None, None))[1]}
                     if identidad_actual else {}))
             for r in pagina

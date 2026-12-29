@@ -36,7 +36,9 @@ const accionesConsorcio:Record<string,string>={
   PROPUESTA_PILOTO_ENVIADA:"Propuesta de prueba enviada",PROPUESTA_PILOTO_ACEPTADA:"Propuesta de prueba aceptada",
   PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
 };
-const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones"};
+const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones",
+  USUARIO_NOMBRE_MODIFICADO:"Nombre de perfil modificado",USUARIO_EMAIL_MODIFICADO:"Correo de cuenta modificado",
+  USUARIO_AVATAR_MODIFICADO:"Foto de perfil modificada",USUARIO_AVATAR_ELIMINADO:"Foto de perfil eliminada"};
 const objetos:Record<string,string>={USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
@@ -50,6 +52,7 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number}>(()=>local?{}:{actor:Number(initialId("actor_id"))||undefined,consorcio:Number(initialId("consorcio_id"))||undefined});
   const [filtroError,setFiltroError]=useState("");
   const [accion,setAccion]=useState("");
+  const [rolEvento,setRolEvento]=useState("");
   const [cursores,setCursores]=useState<(number|null)[]>([null]);
   const [revision,setRevision]=useState(0);
   const [items,setItems]=useState<EventoAuditoria[]>([]);
@@ -61,12 +64,12 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
     const ctrl=new AbortController();
     setCargando(true);setError("");setItems([]);setSiguiente(null);
     if(local&&(!Number.isSafeInteger(consorcioLocal)||consorcioLocal<=0)){setError("Consorcio inválido.");setCargando(false);return;}
-    obtenerAuditoria(accion,cursor,ctrl.signal,{...filtro,local,consorcio:local?consorcioLocal:filtro.consorcio}).then(r=>{
+    obtenerAuditoria(accion,cursor,ctrl.signal,{...filtro,local,rolEvento,consorcio:local?consorcioLocal:filtro.consorcio}).then(r=>{
       if(!ctrl.signal.aborted){setItems(r.items);setSiguiente(r.siguiente);}
     }).catch(e=>{if(!ctrl.signal.aborted)setError(e instanceof Error?e.message:"No pudimos cargar la auditoría.");})
       .finally(()=>{if(!ctrl.signal.aborted)setCargando(false);});
     return()=>ctrl.abort();
-  },[accion,cursor,revision,filtro,local,consorcioLocal]);
+  },[accion,cursor,revision,filtro,local,consorcioLocal,rolEvento]);
   return <div className="platform-control"><PageContainer className="platform-container">
     {local?<header className="audit-local-header"><Link to={`/consorcios/${id}`} className="platform-refresh"><ChevronLeft size={18}/> Volver al consorcio</Link><h1>Historial de operaciones</h1><p>Actividad del consorcio #{id}</p></header>:<OwnerHeader titulo="Seguridad y auditoría" descripcion="Accesos confirmados y operaciones sensibles de la plataforma." actual="auditoria"/>}
     {!local&&<SentinelSecurityPanel/>}
@@ -76,13 +79,16 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
         <label>Filtrar por acción<select value={accion} onChange={e=>{setAccion(e.target.value);setCursores([null]);setCargando(true);}}>
           <option value="">Todas las acciones</option>{Object.entries(opciones).map(([id,label])=><option key={id} value={id}>{label}</option>)}
         </select></label>
+        {!local&&<label>Rol global al registrar<select value={rolEvento} onChange={e=>{setRolEvento(e.target.value);setCursores([null]);setCargando(true);}}>
+          <option value="">Todos los roles</option><option value="USUARIO">Usuario</option><option value="SUPER_ADMIN">Super Admin</option><option value="SIN_REGISTRO">Sin rol registrado</option>
+        </select></label>}
         <button className="platform-refresh" disabled={cargando} onClick={()=>{setCursores([null]);setRevision(x=>x+1);setCargando(true);}}><RefreshCw size={18}/> Actualizar</button>
       </div>
       <form className="audit-filters" onSubmit={e=>{e.preventDefault();const valido=(v:string)=>v===""||(/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0&&Number(v)<=2147483647);if(!valido(actorInput)||!valido(consorcioInput)){setFiltroError("Ingresá identificadores numéricos válidos.");return;}setFiltroError("");setFiltro({actor:actorInput?Number(actorInput):undefined,consorcio:consorcioInput?Number(consorcioInput):undefined});setCursores([null]);}}>
         <label>ID de usuario<input inputMode="numeric" value={actorInput} onChange={e=>setActorInput(e.target.value)} placeholder="Todos"/></label>
         {!local&&<label>ID de consorcio<input inputMode="numeric" value={consorcioInput} onChange={e=>setConsorcioInput(e.target.value)} placeholder="Todos"/></label>}
         <button className="platform-refresh" type="submit" disabled={cargando}>Aplicar filtros</button>
-        <button className="platform-refresh" type="button" disabled={cargando} onClick={()=>{setActorInput("");setConsorcioInput("");setFiltro({});setFiltroError("");setCursores([null]);setAccion("");}}>Limpiar</button>
+        <button className="platform-refresh" type="button" disabled={cargando} onClick={()=>{setActorInput("");setConsorcioInput("");setFiltro({});setFiltroError("");setCursores([null]);setAccion("");setRolEvento("");}}>Limpiar</button>
       </form>
       {filtroError&&<p role="alert">{filtroError}</p>}
       {cargando?<p role="status">Consultando historial…</p>:error?<p role="alert">{error}</p>:items.length===0?<p role="status">No hay operaciones registradas para este filtro.</p>:
@@ -94,9 +100,15 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
               <div className="audit-event-meta"><time dateTime={e.creado_en}><Clock3 size={14}/>{fecha(e.creado_en)}</time><span>Evento #{e.id}</span></div>
               {!(e.objeto_tipo==="USUARIO"&&e.objeto_id===e.actor_id)&&<span>Registro: {objetos[e.objeto_tipo]??e.objeto_tipo} #{e.objeto_id}</span>}
             </div>
-            <div className="audit-identity" data-admin-theme="platform"><span className="audit-actor-icon">{e.actor_rol_global_actual==="SUPER_ADMIN"&&!local?<ShieldCheck size={19}/>:<UserRound size={19}/>}</span><div>
-              <small>Realizado por</small>
-              {local?<strong>Usuario #{e.actor_id}</strong>:<><Link to={`/admin/gestion/usuarios?registro_id=${e.actor_id}`}>{e.actor_nombre_actual||`Usuario #${e.actor_id}`}</Link><small>Cuenta #{e.actor_id}{e.actor_rol_global_actual?` · ${e.actor_rol_global_actual==="SUPER_ADMIN"?"Super Admin":etiqueta(e.actor_rol_global_actual)} (actual)`:" · Identidad actual no disponible"}</small></>}
+            <div className="audit-identity" data-admin-theme="platform"><span className="audit-actor-icon">{e.actor_rol_global_evento==="SUPER_ADMIN"&&!local?<ShieldCheck size={19}/>:<UserRound size={19}/>}</span><div>
+              <small>Cuenta responsable</small>
+              {local?<strong>Usuario #{e.actor_id}</strong>:<><Link to={`/admin/gestion/usuarios?registro_id=${e.actor_id}`}>{e.actor_nombre_actual||`Usuario #${e.actor_id}`}</Link><small>Cuenta #{e.actor_id} · Nombre actual</small></>}
+              <div className="audit-role-history">
+                <small>Roles observados al registrar</small>
+                {!local&&<span className="audit-role-chip" data-tone={e.actor_rol_global_evento==="SUPER_ADMIN"?"privileged":e.actor_rol_global_evento?"known":"unknown"}>{e.actor_rol_global_evento==="SUPER_ADMIN"?<ShieldCheck size={14}/>:<UserRound size={14}/>} {e.actor_rol_global_evento==="SUPER_ADMIN"?"Super Admin":e.actor_rol_global_evento==="USUARIO"?"Usuario":"Rol global sin registro"}</span>}
+                {e.consorcio_id!==null&&<span className="audit-role-chip" data-tone={e.actor_rol_consorcio_evento?"community":"unknown"}><Building2 size={14}/> {e.actor_rol_consorcio_evento==="ADMINISTRADOR"?"Consorcio · Administrador":e.actor_rol_consorcio_evento==="MIEMBRO"?"Consorcio · Miembro":"Rol de consorcio sin registro"}</span>}
+              </div>
+              {!local&&e.actor_rol_global_actual&&<small>Rol actual: {e.actor_rol_global_actual==="SUPER_ADMIN"?"Super Admin":etiqueta(e.actor_rol_global_actual)}</small>}
               {!local&&e.consorcio_id!==null&&<Link className="audit-consortium-link" to={`/admin/gestion/consorcios?registro_id=${e.consorcio_id}`}><Building2 size={15}/> Consorcio #{e.consorcio_id}</Link>}
             </div></div>
           </li>
@@ -106,7 +118,7 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
         <span>Página {cursores.length}</span>
         <button className="platform-refresh" disabled={cargando||siguiente===null} onClick={()=>{if(siguiente!==null){setCursores(c=>[...c,siguiente]);setCargando(true);}}}>Siguiente <ChevronRight size={18}/></button>
       </div>
-      <small>Horario de Argentina. {!local&&"Nombre y rol global corresponden a la cuenta actual, no al momento del evento. "}Registro de solo lectura; no incluye credenciales, archivos, códigos de entrega ni contenido privado.</small>
+      <small>Horario de Argentina. {!local&&"El nombre corresponde a la cuenta actual. Los roles observados al registrar se conservan separados del rol actual. "}Los eventos anteriores pueden no tener roles históricos. Registro de solo lectura; no incluye credenciales, archivos, códigos de entrega ni contenido privado.</small>
     </section>
   </PageContainer></div>;
 }

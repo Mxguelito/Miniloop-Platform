@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, status, UploadFile, File
+from services.auditoria_admin_service import registrar_accion_admin
 from services.avatar_service import optimizar_avatar, MAX_BYTES
 from sqlalchemy.orm import Session
 
@@ -84,8 +85,15 @@ def actualizar_avatar(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user),
 ):
-    usuario.foto_perfil = optimizar_avatar(archivo.file.read(MAX_BYTES + 1))
-    db.commit()
+    foto = optimizar_avatar(archivo.file.read(MAX_BYTES + 1))
+    try:
+        if usuario.foto_perfil != foto:
+            registrar_accion_admin(db, usuario.id, "USUARIO_AVATAR_MODIFICADO", usuario.id)
+            usuario.foto_perfil = foto
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(usuario)
     return usuario
 
@@ -95,8 +103,14 @@ def eliminar_avatar(
     db: Session = Depends(get_db),
     usuario: Usuario = Depends(get_current_user),
 ):
-    usuario.foto_perfil = None
-    db.commit()
+    try:
+        if usuario.foto_perfil is not None:
+            registrar_accion_admin(db, usuario.id, "USUARIO_AVATAR_ELIMINADO", usuario.id)
+            usuario.foto_perfil = None
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
     db.refresh(usuario)
     return usuario
 

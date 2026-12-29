@@ -67,6 +67,10 @@ def test_migracion_desde_base_vacia_postgresql(base_postgresql_migrada):
         assert {"foto_perfil", "foto_perfil_version"} <= columnas
         usuarios = {c["name"] for c in inspect(db.connection()).get_columns("usuarios")}
         assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
+        columnas_audit = {c["name"] for c in inspect(db.connection()).get_columns("auditoria_admin")}
+        assert {"actor_rol_global_evento", "actor_rol_consorcio_evento"} <= columnas_audit
+        indices_audit = {i["name"] for i in inspect(db.connection()).get_indexes("auditoria_admin")}
+        assert {"ix_auditoria_admin_actor_id_id", "ix_auditoria_admin_consorcio_id_id", "ix_auditoria_admin_rol_evento_id"} <= indices_audit
         tablas = set(inspect(db.connection()).get_table_names())
         assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
                 "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio", "ofertas_consorcio", "senal_seguridad"} <= tablas
@@ -318,15 +322,18 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert [(e["actor_id"], e["consorcio_id"], e["objeto_id"]) for e in alta] == [
             (administrador, consorcio["id"], consorcio["id"]),
         ]
+        assert alta[0]["actor_rol_consorcio_evento"] == "ADMINISTRADOR"
+        assert "actor_rol_global_evento" not in alta[0]
         assert c.get(auditoria, headers=titular, params={"accion": "ACCESO_CONFIRMADO"}).status_code == 422
         accesos = respuesta(c.get(global_audit, headers=plataforma, params={"accion": "ACCESO_CONFIRMADO", "actor_id": administrador}), 200)["items"]
         assert len(accesos) == 1 and accesos[0]["actor_id"] == administrador and accesos[0]["consorcio_id"] is None
+        assert accesos[0]["actor_rol_global_evento"] == "USUARIO"
         assert c.get(global_audit, headers=titular).status_code == 403
         registro_global = respuesta(c.get(global_audit, headers=plataforma, params={"consorcio_id": consorcio["id"]}), 200)
         assert registro_global["siguiente"] == registro["siguiente"]
         assert all("actor_nombre_actual" not in e for e in registro["items"])
         assert all("actor_nombre_actual" in e and "actor_rol_global_actual" in e for e in registro_global["items"])
-        assert [{k:v for k,v in e.items() if k not in {"actor_nombre_actual", "actor_rol_global_actual"}}
+        assert [{k:v for k,v in e.items() if k not in {"actor_nombre_actual", "actor_rol_global_actual", "actor_rol_global_evento"}}
                 for e in registro_global["items"]] == registro["items"]
         assert c.get(auditoria, headers=titular).headers["Cache-Control"] == "private, no-store"
         assert c.post(auditoria, headers=titular, json={}).status_code == 405
@@ -340,6 +347,19 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         assert datos_monitor["totales"]["accesos_confirmados"] >= 1
         assert datos_monitor["totales"]["api_403"] >= 1
         assert len(respuesta(c.get(monitor, headers=plataforma, params={"horas": 168}), 200)["serie"]) == 168
+        perfil = respuesta(c.put("/usuarios/me", headers=titular, json={
+            "nombre": "Titular actualizado ficticio", "email": "admin-piloto@example.com",
+        }), 200)
+        assert perfil["nombre"] == "Titular actualizado ficticio"
+        modificaciones = respuesta(c.get(global_audit, headers=plataforma, params={
+            "accion": "USUARIO_NOMBRE_MODIFICADO", "actor_id": administrador, "rol_evento": "USUARIO",
+        }), 200)["items"]
+        assert len(modificaciones) == 1
+        assert modificaciones[0]["actor_rol_global_evento"] == "USUARIO"
+        assert modificaciones[0]["consorcio_id"] is None
+        assert respuesta(c.get(global_audit, headers=plataforma, params={
+            "accion": "USUARIO_NOMBRE_MODIFICADO", "rol_evento": "SUPER_ADMIN",
+        }), 200)["items"] == []
 
     with Session(base_postgresql_migrada) as db:
         assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1

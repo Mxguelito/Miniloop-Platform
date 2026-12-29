@@ -47,3 +47,11 @@
 .audit-controls select,.audit-filters input{font-size:1rem}
 .audit-filters button[type=submit]{background:var(--admin-selected);border-color:var(--accent);color:var(--accent)}
 @media(max-width:700px){.audit-events li[data-admin-theme]{grid-template-columns:1fr}.audit-event-meta{justify-content:space-between}.audit-controls>label{flex-basis:100%}.audit-controls button{min-height:44px}}
+
+.audit-role-history{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.audit-role-history>small{width:100%;color:var(--muted)}
+.audit-events li .audit-role-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px;border-radius:7px;font-size:.75rem;line-height:1.35;color:#d7c9ff;background:#372b4e;border:1px solid #685889}
+.audit-role-chip svg{flex-shrink:0}
+.audit-events li .audit-role-chip[data-tone=privileged]{color:#f6d5a1;background:#3c2e27;border-color:#9b744b}
+.audit-events li .audit-role-chip[data-tone=community]{color:#b0efbf;background:#203e35;border-color:#47765e}
+.audit-events li .audit-role-chip[data-tone=unknown]{color:#bbb9cd;background:#262434;border-color:#544f62}

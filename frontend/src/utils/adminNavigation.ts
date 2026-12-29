@@ -43,6 +43,7 @@ export function adminExactId(value:string):number|undefined{
 // An event's identity is based on the recorded action, never on the actor's current role.
 export function adminAuditCategory(action:string):{theme:AdminTheme;label:string}{
  if(action==="ACCESO_CONFIRMADO"||action==="SESIONES_REVOCADAS")return {theme:"legal",label:"Seguridad de cuenta"};
+ if(action.startsWith("USUARIO_"))return {theme:"platform",label:"Perfil de cuenta"};
  if(action.startsWith("LEGAL_"))return {theme:"legal",label:"Solicitud legal"};
  if(action.startsWith("DELIVERY_"))return {theme:"delivery",label:"Delivery"};
  if(action.startsWith("SOPORTE_"))return {theme:"support",label:"Atención"};

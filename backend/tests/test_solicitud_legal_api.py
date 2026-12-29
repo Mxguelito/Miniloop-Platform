@@ -19,12 +19,14 @@ from models.usuario import Usuario
 @pytest.fixture
 def client():
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
-    Base.metadata.create_all(engine, tables=[SolicitudLegal.__table__, AuditoriaAdmin.__table__])
+    Base.metadata.create_all(engine, tables=[SolicitudLegal.__table__, AuditoriaAdmin.__table__, Usuario.__table__])
     with Session(engine) as db:
         app = FastAPI()
         app.include_router(router)
         app.dependency_overrides[get_db] = lambda: db
-        actor = Usuario(id=1, rol_global="USUARIO")
+        actor = Usuario(id=1, nombre="Cuenta ficticia", email="admin@example.test", password_hash="ficticio", rol_global="USUARIO")
+        db.add(actor)
+        db.commit()
         app.dependency_overrides[get_current_user] = lambda: actor
         with TestClient(app) as c:
             yield c, db, actor, app
@@ -55,6 +57,7 @@ def test_workflow_and_private_audit(client, monkeypatch):
     assert "contacto" not in r.json() and "detalle" not in r.json()
     assert c.get(base + "/1").status_code == 403
     actor.rol_global = "SUPER_ADMIN"
+    db.commit()
     item = c.get(base).json()["items"][0]
     assert item["referencia"] == r.json()["referencia"]
     assert "contacto" not in item and "detalle" not in item

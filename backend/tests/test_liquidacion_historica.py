@@ -47,7 +47,7 @@ def test_cierre_concilia_cobros_sin_duplicarlos():
     gastos = [movimiento(3,"20",date(2020,11,6))]
     db.scalars.side_effect = [SimpleNamespace(all=lambda: ingresos), SimpleNamespace(all=lambda: gastos), [], []]
     expensa = SimpleNamespace(id=4, unidad_id=5, mes=11, anio=2020, monto=Decimal("80"), estado="PAGADA", fecha_pago=date(2020,11,5))
-    db.execute.side_effect = [SimpleNamespace(all=lambda: [(expensa,"A")]), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [])]
+    db.execute.side_effect = [SimpleNamespace(all=lambda: [(expensa,"A")]), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [("USUARIO", "ADMINISTRADOR")])]
     service = CierreLiquidacionService(db)
     service.repository.es_administrador = MagicMock(return_value=True)
     with patch("services.cierre_liquidacion_service.SuscripcionService"):
@@ -88,7 +88,7 @@ def test_cierre_conciliacion_abonos_parciales():
     ]
     db.scalars.side_effect = [SimpleNamespace(all=lambda: ingresos), SimpleNamespace(all=lambda: []), [], []]
     db.execute.side_effect = [SimpleNamespace(all=lambda: [(expensa,"A")]), SimpleNamespace(all=lambda: []),
-                              SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [])]
+                              SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: []), SimpleNamespace(all=lambda: [("USUARIO", "ADMINISTRADOR")])]
     service = CierreLiquidacionService(db)
     service.repository.es_administrador = MagicMock(return_value=True)
     with patch("services.cierre_liquidacion_service.SuscripcionService"):
