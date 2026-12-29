@@ -3,8 +3,8 @@
 self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification("MiniLoop · Nueva actividad", {
     body: "Tenés novedades. Abrí MiniLoop para revisarlas.",
-    icon: "/pwa-192x192.png",
-    badge: "/pwa-192x192.png",
+    icon: "/miniloop-app-192.png",
+    badge: "/miniloop-app-192.png",
     tag: "miniloop-activity",
     renotify: false,
     data: { activity: true }
