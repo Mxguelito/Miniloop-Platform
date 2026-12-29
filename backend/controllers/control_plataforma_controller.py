@@ -1,6 +1,7 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from services.monitoreo_seguridad_service import consultar_monitoreo
 from services.auditoria_admin_service import ACCIONES, consultar_auditoria
 from sqlalchemy.orm import Session
 
@@ -78,3 +79,9 @@ def auditoria(response: Response, limite: int = Query(25, ge=1, le=100),
         raise HTTPException(422, "Acción de auditoría inválida")
     return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True)
 
+
+
+@router.get("/monitoreo-seguridad")
+def monitoreo_seguridad(response: Response, horas: Literal["24", "168"] = "24", db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return consultar_monitoreo(db, int(horas))

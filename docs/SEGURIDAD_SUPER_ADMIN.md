@@ -34,3 +34,24 @@ es una bitácora inmutable frente a un administrador de base de datos. La conser
 acceso a respaldos y exportación a un almacén independiente deben definirse antes
 de ampliar el personal autorizado. Los identificadores de usuario siguen siendo datos
 personales; restringir su acceso y conservarlos sólo durante el plazo justificado.
+
+
+## Sentinel Security: monitor agregado
+
+El panel global de auditoría, exclusivo de Super Admin, consulta 24 o 168 horas
+de señales HTTP 401, 403 y 429 de rutas reconocidas, separando POST /auth/login
+de las demás rutas. Los 403 de login incluyen desafíos MFA normales; un 401/403
+no implica necesariamente ataque. Se omiten OPTIONS y rutas no reconocidas.
+Se almacenan únicamente hora UTC, categoría fija y contador (hasta seis filas por
+hora, con incremento atómico). No hay IP, identidad, ruta solicitada, correo,
+credencial ni contenido de petición. También se agregan accesos confirmados y
+revocaciones de sesiones desde el historial existente. El intervalo incluye la
+hora actual incompleta; no se reconstruyen datos previos a cada función.
+
+Si falla la escritura de una señal, la respuesta original se conserva y se emite
+una advertencia sin datos de la solicitud. El cero no demuestra ausencia de
+incidentes. Aún falta validar carga real, retención, alertas, disponibilidad
+del monitor y registros externos independientes; no es una auditoría forense
+inmutable ni cubre todas las operaciones o errores HTTP. Antes de habilitar
+en producción, probar migración, permisos, concurrencia y restauración con
+PostgreSQL, y definir conservación y límites de tráfico.

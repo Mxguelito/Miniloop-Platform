@@ -69,7 +69,24 @@ def test_migracion_desde_base_vacia_postgresql(base_postgresql_migrada):
         assert {"mfa_last_step", "mfa_attempt_window", "mfa_attempt_count"} <= usuarios
         tablas = set(inspect(db.connection()).get_table_names())
         assert {"usuarios", "consorcios", "expensas", "comercios", "productos",
-                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio", "ofertas_consorcio"} <= tablas
+                "pedidos", "valoraciones_comercios", "auditoria_admin", "solicitud_legal", "aceptacion_contrato_piloto", "eventos_documento_consorcio", "ofertas_consorcio", "senal_seguridad"} <= tablas
+
+
+def test_senales_concurrentes_postgresql(base_postgresql_migrada, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import UTC, datetime
+    from sqlalchemy.orm import sessionmaker
+    from services import monitoreo_seguridad_service as monitor
+
+    factory = sessionmaker(bind=base_postgresql_migrada)
+    monkeypatch.setattr(monitor, "SessionLocal", factory)
+    ahora = datetime.now(UTC)
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        list(workers.map(lambda _: monitor.registrar_senal("LOGIN_401", ahora), range(32)))
+    with factory() as db:
+        resultado = monitor.consultar_monitoreo(db, 24, ahora)
+        assert resultado["totales"]["login_401"] == 32
+        assert resultado["serie"][-1]["login_401"] == 32
 
 
 def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_migrada, monkeypatch):
@@ -98,7 +115,10 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
         with Session(base_postgresql_migrada, autoflush=False) as db:
             yield db
 
-    # La única sustitución de dependencia es la base descartable.
+    # Both domain and telemetry sessions must target the same disposable DB.
+    from services import monitoreo_seguridad_service
+    from sqlalchemy.orm import sessionmaker
+    monkeypatch.setattr(monitoreo_seguridad_service, "SessionLocal", sessionmaker(bind=base_postgresql_migrada))
     monkeypatch.setattr(app, "dependency_overrides", {get_db: db_ficticia})
 
     with Session(base_postgresql_migrada) as db:
@@ -310,7 +330,16 @@ def test_piloto_consorcio_desde_registro_hasta_primera_unidad(base_postgresql_mi
                 for e in registro_global["items"]] == registro["items"]
         assert c.get(auditoria, headers=titular).headers["Cache-Control"] == "private, no-store"
         assert c.post(auditoria, headers=titular, json={}).status_code == 405
-
+        monitor = "/admin/plataforma/monitoreo-seguridad"
+        assert c.get(monitor, headers=titular).status_code == 403
+        assert c.get(monitor, headers=plataforma, params={"horas": 1}).status_code == 422
+        respuesta_monitor = c.get(monitor, headers=plataforma, params={"horas": 24})
+        assert respuesta_monitor.headers["Cache-Control"] == "private, no-store"
+        datos_monitor = respuesta(respuesta_monitor, 200)
+        assert len(datos_monitor["serie"]) == 24
+        assert datos_monitor["totales"]["accesos_confirmados"] >= 1
+        assert datos_monitor["totales"]["api_403"] >= 1
+        assert len(respuesta(c.get(monitor, headers=plataforma, params={"horas": 168}), 200)["serie"]) == 168
 
     with Session(base_postgresql_migrada) as db:
         assert len(list(db.scalars(select(AceptacionContratoPiloto)))) == 1
