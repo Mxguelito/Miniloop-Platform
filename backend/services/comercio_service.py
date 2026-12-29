@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_admin
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -148,6 +149,7 @@ class ComercioService:
             # ACTUALIZAR
             # =========================
 
+            anterior = comercio.disponibilidad_pedidos
             comercio = (
                 self.repository.actualizar_disponibilidad_pedidos(
                     comercio=comercio,
@@ -155,6 +157,9 @@ class ComercioService:
                 )
             )
 
+            if anterior != disponibilidad_limpia:
+                accion = "COMERCIO_PEDIDOS_PAUSADOS" if disponibilidad_limpia == "PAUSADO" else "COMERCIO_PEDIDOS_REANUDADOS"
+                registrar_accion_admin(self.db, usuario_id, accion, comercio.id)
             self.db.commit()
             self.db.refresh(comercio)
 

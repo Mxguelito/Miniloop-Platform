@@ -10,6 +10,8 @@ from database import Base
 class AuditoriaAdmin(Base):
     __tablename__ = "auditoria_admin"
     __table_args__ = (
+        Index("ix_auditoria_admin_objeto_id", "objeto_tipo", "objeto_id", "id"),
+        Index("ix_auditoria_admin_accion_id", "accion", "id"),
         Index("ix_auditoria_admin_accion_creado_en", "accion", "creado_en"),
         Index("ix_auditoria_admin_rol_evento_id", "actor_rol_global_evento", "id"),
         Index("ix_auditoria_admin_actor_id_id", "actor_id", "id"),

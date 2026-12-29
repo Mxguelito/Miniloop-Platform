@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_admin
 import logging
 import json
 from hashlib import sha256
@@ -485,6 +486,7 @@ class PedidoService:
 
 
 
+            registrar_accion_admin(self.db, usuario_id, "PEDIDO_CREADO", pedido.id)
             self.db.commit()
 
 
@@ -810,6 +812,7 @@ class PedidoService:
 
 
 
+        registrar_accion_admin(self.db, usuario_id, "PEDIDO_CANCELADO_CLIENTE", pedido.id)
         self.repository.guardar()
 
 
@@ -1221,6 +1224,7 @@ class PedidoService:
 
 
             pedido.estado = nuevo_estado
+            registrar_accion_admin(self.db, usuario_id, "PEDIDO_" + nuevo_estado, pedido.id)
 
 
 
@@ -1545,8 +1549,7 @@ class PedidoService:
 
             # repartidor + incidencia.
 
-
-
+            registrar_accion_admin(self.db, usuario_id, "PEDIDO_CANCELADO_COMERCIO", pedido.id)
             self.db.commit()
 
 

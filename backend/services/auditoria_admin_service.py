@@ -42,6 +42,44 @@ ACCIONES_CONSORCIO = {
 
 ACCIONES = {
     **ACCIONES_CONSORCIO,
+    "AUDITORIA_EXPORTADA": "AUDITORIA",
+    "PEDIDO_CREADO": "PEDIDO",
+    "PEDIDO_PREPARANDO": "PEDIDO",
+    "PEDIDO_LISTO": "PEDIDO",
+    "PEDIDO_ENTREGADO": "PEDIDO",
+    "PEDIDO_CANCELADO_CLIENTE": "PEDIDO",
+    "PEDIDO_CANCELADO_COMERCIO": "PEDIDO",
+    "COMERCIO_CREADO": "COMERCIO",
+    "COMERCIO_PEDIDOS_PAUSADOS": "COMERCIO",
+    "COMERCIO_PEDIDOS_REANUDADOS": "COMERCIO",
+    "PRODUCTO_CREADO": "PRODUCTO",
+    "PRODUCTO_ACTUALIZADO": "PRODUCTO",
+    "PRODUCTO_DESACTIVADO": "PRODUCTO",
+    "DELIVERY_PERFIL_CREADO": "REPARTIDOR",
+    "DELIVERY_JORNADA_INICIADA": "REPARTIDOR",
+    "DELIVERY_JORNADA_TERMINADA": "REPARTIDOR",
+    "DELIVERY_ENTREGA_ASIGNADA": "ENTREGA",
+    "DELIVERY_ENTREGA_EN_COMERCIO": "ENTREGA",
+    "DELIVERY_ENTREGA_LLEGADA_CONFIRMADA": "ENTREGA",
+    "DELIVERY_ENTREGA_RETIRADO": "ENTREGA",
+    "DELIVERY_ENTREGA_EN_CAMINO": "ENTREGA",
+    "DELIVERY_ENTREGA_ESPERANDO_AL_CLIENTE": "ENTREGA",
+    "DELIVERY_ENTREGA_EN_DEVOLUCION": "ENTREGA",
+    "DELIVERY_ENTREGA_DEVOLUCION_EN_COMERCIO": "ENTREGA",
+    "DELIVERY_ENTREGA_ENTREGADO": "ENTREGA",
+    "DELIVERY_ENTREGA_CANCELADA": "ENTREGA",
+    "DELIVERY_ENTREGA_CONVERTIDA_A_RETIRO": "ENTREGA",
+    "DELIVERY_ENTREGA_DEVOLUCION_CONFIRMADA": "ENTREGA",
+    "DELIVERY_ENTREGA_DEVOLUCION_CON_PROBLEMA": "ENTREGA",
+    "DELIVERY_ENTREGA_DEVUELTO": "ENTREGA",
+    "DELIVERY_ENTREGA_PENDIENTE": "ENTREGA",
+    "DELIVERY_ENTREGA_SIN_REPARTIDOR": "ENTREGA",
+    "DELIVERY_ENTREGA_BLOQUEADA_CODIGO_LLEGADA": "ENTREGA",
+    "DELIVERY_ENTREGA_BLOQUEADA_CODIGO_RETIRO": "ENTREGA",
+    "DELIVERY_ENTREGA_BLOQUEADA_CODIGO_FINAL": "ENTREGA",
+    "DELIVERY_ENTREGA_BLOQUEADA_CODIGO_DEVOLUCION": "ENTREGA",
+    "DELIVERY_LLEGADA_EXTENDIDA": "ENTREGA",
+    "DELIVERY_INCIDENCIA_REPORTADA": "INCIDENCIA",
     "ACCESO_CONFIRMADO": "USUARIO",
     "SESIONES_REVOCADAS": "USUARIO",
     "USUARIO_NOMBRE_MODIFICADO": "USUARIO",
@@ -106,7 +144,7 @@ def registrar_accion_consorcio(db, actor_id, accion, objeto_id, consorcio_id):
 
 
 def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | None,
-                       consorcio_id: int | None = None, actor_id: int | None = None, *, identidad_actual: bool = False, rol_evento: str | None = None):
+                       consorcio_id: int | None = None, actor_id: int | None = None, *, identidad_actual: bool = False, rol_evento: str | None = None, objeto_tipo: str | None = None, objeto_id: int | None = None):
     q = select(A)
     if consorcio_id is not None:
         q = q.where(A.consorcio_id == consorcio_id, A.accion.in_(ACCIONES_CONSORCIO))
@@ -116,6 +154,10 @@ def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | Non
         if not identidad_actual:
             raise ValueError("Filtro global no disponible")
         q = q.where(A.actor_rol_global_evento.is_(None) if rol_evento == "SIN_REGISTRO" else A.actor_rol_global_evento == rol_evento)
+    if objeto_tipo is not None:
+        q = q.where(A.objeto_tipo == objeto_tipo)
+    if objeto_id is not None:
+        q = q.where(A.objeto_id == objeto_id)
     if antes_de is not None:
         q = q.where(A.id < antes_de)
     if accion:
@@ -142,3 +184,26 @@ def consultar_auditoria(db, limite: int, antes_de: int | None, accion: str | Non
         "siguiente": pagina[-1].id if len(filas) > limite else None,
     }
 
+
+
+def exportar_eventos(db, actor_id: int, ids: list[int]):
+    from datetime import datetime
+    from hashlib import sha256
+    import json
+
+    if not 1 <= len(ids) <= 100 or len(set(ids)) != len(ids) or min(ids) <= 0:
+        raise ValueError("Selección inválida")
+    filas = list(db.scalars(select(A).where(A.id.in_(ids)).order_by(A.id.desc())))
+    if len(filas) != len(ids):
+        raise ValueError("Selección incompleta")
+    eventos = [dict(id=r.id, actor_id=r.actor_id, accion=r.accion, objeto_tipo=r.objeto_tipo,
+                    objeto_id=r.objeto_id, consorcio_id=r.consorcio_id,
+                    actor_rol_global_evento=r.actor_rol_global_evento,
+                    actor_rol_consorcio_evento=r.actor_rol_consorcio_evento,
+                    creado_en=(r.creado_en.replace(tzinfo=UTC) if r.creado_en.tzinfo is None else r.creado_en).isoformat())
+               for r in filas]
+    contenido = json.dumps(dict(version=1, exportado_en=datetime.now(UTC).isoformat(),
+                                eventos=eventos), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    registrar_accion_admin(db, actor_id, "AUDITORIA_EXPORTADA", filas[0].id)
+    db.commit()
+    return dict(contenido=contenido, sha256=sha256(contenido.encode("utf-8")).hexdigest())

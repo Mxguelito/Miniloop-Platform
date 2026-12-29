@@ -48,6 +48,11 @@ export default function SentinelSecurityPanel(){
       <button type="button" aria-pressed={horas===168} onClick={()=>setHoras(168)}>7 días</button>
     </div>
     {cargando?<p role="status">Cargando señales registradas…</p>:error?<p role="alert">{error}</p>:datos&&<>
+      <section className="sentinel-review" aria-label="Señales de revisión">
+        <h3><ShieldAlert size={20}/> Señales de revisión</h3>
+        {datos.alertas.length===0?<p>No se alcanzaron los umbrales del período.</p>:<ul>{datos.alertas.map(a=><li key={a.codigo}><strong>{a.titulo} · {formato.format(a.cantidad)}</strong><small>{fecha.format(new Date(a.hora))} · Umbral por hora: {a.umbral} · {a.horas_con_senal} h con señal</small></li>)}</ul>}
+        <small>Umbrales iniciales orientativos: 20 ingresos HTTP 401, 10 respuestas 429 o 30 API 403 por hora. No generan sanciones ni identifican ataques.</small>
+      </section>
       <div className="sentinel-kpis">{grupos.map((g,i)=><button key={g.label} type="button" aria-pressed={i===seleccion} onClick={()=>{setSeleccion(i);setPunto(null);}} className="sentinel-kpi" style={{"--signal":g.color} as React.CSSProperties}><g.Icon size={18}/><strong>{formato.format(suma(datos.totales,g.keys))}</strong><span>{g.label}</span></button>)}</div>
       <div className="sentinel-chart">
         <div className="sentinel-chart-head"><h3>{grupo.label}</h3><small>Por hora · Argentina</small></div>

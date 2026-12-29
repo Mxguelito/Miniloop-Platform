@@ -329,6 +329,7 @@ class EntregaService:
                 # Este commit es intencional:
                 # queremos persistir el vencimiento aunque
                 # después respondamos con HTTP 409.
+                registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                 self.db.commit()
                 self.db.refresh(entrega)
 
@@ -434,6 +435,7 @@ class EntregaService:
             repartidor.disponibilidad = "OCUPADO"
 
             # Entrega + repartidor se confirman juntos.
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
 
             self.db.refresh(entrega)
@@ -575,6 +577,7 @@ class EntregaService:
             # consume su única extensión.
             entrega.extension_llegada_usada = 1
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_LLEGADA_EXTENDIDA", entrega.id)
             self.db.commit()
             self.db.refresh(entrega)
 
@@ -700,6 +703,7 @@ class EntregaService:
             # Fecha histórica e inmutable.
             entrega.fecha_llegada_comercio = ahora
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
             self.db.refresh(entrega)
 
@@ -872,6 +876,7 @@ class EntregaService:
                         )
                     )
 
+                    registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                     self.db.commit()
                     self.db.refresh(entrega)
 
@@ -899,6 +904,7 @@ class EntregaService:
             entrega.estado = "LLEGADA_CONFIRMADA"
             entrega.fecha_llegada_confirmada = datetime.now(timezone.utc)
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
             self.db.refresh(entrega)
 
@@ -1088,6 +1094,7 @@ class EntregaService:
                         )
                     )
 
+                    registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                     self.db.commit()
                     self.db.refresh(entrega)
 
@@ -1116,6 +1123,7 @@ class EntregaService:
             entrega.estado = "RETIRADO"
             entrega.fecha_retiro = datetime.now(timezone.utc)
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
             self.db.refresh(entrega)
 
@@ -1186,6 +1194,7 @@ class EntregaService:
         entrega.estado = "EN_CAMINO"
         entrega.fecha_en_camino = datetime.now(timezone.utc)
 
+        registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
         self.db.commit()
         self.db.refresh(entrega)
 
@@ -1243,6 +1252,7 @@ class EntregaService:
         entrega.estado = "ESPERANDO_AL_CLIENTE"
         entrega.fecha_llegada_cliente = datetime.now(timezone.utc)
 
+        registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
         self.db.commit()
         self.db.refresh(entrega)
 
@@ -1323,6 +1333,7 @@ class EntregaService:
 
          entrega.estado = "EN_DEVOLUCION"
 
+         registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
          self.db.commit()
          self.db.refresh(entrega)
 
@@ -1375,6 +1386,7 @@ class EntregaService:
 
      entrega.estado = "DEVOLUCION_EN_COMERCIO"
 
+     registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
      self.db.commit()
      self.db.refresh(entrega)
 
@@ -1580,6 +1592,7 @@ class EntregaService:
                         )
                     )
 
+                    registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                     self.db.commit()
                     self.db.refresh(entrega)
 
@@ -1676,6 +1689,7 @@ class EntregaService:
             repartidor.disponibilidad = "DISPONIBLE"
 
             # Todo se confirma en una sola transacción.
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
 
             self.db.refresh(entrega)
@@ -1874,6 +1888,7 @@ class EntregaService:
 
             # Entrega + repartidor se guardan
             # en una única transacción.
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
 
             self.db.refresh(entrega)
@@ -1950,6 +1965,7 @@ class EntregaService:
                 pedido.estado = "CANCELADO"
                 entrega.estado = "CANCELADA"
 
+                registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                 self.db.commit()
 
                 self.db.refresh(pedido)
@@ -1974,6 +1990,7 @@ class EntregaService:
 # deja de pagar el costo de Delivery.
             pedido.total -= entrega.costo_delivery
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
 
             self.db.refresh(entrega)
@@ -2148,6 +2165,7 @@ class EntregaService:
                         )
                     )
 
+                    registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                     self.db.commit()
                     self.db.refresh(entrega)
 
@@ -2176,6 +2194,7 @@ class EntregaService:
             # primero el comercio debe revisar el estado del pedido.
             entrega.estado = "DEVOLUCION_CONFIRMADA"
 
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
             self.db.refresh(entrega)
 
@@ -2269,6 +2288,7 @@ class EntregaService:
                     )
                 )
 
+                registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
                 self.db.commit()
                 self.db.refresh(entrega)
 
@@ -2321,6 +2341,7 @@ class EntregaService:
 
             # Stock + entrega + pedido + repartidor + bono
             # se confirman en una única transacción.
+            registrar_accion_admin(self.db, usuario_id, "DELIVERY_ENTREGA_" + entrega.estado, entrega.id)
             self.db.commit()
 
             self.db.refresh(entrega)
@@ -2522,6 +2543,8 @@ class EntregaService:
             descripcion=descripcion_limpia
         )
 
+        self.db.flush()
+        registrar_accion_admin(self.db, usuario_id, "DELIVERY_INCIDENCIA_REPORTADA", incidencia.id)
         self.db.commit()
         self.db.refresh(incidencia)
 

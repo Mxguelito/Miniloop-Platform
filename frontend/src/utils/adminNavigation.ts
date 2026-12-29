@@ -45,6 +45,8 @@ export function adminAuditCategory(action:string):{theme:AdminTheme;label:string
  if(action==="ACCESO_CONFIRMADO"||action==="SESIONES_REVOCADAS")return {theme:"legal",label:"Seguridad de cuenta"};
  if(action.startsWith("USUARIO_"))return {theme:"platform",label:"Perfil de cuenta"};
  if(action.startsWith("LEGAL_"))return {theme:"legal",label:"Solicitud legal"};
+ if(action.startsWith("PEDIDO_"))return {theme:"orders",label:"Pedido"};
+ if(/^(COMERCIO_|PRODUCTO_)/.test(action))return {theme:"commerce",label:"Comercio"};
  if(action.startsWith("DELIVERY_"))return {theme:"delivery",label:"Delivery"};
  if(action.startsWith("SOPORTE_"))return {theme:"support",label:"Atención"};
  if(action.startsWith("ZONA_"))return {theme:"commerce",label:"Zona comercial"};

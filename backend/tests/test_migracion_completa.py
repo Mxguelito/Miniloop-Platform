@@ -531,3 +531,32 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
         finally:
             administracion.dispose()
 
+
+
+def test_sentinel_millon_eventos_y_proteccion_postgresql(base_postgresql_migrada):
+    """Synthetic audit-only scale check, never a production dataset."""
+    from sqlalchemy.exc import DBAPIError
+    from services.auditoria_admin_service import consultar_auditoria
+    with Session(base_postgresql_migrada) as db:
+        db.execute(text("""INSERT INTO auditoria_admin (actor_id, accion, objeto_tipo, objeto_id, consorcio_id)
+          SELECT 1 + g % 1000, 'CONSORCIO_CREADO', 'CONSORCIO', g, g
+          FROM generate_series(1, 1000000) AS g"""))
+        db.commit()
+        db.execute(text("ANALYZE auditoria_admin"))
+        db.execute(text("SET LOCAL statement_timeout = '10s'"))
+        pagina=consultar_auditoria(db,25,None,None,identidad_actual=True)
+        assert len(pagina["items"])==25 and pagina["siguiente"] is not None
+        segunda=consultar_auditoria(db,25,pagina["siguiente"],None,identidad_actual=True)
+        assert segunda["items"][0]["id"] < pagina["items"][-1]["id"]
+        objetivo=consultar_auditoria(db,25,None,None,identidad_actual=True,objeto_tipo="CONSORCIO",objeto_id=999999)
+        assert len(objetivo["items"])==1 and objetivo["items"][0]["objeto_id"]==999999
+        plan=" ".join(row[0] for row in db.execute(text("EXPLAIN SELECT id FROM auditoria_admin WHERE objeto_tipo='CONSORCIO' AND objeto_id=999999 ORDER BY id DESC LIMIT 25")))
+        assert "ix_auditoria_admin_objeto_id" in plan
+        db.commit()
+        for sql in ("UPDATE auditoria_admin SET accion='ZONA_CREAR' WHERE id=1",
+                    "DELETE FROM auditoria_admin WHERE id=1", "TRUNCATE auditoria_admin"):
+            with pytest.raises(DBAPIError) as exc:
+                db.execute(text(sql))
+            assert exc.value.orig.sqlstate=="55000"
+            db.rollback()
+        assert db.execute(text("SELECT count(*) FROM auditoria_admin")).scalar_one()==1000000

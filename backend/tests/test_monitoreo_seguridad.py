@@ -77,3 +77,22 @@ def test_middleware_respuestas_reales(monkeypatch):
         assert client.get("/protegido/42").status_code == 401
         assert client.get("/no-existe").status_code == 404
     assert eventos == ["LOGIN_403", "API_401"]
+
+
+def test_umbrales_sin_confundir_mfa():
+    engine = create_engine("sqlite://")
+    for model in (AuditoriaAdmin, SenalSeguridad):
+        model.__table__.create(engine)
+    ahora = datetime(2026,12,28,13,47,tzinfo=UTC)
+    with sessionmaker(bind=engine)() as db:
+        db.add_all([
+            SenalSeguridad(hora=servicio.hora_utc(ahora),categoria="LOGIN_403",cantidad=200),
+            SenalSeguridad(hora=servicio.hora_utc(ahora),categoria="LOGIN_401",cantidad=20),
+            SenalSeguridad(hora=servicio.hora_utc(ahora),categoria="API_429",cantidad=6),
+            SenalSeguridad(hora=servicio.hora_utc(ahora),categoria="LOGIN_429",cantidad=4),
+            SenalSeguridad(hora=servicio.hora_utc(ahora),categoria="API_403",cantidad=29),
+        ])
+        db.commit()
+        alertas=servicio.consultar_monitoreo(db,24,ahora)["alertas"]
+        assert {a["codigo"]:a["cantidad"] for a in alertas}=={"LOGIN_401":20,"HTTP_429":10}
+    engine.dispose()
