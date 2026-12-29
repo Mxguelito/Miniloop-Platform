@@ -22,6 +22,7 @@ import {
 
 import MiniLoopRun from "../components/minigame/MiniLoopRun";
 import MarketingBrand from "../components/branding/MarketingBrand";
+import InstallApp from "../components/install/InstallApp";
 
 import hero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
 import consorcio3d from "../assets/landing/landing-consorcio-3d.webp";
@@ -359,6 +360,8 @@ function LandingPage() {
               </a>
 
             </div>
+
+            <InstallApp />
 
             <div className="mlp-hero__trust">
               <CheckCircle2 size={16} />
@@ -711,3 +714,4 @@ function LandingPage() {
 }
 
 export default LandingPage;
+

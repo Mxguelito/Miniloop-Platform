@@ -11,6 +11,7 @@ import {
 
 import PageContainer from "../components/ui/PageContainer";
 import GameMenuCard from "../components/dashboard/GameMenuCard";
+import InstallApp from "../components/install/InstallApp";
 
 import infinity3d from "../assets/landing/miniloop-infinity-3d.webp";
 import comprar3d from "../assets/dashboard/comprar-3d.webp";
@@ -193,6 +194,8 @@ function DashboardPage() {
             Comprá local, seguí tus pedidos y gestioná tu comunidad.
           </p>
         </header>
+
+        <InstallApp />
 
         {/* ACCIONES PRINCIPALES */}
 

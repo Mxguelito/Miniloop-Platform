@@ -1,0 +1,62 @@
+.ml-install {
+  color: #f5f1ff;
+  background: linear-gradient(115deg, #211a3a, #171629);
+  border: 1px solid #63538b;
+  border-radius: 18px;
+  padding: 14px;
+  margin: 18px 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+.ml-install__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ml-install__icon {
+  flex-shrink: 0;
+  border-radius: 14px;
+  border: 1px solid #8875bd;
+  object-fit: contain;
+  width: 56px;
+  height: 56px;
+}
+.ml-install__copy {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.ml-install__copy strong { font-size: 1rem; line-height: 1.3; }
+.ml-install__copy span { color: #d0c7e2; font-size: .86rem; line-height: 1.4; }
+.ml-install__button {
+  border: 1px solid #ac96ff;
+  border-radius: 12px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: #5940ad;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.ml-install__button:hover:not(:disabled) { background: #6b4dc4; }
+.ml-install__button:focus-visible { outline: 3px solid #ddd0ff; outline-offset: 3px; }
+.ml-install__button:disabled { opacity: .8; cursor: default; }
+.ml-install__guide { border-top: 1px solid #55476f; padding-top: 14px; margin-top: 14px; }
+.ml-install__guide[hidden] { display: none; }
+.ml-install__guide > strong { display: block; font-size: 1rem; margin-bottom: 7px; }
+.ml-install__guide p, .ml-install__notice { color: #d0c7e2; font-size: .875rem; line-height: 1.5; margin: 7px 0 0; }
+.ml-install__guide ol { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.ml-install__guide li { display: flex; align-items: center; gap: 10px; font-size: .9rem; line-height: 1.45; padding: 10px; background: #171427; border: 1px solid #40365b; border-radius: 10px; }
+.ml-install__guide li svg { color: #c9b5ff; flex-shrink: 0; }
+@media (max-width: 450px) {
+  .ml-install__button { flex: 1 1 100%; }
+}
