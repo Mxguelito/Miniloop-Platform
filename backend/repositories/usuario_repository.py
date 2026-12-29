@@ -56,10 +56,19 @@ class UsuarioRepository:
         email: str
     ) -> Usuario:
 
-        usuario.nombre = nombre
-        usuario.email = email
+        from services.auditoria_admin_service import registrar_accion_admin
 
-        self.db.commit()
+        # Record change classes, never old/new name or email values.
+        try:
+            if usuario.nombre != nombre:
+                registrar_accion_admin(self.db, usuario.id, "USUARIO_NOMBRE_MODIFICADO", usuario.id)
+                usuario.nombre = nombre
+            if usuario.email != email:
+                registrar_accion_admin(self.db, usuario.id, "USUARIO_EMAIL_MODIFICADO", usuario.id)
+                usuario.email = email
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         self.db.refresh(usuario)
-
         return usuario

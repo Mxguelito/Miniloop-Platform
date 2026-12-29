@@ -21,6 +21,7 @@ from models.consorcio import Consorcio
 from models.gasto import Gasto
 from models.ingreso import Ingreso
 from models.usuario import Usuario
+from models.usuario_consorcio import UsuarioConsorcio
 from schemas.gasto import GastoCreate
 from schemas.ingreso import IngresoCreate
 from services.gasto_service import GastoService
@@ -32,12 +33,13 @@ from services.auditoria_admin_service import consultar_auditoria
 def escenario():
     engine = create_engine("sqlite://")
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
-        Usuario, Consorcio, Gasto, Ingreso, AuditoriaAdmin,
+        Usuario, Consorcio, Gasto, Ingreso, AuditoriaAdmin, UsuarioConsorcio,
     )])
     try:
         with Session(engine) as db:
             usuario = Usuario(id=1, nombre="Persona ficticia", email="demo@example.test", password_hash="ficticio")
             db.add_all([usuario, Consorcio(id=10, nombre="Edificio ficticio", direccion="Ficticia")])
+            db.add(UsuarioConsorcio(usuario_id=1, consorcio_id=10, rol="ADMINISTRADOR"))
             db.commit()
             yield db, usuario
     finally:
@@ -85,5 +87,6 @@ def test_movimiento_auditado_atomicamente(escenario, monkeypatch, service_cls, s
     )
     items = consultar_auditoria(db, 25, None, action, 10)["items"]
     assert len(items) == 1
+    assert items[0]["actor_rol_consorcio_evento"] == "ADMINISTRADOR"
     assert "Concepto privado" not in str(items)
     assert consultar_auditoria(db, 25, None, action, 999)["items"] == []

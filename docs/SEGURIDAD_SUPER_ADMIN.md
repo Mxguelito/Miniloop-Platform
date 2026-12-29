@@ -55,3 +55,25 @@ del monitor y registros externos independientes; no es una auditoría forense
 inmutable ni cubre todas las operaciones o errores HTTP. Antes de habilitar
 en producción, probar migración, permisos, concurrencia y restauración con
 PostgreSQL, y definir conservación y límites de tráfico.
+
+## Sentinel 03: trazabilidad de identidad
+
+Los nuevos eventos guardan el rol global y, cuando corresponde, el rol de
+membresía del actor observado por consulta durante la misma transacción. No se
+reconstruyen ni completan los registros anteriores con el rol actual; se
+muestran como sin registro. Si no hay membresía o existen roles contradictorios,
+el rol local queda sin registro. En la auditoría local no se expone el rol
+global ni el nombre actual de una cuenta. El nombre que muestra el Super Admin
+sigue siendo el de la cuenta actual, no una copia histórica.
+
+El rol observado no demuestra por sí solo qué permiso concreto autorizó la
+operación ni la identidad física de la persona. No se guarda el nombre
+histórico, correo anterior/nuevo, fotos, credenciales ni payloads de peticiones.
+Las modificaciones de nombre, correo y avatar se registran como tipos de
+cambio en la misma transacción; una operación sin cambio no genera un evento.
+Las acciones de negocio siguen registrando sus identificadores y resultados
+confirmados, no los intentos individuales rechazados. Los índices actor/id, rol global histórico/id
+y consorcio/id favorecen la paginación por cursor. La auditoría sigue siendo
+parcial; faltan el inventario y cobertura de todas las operaciones de negocio,
+estados anterior/posterior seleccionados, políticas de conservación,
+observabilidad externa y garantías ante alteración de base de datos.

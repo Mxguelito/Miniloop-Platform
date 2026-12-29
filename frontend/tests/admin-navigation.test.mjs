@@ -57,3 +57,8 @@ test("new consortium events keep community identity separate from platform reven
  }
  assert.equal(adminAuditCategory("INGRESO_MANUAL_REGISTRADO").label,"Economía del consorcio");
 });
+
+
+test("Los cambios de perfil conservan una identidad propia",()=>{
+ assert.deepEqual(adminAuditCategory("USUARIO_EMAIL_MODIFICADO"),{theme:"platform",label:"Perfil de cuenta"});
+});
