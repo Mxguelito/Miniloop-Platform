@@ -25,8 +25,9 @@ def base_postgresql_migrada():
     if not url:
         pytest.skip("PostgreSQL de integración no configurado")
     origen = make_url(url)
-    if origen.get_backend_name() != "postgresql" or origen.database != "miniloop_test":
-        pytest.fail("Esta prueba requiere PostgreSQL miniloop_test")
+    if (origen.get_backend_name() != "postgresql" or origen.database != "miniloop_test"
+            or origen.host not in {"localhost", "127.0.0.1", "::1"} or origen.query):
+        pytest.fail("Esta prueba requiere PostgreSQL local miniloop_test sin parámetros adicionales")
 
     # The CI PostgreSQL role can create databases. Use a unique, disposable one;
     # no migrations or destructive statements target miniloop_test itself.
@@ -480,9 +481,13 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
         ), {"ref": str(uuid4()), "cid": consorcio, "uid": usuario, "texto": contenido,
             "huella": sha256(contenido.encode("utf-8")).hexdigest()})
 
+    with origen.begin() as conn:
+        conn.execute(text("INSERT INTO auditoria_admin (actor_id, accion, objeto_tipo, objeto_id, consorcio_id) "
+                          "VALUES (:uid, 'CONSORCIO_CREADO', 'CONSORCIO', :cid, :cid)"),
+                     {"uid": usuario, "cid": consorcio})
     esperado, secuencias = _huellas_postgresql(origen)
     for tabla in ("usuarios", "consorcios", "unidades", "usuarios_consorcios", "liquidaciones",
-                  "expensas", "ingresos", "documentos_consorcio", "aceptacion_contrato_piloto"):
+                  "expensas", "ingresos", "documentos_consorcio", "aceptacion_contrato_piloto", "auditoria_admin"):
         assert esperado[tabla][0] > 0
     assert secuencias
 
@@ -520,6 +525,15 @@ def test_respaldo_y_restauracion_postgresql(base_postgresql_migrada):
             for tabla, huella in esperado.items():
                 assert actual[tabla] == huella, f"Diferencia en tabla {tabla}"
             assert secuencias_actuales == secuencias
+            from sqlalchemy.exc import DBAPIError
+            with Session(restaurada) as db:
+                for sql in ("UPDATE auditoria_admin SET accion='ZONA_CREAR'",
+                            "DELETE FROM auditoria_admin", "TRUNCATE auditoria_admin"):
+                    with pytest.raises(DBAPIError) as exc:
+                        db.execute(text(sql))
+                    assert exc.value.orig.sqlstate == "55000"
+                    db.rollback()
+            assert _huellas_postgresql(restaurada) == (esperado, secuencias)
             assert _huellas_postgresql(origen) == (esperado, secuencias)
     finally:
         if restaurada is not None:
@@ -560,3 +574,38 @@ def test_sentinel_millon_eventos_y_proteccion_postgresql(base_postgresql_migrada
             assert exc.value.orig.sqlstate=="55000"
             db.rollback()
         assert db.execute(text("SELECT count(*) FROM auditoria_admin")).scalar_one()==1000000
+
+
+def test_guardian_directorio_100k_consorcios_concurrente(base_postgresql_migrada):
+    """100k fictitious tenants, bounded result sets, independent concurrent sessions."""
+    from concurrent.futures import ThreadPoolExecutor
+    from time import perf_counter
+    from services.directorio_plataforma_service import consultar_directorio
+    engine = base_postgresql_migrada
+    with engine.begin() as conn:
+        conn.execute(text("""INSERT INTO consorcios (nombre, direccion, estado)
+            SELECT 'Guardian ficticio ' || n, 'Ficticia',
+                   CASE WHEN n % 10 = 0 THEN 'PENDIENTE_PAGO' ELSE 'ACTIVO' END
+            FROM generate_series(1, 100000) AS n"""))
+        conn.execute(text("ANALYZE consorcios"))
+        ids = conn.execute(text("SELECT id FROM consorcios ORDER BY id DESC LIMIT 8")).scalars().all()
+    with Session(engine) as db:
+        db.execute(text("SET LOCAL statement_timeout = '15s'"))
+        result = consultar_directorio(db, "consorcios", limite=25)
+        assert result["total"] == 100000 and len(result["registros"]) == 25
+        assert result["registros"][0]["id"] == ids[0]
+        assert consultar_directorio(db, "consorcios", estado="PENDIENTE_PAGO")["total"] == 10000
+
+    def consultar(id):
+        with Session(engine) as db:
+            db.execute(text("SET LOCAL statement_timeout = '10s'"))
+            inicio = perf_counter()
+            resultado = consultar_directorio(db, "consorcios", registro_id=id)
+            assert resultado["total"] == 1
+            assert [r["id"] for r in resultado["registros"]] == [id]
+            return perf_counter() - inicio
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        duraciones = list(pool.map(consultar, ids * 4))
+    assert len(duraciones) == 32
+    print("Guardian, 32 consultas exactas / 8 workers, máximo observado:", max(duraciones))

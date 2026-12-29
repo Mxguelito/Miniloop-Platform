@@ -75,6 +75,7 @@ def test_venta_descontar_stock_y_reintento_idempotente(db):
         s.crear(1,1,datos(uuid=d.operacion_id,medio="TARJETA"))
     assert e.value.status_code==409
     assert db.scalars(select(Pedido)).all()==[]
+    assert [(a.accion,a.objeto_id) for a in db.scalars(select(AuditoriaAdmin))]==[("VENTA_PRESENCIAL_CREADA",v.id)]
 
 
 def test_rechazar_precio_stock_y_producto_ajeno_sin_modificar(db):
@@ -86,6 +87,7 @@ def test_rechazar_precio_stock_y_producto_ajeno_sin_modificar(db):
     assert db.get(Producto,1).stock==5
     assert db.get(Producto,2).stock==5
     assert db.scalars(select(VentaPresencial)).all()==[]
+    assert db.scalars(select(AuditoriaAdmin)).all()==[]
 
 
 def test_historial_conserva_nombre_precio_y_anulacion(db):
@@ -101,6 +103,8 @@ def test_historial_conserva_nombre_precio_y_anulacion(db):
     with pytest.raises(HTTPException):
         s.anular(1,1,v.id,"Otro intento")
     assert db.get(Producto,1).stock==5
+    eventos=list(db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)))
+    assert [(a.actor_id,a.accion,a.objeto_id) for a in eventos]==[(1,"VENTA_PRESENCIAL_CREADA",v.id),(1,"VENTA_PRESENCIAL_ANULADA",v.id)]
 
 
 def test_anulacion_fuera_del_dia_rechazada(db):
@@ -137,7 +141,7 @@ def test_permisos_ventas_y_productos_http(db):
         assert client.put(prod_url+"/1",json=payload).status_code==409
     assert db.get(Producto,1).stock==3
     assert db.get(Producto,1).nombre=="Producto 1"
-    assert [(e.actor_id,e.accion) for e in db.scalars(select(AuditoriaAdmin))]==[(1,"PRODUCTO_CREADO")]
+    assert [(e.actor_id,e.accion) for e in db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id))]==[(1,"VENTA_PRESENCIAL_CREADA"),(1,"PRODUCTO_CREADO")]
 
 
 def test_pedido_retiro_y_venta_presencial_comparten_stock(db):
@@ -729,3 +733,14 @@ def test_valoraciones_comercio_compra_verificada_privacidad_y_promedio(db):
         assert client.delete(ruta(4)).json()=={"puntuacion":None,"puede_valorar":True}
         assert client.delete(ruta(4)).status_code==200 and client.get(url).json()==oculto
         assert db.get(Producto,1).stock==5 and db.get(Pedido,4).estado=="ENTREGADO"
+
+
+def test_venta_revierte_stock_si_falla_auditoria(db, monkeypatch):
+    def fallar(*args):
+        raise RuntimeError("fallo ficticio")
+    monkeypatch.setattr("services.venta_presencial_service.registrar_accion_admin", fallar)
+    with pytest.raises(RuntimeError):
+        VentaPresencialService(db).crear(1,1,datos())
+    assert db.get(Producto,1).stock==5
+    assert db.scalars(select(VentaPresencial)).all()==[]
+    assert db.scalars(select(AuditoriaAdmin)).all()==[]

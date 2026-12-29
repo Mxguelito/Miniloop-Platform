@@ -55,14 +55,17 @@ def obtener_identidad_sesion(token: str) -> tuple[int, int]:
 
         usuario_id = payload.get("sub")
 
-        if usuario_id is None:
+        if (not isinstance(usuario_id, str) or not usuario_id.isascii()
+                or not usuario_id.isdecimal() or len(usuario_id) > 10
+                or not 1 <= int(usuario_id) <= 2147483647
+                or str(int(usuario_id)) != usuario_id):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token inválido"
             )
 
         version = payload.get("sv", 0)
-        if type(version) is not int or version < 0:
+        if type(version) is not int or not 0 <= version <= 9223372036854775807:
             raise ValueError("Versión de sesión inválida")
         return int(usuario_id), version
 

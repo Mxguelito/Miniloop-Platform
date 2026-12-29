@@ -535,3 +535,7 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 ### Guardian 07 — monitoreo interno
 
 Panel de rendimiento por proceso y ventana de 60 minutos: ver [GUARDIAN_07.md](GUARDIAN_07.md). Se mantiene pendiente el monitoreo externo y agregado, las alertas verificadas y las pruebas de producción.
+
+### Guardian 08–12 — preparación integral
+
+Ver [GUARDIAN_08_12.md](GUARDIAN_08_12.md). Se amplían las comprobaciones de recuperación de auditoría, permisos con sesiones firmadas, capacidad sintética y trazabilidad de ventas. Los controles de producción y la validación profesional siguen abiertos; CI aprobada no autoriza un lanzamiento comercial.

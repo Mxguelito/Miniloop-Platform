@@ -117,3 +117,5 @@ Ver [LANZAMIENTO_CONSORCIOS.md](LANZAMIENTO_CONSORCIOS.md): alcance contractual,
 ## 12. Formalización del primer cliente
 
 Ver [PRIMER_CLIENTE_LEGAL.md](PRIMER_CLIENTE_LEGAL.md) para el orden de cierre con responsables y evidencias, y [CONTRATO_CONSORCIOS_BORRADOR.md](CONTRATO_CONSORCIOS_BORRADOR.md) para el borrador contractual y anexos. No se condiciona el inicio de la formalización a terminar funcionalidades futuras. La revisión profesional, firma, pruebas de producción y autorizaciones siguen pendientes.
+
+Guardian 11 amplía el registro de ventas presenciales sin copiar contenido financiero ni motivos de anulación al historial de auditoría. Ver [GUARDIAN_08_12.md](GUARDIAN_08_12.md) para los límites técnicos y las puertas pendientes; esta evidencia no certifica cumplimiento.
