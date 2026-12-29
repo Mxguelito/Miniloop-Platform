@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, UserRound, Clock3, ChevronDown, Building2, Bike, Store, Headphones, CreditCard, Activity } from "lucide-react";
 import SentinelSecurityPanel from "./SentinelSecurityPanel";
+import GuardianPerformancePanel from "./GuardianPerformancePanel";
 import PageContainer from "../../components/ui/PageContainer";
 import { obtenerAuditoria, exportarAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
 import { OwnerHeader, fecha, etiqueta } from "./PlatformShared";
@@ -115,7 +116,7 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   },[accion,cursor,revision,filtro,local,consorcioLocal,rolEvento]);
   return <div className="platform-control"><PageContainer className="platform-container">
     {local?<header className="audit-local-header"><Link to={`/consorcios/${id}`} className="platform-refresh"><ChevronLeft size={18}/> Volver al consorcio</Link><h1>Historial de operaciones</h1><p>Actividad del consorcio #{id}</p></header>:<OwnerHeader titulo="Seguridad y auditoría" descripcion="Accesos confirmados y operaciones sensibles de la plataforma." actual="auditoria"/>}
-    {!local&&<SentinelSecurityPanel/>}
+    {!local&&<><SentinelSecurityPanel/><GuardianPerformancePanel/></>}
     <section className="platform-panel audit-panel">
       <div className="audit-heading"><ShieldCheck size={26}/><div><h2>Registro de operaciones</h2><p>Consultá quién realizó una operación, cuándo y sobre qué registro.</p></div></div><details className="audit-scope"><summary>Qué registra la auditoría <ChevronDown size={16}/></summary><p>Eventos registrados desde la incorporación de cada función. Incluye accesos confirmados y consultas de solicitudes legales para Super Admin; no incluye intentos de acceso fallidos individualizados ni un historial retroactivo.</p></details>
       <div className="audit-controls">

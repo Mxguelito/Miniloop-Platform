@@ -531,3 +531,7 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
 - El registro continúa accesible desde la auditoría global y, únicamente para administradores autorizados, desde el historial del propio consorcio. No se copian montos, conceptos, direcciones ni credenciales a la bitácora.
 - Pruebas de autorización, alcance, cambios reales y rollback agregado. La cobertura no es retroactiva ni completa.
 - Pendientes: inventario de otras mutaciones (seguridad, comercio, pedidos, Delivery y pagos externos), identidad histórica, agregados temporales y gráficos lineales, retención e integridad operativa. Sin activación comercial ni cambios en datos existentes.
+
+### Guardian 07 — monitoreo interno
+
+Panel de rendimiento por proceso y ventana de 60 minutos: ver [GUARDIAN_07.md](GUARDIAN_07.md). Se mantiene pendiente el monitoreo externo y agregado, las alertas verificadas y las pruebas de producción.

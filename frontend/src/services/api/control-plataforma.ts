@@ -100,3 +100,13 @@ export async function exportarAuditoria(ids:number[]){
   if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos exportar los eventos."));
   return r.json() as Promise<{contenido:string;sha256:string}>;
 }
+
+
+export interface MonitorRendimiento {
+  alcance: "PROCESO"; inicio: string; actualizado_en: string; segundos_proceso: number;
+  solicitudes: number; errores: number; lentas: number; promedio_ms: number | null;
+  serie: {minuto:string; observado:boolean; solicitudes:number|null; errores:number|null; promedio_ms:number|null}[];
+}
+export function obtenerMonitorRendimiento(signal?:AbortSignal){
+  return consultar<MonitorRendimiento>("monitoreo-rendimiento",signal);
+}
