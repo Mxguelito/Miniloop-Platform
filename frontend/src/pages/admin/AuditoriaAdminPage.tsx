@@ -48,6 +48,8 @@ const accionesGlobales:Record<string,string>={
   COMERCIO_CREADO:"Comercio · creado",
   COMERCIO_PEDIDOS_PAUSADOS:"Comercio · pedidos pausados",
   COMERCIO_PEDIDOS_REANUDADOS:"Comercio · pedidos reanudados",
+  VENTA_PRESENCIAL_CREADA:"Venta presencial · registrada",
+  VENTA_PRESENCIAL_ANULADA:"Venta presencial · anulada",
   PRODUCTO_CREADO:"Producto · creado",
   PRODUCTO_ACTUALIZADO:"Producto · actualizado",
   PRODUCTO_DESACTIVADO:"Producto · desactivado",
@@ -79,7 +81,7 @@ const accionesGlobales:Record<string,string>={
   ...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones",
   USUARIO_NOMBRE_MODIFICADO:"Nombre de perfil modificado",USUARIO_EMAIL_MODIFICADO:"Correo de cuenta modificado",
   USUARIO_AVATAR_MODIFICADO:"Foto de perfil modificada",USUARIO_AVATAR_ELIMINADO:"Foto de perfil eliminada"};
-const objetos:Record<string,string>={AUDITORIA:"Evento de auditoría",PEDIDO:"Pedido",ENTREGA:"Entrega",COMERCIO:"Comercio",PRODUCTO:"Producto",REPARTIDOR:"Repartidor",USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
+const objetos:Record<string,string>={AUDITORIA:"Evento de auditoría",VENTA_PRESENCIAL:"Venta presencial",PEDIDO:"Pedido",ENTREGA:"Entrega",COMERCIO:"Comercio",PRODUCTO:"Producto",REPARTIDOR:"Repartidor",USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const {id}=useParams();

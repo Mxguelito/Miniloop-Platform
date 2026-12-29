@@ -10,6 +10,7 @@ from models.comercio import Comercio
 from models.producto import Producto
 from models.venta_presencial import VentaPresencial, VentaPresencialItem
 from repositories.comercio_repository import ComercioRepository
+from services.auditoria_admin_service import registrar_accion_admin
 from schemas.venta_presencial import VentaCreate, ResumenVentasResponse, VentaResponse
 
 
@@ -75,6 +76,7 @@ class VentaPresencialService:
                     cantidad=item.cantidad, precio_unitario=producto.precio))
             self.db.add(venta)
             self.db.flush()
+            registrar_accion_admin(self.db, usuario_id, "VENTA_PRESENCIAL_CREADA", venta.id)
             resultado = VentaResponse.model_validate(venta)
             self.db.commit()
             return resultado
@@ -113,6 +115,7 @@ class VentaPresencialService:
                     raise HTTPException(409, "El stock excede el límite permitido")
                 producto.stock += item.cantidad
             venta.anulado_en, venta.anulado_por, venta.motivo_anulacion = instante, usuario_id, motivo
+            registrar_accion_admin(self.db, usuario_id, "VENTA_PRESENCIAL_ANULADA", venta.id)
             resultado = VentaResponse.model_validate(venta)
             self.db.commit()
             return resultado

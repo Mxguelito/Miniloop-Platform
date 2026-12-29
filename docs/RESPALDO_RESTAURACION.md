@@ -78,3 +78,5 @@ cuentas del proveedor; verificar que sean recuperables sin divulgar secretos.
 - Confirmar objetivos de RPO/RTO y responsables; documentar evidencia.
 - Validar recuperación de operaciones y controles con el proveedor y los
   requisitos contractuales antes de comenzar a cobrar.
+
+Guardian 08 amplía el ensayo con una fila de auditoría y verifica en la restauración que el trigger rechaza actualizaciones, borrados y truncados. Se comparan nuevamente las huellas después de los intentos. Esto no limita a un administrador privilegiado ni sustituye el respaldo externo.

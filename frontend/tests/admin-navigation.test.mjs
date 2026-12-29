@@ -62,3 +62,9 @@ test("new consortium events keep community identity separate from platform reven
 test("Los cambios de perfil conservan una identidad propia",()=>{
  assert.deepEqual(adminAuditCategory("USUARIO_EMAIL_MODIFICADO"),{theme:"platform",label:"Perfil de cuenta"});
 });
+
+test("Las ventas presenciales tienen identidad comercial propia",()=>{
+ for(const accion of ["VENTA_PRESENCIAL_CREADA","VENTA_PRESENCIAL_ANULADA"]){
+   assert.deepEqual(adminAuditCategory(accion),{theme:"commerce",label:"Venta presencial"});
+ }
+});
