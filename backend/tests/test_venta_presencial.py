@@ -505,6 +505,7 @@ def test_ficha_y_foto_de_producto_publica_sin_stock_ni_metadatos(db):
         r=client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")})
         assert r.status_code==200 and len(r.json()["foto_version"])==64
         version=r.json()["foto_version"]
+        assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==200
         assert "contenido" not in r.json()
         r=client.get(url+"/foto")
         assert r.status_code==200 and r.headers["Content-Type"]=="image/webp"
@@ -522,6 +523,11 @@ def test_ficha_y_foto_de_producto_publica_sin_stock_ni_metadatos(db):
         assert client.put(url+"/foto",files={"archivo":("foto.jpg",archivo,"image/jpeg")}).status_code==409
         assert client.delete(url+"/foto").status_code==200
     assert db.get(FotoProducto,1) is None
+    eventos = db.scalars(select(AuditoriaAdmin).where(AuditoriaAdmin.accion.in_(
+        ["PRODUCTO_FOTO_MODIFICADA", "PRODUCTO_FOTO_ELIMINADA"])).order_by(AuditoriaAdmin.id)).all()
+    assert [(e.accion, e.actor_id, e.objeto_id) for e in eventos] == [
+        ("PRODUCTO_FOTO_MODIFICADA", 1, 1), ("PRODUCTO_FOTO_ELIMINADA", 1, 1),
+        ("PRODUCTO_FOTO_MODIFICADA", 1, 1), ("PRODUCTO_FOTO_ELIMINADA", 1, 1)]
 
 
 def test_delivery_flujo_integral_api_y_codigos_privados(db):

@@ -632,6 +632,7 @@ def test_foto_perfil_comercio_publica_y_autorizada(db):
         assert r.status_code==200
         version=r.json()["foto_perfil_version"];assert len(version)==64
         assert "foto_perfil" not in r.json()
+        assert client.put(url,files=imagen("blue")).status_code==200
         r=client.get(url)
         assert r.status_code==200 and r.headers["content-type"]=="image/webp"
         with Image.open(BytesIO(r.content)) as im:
@@ -646,7 +647,12 @@ def test_foto_perfil_comercio_publica_y_autorizada(db):
         r=client.put(url,files=imagen("red"))
         assert r.json()["foto_perfil_version"]!=version
         assert client.delete(url).json()["foto_perfil_version"] is None
+        assert client.delete(url).status_code==200
         assert client.get(url).status_code==404
+    eventos = db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)).all()
+    assert [(e.accion, e.actor_id, e.objeto_id) for e in eventos] == [
+        ("COMERCIO_FOTO_MODIFICADA", 4, 1), ("COMERCIO_FOTO_MODIFICADA", 4, 1),
+        ("COMERCIO_FOTO_ELIMINADA", 4, 1)]
 
 
 def test_auditoria_de_zona_identifica_cambios_reales(db, monkeypatch):

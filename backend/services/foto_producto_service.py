@@ -10,6 +10,7 @@ from models.comercio import Comercio
 from models.foto_producto import FotoProducto
 from models.producto import Producto
 from repositories.comercio_repository import ComercioRepository
+from services.auditoria_admin_service import registrar_accion_admin
 
 MAX_BYTES = 5 * 1024 * 1024
 
@@ -63,7 +64,10 @@ class FotoProductoService:
                 self.db.add(foto)
             else:
                 foto.contenido = optimizada
-            producto.foto_version = sha256(optimizada).hexdigest()
+            version = sha256(optimizada).hexdigest()
+            if producto.foto_version != version:
+                registrar_accion_admin(self.db, usuario_id, "PRODUCTO_FOTO_MODIFICADA", producto_id)
+            producto.foto_version = version
             self.db.commit()
             self.db.refresh(producto)
             return producto
@@ -77,6 +81,8 @@ class FotoProductoService:
             foto = self.db.get(FotoProducto, producto_id)
             if foto is not None:
                 self.db.delete(foto)
+            if foto is not None or producto.foto_version is not None:
+                registrar_accion_admin(self.db, usuario_id, "PRODUCTO_FOTO_ELIMINADA", producto_id)
             producto.foto_version = None
             self.db.commit()
             self.db.refresh(producto)
