@@ -11,6 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from database import Base, get_db
 from dependencies.auth_dependency import get_current_user
+from models.auditoria_admin import AuditoriaAdmin
 from models.usuario import Usuario
 from models.zona import Zona
 from models.comercio import Comercio
@@ -39,7 +40,7 @@ def db():
         connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Zona, Comercio, Producto, UsuarioComercio, VentaPresencial, VentaPresencialItem,
-        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto, IncidenciaEntrega, GananciaRepartidor, ValoracionComercio)])
+        Pedido, PedidoItem, Entrega, Repartidor, FotoProducto, IncidenciaEntrega, GananciaRepartidor, ValoracionComercio, AuditoriaAdmin)])
     try:
         with Session(engine) as session:
             session.add_all([Usuario(id=i, nombre=f"Usuario {i}", email=f"v{i}@example.test", password_hash="ficticio") for i in (1,2,3)])
@@ -136,6 +137,7 @@ def test_permisos_ventas_y_productos_http(db):
         assert client.put(prod_url+"/1",json=payload).status_code==409
     assert db.get(Producto,1).stock==3
     assert db.get(Producto,1).nombre=="Producto 1"
+    assert [(e.actor_id,e.accion) for e in db.scalars(select(AuditoriaAdmin))]==[(1,"PRODUCTO_CREADO")]
 
 
 def test_pedido_retiro_y_venta_presencial_comparten_stock(db):
@@ -190,7 +192,7 @@ def test_venta_y_pedido_ultimo_stock_postgresql():
         with engine.begin() as c:
             c.execute(text(f"CREATE SCHEMA {schema}"))
         Base.metadata.create_all(scoped,tables=[m.__table__ for m in (
-            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,VentaPresencial,VentaPresencialItem)])
+            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,VentaPresencial,VentaPresencialItem,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add_all([Usuario(id=i,nombre=f"Persona {i}",email=f"s{i}@example.test",password_hash="ficticio") for i in (1,2)])
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
@@ -427,7 +429,7 @@ def test_cancelacion_y_fallback_simultaneos_postgresql():
         with engine.begin() as conn:
             conn.execute(text(f"CREATE SCHEMA {schema}"))
         Base.metadata.create_all(scoped,tables=[m.__table__ for m in (
-            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add(Usuario(id=1,nombre="Cliente",email="fallback@example.test",password_hash="ficticio"))
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
@@ -593,6 +595,10 @@ def test_delivery_flujo_integral_api_y_codigos_privados(db):
         assert client.patch(base+"/confirmar-final",json={"codigo":codigo}).status_code==409
         assert client.get("/entregas/activa").json() is None
         assert db.get(Pedido,pid).estado=="ENTREGADO" and db.get(Producto,1).stock==3
+        eventos=list(db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)))
+        assert sum(e.accion=="PEDIDO_CREADO" for e in eventos)==1
+        assert "DELIVERY_ENTREGA_ENTREGADO" in {e.accion for e in eventos}
+        assert "DELIVERY_ENTREGA_RETIRADO" in {e.accion for e in eventos}
         ganancias=db.scalars(select(GananciaRepartidor)).all();assert len(ganancias)==1 and ganancias[0].monto==COSTO_DELIVERY*Decimal("0.50")
         assert db.scalar(select(Repartidor).where(Repartidor.usuario_id==2)).disponibilidad=="DISPONIBLE"
 
@@ -651,7 +657,7 @@ def test_delivery_aceptacion_y_jornada_concurrentes_postgresql():
     schema="jornada_"+uuid4().hex;scoped=engine.execution_options(schema_translate_map={None:schema})
     try:
         with engine.begin() as conn:conn.execute(text(f"CREATE SCHEMA {schema}"))
-        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add_all([Usuario(id=i,nombre=f"Usuario {i}",email=f"v{i}@example.test",password_hash="ficticio") for i in (1,2)])
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()

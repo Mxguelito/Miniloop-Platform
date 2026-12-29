@@ -73,7 +73,22 @@ def consultar_monitoreo(db, horas: int, ahora: datetime | None = None) -> dict:
         if isinstance(hora, str):
             hora = datetime.fromisoformat(hora)
         puntos[hora_utc(hora)][acciones[accion]] = cantidad
+    # Provisional review thresholds, not attack detection or automatic sanctions.
+    reglas = (
+        ("LOGIN_401", "Ingresos rechazados", ("login_401",), 20),
+        ("HTTP_429", "Límites de solicitudes", ("login_429", "api_429"), 10),
+        ("API_403", "Accesos API denegados", ("api_403",), 30),
+    )
+    alertas = []
+    for codigo, titulo, campos, umbral in reglas:
+        coincidencias = [(hora, sum(p[c] for c in campos)) for hora, p in puntos.items()]
+        activas = [(hora, cantidad) for hora, cantidad in coincidencias if cantidad >= umbral]
+        if activas:
+            hora, cantidad = activas[-1]
+            alertas.append(dict(codigo=codigo, titulo=titulo, hora=hora.isoformat(),
+                                cantidad=cantidad, umbral=umbral, horas_con_senal=len(activas)))
     return {
+        "alertas": alertas,
         "horas": horas, "actualizado_en": ahora.isoformat(),
         "serie": [{"hora": hora.isoformat(), **valores} for hora, valores in puntos.items()],
         "totales": {clave: sum(p[clave] for p in puntos.values()) for clave in claves},

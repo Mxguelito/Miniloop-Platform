@@ -37,7 +37,7 @@ def crear_producto(
 
     return service.crear(
         comercio_id=comercio_id,
-        data=data
+        data=data, actor_id=usuario.id
     )
 
 
@@ -76,7 +76,7 @@ def actualizar_producto(
     return service.actualizar(
         comercio_id=comercio_id,
         producto_id=producto_id,
-        data=data
+        data=data, actor_id=usuario.id
     )
 
 
@@ -96,7 +96,7 @@ def desactivar_producto(
 
     return service.desactivar(
         comercio_id=comercio_id,
-        producto_id=producto_id
+        producto_id=producto_id, actor_id=usuario.id
     )
 
 @router.put("/{producto_id}/foto", response_model=ProductoResponse)

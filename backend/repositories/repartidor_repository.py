@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_admin
 from sqlalchemy.orm import Session
 
 from models.repartidor import Repartidor
@@ -34,6 +35,8 @@ class RepartidorRepository:
         )
 
         self.db.add(repartidor)
+        self.db.flush()
+        registrar_accion_admin(self.db, usuario_id, "DELIVERY_PERFIL_CREADO", repartidor.id)
         self.db.commit()
         self.db.refresh(repartidor)
 
@@ -84,7 +87,8 @@ class RepartidorRepository:
     ) -> Repartidor:
 
         repartidor.disponibilidad = disponibilidad
-
+        accion = "DELIVERY_JORNADA_INICIADA" if disponibilidad == "DISPONIBLE" else "DELIVERY_JORNADA_TERMINADA"
+        registrar_accion_admin(self.db, repartidor.usuario_id, accion, repartidor.id)
         self.db.commit()
         self.db.refresh(repartidor)
 

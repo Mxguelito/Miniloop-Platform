@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, RefreshCw, ShieldCheck, UserRound, Clock3, ChevronDown, Building2, Bike, Store, Headphones, CreditCard, Activity } from "lucide-react";
 import SentinelSecurityPanel from "./SentinelSecurityPanel";
 import PageContainer from "../../components/ui/PageContainer";
-import { obtenerAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
+import { obtenerAuditoria, exportarAuditoria, type EventoAuditoria } from "../../services/api/control-plataforma";
 import { OwnerHeader, fecha, etiqueta } from "./PlatformShared";
 import { adminAuditCategory } from "../../utils/adminNavigation";
 import "../../styles/components/control-plataforma.css";
@@ -36,10 +36,49 @@ const accionesConsorcio:Record<string,string>={
   PROPUESTA_PILOTO_ENVIADA:"Propuesta de prueba enviada",PROPUESTA_PILOTO_ACEPTADA:"Propuesta de prueba aceptada",
   PROPUESTA_PILOTO_RECHAZADA:"Propuesta de prueba rechazada",PROPUESTA_PILOTO_RETIRADA:"Propuesta de prueba retirada",
 };
-const accionesGlobales:Record<string,string>={...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones",
+const accionesGlobales:Record<string,string>={
+  AUDITORIA_EXPORTADA:"Eventos exportados",
+  PEDIDO_CREADO:"Pedido · creado",
+  PEDIDO_PREPARANDO:"Pedido · preparando",
+  PEDIDO_LISTO:"Pedido · listo",
+  PEDIDO_ENTREGADO:"Pedido · entregado",
+  PEDIDO_CANCELADO_CLIENTE:"Pedido · cancelado cliente",
+  PEDIDO_CANCELADO_COMERCIO:"Pedido · cancelado comercio",
+  COMERCIO_CREADO:"Comercio · creado",
+  COMERCIO_PEDIDOS_PAUSADOS:"Comercio · pedidos pausados",
+  COMERCIO_PEDIDOS_REANUDADOS:"Comercio · pedidos reanudados",
+  PRODUCTO_CREADO:"Producto · creado",
+  PRODUCTO_ACTUALIZADO:"Producto · actualizado",
+  PRODUCTO_DESACTIVADO:"Producto · desactivado",
+  DELIVERY_PERFIL_CREADO:"Delivery · perfil creado",
+  DELIVERY_JORNADA_INICIADA:"Delivery · jornada iniciada",
+  DELIVERY_JORNADA_TERMINADA:"Delivery · jornada terminada",
+  DELIVERY_ENTREGA_ASIGNADA:"Entrega · asignada",
+  DELIVERY_ENTREGA_EN_COMERCIO:"Entrega · en comercio",
+  DELIVERY_ENTREGA_LLEGADA_CONFIRMADA:"Entrega · llegada confirmada",
+  DELIVERY_ENTREGA_RETIRADO:"Entrega · retirado",
+  DELIVERY_ENTREGA_EN_CAMINO:"Entrega · en camino",
+  DELIVERY_ENTREGA_ESPERANDO_AL_CLIENTE:"Entrega · esperando al cliente",
+  DELIVERY_ENTREGA_EN_DEVOLUCION:"Entrega · en devolucion",
+  DELIVERY_ENTREGA_DEVOLUCION_EN_COMERCIO:"Entrega · devolucion en comercio",
+  DELIVERY_ENTREGA_ENTREGADO:"Entrega · entregado",
+  DELIVERY_ENTREGA_CANCELADA:"Entrega · cancelada",
+  DELIVERY_ENTREGA_CONVERTIDA_A_RETIRO:"Entrega · convertida a retiro",
+  DELIVERY_ENTREGA_DEVOLUCION_CONFIRMADA:"Entrega · devolucion confirmada",
+  DELIVERY_ENTREGA_DEVOLUCION_CON_PROBLEMA:"Entrega · devolucion con problema",
+  DELIVERY_ENTREGA_DEVUELTO:"Entrega · devuelto",
+  DELIVERY_ENTREGA_PENDIENTE:"Entrega · pendiente",
+  DELIVERY_ENTREGA_SIN_REPARTIDOR:"Entrega · sin repartidor",
+  DELIVERY_ENTREGA_BLOQUEADA_CODIGO_LLEGADA:"Entrega · bloqueada codigo llegada",
+  DELIVERY_ENTREGA_BLOQUEADA_CODIGO_RETIRO:"Entrega · bloqueada codigo retiro",
+  DELIVERY_ENTREGA_BLOQUEADA_CODIGO_FINAL:"Entrega · bloqueada codigo final",
+  DELIVERY_ENTREGA_BLOQUEADA_CODIGO_DEVOLUCION:"Entrega · bloqueada codigo devolucion",
+  DELIVERY_LLEGADA_EXTENDIDA:"Delivery · llegada extendida",
+  DELIVERY_INCIDENCIA_REPORTADA:"Delivery · incidencia reportada",
+  ...acciones,...accionesConsorcio,ACCESO_CONFIRMADO:"Inicio de sesión confirmado",SESIONES_REVOCADAS:"Cierre de todas las sesiones",
   USUARIO_NOMBRE_MODIFICADO:"Nombre de perfil modificado",USUARIO_EMAIL_MODIFICADO:"Correo de cuenta modificado",
   USUARIO_AVATAR_MODIFICADO:"Foto de perfil modificada",USUARIO_AVATAR_ELIMINADO:"Foto de perfil eliminada"};
-const objetos:Record<string,string>={USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
+const objetos:Record<string,string>={AUDITORIA:"Evento de auditoría",PEDIDO:"Pedido",ENTREGA:"Entrega",COMERCIO:"Comercio",PRODUCTO:"Producto",REPARTIDOR:"Repartidor",USUARIO:"Usuario",CONSORCIO:"Consorcio",GASTO:"Gasto",EXPENSA:"Expensa",INGRESO:"Movimiento",COMPROBANTE:"Comprobante",RECARGO:"Recargo",INVITACION:"Invitación",MEMBRESIA:"Membresía",LIQUIDACION:"Liquidación",DOCUMENTO:"Documento",PROPUESTA:"Propuesta",PROYECTO:"Proyecto comunitario",ZONA:"Zona",RECLAMO:"Reclamo",INCIDENCIA:"Incidencia",SOLICITUD_LEGAL:"Solicitud legal"};
 
 export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const {id}=useParams();
@@ -47,9 +86,13 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
   const [params]=useSearchParams();
   const initialId=(key:string)=>{const v=params.get(key)??"";return /^\d+$/.test(v)&&Number(v)>0&&Number(v)<=2147483647?v:""};
   const opciones=local?accionesConsorcio:accionesGlobales;
+  const [exportando,setExportando]=useState(false);
+  const [exportError,setExportError]=useState("");
+  const [tipoInput,setTipoInput]=useState("");
+  const [objetoInput,setObjetoInput]=useState("");
   const [actorInput,setActorInput]=useState(()=>local?"":initialId("actor_id"));
   const [consorcioInput,setConsorcioInput]=useState(()=>local?"":initialId("consorcio_id"));
-  const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number}>(()=>local?{}:{actor:Number(initialId("actor_id"))||undefined,consorcio:Number(initialId("consorcio_id"))||undefined});
+  const [filtro,setFiltro]=useState<{actor?:number;consorcio?:number;objetoTipo?:string;objetoId?:number}>(()=>local?{}:{actor:Number(initialId("actor_id"))||undefined,consorcio:Number(initialId("consorcio_id"))||undefined});
   const [filtroError,setFiltroError]=useState("");
   const [accion,setAccion]=useState("");
   const [rolEvento,setRolEvento]=useState("");
@@ -84,12 +127,15 @@ export default function AuditoriaAdminPage({local=false}:{local?:boolean}){
         </select></label>}
         <button className="platform-refresh" disabled={cargando} onClick={()=>{setCursores([null]);setRevision(x=>x+1);setCargando(true);}}><RefreshCw size={18}/> Actualizar</button>
       </div>
-      <form className="audit-filters" onSubmit={e=>{e.preventDefault();const valido=(v:string)=>v===""||(/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0&&Number(v)<=2147483647);if(!valido(actorInput)||!valido(consorcioInput)){setFiltroError("Ingresá identificadores numéricos válidos.");return;}setFiltroError("");setFiltro({actor:actorInput?Number(actorInput):undefined,consorcio:consorcioInput?Number(consorcioInput):undefined});setCursores([null]);}}>
+      <form className="audit-filters" onSubmit={e=>{e.preventDefault();const valido=(v:string)=>v===""||(/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0&&Number(v)<=2147483647);if(!valido(actorInput)||!valido(consorcioInput)||!valido(objetoInput)||(objetoInput&&!tipoInput)){setFiltroError("Ingresá identificadores numéricos válidos.");return;}setFiltroError("");setFiltro({actor:actorInput?Number(actorInput):undefined,consorcio:consorcioInput?Number(consorcioInput):undefined,objetoTipo:tipoInput||undefined,objetoId:objetoInput?Number(objetoInput):undefined});setCursores([null]);}}>
         <label>ID de usuario<input inputMode="numeric" value={actorInput} onChange={e=>setActorInput(e.target.value)} placeholder="Todos"/></label>
         {!local&&<label>ID de consorcio<input inputMode="numeric" value={consorcioInput} onChange={e=>setConsorcioInput(e.target.value)} placeholder="Todos"/></label>}
+        {!local&&<><label>Tipo de registro<select value={tipoInput} onChange={e=>{setTipoInput(e.target.value);setObjetoInput("");}}><option value="">Todos</option>{Object.entries(objetos).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+        <label>ID del registro<input inputMode="numeric" disabled={!tipoInput} value={objetoInput} onChange={e=>setObjetoInput(e.target.value)} placeholder="Todos"/></label></>}
         <button className="platform-refresh" type="submit" disabled={cargando}>Aplicar filtros</button>
-        <button className="platform-refresh" type="button" disabled={cargando} onClick={()=>{setActorInput("");setConsorcioInput("");setFiltro({});setFiltroError("");setCursores([null]);setAccion("");setRolEvento("");}}>Limpiar</button>
+        <button className="platform-refresh" type="button" disabled={cargando} onClick={()=>{setActorInput("");setConsorcioInput("");setTipoInput("");setObjetoInput("");setFiltro({});setFiltroError("");setCursores([null]);setAccion("");setRolEvento("");}}>Limpiar</button>
       </form>
+      {!local&&<div className="audit-export"><button className="platform-refresh" disabled={cargando||exportando||!items.length} onClick={async()=>{setExportando(true);setExportError("");try{const r=await exportarAuditoria(items.map(e=>e.id));const url=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="miniloop-auditoria.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){setExportError(e instanceof Error?e.message:"No se pudo exportar.");}finally{setExportando(false);}}}>{exportando?"Exportando…":"Exportar esta página (JSON)"}</button><small>Incluye huella SHA-256 del contenido, no firma digital.</small>{exportError&&<p role="alert">{exportError}</p>}</div>}
       {filtroError&&<p role="alert">{filtroError}</p>}
       {cargando?<p role="status">Consultando historial…</p>:error?<p role="alert">{error}</p>:items.length===0?<p role="status">No hay operaciones registradas para este filtro.</p>:
         <ul className="audit-events">{items.map(e=>{

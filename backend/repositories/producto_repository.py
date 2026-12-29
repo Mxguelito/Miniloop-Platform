@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_admin
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -16,7 +17,8 @@ class ProductoRepository:
         nombre: str,
         precio: Decimal,
         stock: int,
-        detalles: dict | None = None
+        detalles: dict | None = None,
+        *, actor_id: int
     ) -> Producto:
 
         producto = Producto(
@@ -29,6 +31,8 @@ class ProductoRepository:
         )
 
         self.db.add(producto)
+        self.db.flush()
+        registrar_accion_admin(self.db, actor_id, "PRODUCTO_CREADO", producto.id)
         self.db.commit()
         self.db.refresh(producto)
 
@@ -63,7 +67,8 @@ class ProductoRepository:
         nombre: str,
         precio: Decimal,
         stock: int,
-        detalles: dict | None = None
+        detalles: dict | None = None,
+        *, actor_id: int
     ) -> Producto:
 
         producto.nombre = nombre
@@ -72,6 +77,8 @@ class ProductoRepository:
         for campo, valor in (detalles or {}).items():
             setattr(producto, campo, valor)
 
+        if self.db.is_modified(producto):
+            registrar_accion_admin(self.db, actor_id, "PRODUCTO_ACTUALIZADO", producto.id)
         self.db.commit()
         self.db.refresh(producto)
 
@@ -79,10 +86,11 @@ class ProductoRepository:
 
     def desactivar(
         self,
-        producto: Producto
+        producto: Producto, *, actor_id: int
     ) -> Producto:
 
         producto.estado = "INACTIVO"
+        registrar_accion_admin(self.db, actor_id, "PRODUCTO_DESACTIVADO", producto.id)
 
         self.db.commit()
         self.db.refresh(producto)

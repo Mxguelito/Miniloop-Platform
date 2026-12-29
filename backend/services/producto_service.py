@@ -16,7 +16,7 @@ class ProductoService:
     def crear(
         self,
         comercio_id: int,
-        data: ProductoCreate
+        data: ProductoCreate, *, actor_id: int
     ) -> Producto:
 
         comercio = (
@@ -42,7 +42,7 @@ class ProductoService:
             nombre=data.nombre,
             precio=data.precio,
             stock=data.stock,
-            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True)
+            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True), actor_id=actor_id
         )
 
     def listar_por_comercio(
@@ -70,7 +70,7 @@ class ProductoService:
         self,
         comercio_id: int,
         producto_id: int,
-        data: ProductoUpdate
+        data: ProductoUpdate, *, actor_id: int
     ) -> Producto:
 
         producto = self.repository.buscar_por_id(producto_id)
@@ -101,13 +101,13 @@ class ProductoService:
             nombre=data.nombre,
             precio=data.precio,
             stock=data.stock,
-            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True)
+            detalles=data.model_dump(include={"categoria_producto", "presentacion", "descripcion"}, exclude_unset=True), actor_id=actor_id
         )
 
     def desactivar(
         self,
         comercio_id: int,
-        producto_id: int
+        producto_id: int, *, actor_id: int
     ) -> Producto:
 
         producto = self.repository.buscar_por_id(producto_id)
@@ -130,4 +130,4 @@ class ProductoService:
                 detail="El producto ya está inactivo"
             )
 
-        return self.repository.desactivar(producto)
+        return self.repository.desactivar(producto, actor_id=actor_id)

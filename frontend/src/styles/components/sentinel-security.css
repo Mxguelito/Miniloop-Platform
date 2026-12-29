@@ -33,3 +33,9 @@
 .sentinel-table th:last-child,.sentinel-table td:last-child{text-align:right}
 .sentinel-note{font-size:.83rem;line-height:1.5;margin:0}
 @media(max-width:380px){.sentinel-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.sentinel-header>button{width:100%}}
+.sentinel-review{border:1px solid #746044;background:#282335;border-radius:14px;padding:14px;display:grid;gap:8px}
+.sentinel-review h3{display:flex;align-items:center;gap:8px;color:#ffda9f;margin:0;font-size:1rem}
+.sentinel-review p,.sentinel-review ul{margin:0}
+.sentinel-review ul{list-style:none;padding:0;display:grid;gap:8px}
+.sentinel-review li{display:grid;gap:4px;padding:10px;border-radius:8px;background:#3a302e;color:#ffe0b1}
+.sentinel-review small{color:#d6c9bd;line-height:1.5}

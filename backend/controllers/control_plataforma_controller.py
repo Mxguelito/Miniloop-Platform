@@ -2,7 +2,9 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from services.monitoreo_seguridad_service import consultar_monitoreo
-from services.auditoria_admin_service import ACCIONES, consultar_auditoria
+from services.auditoria_admin_service import ACCIONES, consultar_auditoria, exportar_eventos
+from pydantic import BaseModel, Field
+from models.usuario import Usuario
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -74,12 +76,32 @@ def auditoria(response: Response, limite: int = Query(25, ge=1, le=100),
               consorcio_id: int | None = Query(None, gt=0),
               actor_id: int | None = Query(None, gt=0),
               rol_evento: Literal["USUARIO", "SUPER_ADMIN", "SIN_REGISTRO"] | None = None,
+              objeto_tipo: str | None = Query(None, max_length=30),
+              objeto_id: int | None = Query(None, gt=0, le=2147483647),
               db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "private, no-store"
+    if objeto_tipo is not None and objeto_tipo not in set(ACCIONES.values()):
+        raise HTTPException(422, "Tipo de registro inválido")
+    if objeto_id is not None and objeto_tipo is None:
+        raise HTTPException(422, "Elegí el tipo de registro")
     if accion is not None and accion not in ACCIONES:
         raise HTTPException(422, "Acción de auditoría inválida")
-    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True, rol_evento=rol_evento)
+    return consultar_auditoria(db, limite, antes_de, accion, consorcio_id, actor_id, identidad_actual=True, rol_evento=rol_evento, objeto_tipo=objeto_tipo, objeto_id=objeto_id)
 
+
+
+class ExportacionAuditoria(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=100)
+
+
+@router.post("/auditoria/exportar")
+def exportar_auditoria(data: ExportacionAuditoria, response: Response,
+                       usuario: Usuario = Depends(get_current_super_admin), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "private, no-store"
+    try:
+        return exportar_eventos(db, usuario.id, data.ids)
+    except ValueError as exc:
+        raise HTTPException(422, "Selección de eventos inválida") from exc
 
 
 @router.get("/monitoreo-seguridad")

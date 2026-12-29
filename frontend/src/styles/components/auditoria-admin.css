@@ -55,3 +55,5 @@
 .audit-events li .audit-role-chip[data-tone=privileged]{color:#f6d5a1;background:#3c2e27;border-color:#9b744b}
 .audit-events li .audit-role-chip[data-tone=community]{color:#b0efbf;background:#203e35;border-color:#47765e}
 .audit-events li .audit-role-chip[data-tone=unknown]{color:#bbb9cd;background:#262434;border-color:#544f62}
+.audit-export{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0}
+.audit-export small{flex:1;min-width:140px;line-height:1.5}

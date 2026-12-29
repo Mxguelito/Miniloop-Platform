@@ -1,3 +1,4 @@
+from services.auditoria_admin_service import registrar_accion_admin
 from sqlalchemy.orm import Session
 
 from models.comercio import Comercio
@@ -42,6 +43,7 @@ class ComercioRepository:
 
         self.db.add(relacion)
 
+        registrar_accion_admin(self.db, usuario_id, "COMERCIO_CREADO", comercio.id)
         self.db.commit()
         self.db.refresh(comercio)
 

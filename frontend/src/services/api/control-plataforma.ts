@@ -63,10 +63,12 @@ export function obtenerCalidad(signal?:AbortSignal){return consultar<Calidad>("c
 export interface EventoAuditoria {
   id:number; actor_id:number; accion:string; objeto_tipo:string; objeto_id:number; consorcio_id:number|null; creado_en:string; actor_nombre_actual?:string|null; actor_rol_global_actual?:string|null; actor_rol_global_evento?:string|null; actor_rol_consorcio_evento?:string|null;
 }
-export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean;rolEvento?:string}={}) {
+export async function obtenerAuditoria(accion:string, antesDe:number|null, signal?:AbortSignal, filtros:{consorcio?:number;actor?:number;local?:boolean;rolEvento?:string;objetoTipo?:string;objetoId?:number}={}) {
   const q=new URLSearchParams({limite:"25"});
   if(accion)q.set("accion",accion);
   if(antesDe!==null)q.set("antes_de",String(antesDe));
+  if(filtros.objetoTipo&&!filtros.local)q.set("objeto_tipo",filtros.objetoTipo);
+  if(filtros.objetoId&&!filtros.local)q.set("objeto_id",String(filtros.objetoId));
   if(filtros.actor)q.set("actor_id",String(filtros.actor));
   if(filtros.rolEvento&&!filtros.local)q.set("rol_evento",filtros.rolEvento);
   if(filtros.consorcio&&!filtros.local)q.set("consorcio_id",String(filtros.consorcio));
@@ -84,8 +86,17 @@ export async function obtenerAuditoria(accion:string, antesDe:number|null, signa
 export type MetricaSeguridad = "accesos_confirmados" | "sesiones_revocadas" | "login_401" | "login_403" | "login_429" | "api_401" | "api_403" | "api_429";
 export type PuntoSeguridad = {hora:string} & Record<MetricaSeguridad,number>;
 export interface MonitoreoSeguridad {
+  alertas:{codigo:string;titulo:string;hora:string;cantidad:number;umbral:number;horas_con_senal:number}[];
   horas:24|168; actualizado_en:string; serie:PuntoSeguridad[]; totales:Record<MetricaSeguridad,number>;
 }
 export function obtenerMonitoreoSeguridad(horas:24|168,signal?:AbortSignal){
   return consultar<MonitoreoSeguridad>(`monitoreo-seguridad?horas=${horas}`,signal);
+}
+
+export async function exportarAuditoria(ids:number[]){
+  const token=localStorage.getItem("access_token");
+  if(!token)throw new Error("Iniciá sesión nuevamente.");
+  const r=await fetch(`${API_URL}/admin/plataforma/auditoria/exportar`,{method:"POST",cache:"no-store",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},body:JSON.stringify({ids})});
+  if(!r.ok)throw new Error(obtenerMensajeError(await r.json().catch(()=>null),"No pudimos exportar los eventos."));
+  return r.json() as Promise<{contenido:string;sha256:string}>;
 }

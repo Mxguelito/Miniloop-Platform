@@ -200,7 +200,7 @@ def test_dos_clientes_ultimo_producto_postgresql():
         with engine.begin() as conn:
             conn.execute(text(f"CREATE SCHEMA {schema}"))
         Base.metadata.create_all(scoped, tables=[m.__table__ for m in (
-            Usuario, Zona, Comercio, Producto, Pedido, PedidoItem,
+            Usuario, Zona, Comercio, Producto, Pedido, PedidoItem, AuditoriaAdmin,
         )])
         with Session(scoped) as session:
             session.add_all([Usuario(id=i, nombre=f"Cliente {i}", email=f"p{i}@example.com",
