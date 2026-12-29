@@ -13,6 +13,7 @@ from models.zona import Zona
 from models.zona_comercial_consorcio import ZonaComercialConsorcio
 from schemas.comercio_comunitario import ComercioComunitarioResponse
 from services.suscripcion_service import SuscripcionService
+from services.auditoria_admin_service import registrar_accion_consorcio
 
 
 class ComercioComunitarioService:
@@ -80,6 +81,9 @@ class ComercioComunitarioService:
             actual = self.db.get(ZonaComercialConsorcio, consorcio_id)
             if zona_id is None:
                 if actual is not None:
+                    registrar_accion_consorcio(
+                        self.db, usuario_id, "CONSORCIO_ZONA_DESVINCULADA", actual.zona_id, consorcio_id
+                    )
                     self.db.delete(actual)
             else:
                 zona = self.db.scalar(select(Zona).where(Zona.id == zona_id, Zona.estado == "ACTIVA"))
@@ -87,8 +91,17 @@ class ComercioComunitarioService:
                     raise HTTPException(422, "Elegí una zona activa")
                 if actual is None:
                     self.db.add(ZonaComercialConsorcio(consorcio_id=consorcio_id, zona_id=zona_id))
-                else:
+                    registrar_accion_consorcio(
+                        self.db, usuario_id, "CONSORCIO_ZONA_VINCULADA", zona_id, consorcio_id
+                    )
+                elif actual.zona_id != zona_id:
+                    registrar_accion_consorcio(
+                        self.db, usuario_id, "CONSORCIO_ZONA_DESVINCULADA", actual.zona_id, consorcio_id
+                    )
                     actual.zona_id = zona_id
+                    registrar_accion_consorcio(
+                        self.db, usuario_id, "CONSORCIO_ZONA_VINCULADA", zona_id, consorcio_id
+                    )
             self.db.commit()
         except Exception:
             self.db.rollback()

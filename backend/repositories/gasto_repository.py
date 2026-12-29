@@ -22,7 +22,8 @@ class GastoRepository:
         consorcio_id: int,
         concepto: str,
         monto: Decimal,
-        fecha: date
+        fecha: date,
+        commit: bool = True
     ) -> Gasto:
 
         gasto = Gasto(
@@ -36,7 +37,10 @@ class GastoRepository:
 
             self.db.add(gasto)
 
-            self.db.commit()
+            if commit:
+                self.db.commit()
+            else:
+                self.db.flush()
 
         except Exception:
 
@@ -44,7 +48,8 @@ class GastoRepository:
 
             raise
 
-        self.db.refresh(gasto)
+        if commit:
+            self.db.refresh(gasto)
 
         return gasto
 

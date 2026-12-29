@@ -50,3 +50,10 @@ test("audit categories distinguish operational context and unknown events",()=>{
  assert.equal(adminAuditCategory("PROPUESTA_PILOTO_ACEPTADA").theme,"finance");
  assert.equal(adminAuditCategory("DESCONOCIDA").theme,"platform");
 });
+
+test("new consortium events keep community identity separate from platform revenue",()=>{
+ for(const action of ["CONSORCIO_CREADO","CONSORCIO_ZONA_VINCULADA","CONSORCIO_ZONA_DESVINCULADA","INGRESO_MANUAL_REGISTRADO","GASTO_REGISTRADO"]){
+  assert.equal(adminAuditCategory(action).theme,"community");
+ }
+ assert.equal(adminAuditCategory("INGRESO_MANUAL_REGISTRADO").label,"Economía del consorcio");
+});

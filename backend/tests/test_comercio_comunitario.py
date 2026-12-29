@@ -12,6 +12,7 @@ from controllers.comercio_comunitario_controller import router
 from database import Base, get_db
 from dependencies.auth_dependency import get_current_user
 from models.comercio import Comercio
+from models.auditoria_admin import AuditoriaAdmin
 from models.consorcio import Consorcio
 from models.pedido import Pedido
 from models.pedido_item import PedidoItem
@@ -36,7 +37,7 @@ def db():
                            connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine, tables=[m.__table__ for m in (
         Usuario, Consorcio, Unidad, UsuarioConsorcio, Zona, Comercio,
-        ZonaComercialConsorcio, UsuarioComercio, Producto, ProductoFavorito, Pedido, PedidoItem, PromocionComunitaria, CanjeComunitario,
+        ZonaComercialConsorcio, UsuarioComercio, Producto, ProductoFavorito, Pedido, PedidoItem, PromocionComunitaria, CanjeComunitario, AuditoriaAdmin,
     )])
     try:
         with Session(engine) as session, patch("services.comercio_comunitario_service.SuscripcionService"):
@@ -646,3 +647,34 @@ def test_foto_perfil_comercio_publica_y_autorizada(db):
         assert r.json()["foto_perfil_version"]!=version
         assert client.delete(url).json()["foto_perfil_version"] is None
         assert client.get(url).status_code==404
+
+
+def test_auditoria_de_zona_identifica_cambios_reales(db, monkeypatch):
+    import services.comercio_comunitario_service as servicio
+
+    service = ComercioComunitarioService(db)
+    service.configurar(1, 1, 1)
+    service.configurar(1, 1, 1)  # Repetición: no registra un cambio ficticio.
+    service.configurar(1, 1, 2)
+    service.configurar(1, 1, None)
+    service.configurar(1, 1, None)
+    eventos = db.scalars(select(AuditoriaAdmin).order_by(AuditoriaAdmin.id)).all()
+    assert [(e.accion, e.objeto_id) for e in eventos] == [
+        ("CONSORCIO_ZONA_VINCULADA", 1),
+        ("CONSORCIO_ZONA_DESVINCULADA", 1),
+        ("CONSORCIO_ZONA_VINCULADA", 2),
+        ("CONSORCIO_ZONA_DESVINCULADA", 2),
+    ]
+    assert all(e.actor_id == 1 and e.consorcio_id == 1 for e in eventos)
+    original = servicio.registrar_accion_consorcio
+
+    def fallar(*args):
+        original(*args)
+        db.flush()
+        raise RuntimeError("Fallo simulado de auditoría")
+
+    monkeypatch.setattr(servicio, "registrar_accion_consorcio", fallar)
+    with pytest.raises(RuntimeError):
+        service.configurar(1, 1, 1)
+    assert db.get(ZonaComercialConsorcio, 1) is None
+    assert len(db.scalars(select(AuditoriaAdmin)).all()) == 4

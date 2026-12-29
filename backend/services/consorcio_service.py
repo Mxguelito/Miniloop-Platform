@@ -11,6 +11,7 @@ from schemas.consorcio import ConsorcioCreate
 from fastapi import HTTPException, status
 
 from services.plan_service import PlanService
+from services.auditoria_admin_service import registrar_accion_consorcio
 from services.suscripcion_service import SuscripcionService
 from repositories.suscripcion_repository import SuscripcionRepository
 
@@ -72,7 +73,14 @@ class ConsorcioService:
                 plan=plan
             )
 
+            registrar_accion_consorcio(
+                self.db, usuario.id, "CONSORCIO_CREADO", consorcio.id, consorcio.id
+            )
+
             if data.zona_id is not None:
+                registrar_accion_consorcio(
+                    self.db, usuario.id, "CONSORCIO_ZONA_VINCULADA", data.zona_id, consorcio.id
+                )
                 self.db.add(ZonaComercialConsorcio(
                     consorcio_id=consorcio.id, zona_id=data.zona_id
                 ))

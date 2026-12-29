@@ -524,3 +524,10 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   documentación, privacidad, oferta ficticia, control de permisos y seguridad.
   Frontend: compilación y 51 pruebas locales aprobadas. Backend: compilación
   Python exitosa; CI completo pendiente. No hay despliegue comercial.
+
+### 28/12/2026 — Sentinel: cobertura de operaciones del consorcio
+
+- Alta de consorcio, vinculación y desvinculación de barrio, ingresos manuales y gastos: eventos por identificador y fecha, en la misma transacción que la operación. Los cambios de barrio registran la salida de la zona anterior y el ingreso a la nueva; repetir la configuración no genera eventos ficticios.
+- El registro continúa accesible desde la auditoría global y, únicamente para administradores autorizados, desde el historial del propio consorcio. No se copian montos, conceptos, direcciones ni credenciales a la bitácora.
+- Pruebas de autorización, alcance, cambios reales y rollback agregado. La cobertura no es retroactiva ni completa.
+- Pendientes: inventario de otras mutaciones (seguridad, comercio, pedidos, Delivery y pagos externos), identidad histórica, agregados temporales y gráficos lineales, retención e integridad operativa. Sin activación comercial ni cambios en datos existentes.

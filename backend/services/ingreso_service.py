@@ -18,11 +18,13 @@ from schemas.ingreso import (
 )
 
 from services.suscripcion_service import SuscripcionService
+from services.auditoria_admin_service import registrar_accion_consorcio
 
 
 class IngresoService:
 
     def __init__(self, db: Session):
+        self.db = db
 
         self.ingreso_repository = IngresoRepository(db)
         self.consorcio_repository = ConsorcioRepository(db)
@@ -60,13 +62,25 @@ class IngresoService:
             consorcio_id
         )
 
-        return self.ingreso_repository.crear(
-            consorcio_id=consorcio_id,
-            concepto=data.concepto.strip(),
-            monto=data.monto,
-            fecha=data.fecha,
-            tipo="MANUAL"
-        )
+        try:
+            ingreso = self.ingreso_repository.crear(
+                consorcio_id=consorcio_id,
+                concepto=data.concepto.strip(),
+                monto=data.monto,
+                fecha=data.fecha,
+                tipo="MANUAL",
+                commit=False
+            )
+            registrar_accion_consorcio(
+                self.db, usuario.id, "INGRESO_MANUAL_REGISTRADO", ingreso.id, consorcio_id
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+
+        self.db.refresh(ingreso)
+        return ingreso
 
     # =========================
     # LISTAR INGRESOS
