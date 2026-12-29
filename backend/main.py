@@ -11,6 +11,7 @@ from controllers.comprobante_expensa_controller import router as comprobante_exp
 import models.comprobante_expensa
 from time import perf_counter
 from services.monitoreo_seguridad_service import MonitoreoSeguridadMiddleware
+from services.monitoreo_rendimiento_service import MonitoreoRendimientoMiddleware
 from fastapi import Depends, FastAPI, Request, Response
 from sqlalchemy.orm import Session
 from database import get_db
@@ -81,6 +82,7 @@ app.add_middleware(
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(MonitoreoSeguridadMiddleware)
+app.add_middleware(MonitoreoRendimientoMiddleware)
 
 app.include_router(usuario_router)
 app.include_router(auth_router)

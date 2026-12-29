@@ -2,6 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from services.monitoreo_seguridad_service import consultar_monitoreo
+from services.monitoreo_rendimiento_service import monitor_rendimiento
 from services.auditoria_admin_service import ACCIONES, consultar_auditoria, exportar_eventos
 from pydantic import BaseModel, Field
 from models.usuario import Usuario
@@ -108,3 +109,9 @@ def exportar_auditoria(data: ExportacionAuditoria, response: Response,
 def monitoreo_seguridad(response: Response, horas: Literal["24", "168"] = "24", db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = "private, no-store"
     return consultar_monitoreo(db, int(horas))
+
+
+@router.get("/monitoreo-rendimiento")
+def monitoreo_rendimiento(response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    return monitor_rendimiento.consultar()
