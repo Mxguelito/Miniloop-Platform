@@ -26,3 +26,6 @@ Fecha: 29/12/2026. **No autoriza operación comercial ni certifica cumplimiento 
 6. Aceptación técnica con primer consorcio de prueba, checklist firmado por responsables, canales de soporte y plan de recuperación. Solo autorizar la contratación real una vez cerradas las puertas aplicables.
 
 La evidencia de CI se consulta en el PR. Los controles externos requieren configuración e intervención del responsable; no se han ejecutado contra producción.
+
+## Primer escaneo de dependencias (PR #26)
+La ejecución Dependency Security 52556679851 informó 60 avisos en 3 paquetes Python y dos hallazgos npm (uno alto y uno moderado). Se proponen actualizaciones de dnspython, Pillow, PyJWT y React Router; la nueva ejecución debe validar compatibilidad y reevaluar avisos, incluidos los que no informan versión corregida. No se omiten avisos ni se considera cerrado el riesgo hasta revisar los resultados.
