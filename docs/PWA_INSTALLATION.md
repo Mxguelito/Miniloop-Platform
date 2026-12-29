@@ -6,7 +6,7 @@ MiniLoop mantiene una única base React/Vite y la misma API FastAPI. La identida
 
 - Landing y panel de inicio: tarjeta de instalación discreta, sin afectar la navegación principal.
 - Chromium compatible: se conserva el evento de instalación y se solicita el diálogo nativo únicamente tras una acción del usuario; si no está disponible se muestra una guía.
-- iOS/iPadOS: guía para agregar desde Safari; el usuario confirma en el sistema. Una web no puede forzar esa instalación.
+- iOS/iPadOS: guía visual de tres pasos para agregar desde Safari; incluye ayuda si el menú Compartir o la opción de agregar no son visibles. El usuario confirma en el sistema. Una web no puede forzar esa instalación. El botón dice “Cómo instalar” cuando el navegador no permite abrir un instalador directo.
 - En modo independiente o tras el evento de instalación se oculta la tarjeta. El navegador puede volver a ofrecerla al abrir una pestaña normal.
 - Iconos PNG de 180 (Apple), 192 y 512 píxeles; variante maskable con margen seguro. Se conserva la marca infinita existente. Se usan rutas nuevas para evitar reutilizar las imágenes genéricas antiguas.
 
