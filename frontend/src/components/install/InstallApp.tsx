@@ -1,5 +1,5 @@
 import { useId, useState, useSyncExternalStore } from "react";
-import { ChevronDown, Download, Monitor, PlusSquare, Share, Smartphone } from "lucide-react";
+import { ChevronDown, CheckCircle2, Download, Ellipsis, EllipsisVertical, Monitor, PlusSquare, Share, Smartphone } from "lucide-react";
 import { installPlatform, installedDisplayMode, type InstallPromptEvent } from "../../utils/pwaInstall";
 import "../../styles/components/install-app.css";
 
@@ -83,37 +83,53 @@ export default function InstallApp() {
         <button type="button" className="ml-install__button" onClick={install}
           disabled={busy || accepted} aria-expanded={guide} aria-controls={id}>
           <Download size={19} aria-hidden="true" />
-          {busy ? "Abriendo…" : accepted ? "Confirmado" : "Instalar"}
-          {!state.promptEvent && !accepted && !busy && <ChevronDown size={16} aria-hidden="true" />}
+          {busy ? "Abriendo…" : accepted ? "Confirmado" : state.promptEvent ? "Instalar MiniLoop" : guide ? "Ocultar guía" : "Cómo instalar"}
+          {!state.promptEvent && !accepted && !busy && <ChevronDown className="ml-install__chevron" size={16} aria-hidden="true" />}
         </button>
       </div>
       {accepted && <p className="ml-install__notice" role="status">Confirmaste la instalación. Buscá MiniLoop entre tus aplicaciones.</p>}
       <div id={id} hidden={!guide} className="ml-install__guide">
-        <strong>{platform === "ios" ? "Instalá en iPhone o iPad" : platform === "android" ? "Instalá en Android" : "Instalá en tu computadora"}</strong>
+        <div className="ml-install__guide-heading">
+          <span className="ml-install__device" aria-hidden="true">
+            {platform === "desktop" ? <Monitor size={23} /> : <Smartphone size={23} />}
+          </span>
+          <div>
+            <strong>{platform === "ios" ? "Instalá en iPhone o iPad" : platform === "android" ? "Instalá en Android" : "Instalá en tu computadora"}</strong>
+            <span>{platform === "ios" ? "Abrí MiniLoop en Safari." : platform === "android" ? "Abrí MiniLoop en Chrome." : "Abrí MiniLoop en Chrome o Edge."}</span>
+          </div>
+        </div>
         {platform === "ios" ? (
-          <>
-            <p>Si llegaste desde WhatsApp u otra app, abrí esta página en Safari.</p>
-            <ol>
-              <li><Share size={20} aria-hidden="true" /><span>Tocá <b>Compartir</b> en el navegador.</span></li>
-              <li><PlusSquare size={20} aria-hidden="true" /><span>Elegí <b>Agregar a pantalla de inicio</b>.</span></li>
-              <li><Smartphone size={20} aria-hidden="true" /><span>Activá <b>Abrir como app web</b> si aparece y tocá <b>Agregar</b>.</span></li>
-            </ol>
-          </>
+          <ol className="ml-install__steps" role="list">
+            <li>
+              <span className="ml-install__step-icon"><Share size={24} aria-hidden="true" /></span>
+              <div><strong>Compartir</strong><span>Tocá el botón de compartir. Si no lo ves, abrí el menú de la página (···).</span></div>
+            </li>
+            <li>
+              <span className="ml-install__step-icon"><PlusSquare size={24} aria-hidden="true" /></span>
+              <div><strong>Agregar a pantalla de inicio</strong><span>Buscá esta opción en el menú de compartir. Si no aparece, entrá en Editar acciones.</span></div>
+            </li>
+            <li>
+              <span className="ml-install__step-icon"><CheckCircle2 size={24} aria-hidden="true" /></span>
+              <div><strong>Confirmá con Agregar</strong><span>Activá Abrir como app web si aparece esa opción.</span></div>
+            </li>
+          </ol>
         ) : platform === "android" ? (
-          <>
-            <p>Abrí esta página en Chrome si estás dentro de otra aplicación.</p>
-            <ol>
-              <li><Smartphone size={20} aria-hidden="true" /><span>Abrí el menú <b>⋮</b> del navegador.</span></li>
-              <li><Download size={20} aria-hidden="true" /><span>Elegí <b>Instalar aplicación</b> o <b>Agregar a pantalla de inicio</b> y confirmá.</span></li>
-            </ol>
-          </>
+          <ol className="ml-install__steps" role="list">
+            <li><span className="ml-install__step-icon"><EllipsisVertical size={24} aria-hidden="true" /></span><div><strong>Abrí el menú ⋮</strong><span>Está junto a la barra de direcciones.</span></div></li>
+            <li><span className="ml-install__step-icon"><Download size={24} aria-hidden="true" /></span><div><strong>Instalar aplicación</strong><span>O elegí Agregar a pantalla de inicio.</span></div></li>
+            <li><span className="ml-install__step-icon"><CheckCircle2 size={24} aria-hidden="true" /></span><div><strong>Confirmá</strong><span>Si el navegador ofrece esa opción, aceptá la instalación.</span></div></li>
+          </ol>
         ) : (
-          <>
-            <p>En Chrome o Edge, usá el menú del navegador si no aparece el instalador automáticamente.</p>
-            <ol><li><Monitor size={20} aria-hidden="true" /><span>Buscá <b>Instalar MiniLoop</b> o la opción de instalar esta página como aplicación y confirmá.</span></li></ol>
-          </>
+          <ol className="ml-install__steps" role="list">
+            <li><span className="ml-install__step-icon"><Ellipsis size={24} aria-hidden="true" /></span><div><strong>Abrí el menú del navegador</strong><span>Buscá la opción de instalar aplicaciones.</span></div></li>
+            <li><span className="ml-install__step-icon"><Download size={24} aria-hidden="true" /></span><div><strong>Instalar MiniLoop</strong><span>Elegí instalar esta página como aplicación, si está disponible.</span></div></li>
+            <li><span className="ml-install__step-icon"><CheckCircle2 size={24} aria-hidden="true" /></span><div><strong>Confirmá</strong><span>Aceptá en el diálogo del navegador.</span></div></li>
+          </ol>
         )}
-        <p className="ml-install__notice">No necesitás descargar un archivo ni crear otra cuenta.</p>
+        <div className="ml-install__result">
+          <img src="/miniloop-app-192.png" alt="" width={40} height={40} loading="lazy" />
+          <div><strong>Al terminar</strong><span>Buscá MiniLoop {platform === "desktop" ? "entre tus aplicaciones." : "en tu pantalla de inicio."}</span></div>
+        </div>
       </div>
     </aside>
   );
