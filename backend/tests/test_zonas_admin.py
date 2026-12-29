@@ -80,6 +80,10 @@ def test_creacion_concurrente_zonas_postgresql():
         isolated=create_engine(url,connect_args={"options":f"-csearch_path={schema}"})
         Zona.__table__.create(isolated)
         AuditoriaAdmin.__table__.create(isolated)
+        Usuario.__table__.create(isolated)
+        with Session(isolated) as db:
+            db.add(Usuario(id=1,nombre="Admin",email="admin@example.test",password_hash="ficticio",rol_global="SUPER_ADMIN"))
+            db.commit()
         barrier=Barrier(2)
         def crear(nombre):
             with Session(isolated) as db:
@@ -93,6 +97,9 @@ def test_creacion_concurrente_zonas_postgresql():
             assert sorted(pool.map(crear,["Barrio Centro","BARRIO CENTRO"]))==[201,409]
         with Session(isolated) as db:
             assert len(db.query(Zona).all())==1
+            evento=db.query(AuditoriaAdmin).one()
+            assert evento.accion=="ZONA_CREAR" and evento.actor_id==1
+            assert evento.actor_rol_global_evento=="SUPER_ADMIN"
     finally:
         if isolated is not None:
             isolated.dispose()
