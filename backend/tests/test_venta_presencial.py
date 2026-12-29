@@ -192,7 +192,7 @@ def test_venta_y_pedido_ultimo_stock_postgresql():
         with engine.begin() as c:
             c.execute(text(f"CREATE SCHEMA {schema}"))
         Base.metadata.create_all(scoped,tables=[m.__table__ for m in (
-            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,VentaPresencial,VentaPresencialItem)])
+            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,VentaPresencial,VentaPresencialItem,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add_all([Usuario(id=i,nombre=f"Persona {i}",email=f"s{i}@example.test",password_hash="ficticio") for i in (1,2)])
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
@@ -429,7 +429,7 @@ def test_cancelacion_y_fallback_simultaneos_postgresql():
         with engine.begin() as conn:
             conn.execute(text(f"CREATE SCHEMA {schema}"))
         Base.metadata.create_all(scoped,tables=[m.__table__ for m in (
-            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+            Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add(Usuario(id=1,nombre="Cliente",email="fallback@example.test",password_hash="ficticio"))
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
@@ -657,7 +657,7 @@ def test_delivery_aceptacion_y_jornada_concurrentes_postgresql():
     schema="jornada_"+uuid4().hex;scoped=engine.execution_options(schema_translate_map={None:schema})
     try:
         with engine.begin() as conn:conn.execute(text(f"CREATE SCHEMA {schema}"))
-        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega)])
+        Base.metadata.create_all(scoped,tables=[m.__table__ for m in (Usuario,Zona,Comercio,UsuarioComercio,Producto,Pedido,PedidoItem,Repartidor,Entrega,AuditoriaAdmin)])
         with Session(scoped) as session:
             session.add_all([Usuario(id=i,nombre=f"Usuario {i}",email=f"v{i}@example.test",password_hash="ficticio") for i in (1,2)])
             session.add(Zona(id=1,nombre="Zona prueba"));session.flush()
