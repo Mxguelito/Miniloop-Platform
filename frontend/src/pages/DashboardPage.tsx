@@ -13,7 +13,6 @@ import PageContainer from "../components/ui/PageContainer";
 import GameMenuCard from "../components/dashboard/GameMenuCard";
 import InstallApp from "../components/install/InstallApp";
 
-import infinity3d from "../assets/landing/miniloop-infinity-3d.webp";
 import comprar3d from "../assets/dashboard/comprar-3d.webp";
 import pedidos3d from "../assets/dashboard/pedidos-3d.webp";
 import consorcio3d from "../assets/dashboard/consorcio-3d.webp";
@@ -98,9 +97,8 @@ function DashboardPage() {
         {/* BARRA SUPERIOR */}
 
         <div className="dashboard-topbar">
-          <div className="dashboard-brand" aria-label="MiniLoop">
-            <img src={infinity3d} alt="" decoding="async" />
-            <span aria-hidden="true">miniloop<span>.</span></span>
+          <div className="dashboard-brand" role="img" aria-label="AURALOVI">
+            <img src="/auralovi-horizontal-white.svg" alt="" decoding="async" />
           </div>
 
           <div

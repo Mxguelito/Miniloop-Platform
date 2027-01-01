@@ -55,7 +55,7 @@ export default function ComerciosPage() {
         <Link to="/mis-pedidos" className="market-orders"><Package size={18}/>Mis pedidos{actividad.count("pedidos")>0&&<b className="module-count">{actividad.count("pedidos")}</b>}</Link>
       </nav>
       <div className="market-heading module-hero"><img src={comprar3d} alt=""/><div>
-        <h1>Mercado MiniLoop</h1>
+        <h1>Mercado AURALOVI</h1>
         <p>Descubrí productos y negocios por zona, y comprá local.</p>
       </div></div>
     </header>
@@ -162,7 +162,7 @@ function MisNegocios({zonas,reintentarZonas}:{zonas:Carga<Zona[]>;reintentarZona
     {carga.estado==="cargando"&&<p role="status" className="market-loading">Cargando tus negocios…</p>}
     {carga.estado==="error"&&<Estado titulo="No pudimos cargar tus negocios" texto={carga.mensaje} accion="Reintentar" onClick={()=>setIntento(n=>n+1)} error/>}
     {carga.estado==="lista"&&<>
-      {carga.datos.length===0&&!mostrar&&<Estado titulo="Tu negocio empieza acá" texto="Registrá tu tienda y administrá productos y pedidos desde MiniLoop." accion="Registrar comercio" onClick={()=>setMostrar(true)}/>}
+      {carga.datos.length===0&&!mostrar&&<Estado titulo="Tu negocio empieza acá" texto="Registrá tu tienda y administrá productos y pedidos desde AURALOVI." accion="Registrar comercio" onClick={()=>setMostrar(true)}/>}
       {carga.datos.length>0&&<div className="market-shop-grid">{carga.datos.map(c=><article className="market-shop market-shop-owned" key={c.id}>
         <FotoComercio id={c.id} nombre={c.nombre} categoria={c.categoria} version={c.foto_perfil_version}/><div className="market-shop-info"><span className="market-category">{c.categoria}</span><h3>{c.nombre}</h3><span className="market-shop-status" data-active={estadoComercio(c).recibe}><i/>{estadoComercio(c).etiqueta}</span>
           {c.zona_id===null&&<p>Sin zona comercial asignada</p>}
@@ -178,7 +178,7 @@ function MisNegocios({zonas,reintentarZonas}:{zonas:Carga<Zona[]>;reintentarZona
       <label>Dirección comercial<input required maxLength={200} value={direccion} onChange={e=>setDireccion(e.target.value)} disabled={guardando}/></label>
       {zonas.estado==="error"?<div role="alert" className="market-inline-error">{zonas.mensaje} <button type="button" onClick={reintentarZonas}>Reintentar</button></div>:
         <label>Zona comercial<select required value={zona} onChange={e=>setZona(e.target.value)} disabled={guardando||zonas.estado!=="lista"}><option value="">{zonas.estado==="cargando"?"Cargando zonas…":"Seleccioná una zona"}</option>{zonas.estado==="lista"&&zonas.datos.map(z=><option value={z.id} key={z.id}>{z.nombre}</option>)}</select></label>}
-      {zonas.estado==="lista"&&zonas.datos.length===0&&<p role="status">Todavía no hay zonas comerciales activas. Pedile a la administración de MiniLoop que habilite la zona donde opera tu negocio.</p>}
+      {zonas.estado==="lista"&&zonas.datos.length===0&&<p role="status">Todavía no hay zonas comerciales activas. Pedile a la administración de AURALOVI que habilite la zona donde opera tu negocio.</p>}
       {error&&<p role="alert" className="market-inline-error">{error}</p>}
       <div className="market-form-actions"><button type="submit" className="market-primary" disabled={guardando||zonas.estado!=="lista"||!zonas.datos.length}>{guardando?"Registrando…":"Crear comercio"}</button><button type="button" className="market-secondary" disabled={guardando} onClick={()=>{setMostrar(false);setError("");}}>Cancelar</button></div>
     </form>}

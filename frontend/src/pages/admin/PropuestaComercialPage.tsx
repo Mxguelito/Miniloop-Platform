@@ -15,14 +15,14 @@ export default function PropuestaComercialPage(){
   function descargar(){
     const url=URL.createObjectURL(new Blob([textoPropuesta()],{type:"text/plain;charset=utf-8"}));
     const link=document.createElement("a");
-    link.href=url;link.download="miniloop-presentacion-comercial.txt";
+    link.href=url;link.download="auralovi-presentacion-comercial.txt";
     document.body.appendChild(link);link.click();link.remove();
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="platform-control"><PageContainer className="platform-container">
     <OwnerHeader titulo="Propuesta comercial" descripcion="Prepará la presentación para tu primer consorcio." actual="propuesta"/>
     <section className="commercial-offer-hero">
-      <div className="commercial-offer-brand"><span className="commercial-offer-icon"><Building2 size={30}/></span><div><h2>MiniLoop Consorcios</h2><p>Acceso al software de gestión</p></div></div>
+      <div className="commercial-offer-brand"><span className="commercial-offer-icon"><Building2 size={30}/></span><div><h2>AURALOVI Consorcios</h2><p>Acceso al software de gestión</p></div></div>
       <div className="commercial-offer-price"><strong>{moneda.format(PRECIO_PRIMER_CONSORCIO)}</strong><span>ARS por mes / consorcio</span></div>
       <p className="commercial-offer-status"><ShieldCheck size={18}/> Referencia comercial confirmada. No es un plan activado ni una contratación.</p>
     </section>

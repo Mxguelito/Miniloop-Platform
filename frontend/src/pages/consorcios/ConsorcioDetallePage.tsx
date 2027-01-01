@@ -425,7 +425,7 @@ function ConsorcioDetallePage() {
 
                 <p>
                   {esAdministrador
-                    ? "Necesitás una suscripción vigente para acceder a todas las herramientas de MiniLoop."
+                    ? "Necesitás una suscripción vigente para acceder a todas las herramientas de AURALOVI."
                     : "Tu administrador debe activar la suscripción para habilitar las herramientas de tu comunidad."}
                 </p>
 
@@ -445,7 +445,7 @@ function ConsorcioDetallePage() {
           <h2>Documentación y servicio</h2>
           {renderOpciones([
             ...comunidad.filter(o=>o.ruta==="documentos"),
-            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de MiniLoop", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true},{titulo:"Historial de operaciones", descripcion:"Acciones y responsables de tu consorcio", ruta:"auditoria", icono:ShieldCheck, lecturaDisponible:true}] : []),
+            ...(esAdministrador ? [{titulo:"Mi suscripción y contrato", descripcion:"Plan, pagos y condiciones de AURALOVI", ruta:"suscripcion", icono:CreditCard, lecturaDisponible:true},{titulo:"Historial de operaciones", descripcion:"Acciones y responsables de tu consorcio", ruta:"auditoria", icono:ShieldCheck, lecturaDisponible:true}] : []),
             {titulo:"Centro legal y privacidad", descripcion:"Condiciones generales, derechos y ayuda", ruta:"/legal", icono:Scale, lecturaDisponible:true},
           ])}
         </section>}

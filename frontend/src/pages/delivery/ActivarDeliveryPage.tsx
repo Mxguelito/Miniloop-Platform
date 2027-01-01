@@ -109,7 +109,7 @@ function ActivarDeliveryPage() {
         ) : errorZonas ? (
           <div className="flow-empty" role="alert"><MapPin size={28}/><h2>No pudimos consultar las zonas</h2><p>{errorZonas}</p><Button onClick={()=>setRevision(r=>r+1)}>Reintentar</Button></div>
         ) : zonas.length===0 ? (
-          <div className="flow-empty"><MapPin size={28}/><h2>Todavía no hay zonas habilitadas</h2><p>Cuando MiniLoop habilite una zona de trabajo, vas a poder activar tu perfil.</p><Button onClick={()=>setRevision(r=>r+1)}>Consultar nuevamente</Button></div>
+          <div className="flow-empty"><MapPin size={28}/><h2>Todavía no hay zonas habilitadas</h2><p>Cuando AURALOVI habilite una zona de trabajo, vas a poder activar tu perfil.</p><Button onClick={()=>setRevision(r=>r+1)}>Consultar nuevamente</Button></div>
         ) : (
           <div className="delivery-activate-form">
 

@@ -1,4 +1,4 @@
-# MiniLoop — Hoja de Ruta de Lanzamiento
+# AURALOVI — Hoja de Ruta de Lanzamiento
 
 ## Estado inicial
 
@@ -387,7 +387,7 @@ Validación local: 413 pruebas aprobadas, 8 omitidas por ausencia de PostgreSQL 
   nueve pruebas frontend aprobadas y compilación exitosa. Pendiente publicación,
   CI y revisión del panel en dispositivo real; no se modificó ninguna base desplegada.
 
-### C14 — Centro de control del propietario de MiniLoop
+### C14 — Centro de control del propietario de AURALOVI
 
 - C13 publicado en main: 161136e. Backend y Frontend CI exitosos;
   485 pruebas backend aprobadas en PostgreSQL.

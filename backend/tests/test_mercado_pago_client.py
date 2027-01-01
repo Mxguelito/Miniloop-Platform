@@ -57,7 +57,7 @@ def test_crear_suscripcion(cliente):
         }
 
         resultado = cliente.crear_suscripcion(
-            motivo="MiniLoop Consorcios",
+            motivo="AURALOVI Consorcios",
             referencia_externa="miniloop-test-1",
             email_pagador="comprador@example.com",
             monto=120000,
@@ -70,7 +70,7 @@ def test_crear_suscripcion(cliente):
             metodo="POST",
             endpoint="/preapproval",
             datos={
-                "reason": "MiniLoop Consorcios",
+                "reason": "AURALOVI Consorcios",
                 "external_reference": "miniloop-test-1",
                 "payer_email": "comprador@example.com",
                 "auto_recurring": {

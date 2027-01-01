@@ -3,10 +3,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Generador de íconos MiniLoop</title>
+  <title>Generador de íconos AURALOVI</title>
 </head>
 <body>
-  <h2>Generador de íconos MiniLoop</h2>
+  <h2>Generador de íconos AURALOVI</h2>
   <button id="generar">Generar íconos PNG</button>
   <p id="estado"></p>
 
@@ -32,10 +32,10 @@
             canvas.height = size;
 
             const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = "#14111f";
             ctx.fillRect(0, 0, size, size);
 
-            const margen = size * 0.15;
+            const margen = 0;
             const escala = Math.min(
               (size - margen * 2) / imagen.width,
               (size - margen * 2) / imagen.height
@@ -53,7 +53,7 @@
             );
 
             const enlace = document.createElement("a");
-            enlace.download = `pwa-${size}x${size}.png`;
+            enlace.download = `auralovi-app-${size}.png`;
             enlace.href = canvas.toDataURL("image/png");
             enlace.click();
           }

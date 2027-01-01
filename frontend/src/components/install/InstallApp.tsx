@@ -73,21 +73,21 @@ export default function InstallApp() {
   }
 
   return (
-    <aside className="ml-install" aria-label="Instalar MiniLoop">
+    <aside className="ml-install" aria-label="Instalar AURALOVI">
       <div className="ml-install__row">
-        <img className="ml-install__icon" src="/miniloop-app-192.png" alt="" width={56} height={56} />
+        <img className="ml-install__icon" src="/auralovi-app-192.png" alt="" width={56} height={56} />
         <div className="ml-install__copy">
-          <strong>MiniLoop en tu dispositivo</strong>
+          <strong>AURALOVI en tu dispositivo</strong>
           <span>Abrilo desde tu pantalla de inicio.</span>
         </div>
         <button type="button" className="ml-install__button" onClick={install}
           disabled={busy || accepted} aria-expanded={guide} aria-controls={id}>
           <Download size={19} aria-hidden="true" />
-          {busy ? "Abriendo…" : accepted ? "Confirmado" : state.promptEvent ? "Instalar MiniLoop" : guide ? "Ocultar guía" : "Cómo instalar"}
+          {busy ? "Abriendo…" : accepted ? "Confirmado" : state.promptEvent ? "Instalar AURALOVI" : guide ? "Ocultar guía" : "Cómo instalar"}
           {!state.promptEvent && !accepted && !busy && <ChevronDown className="ml-install__chevron" size={16} aria-hidden="true" />}
         </button>
       </div>
-      {accepted && <p className="ml-install__notice" role="status">Confirmaste la instalación. Buscá MiniLoop entre tus aplicaciones.</p>}
+      {accepted && <p className="ml-install__notice" role="status">Confirmaste la instalación. Buscá AURALOVI entre tus aplicaciones.</p>}
       <div id={id} hidden={!guide} className="ml-install__guide">
         <div className="ml-install__guide-heading">
           <span className="ml-install__device" aria-hidden="true">
@@ -95,7 +95,7 @@ export default function InstallApp() {
           </span>
           <div>
             <strong>{platform === "ios" ? "Instalá en iPhone o iPad" : platform === "android" ? "Instalá en Android" : "Instalá en tu computadora"}</strong>
-            <span>{platform === "ios" ? "Abrí MiniLoop en Safari." : platform === "android" ? "Abrí MiniLoop en Chrome." : "Abrí MiniLoop en Chrome o Edge."}</span>
+            <span>{platform === "ios" ? "Abrí AURALOVI en Safari." : platform === "android" ? "Abrí AURALOVI en Chrome." : "Abrí AURALOVI en Chrome o Edge."}</span>
           </div>
         </div>
         {platform === "ios" ? (
@@ -122,13 +122,13 @@ export default function InstallApp() {
         ) : (
           <ol className="ml-install__steps" role="list">
             <li><span className="ml-install__step-icon"><Ellipsis size={24} aria-hidden="true" /></span><div><strong>Abrí el menú del navegador</strong><span>Buscá la opción de instalar aplicaciones.</span></div></li>
-            <li><span className="ml-install__step-icon"><Download size={24} aria-hidden="true" /></span><div><strong>Instalar MiniLoop</strong><span>Elegí instalar esta página como aplicación, si está disponible.</span></div></li>
+            <li><span className="ml-install__step-icon"><Download size={24} aria-hidden="true" /></span><div><strong>Instalar AURALOVI</strong><span>Elegí instalar esta página como aplicación, si está disponible.</span></div></li>
             <li><span className="ml-install__step-icon"><CheckCircle2 size={24} aria-hidden="true" /></span><div><strong>Confirmá</strong><span>Aceptá en el diálogo del navegador.</span></div></li>
           </ol>
         )}
         <div className="ml-install__result">
-          <img src="/miniloop-app-192.png" alt="" width={40} height={40} loading="lazy" />
-          <div><strong>Al terminar</strong><span>Buscá MiniLoop {platform === "desktop" ? "entre tus aplicaciones." : "en tu pantalla de inicio."}</span></div>
+          <img src="/auralovi-app-192.png" alt="" width={40} height={40} loading="lazy" />
+          <div><strong>Al terminar</strong><span>Buscá AURALOVI {platform === "desktop" ? "entre tus aplicaciones." : "en tu pantalla de inicio."}</span></div>
         </div>
       </div>
     </aside>

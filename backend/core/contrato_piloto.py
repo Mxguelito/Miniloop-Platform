@@ -2,11 +2,11 @@
 from hashlib import sha256
 
 
-VERSION = "demo-1"
-TITULO = "Simulación de aceptación — MiniLoop Consorcios"
+VERSION = "demo-2"
+TITULO = "Simulación de aceptación — AURALOVI Consorcios"
 TEXTO = (
     "DOCUMENTO FICTICIO — No constituye un contrato comercial.\n\n"
-    "1. Objeto de la prueba. Verificar que MiniLoop puede mostrar y registrar "
+    "1. Objeto de la prueba. Verificar que AURALOVI puede mostrar y registrar "
     "la aceptación de una versión exacta de un documento de demostración.\n\n"
     "2. Alcance. Usar exclusivamente un consorcio y una cuenta ficticios. "
     "Esta prueba no habilita planes, servicios, suscripciones, pagos ni cargos.\n\n"

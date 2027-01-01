@@ -1,4 +1,4 @@
-# MiniLoop — Validación funcional de cobranzas
+# AURALOVI — Validación funcional de cobranzas
 
 Usar exclusivamente una base de desarrollo, un consorcio de prueba y personas ficticias.
 No realizar transferencias ni cobros reales. Los importes y porcentajes siguientes

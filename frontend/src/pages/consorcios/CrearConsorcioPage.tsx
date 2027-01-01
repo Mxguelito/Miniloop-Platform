@@ -222,7 +222,7 @@ function CrearConsorcioPage() {
           </Link>
 
           <span className="ml-onboarding__brand">
-            MINILOOP
+            AURALOVI
           </span>
         </nav>
 
@@ -343,7 +343,7 @@ function CrearConsorcioPage() {
 
                   <p className="ml-plan__description">
                     {presentacion?.descripcion ??
-                      "Administrá tu comunidad con MiniLoop."}
+                      "Administrá tu comunidad con AURALOVI."}
                   </p>
 
                   <div className="ml-plan__price">
@@ -578,7 +578,7 @@ function CrearConsorcioPage() {
 
         <footer className="ml-onboarding__footer">
           <Sparkles size={16} />
-          MiniLoop · Comunidades que crecen juntas.
+          AURALOVI · Comunidades que crecen juntas.
         </footer>
       </section>
     </PageContainer>

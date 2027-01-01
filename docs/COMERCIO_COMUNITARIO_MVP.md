@@ -1,4 +1,4 @@
-# MiniLoop — MVP de comercio comunitario
+# AURALOVI — MVP de comercio comunitario
 
 ## Objetivo
 
@@ -167,7 +167,7 @@ canjean en el local. No se requiere identificación de residencia ni se afirma
 que la oferta sea exclusiva de un consorcio.
 
 No se aplican descuentos en pedidos ni en las ventas presenciales registradas
-en MiniLoop; tampoco hay códigos de canje, conteos, verificación de condiciones,
+en AURALOVI; tampoco hay códigos de canje, conteos, verificación de condiciones,
 historial de versiones ni notificaciones automáticas. Si se pacta un descuento
 fuera de la app, no registrar un importe superior al dinero recibido. Antes de
 ofrecer descuentos integrados, implementar importes descontados trazables y
@@ -450,7 +450,7 @@ verifica límites y no duplica stock al repetir una operación.
 
 ## C13 — Zonas comerciales manuales
 
-El superadministrador de MiniLoop puede crear y consultar zonas desde
+El superadministrador de AURALOVI puede crear y consultar zonas desde
 Administración > Gestionar zonas comerciales. La primera zona debe representar
 un área de operación real acordada (por ejemplo, un barrio o sector).
 No se necesitan GPS, coordenadas ni servicios de mapas. El catálogo público

@@ -1,4 +1,4 @@
-# MiniLoop Guardian — etapas 08 a 12
+# AURALOVI Guardian — etapas 08 a 12
 
 Estado: preparación técnica y ensayos automatizados; no autorización de producción comercial.
 

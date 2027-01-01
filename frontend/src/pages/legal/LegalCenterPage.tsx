@@ -33,14 +33,14 @@ export default function LegalCenterPage() {
       </nav>
       <section id="condiciones" className="legal-center__card">
         <h2><FileText aria-hidden="true"/> Condiciones de uso</h2>
-        <p>MiniLoop reúne herramientas de comercio, seguimiento de pedidos, Delivery y administración de consorcios. La disponibilidad depende de cada zona y servicio.</p>
+        <p>AURALOVI reúne herramientas de comercio, seguimiento de pedidos, Delivery y administración de consorcios. La disponibilidad depende de cada zona y servicio.</p>
         <p>La cuenta es personal. Usá información correcta, protegé tus credenciales y no realices pedidos fraudulentos ni accedas a información ajena sin autorización.</p>
         <p>Antes de contratar deben identificarse el proveedor responsable, el precio total, la forma de pago y las condiciones del servicio. Los derechos del consumidor no se limitan por estas condiciones.</p>
       </section>
       <section id="consorcios" className="legal-center__card">
         <h2><Building2 aria-hidden="true"/> Consorcios y suscripciones</h2>
-        <p>MiniLoop brinda herramientas de gestión. El administrador y el consorcio conservan sus responsabilidades legales, las decisiones sobre expensas y la rendición de cuentas.</p>
-        <p>Las suscripciones al software y los fondos del consorcio son conceptos distintos. El registro de una expensa o un comprobante no constituye por sí mismo una transferencia bancaria ni una factura emitida por MiniLoop.</p>
+        <p>AURALOVI brinda herramientas de gestión. El administrador y el consorcio conservan sus responsabilidades legales, las decisiones sobre expensas y la rendición de cuentas.</p>
+        <p>Las suscripciones al software y los fondos del consorcio son conceptos distintos. El registro de una expensa o un comprobante no constituye por sí mismo una transferencia bancaria ni una factura emitida por AURALOVI.</p>
         <p>Antes de contratar deben confirmarse la representación del consorcio, el alcance del servicio, precio, renovación, cancelación, condiciones de acceso y devolución de datos.</p>
         <Link className="legal-center__action" to="/soluciones/consorcios">Conocer Consorcios</Link>
       </section>
@@ -79,14 +79,14 @@ export default function LegalCenterPage() {
       <section id="ayuda" className="legal-center__card">
         <h2><MessageCircle aria-hidden="true"/> Ayuda y solicitudes</h2>
         <h3>Contacto general</h3>
-        <p>Para consultas sobre MiniLoop, compras o privacidad, podés escribir al correo comercial informado por el titular.</p>
+        <p>Para consultas sobre AURALOVI, compras o privacidad, podés escribir al correo comercial informado por el titular (dirección vigente anterior al cambio de identidad).</p>
         <a className="legal-center__action legal-center__email" href="mailto:somosminiloop@gmail.com"><Mail size={18} aria-hidden="true"/> somosminiloop@gmail.com</a>
         <p className="legal-center__contact-note">El enlace abre tu aplicación de correo. No genera un número de solicitud ni confirma su recepción. No adjuntes contraseñas ni datos bancarios.</p>
         <p>Si ya tenés un pedido de prueba, podés abrirlo y utilizar la sección de ayuda para registrar una incidencia asociada a esa compra.</p>
         <Link className="legal-center__action" to="/mis-pedidos">Ayuda con un pedido</Link>
         <SolicitudLegalPiloto />
       </section>
-      <footer className="legal-center__footer"><Link to={regreso.ruta}>{regreso.volver}</Link><span>MiniLoop · Documentación en revisión</span></footer>
+      <footer className="legal-center__footer"><Link to={regreso.ruta}>{regreso.volver}</Link><span>AURALOVI · Documentación en revisión</span></footer>
     </main>
   );
 }

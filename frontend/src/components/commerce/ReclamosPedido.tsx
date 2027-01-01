@@ -39,7 +39,7 @@ export default function ReclamosPedido({pedidoId,rol}:{pedidoId:number;rol:RolRe
       {data?.items.map(r=><article key={r.id} className="support-case">
         <div className="support-line"><strong>#{r.id} · {motivos[rol][r.motivo]??r.motivo}</strong><span className="support-status" data-state={r.estado}>{estados[r.estado]}</span></div>
         <small>{fechaReclamo(r.creado_en)}</small><p>{r.descripcion}</p>
-        {r.respuesta&&<div className="support-answer"><strong>Respuesta de MiniLoop</strong><p>{r.respuesta}</p><small>{r.resuelto_en&&fechaReclamo(r.resuelto_en)}</small></div>}
+        {r.respuesta&&<div className="support-answer"><strong>Respuesta de AURALOVI</strong><p>{r.respuesta}</p><small>{r.resuelto_en&&fechaReclamo(r.resuelto_en)}</small></div>}
       </article>)}
       {data&&data.total===0&&<p>Si algo salió mal, podés informar el problema desde acá.</p>}
       {data&&data.total>20&&<div className="support-line"><button disabled={pagina===1||cargando} onClick={()=>setPagina(n=>n-1)}>Anterior</button><span>{pagina} / {Math.ceil(data.total/20)}</span><button disabled={pagina*20>=data.total||cargando} onClick={()=>setPagina(n=>n+1)}>Siguiente</button></div>}
@@ -47,7 +47,7 @@ export default function ReclamosPedido({pedidoId,rol}:{pedidoId:number;rol:RolRe
       {crear&&<form className="support-form" onSubmit={enviar}>
         <label>¿Qué pasó?<select required value={motivo} onChange={e=>setMotivo(e.target.value)} disabled={guardando}><option value="">Seleccioná un motivo</option>{Object.entries(motivos[rol]).map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></label>
         <label>Contanos qué pasó<textarea required maxLength={1500} rows={4} value={descripcion} onChange={e=>setDescripcion(e.target.value)} disabled={guardando} placeholder="Describí el problema. No incluyas contraseñas, códigos ni datos bancarios."/></label>
-        <p>El reclamo se envía a MiniLoop. No cancela el pedido ni genera un reintegro automático.</p>
+        <p>El reclamo se envía a AURALOVI. No cancela el pedido ni genera un reintegro automático.</p>
         <button className="support-primary" disabled={guardando||!motivo||!descripcion.trim()}>{guardando?"Enviando…":"Enviar reclamo"}</button><button type="button" className="support-secondary" disabled={guardando} onClick={()=>setCrear(false)}>Cancelar</button>
       </form>}
     </div>}

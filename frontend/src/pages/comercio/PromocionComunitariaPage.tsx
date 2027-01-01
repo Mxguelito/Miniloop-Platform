@@ -65,7 +65,7 @@ function Editor({ id }: { id: number }) {
     {!cargando&&!disponible&&<section className="ventas-card"><h2>No pudimos consultar la oferta</h2><button className="commerce-action" onClick={()=>setRevision(n=>n+1)}><RefreshCw size={17}/> Reintentar</button></section>}
     {disponible && <form className="ventas-card promocion-editor" onSubmit={e => {e.preventDefault(); void guardar();}}>
       <div className="ventas-nav"><h2>Tu oferta del barrio</h2><span className="commerce-status" data-tone={estado==="Publicada"?"success":estado==="Vencida"?"warning":"neutral"}>{estado}</span></div>
-      <p>Una oferta por comercio, canjeable en el local. No modifica precios ni importes en MiniLoop.</p>
+      <p>Una oferta por comercio, canjeable en el local. No modifica precios ni importes en AURALOVI.</p>
       <label>Título de la oferta<input required minLength={5} maxLength={100} value={datos.titulo} disabled={guardando} onChange={e=>cambiar("titulo",e.target.value)} placeholder="Ej.: Regalo con tu compra de pan"/><small>{datos.titulo.length}/100 caracteres</small></label>
       <label>Beneficio y condiciones<textarea required minLength={10} maxLength={500} rows={4} value={datos.condiciones} disabled={guardando} onChange={e=>cambiar("condiciones",e.target.value)} placeholder="Indicá productos, exclusiones, horarios y cómo acceder."/><small>{datos.condiciones.length}/500 caracteres</small></label>
       <div className="promocion-fechas">
@@ -75,7 +75,7 @@ function Editor({ id }: { id: number }) {
       <label>¿Para quién es el beneficio?
         <select value={datos.minimo_pedidos} disabled={guardando} onChange={e=>cambiar("minimo_pedidos",Number(e.target.value))}>
           <option value={0}>Todos los vecinos</option>
-          {Array.from({length:20},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1 ? "pedido entregado" : "pedidos entregados"} en MiniLoop</option>)}
+          {Array.from({length:20},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1 ? "pedido entregado" : "pedidos entregados"} en AURALOVI</option>)}
         </select>
       </label>
       {datos.minimo_pedidos > 0 && <small>Beneficio de fidelidad: un código de uso único por cliente y publicación. Cuenta solo pedidos entregados de este negocio, no ventas presenciales ni pagos. Editar las condiciones crea una nueva versión e invalida los códigos anteriores.</small>}

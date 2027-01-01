@@ -25,7 +25,7 @@ export default function PedidosEvolucionChart({datos}: {datos: PedidosPorDiaResp
   <details className="owner-detail analysis-detail"><summary>Detalle diario y frecuencias</summary>
    <label className="analysis-check"><input type="checkbox" checked={todos} onChange={e=>setTodos(e.target.checked)}/> Mostrar también los días sin pedidos</label>
    <table className="analysis-table"><thead><tr><th>Fecha</th><th>Pedidos (fi)</th><th>% (hi)</th></tr></thead><tbody>{(todos?dias:activos).map(d=><tr key={d.fecha}><td>{fecha(d.fecha)}</td><td>{numero(d.cantidad)}</td><td>{pct(d.cantidad)}</td></tr>)}</tbody><tfoot><tr><th>Total</th><td>{numero(datos.total)}</td><td>{pct(datos.total)}</td></tr></tfoot></table>
-   <small>Fuente: registros de MiniLoop. Las frecuencias describen el período; no pronostican demanda.</small>
+   <small>Fuente: registros de AURALOVI. Las frecuencias describen el período; no pronostican demanda.</small>
   </details>
  </div>;
 }

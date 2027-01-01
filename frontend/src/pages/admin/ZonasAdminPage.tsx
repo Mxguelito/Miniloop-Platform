@@ -39,7 +39,7 @@ export default function ZonasAdminPage(){
   return <div className="platform-control"><PageContainer className="platform-container admin-zones">
     <OwnerHeader titulo="Zonas comerciales" descripcion="Organizá comercios, consorcios y repartidores por cobertura acordada, sin utilizar GPS." actual="zonas"/>
     <section className="platform-panel">
-      <div className="platform-panel-title"><div><h2>Crear una zona</h2><p>Usá un nombre reconocible, como el barrio o sector donde operará MiniLoop.</p></div><MapPin size={25}/></div>
+      <div className="platform-panel-title"><div><h2>Crear una zona</h2><p>Usá un nombre reconocible, como el barrio o sector donde operará AURALOVI.</p></div><MapPin size={25}/></div>
       <form className="owner-filters" onSubmit={e=>{e.preventDefault();void crear();}}>
         <label>Nombre de la zona<input required maxLength={100} value={nombre} onChange={e=>setNombre(e.target.value)} placeholder="Ej. Barrio Centro" disabled={guardando}/></label>
         <button type="submit" className="platform-refresh" disabled={guardando||!nombre.trim()||zonas===null}><Plus size={18}/>{guardando?"Creando…":"Crear zona activa"}</button>

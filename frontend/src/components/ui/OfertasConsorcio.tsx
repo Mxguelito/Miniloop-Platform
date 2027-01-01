@@ -11,7 +11,7 @@ function descargar(o:Oferta){
   const texto=[o.texto,"","EVIDENCIA DE DEMOSTRACIÓN",`Estado: ${o.estado}`,`SHA-256: ${o.sha256}`,`Creación: ${o.creado_en}`,
     `Resolución: ${o.resuelto_en??"Pendiente"}`,`Actor: ${o.resuelto_por??"—"}`].join("\n");
   const url=URL.createObjectURL(new Blob([texto],{type:"text/plain;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download=`miniloop-oferta-${o.referencia}.txt`;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement("a");a.href=url;a.download=`auralovi-oferta-${o.referencia}.txt`;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export default function OfertasConsorcio({consorcioId}:{consorcioId:number|null}){
   const owner=consorcioId===null;
@@ -66,7 +66,7 @@ export default function OfertasConsorcio({consorcioId}:{consorcioId:number|null}
       {error&&<p className="offers-error" role="alert">{error}</p>}{mensaje&&<p className="offers-success" role="status">{mensaje}</p>}
       {estado==="cargando"&&<p role="status">Consultando propuestas…</p>}
       {estado==="listo"&&<>
-      {owner&&<form className="offers-form" onSubmit={e=>{e.preventDefault();if(seleccionado&&valido&&confirmar)void operar(s=>enviarOferta(seleccionado,precio,s),"Propuesta de prueba enviada dentro de MiniLoop.");}}>
+      {owner&&<form className="offers-form" onSubmit={e=>{e.preventDefault();if(seleccionado&&valido&&confirmar)void operar(s=>enviarOferta(seleccionado,precio,s),"Propuesta de prueba enviada dentro de AURALOVI.");}}>
         <h3>Nueva propuesta</h3>
         <label>Buscar por ID del consorcio (opcional)<input inputMode="numeric" value={busqueda} onChange={e=>setBusqueda(e.target.value.replace(/[^0-9]/g,""))} maxLength={10}/></label>
         <button type="button" className="offers-secondary" onClick={actualizar} disabled={ocupado}>Buscar destinatarios</button>

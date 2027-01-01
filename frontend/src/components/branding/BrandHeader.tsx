@@ -1,3 +1,4 @@
+import "../../styles/components/marketing-brand.css";
 interface BrandHeaderProps {
   tagline?: string;
 }
@@ -11,7 +12,7 @@ function BrandHeader({
     <header className="brand-header">
 
       <div className="brand-header__logo">
-        MINILOOP
+        <img src="/auralovi-horizontal-white.svg" width={176} height={39} alt="AURALOVI" />
       </div>
 
       {tagline && (

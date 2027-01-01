@@ -1,4 +1,4 @@
-# Centro de control de MiniLoop
+# Centro de control de AURALOVI
 
 El rol global SUPER_ADMIN es independiente de los roles de propietarios,
 administradores de consorcios, comercios y repartidores. Solo una cuenta
@@ -74,7 +74,7 @@ No hay migración de esquema para este hito.
   transacciones efectivamente abonadas en el período. Los cobros se agrupan
   por aprobación. Stock, estados de cuenta y vigencia son actuales.
 - Los gráficos completos anteriores se conservan en detalles expandibles.
-  No hay cálculo de utilidad, saldo disponible ni gastos de MiniLoop;
+  No hay cálculo de utilidad, saldo disponible ni gastos de AURALOVI;
   requiere un registro contable propio conciliado. Fondos de consorcios y
   actividad de comercios no se suman a los ingresos propios.
 - No se agrega migración, ni se toca ningún dato desplegado.
@@ -243,7 +243,7 @@ No hay migración de esquema para este hito.
   de zona 0,194 s; sin zona activa 0,301 s (25 filas por página). No certifica
   capacidad real de PostgreSQL, concurrencia ni infraestructura de Render.
 
-## C29 — Inteligencia de negocio y MiniLoop Run (28/12/2026)
+## C29 — Inteligencia de negocio y AURALOVI Run (28/12/2026)
 
 - Estadísticas: panel oscuro coherente con Superadministración, identidades
   por categoría, gráfico diario completo adaptable al ancho disponible y
@@ -255,7 +255,7 @@ No hay migración de esquema para este hito.
 - Caja y bigotes, atípicos paginados, histograma y frecuencias agrupadas
   accesibles en la misma estética. Se mantiene el alcance descriptivo y
   la separación de fondos propios, ventas de terceros y expensas.
-- MiniLoop Run: tres recorridos originales de dificultad creciente, avance
+- AURALOVI Run: tres recorridos originales de dificultad creciente, avance
   automático, paquetes, barreras, salto táctil o teclado, pausa y reintento.
   No registra datos de juego ni se relaciona con pedidos o entregas reales.
 - No cambia permisos, APIs, migraciones, pagos ni habilitación comercial.

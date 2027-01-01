@@ -1,4 +1,4 @@
-# MiniLoop — Respaldo y recuperación de Consorcios
+# AURALOVI — Respaldo y recuperación de Consorcios
 
 Estado: protocolo propuesto y ensayo automatizado para datos ficticios.
 No es un respaldo de producción ni una garantía de continuidad.

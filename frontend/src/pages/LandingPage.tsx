@@ -20,16 +20,15 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import MiniLoopRun from "../components/minigame/MiniLoopRun";
+import AuraloviRun from "../components/minigame/AuraloviRun";
 import MarketingBrand from "../components/branding/MarketingBrand";
 import InstallApp from "../components/install/InstallApp";
 
-import hero3d from "../assets/landing/miniloop-hero-3d-v2.webp";
+import hero3d from "../assets/landing/auralovi-hero-3d-v2.webp";
 import consorcio3d from "../assets/landing/landing-consorcio-3d.webp";
 import comercio3d from "../assets/landing/landing-comercio-3d.webp";
 import delivery3d from "../assets/landing/landing-delivery-3d.webp";
-import ecosystem3d from "../assets/landing/miniloop-ecosystem-3d.webp";
-import infinity3d from "../assets/landing/miniloop-infinity-3d.webp";
+import ecosystem3d from "../assets/landing/auralovi-ecosystem-3d.webp";
 
 import "../styles/components/landing-premium.css";
 
@@ -141,14 +140,14 @@ function DashboardPreview() {
             <span />
             <span />
           </div>
-          <span>MiniLoop / Consorcios</span>
+          <span>AURALOVI / Consorcios</span>
           <ShieldCheck size={13} />
         </div>
 
         <div className="mlp-preview__body">
 
           <aside className="mlp-preview__sidebar" aria-hidden="true">
-            <img src={infinity3d} alt="" fetchPriority="high" decoding="async" />
+            <img src="/auralovi-symbol-white.svg" alt="" fetchPriority="high" decoding="async" />
 
             <span className="mlp-preview__nav-active">
               <LayoutDashboard size={18} />
@@ -406,7 +405,7 @@ function LandingPage() {
         <div className="mlp-container">
 
           <div className="mlp-section__heading">
-            <span className="mlp-kicker">EL ECOSISTEMA MINILOOP</span>
+            <span className="mlp-kicker">EL ECOSISTEMA AURALOVI</span>
 
             <h2>
               Una plataforma.
@@ -492,7 +491,7 @@ function LandingPage() {
 
             <img
               src={consorcio3d}
-              alt="Edificio del ecosistema MiniLoop"
+              alt="Edificio del ecosistema AURALOVI"
               loading="lazy"
               decoding="async"
             />
@@ -507,7 +506,7 @@ function LandingPage() {
           <div className="mlp-consortium__content">
 
             <span className="mlp-kicker">
-              MINILOOP CONSORCIOS
+              AURALOVI CONSORCIOS
             </span>
 
             <h2>
@@ -559,7 +558,7 @@ function LandingPage() {
             </div>
 
            <Link to="/soluciones/consorcios" className="mlp-button">
-  Empezar con MiniLoop
+  Empezar con AURALOVI
   <ArrowRight size={18} />
 </Link>
 
@@ -595,7 +594,7 @@ function LandingPage() {
 
             <img
               className="mlp-ecosystem__brand"
-              src={infinity3d}
+              src="/auralovi-symbol-white.svg"
               alt=""
               loading="lazy"
             />
@@ -622,7 +621,7 @@ function LandingPage() {
 
           <div className="mlp-game__surface">
 
-            <MiniLoopRun />
+            <AuraloviRun />
 
           </div>
 
@@ -660,7 +659,7 @@ function LandingPage() {
             </h2>
 
             <p>
-              Sumate a MiniLoop y descubrí una nueva
+              Sumate a AURALOVI y descubrí una nueva
               forma de vivir tu barrio.
             </p>
 
@@ -702,7 +701,7 @@ function LandingPage() {
           </nav>
 
           <small>
-            © {new Date().getFullYear()} MiniLoop
+            © {new Date().getFullYear()} AURALOVI
           </small>
 
         </div>

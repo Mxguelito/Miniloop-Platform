@@ -90,7 +90,7 @@ export default function LiquidationClosure({ consorcioId, liquidacionId, estado,
       if (descarga) {
         const url = URL.createObjectURL(await response.blob());
         const a = document.createElement("a");
-        a.href = url; a.download = `MiniLoop-Liquidacion-${anio}-${String(mes).padStart(2, "0")}.pdf`;
+        a.href = url; a.download = `AURALOVI-Liquidacion-${anio}-${String(mes).padStart(2, "0")}.pdf`;
         document.body.appendChild(a); a.click(); a.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       } else onClosed();

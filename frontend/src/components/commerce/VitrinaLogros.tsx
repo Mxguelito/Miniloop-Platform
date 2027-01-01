@@ -59,7 +59,7 @@ export default function VitrinaLogros(){
     <Link className="market-secondary vitrina-back" to="/comercios"><ArrowLeft size={17}/> Volver al mercado</Link>
     <header className="vitrina-hero">
       <div className="vitrina-trophy"><Trophy size={43} aria-hidden="true"/><Sparkles size={19} aria-hidden="true"/></div>
-      <div><h2 id="vitrina-title">Mi vitrina de logros</h2><p>Tu historia con MiniLoop, en una colección personal.</p></div>
+      <div><h2 id="vitrina-title">Mi vitrina de logros</h2><p>Tu historia con AURALOVI, en una colección personal.</p></div>
       {medallas&&delivery.estado==="lista"&&<span className="vitrina-total"><strong>{obtenidas+deliveryObtenidas}</strong><small>insignias obtenidas</small></span>}
       <button className="vitrina-refresh" type="button" onClick={reintentar} disabled={compras.estado==="cargando"||delivery.estado==="cargando"}><RefreshCw size={17}/> Actualizar</button>
     </header>

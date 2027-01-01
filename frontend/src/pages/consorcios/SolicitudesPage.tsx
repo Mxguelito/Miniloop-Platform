@@ -69,7 +69,7 @@ export default function SolicitudesPage() {
   }
   const visibles = solicitudes.filter(s => filtro === "TODAS" || s.estado === filtro);
   return <PageContainer><section className="communications-hub requests-hub">
-    <nav className="communications-hub__nav"><Link className="communications-hub__back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link><span className="communications-hub__brand">MINILOOP</span></nav>
+    <nav className="communications-hub__nav"><Link className="communications-hub__back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link><span className="communications-hub__brand">AURALOVI</span></nav>
     <header className="communications-hub__header"><div className="communications-hub__header-icon"><ClipboardList size={27}/></div><div><h1>{admin ? "Solicitudes de la comunidad" : "Mis solicitudes"}</h1><p>Informá problemas y seguí su resolución.</p></div></header>
     {error && <div className="communications-hub__error" role="alert">{error}</div>}
     {cargando ? <LoadingState message="Cargando solicitudes..."/> : listo && <div className="communications-hub__layout">

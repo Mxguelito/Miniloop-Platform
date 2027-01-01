@@ -81,7 +81,7 @@
 .courier-activate-note svg{flex-shrink:0}
 .courier-workspace .delivery-activate-form{gap:15px}.courier-workspace .delivery-activate-actions{margin:0}
 
-/* C31: Pulso MiniLoop — confirmed milestones, not a timer or a payment meter. */
+/* C31: Pulso AURALOVI — confirmed milestones, not a timer or a payment meter. */
 .courier-pulse{background:radial-gradient(ellipse at 0 0,#6d2b6b65,transparent 68%),#24172f;border:1px solid #b76bc276;border-radius:15px;padding:13px;display:grid;gap:11px;min-width:0}
 .courier-pulse-top,.courier-pulse-profile-header{display:flex;gap:11px;align-items:center;min-width:0}
 .courier-pulse-top>div,.courier-pulse-profile-header>div{min-width:0}

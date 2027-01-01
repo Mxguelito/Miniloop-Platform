@@ -1,4 +1,4 @@
-# MiniLoop — Aceptación del piloto ficticio
+# AURALOVI — Aceptación del piloto ficticio
 
 Objetivo: verificar el recorrido completo de Consorcios, Comercio y Delivery
 antes de decidir cualquier exposición online. No es una autorización de producción.
@@ -146,7 +146,7 @@ propio envío. La zona del comercio y del repartidor debe coincidir y estar acti
    otros repartidores elegibles.
 2. Como cliente, agregar un producto con stock, elegir Delivery y actualizar el
    envío. Ingresar un destino ficticio de esa zona, confirmar la zona y revisar
-   productos, tarifa, total y dirección en el diálogo propio de MiniLoop.
+   productos, tarifa, total y dirección en el diálogo propio de AURALOVI.
    Volver sin confirmar no crea el pedido; confirmar no cobra electrónicamente.
 3. Como comercio, iniciar la preparación. Como repartidor, aceptar la oferta
    (el destino se revela únicamente tras asignación), indicar llegada y mostrar
@@ -173,7 +173,7 @@ devolución comprobar que el estado EN_DEVOLUCION permita registrar llegada
 al comercio; si queda pendiente de inspección o bloqueado, no mostrar progreso
 normal de entrega. Los importes registrados no prueban una transferencia.
 
-## C31 — Pulso MiniLoop (Delivery)
+## C31 — Pulso AURALOVI (Delivery)
 
 - Medidor visual de cuatro hitos confirmados por el servidor: llegada validada,
   retiro, llegada al destino y entrega final. La asignación y el tiempo en tránsito
@@ -213,7 +213,7 @@ normal de entrega. Los importes registrados no prueban una transferencia.
   habilitados, con encabezado private, no-store y petición sin caché. La portada
   omite las consultas históricas; el resumen detallado conserva los seis meses.
 - Saldo registrado acumulado = ingresos menos gastos registrados; no equivale a
-  saldo bancario ni a fondos de MiniLoop. Comparación gráfica con escala común.
+  saldo bancario ni a fondos de AURALOVI. Comparación gráfica con escala común.
 - Recaudación del período vigente: importe liquidado, recaudado y pendiente.
   Sin porcentaje cuando no existe importe liquidado; error no equivale a cero.
   No se modifican expensas, pagos, derechos de acceso ni reglas de reconocimiento.

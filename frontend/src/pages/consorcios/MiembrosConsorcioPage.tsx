@@ -211,7 +211,7 @@ function MiembrosConsorcioPage() {
           </Link>
 
           <span className="members-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
         </nav>
 

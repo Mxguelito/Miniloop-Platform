@@ -1,3 +1,4 @@
+from utils.branding_pdf import brand_image
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -215,15 +216,15 @@ class InformeEconomicoService:
             leftMargin=40,
             topMargin=40,
             bottomMargin=54,
-            title="Informe económico - MiniLoop",
-            author="MiniLoop"
+            title="Informe económico - AURALOVI",
+            author="AURALOVI"
         )
 
         estilos = getSampleStyleSheet()
 
         estilos.add(
             ParagraphStyle(
-                name="MiniLoopTitulo",
+                name="AuraloviTitulo",
                 fontName="Helvetica-Bold",
                 fontSize=28,
                 leading=34,
@@ -235,7 +236,7 @@ class InformeEconomicoService:
 
         estilos.add(
             ParagraphStyle(
-                name="MiniLoopSeccion",
+                name="AuraloviSeccion",
                 fontName="Helvetica-Bold",
                 fontSize=14,
                 leading=18,
@@ -251,12 +252,7 @@ class InformeEconomicoService:
         # ENCABEZADO
         # =========================
 
-        contenido.append(
-            Paragraph(
-                "MiniLoop",
-                estilos["MiniLoopTitulo"]
-            )
-        )
+        contenido.append(brand_image())
 
         contenido.append(
             Paragraph(
@@ -305,7 +301,7 @@ class InformeEconomicoService:
         contenido.append(
             Paragraph(
                 "1. Resumen económico acumulado",
-                estilos["MiniLoopSeccion"]
+                estilos["AuraloviSeccion"]
             )
         )
 
@@ -341,7 +337,7 @@ class InformeEconomicoService:
         contenido.append(
             Paragraph(
                 "2. Movimientos del período",
-                estilos["MiniLoopSeccion"]
+                estilos["AuraloviSeccion"]
             )
         )
 
@@ -373,7 +369,7 @@ class InformeEconomicoService:
         contenido.append(
             Paragraph(
                 "3. Recaudación de expensas",
-                estilos["MiniLoopSeccion"]
+                estilos["AuraloviSeccion"]
             )
         )
 
@@ -427,7 +423,7 @@ class InformeEconomicoService:
         contenido.append(
             Paragraph(
                 "4. Detalle de gastos del período",
-                estilos["MiniLoopSeccion"]
+                estilos["AuraloviSeccion"]
             )
         )
 
@@ -473,7 +469,7 @@ class InformeEconomicoService:
 
         contenido.append(
             Paragraph(
-                "Documento generado por MiniLoop. "
+                "Documento generado por AURALOVI. "
                 "Los importes corresponden a los "
                 "movimientos registrados en el sistema.",
                 estilos["Normal"]
@@ -487,7 +483,7 @@ class InformeEconomicoService:
             canvas.line(40, 42, ancho - 40, 42)
             canvas.setFont("Helvetica", 8)
             canvas.setFillColor(colors.HexColor("#514568"))
-            canvas.drawString(40, 28, "MINILOOP | Transparencia económica | ARS")
+            canvas.drawString(40, 28, "AURALOVI | Transparencia económica | ARS")
             canvas.drawRightString(ancho - 40, 28, f"Página {doc.page}")
             canvas.restoreState()
 

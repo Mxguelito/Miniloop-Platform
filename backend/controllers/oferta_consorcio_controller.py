@@ -39,7 +39,7 @@ def destinatario_valido(db, consorcio_id, usuario_id):
 
 def documento(referencia, consorcio_id, destinatario_id, emisor_id, monto, vence):
     return (
-        "MINILOOP CONSORCIOS — PROPUESTA INDIVIDUAL DE DEMOSTRACIÓN\n"
+        "AURALOVI CONSORCIOS — PROPUESTA INDIVIDUAL DE DEMOSTRACIÓN\n"
         "Documento ficticio, no vinculante. No habilita pagos, servicios ni cargos.\n\n"
         f"Referencia: {referencia}\nConsorcio técnico: {consorcio_id}\n"
         f"Destinatario técnico: {destinatario_id}\nEmisor técnico: {emisor_id}\n"

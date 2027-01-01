@@ -1,4 +1,4 @@
-# MiniLoop — Manual de Gestión Empresarial
+# AURALOVI — Manual de Gestión Empresarial
 
 ## Misión
 

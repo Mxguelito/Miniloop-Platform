@@ -1,4 +1,4 @@
-# MiniLoop — Gestión Financiera
+# AURALOVI — Gestión Financiera
 
 ## Objetivo
 

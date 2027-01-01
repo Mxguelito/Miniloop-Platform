@@ -1,6 +1,6 @@
 
 /* ========================================
-   MINILOOP — PREMIUM LANDING
+   AURALOVI — PREMIUM LANDING
 ======================================== */
 
 .mlp {
@@ -1999,3 +1999,7 @@
   }
 
 }
+
+.mlp .mlp-brand { letter-spacing: .065em; font-size: clamp(14px, 2.2vw, 21px); }
+
+.mlp .mlp-brand img { width: clamp(124px, 16vw, 176px); height: auto; }

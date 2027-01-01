@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {initialRun,runReducer,RUN_LEVELS} from "../src/utils/miniloopRun.ts";
+import {initialRun,runReducer,RUN_LEVELS} from "../src/utils/auraloviRun.ts";
 const step=(s,seconds=.02)=>runReducer(s,{type:"tick",seconds});
 test("runner remains idle until started, pauses and resumes without moving",()=>{
  let s=initialRun();assert.equal(step(s),s);s=runReducer(s,{type:"start"});s=step(s);

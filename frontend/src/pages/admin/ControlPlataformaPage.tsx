@@ -40,7 +40,7 @@ export default function ControlPlataformaPage(){
   return <div className="platform-control"><PageContainer className="platform-container">
     <header className="platform-header">
 
-      <div className="platform-title"><div><h1>Centro de control</h1><p>El estado de MiniLoop, en una sola vista.</p></div>
+      <div className="platform-title"><div><h1>Centro de control</h1><p>El estado de AURALOVI, en una sola vista.</p></div>
         <button className="platform-refresh" aria-label="Actualizar indicadores" disabled={cargando} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={19}/><span>Actualizar</span></button>
       </div>
       {datos&&<p className="platform-timestamp">Actualizado: {new Date(datos.actualizado_en).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"})} (Argentina)</p>}
