@@ -9,7 +9,7 @@ def optimizar_avatar(data: bytes) -> bytes:
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "La imagen supera los 5 MB.")
     try:
-        with Image.open(BytesIO(data)) as image:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as image:
             if image.format not in {"JPEG", "PNG", "WEBP"} or image.width * image.height > 16_000_000:
                 raise ValueError("Formato o dimensiones inválidos")
             image = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"), (256, 256))

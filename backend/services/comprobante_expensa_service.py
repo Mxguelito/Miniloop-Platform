@@ -21,7 +21,7 @@ def validar_archivo(data: bytes) -> tuple[bytes, str]:
     if data.startswith(b"%PDF-") and b"%%EOF" in data[-2048:]:
         return data, "application/pdf"
     try:
-        with Image.open(BytesIO(data)) as image:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG")) as image:
             if image.format not in {"JPEG", "PNG"} or image.width * image.height > 16_000_000:
                 raise ValueError()
             image = ImageOps.exif_transpose(image).convert("RGB")
