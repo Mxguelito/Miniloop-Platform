@@ -1,4 +1,4 @@
-# MiniLoop — Cumplimiento Legal y Fiscal
+# AURALOVI — Cumplimiento Legal y Fiscal
 
 ## Alcance
 
@@ -8,8 +8,9 @@ Este documento constituye una guía interna de cumplimiento. No reemplaza el ase
 
 ## 1. Identidad y propiedad intelectual
 
-- [x] Definir nombre comercial MiniLoop.
-- [x] Realizar búsqueda preliminar de denominaciones en INPI.
+- [x] Definir nombre comercial AURALOVI.
+- [x] Búsqueda preliminar exacta del nombre AURALOVI en INPI (resultado informado por el fundador, 01/01/2027: sin coincidencias exactas).
+- [ ] Revisar antecedentes figurativos de la versión orbital definitiva; la búsqueda preliminar no acredita disponibilidad ni registro.
 - [ ] Realizar búsqueda de antecedentes fonéticos.
 - [ ] Evaluar posibles conflictos marcarios nacionales e internacionales.
 - [ ] Confirmar clases y descripción de servicios.
@@ -55,7 +56,7 @@ No iniciar actividades comerciales sujetas a inscripción sin cumplir los requis
 - [ ] Evaluar cumplimiento de la Ley 25.326 y normativa complementaria.
 - [ ] Identificar datos personales tratados.
 - [ ] Determinar finalidad y fundamento legal del tratamiento.
-- [ ] Definir responsabilidades entre MiniLoop y los consorcios.
+- [ ] Definir responsabilidades entre AURALOVI y los consorcios.
 - [ ] Preparar política de privacidad.
 - [ ] Evaluar inscripción de bases de datos cuando corresponda.
 - [ ] Evaluar transferencias internacionales de datos.
@@ -73,7 +74,7 @@ No iniciar actividades comerciales sujetas a inscripción sin cumplir los requis
 
 ## 6. Fondos de terceros
 
-MiniLoop deberá distinguir sus ingresos por suscripciones de los fondos pertenecientes a los consorcios.
+AURALOVI deberá distinguir sus ingresos por suscripciones de los fondos pertenecientes a los consorcios.
 
 No custodiar ni intermediar fondos de terceros sin evaluar previamente las obligaciones legales, fiscales y regulatorias correspondientes.
 

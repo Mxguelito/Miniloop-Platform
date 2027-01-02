@@ -1,14 +1,14 @@
-# MiniLoop
+# AURALOVI
 
 ### Tu barrio, más cerca.
 
-**MiniLoop** es una plataforma digital en desarrollo que busca conectar a los vecinos con los comercios, repartidores y servicios de su comunidad.
+**AURALOVI** es una plataforma digital en desarrollo que busca conectar a los vecinos con los comercios, repartidores y servicios de su comunidad.
 
 El proyecto se desarrolla como parte de la formación en la carrera de **Analista en Sistemas**, aplicando conocimientos de desarrollo web, bases de datos, programación orientada a objetos y arquitectura de software.
 
 Esta versión se presenta para el **Trabajo Parcial 2 de Diseño de Sistemas**, con el objetivo de demostrar el funcionamiento de la aplicación y la implementación de patrones de diseño.
 
-**Repositorio oficial:** [MiniLoop Platform](https://github.com/Mxguelito/Miniloop-Platform)
+**Repositorio oficial (nombre técnico histórico):** [AURALOVI Platform](https://github.com/Mxguelito/Miniloop-Platform)
 
 ---
 
@@ -191,7 +191,7 @@ Abrir en el navegador:
 
 **http://localhost:5173**
 
-Mantener abiertas ambas terminales mientras se utiliza MiniLoop.
+Mantener abiertas ambas terminales mientras se utiliza AURALOVI.
 
 ## 7. Usuarios de demostración
 
@@ -212,7 +212,7 @@ Las contraseñas de los usuarios se almacenan mediante hashes en la base de dato
 
 ## 8. Arquitectura del sistema
 
-MiniLoop utiliza una arquitectura por capas, siguiendo los principios de **Modelo–Vista–Controlador (MVC)** y separación de responsabilidades.
+AURALOVI utiliza una arquitectura por capas, siguiendo los principios de **Modelo–Vista–Controlador (MVC)** y separación de responsabilidades.
 
 | Componente | Responsabilidad |
 |---|---|
@@ -334,15 +334,15 @@ http://127.0.0.1:8000/docs
 
 **En desarrollo.**
 
-MiniLoop continúa evolucionando mediante la incorporación de funcionalidades, mejoras de experiencia de usuario, pruebas y documentación.
+AURALOVI continúa evolucionando mediante la incorporación de funcionalidades, mejoras de experiencia de usuario, pruebas y documentación.
 
 La versión presentada para el Trabajo Parcial 2 permite demostrar las funcionalidades desarrolladas, la conexión con PostgreSQL y la aplicación de patrones de diseño.
 
-El objetivo a largo plazo es convertir MiniLoop en una plataforma que facilite la actividad comercial y los servicios comunitarios.
+El objetivo a largo plazo es convertir AURALOVI en una plataforma que facilite la actividad comercial y los servicios comunitarios.
 
 ## 13. Ejecución con Docker Compose
 
-MiniLoop permite ejecutar el frontend, el backend y PostgreSQL mediante Docker Compose.
+AURALOVI permite ejecutar el frontend, el backend y PostgreSQL mediante Docker Compose.
 
 ### Requisitos
 
@@ -378,7 +378,7 @@ docker compose up -d --build
 docker compose exec backend python -m alembic upgrade head
 ```
 
-### Acceder a MiniLoop
+### Acceder a AURALOVI
 
 | Servicio | URL |
 |---|---|
@@ -433,8 +433,8 @@ Estudiante avanzado de Analista en Sistemas.
 
 **Perfil de GitHub:** [@Mxguelito](https://github.com/Mxguelito)
 
-**Repositorio del proyecto:** [MiniLoop Platform](https://github.com/Mxguelito/Miniloop-Platform)
+**Repositorio del proyecto:** [AURALOVI Platform](https://github.com/Mxguelito/Miniloop-Platform)
 
 ---
 
-**MiniLoop — Tu barrio, más cerca.**
+**AURALOVI — Tu barrio, más cerca.**

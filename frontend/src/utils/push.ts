@@ -11,7 +11,7 @@ async function send(path:string, token:string, body?:unknown, signal?:AbortSigna
 }
 async function registration(){
   const reg=await navigator.serviceWorker.getRegistration();
-  if(!reg?.active)throw new Error("Actualizá MiniLoop e instalá la aplicación para recibir avisos.");
+  if(!reg?.active)throw new Error("Actualizá AURALOVI e instalá la aplicación para recibir avisos.");
   return reg;
 }
 export async function pushStatus(token:string){

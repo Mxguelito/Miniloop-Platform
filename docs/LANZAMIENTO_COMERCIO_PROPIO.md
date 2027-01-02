@@ -1,4 +1,4 @@
-# MiniLoop — Preparación de comercio propio en CABA
+# AURALOVI — Preparación de comercio propio en CABA
 
 Estado: preparación, NO autorización de lanzamiento. Fecha de revisión: 26/12/2026.
 
@@ -31,7 +31,7 @@ Una persona humana compra y vende mercadería propia envasada, dentro de una zon
 
 ## Entrega técnica inicial
 
-La ruta pública de previsualización /legal presenta borradores identificados como tales y enlaces desde inicio, registro, consorcios y dashboard. No recoge datos, no registra consentimiento, no expone datos personales del fundador ni simula formularios de arrepentimiento. Incluye un enlace de correo general, sin registro ni acuse de solicitudes dentro de MiniLoop. Los enlaces a Mis pedidos reutilizan el soporte autenticado existente solo para incidencias de compras, no lo sustituyen por un supuesto canal de revocación o privacidad.
+La ruta pública de previsualización /legal presenta borradores identificados como tales y enlaces desde inicio, registro, consorcios y dashboard. No recoge datos, no registra consentimiento, no expone datos personales del fundador ni simula formularios de arrepentimiento. Incluye un enlace de correo general, sin registro ni acuse de solicitudes dentro de AURALOVI. Los enlaces a Mis pedidos reutilizan el soporte autenticado existente solo para incidencias de compras, no lo sustituyen por un supuesto canal de revocación o privacidad.
 
 No publicar como textos definitivos (ni lanzar comercialmente) hasta completar la identidad, revisión y mecanismos efectivos. La publicación de un botón sin un receptor operativo no acredita cumplimiento.
 

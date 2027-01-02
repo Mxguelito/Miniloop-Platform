@@ -46,7 +46,7 @@ function Directorio({ id }: { id: number }) {
     try {
       const resultado = await configurarZonaComercial(id, zona ? Number(zona) : null);
       setDatos(resultado); setZona(resultado.zona ? String(resultado.zona.id) : ""); setCategoria(""); setBusqueda(""); setEditando(false);
-      setAviso(resultado.zona ? "Barrio vinculado. Ya aparece en la cobertura comercial de MiniLoop." : "Directorio comunitario desactivado.");
+      setAviso(resultado.zona ? "Barrio vinculado. Ya aparece en la cobertura comercial de AURALOVI." : "Directorio comunitario desactivado.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pudimos guardar la zona.");
     } finally { setGuardando(false); }
@@ -99,7 +99,7 @@ function Directorio({ id }: { id: number }) {
     </section>}
     {datos && (datos.zona?.estado !== "ACTIVA" ? <div className="comunidad-comercial__empty">
       <span className="flow-icon"><MapPin size={25}/></span><h2>{datos.es_administrador&&!datos.zonas_disponibles.length?"Todavía no hay zonas habilitadas":"El barrio aún no está vinculado"}</h2>
-      <p>{datos.es_administrador ? (datos.zonas_disponibles.length?"Elegí una zona arriba para ver los comercios del barrio.":"La administración de MiniLoop debe habilitar una zona para poder vincularla.") : "Tu administración podrá vincular el barrio cuando esté disponible."}</p>
+      <p>{datos.es_administrador ? (datos.zonas_disponibles.length?"Elegí una zona arriba para ver los comercios del barrio.":"La administración de AURALOVI debe habilitar una zona para poder vincularla.") : "Tu administración podrá vincular el barrio cuando esté disponible."}</p>
       <Link to="/comercios" data-destination="comercio" className="ui-button ui-button--secondary">Explorar todos los comercios</Link>
     </div> : <>
       {!!datos.promociones?.length && <section className="promociones-comunidad">

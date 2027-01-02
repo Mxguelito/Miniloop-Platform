@@ -30,7 +30,7 @@ def consultar_migraciones(operacion: str) -> set[str]:
 def main() -> None:
     print()
     print("=" * 50)
-    print("        MINILOOP - ESTADO DE MIGRACIONES")
+    print("        AURALOVI - ESTADO DE MIGRACIONES")
     print("=" * 50)
 
     actuales = consultar_migraciones("current")

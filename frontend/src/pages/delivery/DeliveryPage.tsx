@@ -800,7 +800,7 @@ const handleActualizarEntrega = async () => {
         <button className="flow-back" type="button" onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button>
         <PageHeader
           title="Delivery"
-          description="Gestioná tus entregas con MiniLoop."
+          description="Gestioná tus entregas con AURALOVI."
         />
 
         <EmptyState
@@ -1422,7 +1422,7 @@ const handleActualizarEntrega = async () => {
               </strong>
             </Card>
           </div>
-          <p className="courier-earnings-note">Importes registrados por MiniLoop; no representan una transferencia bancaria.</p>
+          <p className="courier-earnings-note">Importes registrados por AURALOVI; no representan una transferencia bancaria.</p>
         </section>
       )}
 

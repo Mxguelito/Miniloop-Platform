@@ -125,7 +125,7 @@ function InvitacionesConsorcioPage() {
           </Link>
 
           <span className="invitations-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
 
         </nav>

@@ -247,7 +247,7 @@ function MisExpensasPage() {
           </Link>
 
           <span className="my-expenses-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
         </nav>
 
@@ -496,7 +496,7 @@ function MisExpensasPage() {
                         <div className="my-expenses-hub__receipt-header">
 
                           <div>
-                            <span>MINILOOP</span>
+                            <span>AURALOVI</span>
                             <h3>Comprobante de pago</h3>
                           </div>
 

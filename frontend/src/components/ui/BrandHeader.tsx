@@ -1,3 +1,4 @@
+import "../../styles/components/marketing-brand.css";
 import { Link } from "react-router-dom";
 
 interface BrandHeaderProps {
@@ -13,10 +14,10 @@ function BrandHeader({
       <Link
         to="/"
         className="auth-brand__link"
-        aria-label="Ir al inicio de MiniLoop"
+        aria-label="Ir al inicio de AURALOVI"
       >
         <span className="auth-brand__name">
-          MINILOOP
+          <img src="/auralovi-horizontal-white.svg" width={176} height={39} alt="AURALOVI" />
         </span>
       </Link>
 

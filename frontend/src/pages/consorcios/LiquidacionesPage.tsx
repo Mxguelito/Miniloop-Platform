@@ -171,7 +171,7 @@ function LiquidacionesPage() {
           </Link>
 
           <span className="finance-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
 
         </nav>

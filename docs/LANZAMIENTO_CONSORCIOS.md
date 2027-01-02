@@ -1,14 +1,14 @@
-# MiniLoop — Lanzamiento de Consorcios: contrato y seguridad
+# AURALOVI — Lanzamiento de Consorcios: contrato y seguridad
 
 Estado: borrador interno, 26/12/2026. Revisión legal y técnica pendiente. No habilita ventas reales.
 
 ## Modelo comercial acordado
 
-Consorcios es el primer servicio de pago (SaaS). Los propietarios pueden utilizar voluntariamente Mercado y Delivery como servicios separados. No condicionar la administración de expensas a compras ni usar datos de morosidad para campañas. No considerar cuentas corrientes o fondos comunitarios como ingresos de MiniLoop. Si se incorpora procesamiento o custodia de expensas, revisar antes el encuadre contractual, contable y regulatorio.
+Consorcios es el primer servicio de pago (SaaS). Los propietarios pueden utilizar voluntariamente Mercado y Delivery como servicios separados. No condicionar la administración de expensas a compras ni usar datos de morosidad para campañas. No considerar cuentas corrientes o fondos comunitarios como ingresos de AURALOVI. Si se incorpora procesamiento o custodia de expensas, revisar antes el encuadre contractual, contable y regulatorio.
 
 ## Borrador de alcance contractual (para revisión profesional)
 
-- Partes: titular legal de MiniLoop, CUIT, domicilio y contacto; consorcio identificado y administrador con facultades acreditadas mediante documentación pertinente. No almacenar documentación personal en Git.
+- Partes: titular legal de AURALOVI, CUIT, domicilio y contacto; consorcio identificado y administrador con facultades acreditadas mediante documentación pertinente. No almacenar documentación personal en Git.
 - Objeto: acceso a herramientas de gestión, liquidaciones, registros de cobros, informes y comunicaciones; no sustitución del administrador ni garantía sobre la exactitud de la información que ingresa.
 - Precio: plan, unidades incluidas, impuestos, facturación, periodicidad, renovación, modificaciones, procedimiento de cancelación y devolución. Informar antes del consentimiento. No confundir la suscripción con las expensas.
 - Acceso: cuentas individuales, roles por consorcio, altas/bajas de usuarios y cambio de administrador con revocación de acceso anterior. Controles verificables antes del lanzamiento.

@@ -1,4 +1,4 @@
-# MiniLoop Sentinel — 03B a 06
+# AURALOVI Sentinel — 03B a 06
 
 ## 03B: cobertura de operaciones comerciales
 

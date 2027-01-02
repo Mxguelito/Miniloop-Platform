@@ -294,7 +294,7 @@ const cancelarRenovacion = async () => {
           </Link>
 
           <span className="finance-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
         </nav>
 
@@ -308,7 +308,7 @@ const cancelarRenovacion = async () => {
           <div>
             <h1>Mi suscripción y contrato</h1>
             <p>
-              Gestioná tu contratación de MiniLoop.
+              Gestioná tu contratación de AURALOVI.
             </p>
           </div>
         </header>
@@ -467,7 +467,7 @@ const cancelarRenovacion = async () => {
         <h3>¿Querés cancelar la renovación?</h3>
 
         <p>
-          Podrás seguir utilizando MiniLoop hasta el
+          Podrás seguir utilizando AURALOVI hasta el
           {` ${formatearFecha(
             suscripcion.fecha_vencimiento
           )}`}.
@@ -523,7 +523,7 @@ const cancelarRenovacion = async () => {
                   {puedeRecontratar && suscripcion.contratacion_disponible === true && (
                     <p>
                       Volvé a contratar tu plan para seguir
-                      utilizando MiniLoop.
+                      utilizando AURALOVI.
                     </p>
                   )}
 
@@ -531,10 +531,10 @@ const cancelarRenovacion = async () => {
                     <section className="contract-pilot" aria-label="Estado de contratación">
                       <header className="contract-pilot-heading">
                         <span className="contract-pilot-icon"><ShieldCheck size={25}/></span>
-                        <div><h2>Contratación en preparación</h2><p>MiniLoop Consorcios</p></div>
+                        <div><h2>Contratación en preparación</h2><p>AURALOVI Consorcios</p></div>
                       </header>
                       <p>Podés consultar tu plan. Antes de habilitar la contratación recibirás las condiciones definitivas, el precio y la información de privacidad.</p>
-                      <p className="contract-pilot-notice">Todavía no se pueden iniciar nuevos pagos comerciales desde MiniLoop.</p>
+                      <p className="contract-pilot-notice">Todavía no se pueden iniciar nuevos pagos comerciales desde AURALOVI.</p>
                       <Link className="contract-pilot-legal-link" to="/legal">Ver centro legal y de ayuda <ChevronRight size={18}/></Link>
                     </section>
                   ) : <>

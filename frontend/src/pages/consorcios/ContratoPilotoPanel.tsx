@@ -64,7 +64,7 @@ export default function ContratoPilotoPanel({consorcioId}: {consorcioId: number}
       <button type="button" className="contract-pilot-secondary" onClick={()=>{
         const url = URL.createObjectURL(new Blob([textoReciboPiloto(recibo)], {type:"text/plain;charset=utf-8"}));
         const enlace = document.createElement("a");
-        enlace.href=url; enlace.download=`miniloop-prueba-${recibo.referencia}.txt`;
+        enlace.href=url; enlace.download=`auralovi-prueba-${recibo.referencia}.txt`;
         document.body.appendChild(enlace); enlace.click(); enlace.remove();
         window.setTimeout(()=>URL.revokeObjectURL(url),1000);
       }}><Download size={18}/> Descargar comprobante de prueba</button>

@@ -1,3 +1,4 @@
+from utils.branding_pdf import brand_image
 from decimal import Decimal
 from html import escape
 from io import BytesIO
@@ -36,7 +37,7 @@ class LiquidacionPdfService:
         buffer = BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=42, rightMargin=42,
                                 topMargin=42, bottomMargin=52,
-                                title="Liquidación integral - MiniLoop", author="MiniLoop")
+                                title="Liquidación integral - AURALOVI", author="AURALOVI")
         styles = getSampleStyleSheet()
         styles.add(ParagraphStyle(name="Section", fontName="Helvetica-Bold", fontSize=14,
             leading=18, textColor=colors.HexColor("#6542A6"), spaceBefore=18, spaceAfter=9))
@@ -51,7 +52,7 @@ class LiquidacionPdfService:
             return InformeEconomicoService._moneda(Decimal(value))
         def table(headers, rows, widths):
             body.append(InformeEconomicoService._tabla([headers] + rows, widths))
-        body.append(Paragraph("miniloop.", styles["Brand"]))
+        body.append(brand_image())
         body.append(Paragraph("Liquidación integral del consorcio", styles["Title"]))
         for line in [d["consorcio"], d["direccion"], f"Período: {d['mes']:02d}/{d['anio']}",
                      f"Liquidación N.º {liquidacion_id} | Cierre: {d['cerrado_en'][:10]}",
@@ -106,7 +107,7 @@ class LiquidacionPdfService:
             canvas.setStrokeColor(colors.HexColor("#DDD5EB"))
             canvas.line(42, 42, A4[0]-42, 42)
             canvas.setFont("Helvetica", 8)
-            canvas.drawString(42, 28, "MINILOOP | Rendición de cuentas | Registro histórico")
+            canvas.drawString(42, 28, "AURALOVI | Rendición de cuentas | Registro histórico")
             canvas.drawRightString(A4[0]-42, 28, f"Página {doc.page}")
             canvas.restoreState()
         doc.build(body, onFirstPage=footer, onLaterPages=footer)

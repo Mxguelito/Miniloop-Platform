@@ -1,10 +1,10 @@
 /* Imported by the existing Workbox service worker; no second registration.
  * Generic notifications protect account/financial information on lock screens. */
 self.addEventListener("push", event => {
-  event.waitUntil(self.registration.showNotification("MiniLoop · Nueva actividad", {
-    body: "Tenés novedades. Abrí MiniLoop para revisarlas.",
-    icon: "/miniloop-app-192.png",
-    badge: "/miniloop-app-192.png",
+  event.waitUntil(self.registration.showNotification("AURALOVI · Nueva actividad", {
+    body: "Tenés novedades. Abrí AURALOVI para revisarlas.",
+    icon: "/auralovi-app-192.png",
+    badge: "/auralovi-app-192.png",
     tag: "miniloop-activity",
     renotify: false,
     data: { activity: true }

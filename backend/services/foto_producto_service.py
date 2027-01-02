@@ -19,7 +19,7 @@ def optimizar_foto(data: bytes) -> bytes:
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "La imagen supera los 5 MB.")
     try:
-        with Image.open(BytesIO(data)) as original:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as original:
             if (original.format not in {"JPEG", "PNG", "WEBP"} or original.width * original.height > 16_000_000
                     or getattr(original, "n_frames", 1) != 1):
                 raise ValueError("Formato o dimensiones inválidos")

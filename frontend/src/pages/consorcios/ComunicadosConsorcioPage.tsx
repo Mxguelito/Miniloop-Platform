@@ -216,7 +216,7 @@ function ComunicadosConsorcioPage() {
           </Link>
 
           <span className="communications-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
         </nav>
 

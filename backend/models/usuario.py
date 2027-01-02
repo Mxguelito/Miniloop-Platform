@@ -44,7 +44,7 @@ class Usuario(Base):
     # =========================
     #
     # USUARIO:
-    # usuario normal de MiniLoop.
+    # usuario normal de AURALOVI.
     #
     # SUPER_ADMIN:
     # administrador global de la plataforma.

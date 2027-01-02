@@ -55,7 +55,7 @@ from core.security_headers import SecurityHeadersMiddleware
 config = obtener_configuracion()
 
 app = FastAPI(
-    title="MiniLoop API",
+    title="AURALOVI API",
     version="0.1.0",
     docs_url=None if config.es_produccion else "/docs",
     redoc_url=None if config.es_produccion else "/redoc",
@@ -126,7 +126,7 @@ app.include_router(webhook_router)
 @app.get("/")
 def root():
     return {
-        "message": "MiniLoop API",
+        "message": "AURALOVI API",
         "status": "online"
     }
 

@@ -22,7 +22,7 @@ export function reciboCoincide(value: unknown, consorcioId: number, doc: Documen
 
 export function textoReciboPiloto(recibo: ReciboPiloto): string {
   return [
-    "MiniLoop — Comprobante de aceptación de prueba",
+    "AURALOVI — Comprobante de aceptación de prueba",
     "DOCUMENTO FICTICIO. No constituye un contrato comercial ni una firma digital.",
     "Referencia: " + recibo.referencia,
     "Consorcio: " + recibo.consorcio_id,

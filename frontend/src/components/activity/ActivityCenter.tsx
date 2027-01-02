@@ -4,8 +4,8 @@ import { Bell, BellOff, Check, ChevronRight, X, RefreshCw, Volume2, ShoppingBag,
 import { API_URL } from "../../services/api/client";
 import { activityKey,unseen,changed,countArea,worldForPath,activityInMerchantHeader,isIncomingSale,initialInboxView,inboxItems,historyItems,activityPresentation,activityDate,type InboxView,type ActivityArea,type ActivitySnapshot,type ActivityItem,type NotificationHistory,type NotificationItem } from "../../utils/activity";
 import {pushStatus,enablePush,disablePush,supportsPush} from "../../utils/push";
-import sound from "../../assets/audio/miniloop-notification.mp3";
-import saleSound from "../../assets/audio/miniloop-sale.mp3";
+import sound from "../../assets/audio/auralovi-notification.mp3";
+import saleSound from "../../assets/audio/auralovi-sale.mp3";
 import "../../styles/components/activity-worlds.css";
 
 const categories = {
@@ -214,7 +214,7 @@ function ActivityProvider({token,world,inlineLauncher,communityId,hubLauncher,ch
     </button>;
   return <Context.Provider value={{count,limited,ready:!!data&&!error,items,hubLauncher:hubLauncher?launcher:undefined}}><div className="ml-world" data-world={world} data-activity-inline={inlineLauncher||undefined}>
     {world==="admin"?<header className="admin-shell-bar">
-      <Link to="/app" className="admin-shell-home" aria-label="Volver a MiniLoop"><ArrowLeft size={19}/><span><strong>MiniLoop</strong><small>Superadministración</small></span></Link>
+      <Link to="/app" className="admin-shell-home" aria-label="Volver a AURALOVI"><ArrowLeft size={19}/><span><strong>AURALOVI</strong><small>Superadministración</small></span></Link>
       {launcher}
     </header>:communityId?<header className="comunidad-shell-bar"><Link to={`/consorcios/${communityId}`}><ArrowLeft size={18}/> Mi consorcio</Link>{launcher}</header>:inlineLauncher&&!hubLauncher&&<div className="activity-inline-bar">{launcher}</div>}
     {children}
@@ -237,18 +237,18 @@ function ActivityProvider({token,world,inlineLauncher,communityId,hubLauncher,ch
       {settings?<div className="activity-scroll activity-settings">
         <button type="button" className="activity-read" onClick={()=>setSettings(false)}><ArrowLeft size={17}/> Volver a actividad</button>
         <section className="activity-setting-card">
-          <div className="activity-setting-title"><Volume2 size={21}/><div><h3>Sonidos</h3><p>Escuchá las novedades con MiniLoop abierto.</p></div></div>
+          <div className="activity-setting-title"><Volume2 size={21}/><div><h3>Sonidos</h3><p>Escuchá las novedades con AURALOVI abierto.</p></div></div>
           <button type="button" className="activity-setting-toggle" disabled={!data} aria-pressed={enabled} onClick={toggleSound}>{enabled?<Volume2 size={17}/>:<BellOff size={17}/>} Sonido {enabled?"activado":"apagado"}</button>
           {enabled&&<div className="activity-actions"><button type="button" onClick={()=>playSound()}>Probar aviso</button><button type="button" onClick={()=>playSound(true)}>Probar venta</button></div>}
           {soundMessage&&<p role="status" className="activity-note">{soundMessage}</p>}
         </section>
         <section className="activity-setting-card">
-          <div className="activity-setting-title"><Bell size={21}/><div><h3>Avisos con MiniLoop cerrado</h3><p>Notificaciones del dispositivo.</p></div></div>
+          <div className="activity-setting-title"><Bell size={21}/><div><h3>Avisos con AURALOVI cerrado</h3><p>Notificaciones del dispositivo.</p></div></div>
           {push?.available?<button className="activity-setting-toggle" type="button" disabled={pushBusy} onClick={()=>void togglePush()}>{push.active?"Desactivar en este dispositivo":"Activar en este dispositivo"}</button>:
-          <p className="activity-note">{supportsPush()?"No habilitados en el servidor todavía.":"Disponibles en navegadores compatibles con MiniLoop instalado."}</p>}
+          <p className="activity-note">{supportsPush()?"No habilitados en el servidor todavía.":"Disponibles en navegadores compatibles con AURALOVI instalado."}</p>}
           {pushMessage&&<p className="activity-note" role="status">{pushMessage}</p>}
         </section>
-        <p className="activity-note">El sonido de las notificaciones fuera de MiniLoop depende del dispositivo.</p>
+        <p className="activity-note">El sonido de las notificaciones fuera de AURALOVI depende del dispositivo.</p>
       </div>:<>
         <nav className="activity-inbox-nav" aria-label="Bandeja de actividad">
           <button type="button" data-tab="actions" aria-pressed={view==="actions"} onClick={()=>chooseView("actions")}><ListChecks size={19}/><span>Por atender</span><strong>{data?acciones+(data.limitados.length?"+":""):"—"}</strong></button>

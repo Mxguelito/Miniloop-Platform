@@ -1,4 +1,4 @@
-# Prueba integral de aceptación — MiniLoop Consorcios
+# Prueba integral de aceptación — AURALOVI Consorcios
 
 Objetivo: recorrer la aplicación y registrar evidencia de funcionamiento de la
 documentación, contratación, privacidad, permisos, operaciones y seguridad antes

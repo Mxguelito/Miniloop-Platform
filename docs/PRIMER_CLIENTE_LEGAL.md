@@ -1,4 +1,4 @@
-# MiniLoop — Puerta de lanzamiento legal: primer consorcio
+# AURALOVI — Puerta de lanzamiento legal: primer consorcio
 
 Estado al 26/12/2026. Se inicia formalización en paralelo a validación de producción. No esperar a desarrollar permisos para personal hipotético. No habilitar clientes reales ni cobrar hasta aprobar la puerta de lanzamiento.
 

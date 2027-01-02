@@ -1,3 +1,4 @@
+from utils.branding_pdf import brand_image
 from io import BytesIO
 from html import escape
 from reportlab.lib.pagesizes import A4
@@ -12,7 +13,7 @@ def render_cuenta(detalle, consorcio, fecha):
     p = lambda text: Paragraph(escape(str(text)), styles["Normal"])
     money = InformeEconomicoService._moneda
     tabla = InformeEconomicoService._tabla
-    story = [Paragraph("MiniLoop | Estado de cuenta", styles["Title"]),
+    story = [brand_image(), Paragraph("AURALOVI | Estado de cuenta", styles["Title"]),
              p(consorcio), p(f"Unidad {detalle.identificador} · Emisión {fecha}"), Spacer(1, 12)]
     story.append(tabla([["Concepto", "Importe"]] + [[x, money(y)] for x,y in [
         ("Capital emitido", detalle.total_emitido), ("Capital pagado", detalle.total_pagado),

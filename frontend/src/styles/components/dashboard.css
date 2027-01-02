@@ -611,7 +611,7 @@
 
 
 /* =========================
-   MINILOOP CONTROL CENTER
+   AURALOVI CONTROL CENTER
 ========================= */
 
 .admin-dashboard {
@@ -1186,7 +1186,7 @@
 }
 
 
-/* Home: original MiniLoop brand, compact navigation and aligned 3D worlds. */
+/* Home: original AURALOVI brand, compact navigation and aligned 3D worlds. */
 .dashboard-page .dashboard-topbar { margin-bottom: clamp(1.2rem, 3vw, 2rem); }
 .dashboard-page .dashboard-brand { align-items: center; gap: .45rem; color: #fff; font-size: clamp(1.5rem, 4.8vw, 2.05rem); font-weight: 800; letter-spacing: -.065em; }
 .dashboard-brand img { width: clamp(40px, 10vw, 56px); height: clamp(40px, 10vw, 56px); object-fit: contain; filter: drop-shadow(0 5px 12px #925cff60); }
@@ -1219,3 +1219,7 @@
 .dashboard-legal-status{font-size:.72rem;color:#ffd5a0}
 .dashboard-legal-card>svg{flex-shrink:0;color:#c5b0ff}
 .dashboard-legal-card:focus-visible{outline:2px solid #d8c0ff;outline-offset:3px}
+
+.dashboard-page .dashboard-brand { letter-spacing: .065em; font-size: clamp(1.05rem, 3.8vw, 1.7rem); }
+
+.dashboard-page .dashboard-brand img { width: clamp(142px, 30vw, 200px); height: auto; }

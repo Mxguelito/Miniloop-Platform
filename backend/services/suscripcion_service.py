@@ -407,7 +407,7 @@ class SuscripcionService:
             cliente = MercadoPagoClient()
 
             respuesta = cliente.crear_suscripcion(
-                motivo=f"MiniLoop Consorcios - {plan.nombre}",
+                motivo=f"AURALOVI Consorcios - {plan.nombre}",
                 referencia_externa=referencia,
                 email_pagador=usuario.email,
                 monto=float(suscripcion.precio_contratado),

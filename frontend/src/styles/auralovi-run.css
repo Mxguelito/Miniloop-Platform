@@ -1,0 +1,1055 @@
+
+/* =========================================
+   AURALOVI RUN — NEON CITY
+========================================= */
+
+.auralovi-run {
+  --run-purple: #9470ff;
+  --run-blue: #568bff;
+  --run-text: #f5f1ff;
+  --run-muted: #a69abf;
+
+  position: relative;
+
+  width: 100%;
+  margin: 0 auto;
+
+  color: var(--run-text);
+}
+
+
+/* =========================================
+   INTEGRACIÓN CON LANDING PREMIUM
+========================================= */
+
+.mlp .mlp-game__surface {
+  position: relative;
+  isolation: isolate;
+
+  padding: 35px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(174, 137, 255, 0.24);
+  border-radius: 26px;
+
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(108, 57, 255, 0.16),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #151021,
+      #0b0914 75%
+    );
+
+  color: #f5f1ff;
+
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.mlp .mlp-game__surface::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15%;
+  right: 15%;
+
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #b59aff,
+    transparent
+  );
+
+  box-shadow: 0 0 25px #8a58ff;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.auralovi-run__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.auralovi-run__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-bottom: 12px;
+  padding: 7px 12px;
+
+  border: 1px solid rgba(158, 116, 255, 0.22);
+  border-radius: 100px;
+
+  background: rgba(140, 91, 255, 0.08);
+
+  color: #bba2ff;
+
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+}
+
+.auralovi-run__eyebrow::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background: #b79aff;
+
+  box-shadow: 0 0 12px #a47aff;
+}
+
+.auralovi-run .auralovi-run__title,
+.mlp .auralovi-run .auralovi-run__title {
+  margin: 0;
+
+  color: #f5f1ff;
+
+  font-size: clamp(30px, 4vw, 43px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -1.7px;
+}
+
+.auralovi-run__title::after {
+  content: "NEON CITY";
+
+  display: inline-block;
+  vertical-align: middle;
+
+  margin-left: 14px;
+  padding: 6px 9px;
+
+  border: 1px solid rgba(166, 123, 255, 0.24);
+  border-radius: 6px;
+
+  background: rgba(140, 91, 255, 0.1);
+
+  color: #bba2ff;
+
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+
+.auralovi-run .auralovi-run__description {
+  margin-top: 10px;
+
+  color: var(--run-muted);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   CONTADOR
+========================================= */
+
+.auralovi-run__counter {
+  flex-shrink: 0;
+
+  padding: 15px 20px;
+
+  border: 1px solid rgba(181, 148, 255, 0.3);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(112, 70, 211, 0.2),
+    rgba(29, 20, 49, 0.85)
+  );
+
+  color: #e3d6ff;
+
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  box-shadow:
+    0 0 24px rgba(137, 83, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+
+/* =========================================
+   ESCENARIO NOCTURNO
+========================================= */
+
+.auralovi-run__game {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 290px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(164, 127, 255, 0.19);
+  border-radius: 18px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 65%,
+      rgba(65, 102, 255, 0.2),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 85% 65%,
+      rgba(153, 65, 255, 0.24),
+      transparent 32%
+    ),
+    linear-gradient(
+      180deg,
+      #090814,
+      #16102b 70%,
+      #100c20
+    );
+}
+
+
+/* ESTRELLAS DIGITALES */
+
+.auralovi-run__game::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(198, 176, 255, 0.65) 1px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle,
+      rgba(100, 150, 255, 0.45) 1px,
+      transparent 1.5px
+    );
+
+  background-size:
+    97px 73px,
+    143px 109px;
+
+  background-position:
+    17px 12px,
+    45px 32px;
+
+  mask-image: linear-gradient(
+    to bottom,
+    black,
+    transparent 85%
+  );
+
+  opacity: 0.65;
+
+  pointer-events: none;
+}
+
+
+/* CUADRÍCULA FUTURISTA */
+
+.auralovi-run__game::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: -25%;
+  right: -25%;
+  bottom: -65%;
+
+  height: 120%;
+
+  background-image:
+    linear-gradient(
+      rgba(150, 101, 255, 0.13) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(150, 101, 255, 0.13) 1px,
+      transparent 1px
+    );
+
+  background-size: 45px 45px;
+
+  transform:
+    perspective(240px)
+    rotateX(48deg);
+
+  mask-image: linear-gradient(
+    transparent,
+    black 35%
+  );
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   PANTALLA INICIAL
+========================================= */
+
+.auralovi-run__start {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 22px;
+
+  min-height: 290px;
+  padding: 25px;
+
+  text-align: center;
+}
+
+.auralovi-run__start::before {
+  content: "";
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid #a887ff;
+  border-radius: 14px;
+
+  background:
+    radial-gradient(
+      circle,
+      #d5c4ff 0%,
+      #8b5aff 15%,
+      transparent 65%
+    ),
+    rgba(137, 91, 255, 0.1);
+
+  box-shadow:
+    0 0 30px rgba(137, 91, 255, 0.3),
+    inset 0 0 15px rgba(137, 91, 255, 0.2);
+
+  transform: rotate(45deg);
+
+  animation: run-energy-pulse 3s ease-in-out infinite;
+}
+
+.auralovi-run__start p {
+  color: #e1d5ff;
+
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.auralovi-run__play,
+.auralovi-run__restart {
+  min-height: 46px;
+
+  padding: 12px 24px;
+
+  border: 1px solid rgba(205, 180, 255, 0.45);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #9873ff,
+    #6240dc
+  );
+
+  color: #fff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0 30px rgba(119, 72, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.auralovi-run__play {
+  min-width: 170px;
+}
+
+.auralovi-run__play:hover,
+.auralovi-run__restart:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 0 35px rgba(142, 95, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.auralovi-run__play:active,
+.auralovi-run__restart:active {
+  transform: scale(0.97);
+}
+
+.auralovi-run button:focus-visible {
+  outline: 2px solid #d3bfff;
+  outline-offset: 5px;
+}
+
+
+/* =========================================
+   MUNDO DEL JUEGO
+========================================= */
+
+.auralovi-run__world {
+  position: relative;
+
+  width: 100%;
+  height: 290px;
+
+  overflow: hidden;
+}
+
+
+/* HORIZONTE DE ENERGÍA */
+
+.auralovi-run__world::before {
+  content: "";
+
+  position: absolute;
+
+  left: 5%;
+  right: 5%;
+  bottom: 96px;
+
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6e66ff 15%,
+    #c0a4ff 50%,
+    #a15aff 85%,
+    transparent
+  );
+
+  box-shadow:
+    0 0 12px #9b6aff,
+    0 0 35px #6844ff;
+
+  opacity: 0.8;
+}
+
+
+/* =========================================
+   CARRETERA NEÓN
+========================================= */
+
+.auralovi-run__road {
+  position: absolute;
+  z-index: 1;
+
+  left: 4%;
+  right: 4%;
+  bottom: 28px;
+
+  height: 65px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(166, 130, 255, 0.6);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    180deg,
+    #2d2544,
+    #19152b 50%,
+    #100e1d
+  );
+
+  box-shadow:
+    0 0 20px rgba(118, 72, 255, 0.2),
+    0 8px 0 #0a0814,
+    0 10px 22px rgba(0, 0, 0, 0.45),
+    inset 0 1px 5px rgba(190, 159, 255, 0.15);
+}
+
+
+/* BORDES ELÉCTRICOS */
+
+.auralovi-run__road::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  top: 5px;
+  bottom: 5px;
+
+  border-top: 1px solid #a27aff;
+  border-bottom: 1px solid #668bff;
+
+  box-shadow:
+    0 -3px 12px rgba(164, 113, 255, 0.45),
+    0 3px 12px rgba(92, 122, 255, 0.3);
+
+  opacity: 0.8;
+}
+
+
+/* LÍNEA CENTRAL */
+
+.auralovi-run__road::after {
+  content: "";
+
+  position: absolute;
+
+  left: 3%;
+  right: 3%;
+  top: 50%;
+
+  height: 2px;
+
+  transform: translateY(-50%);
+
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(193, 173, 255, 0.65) 0 28px,
+    transparent 28px 52px
+  );
+
+  filter: drop-shadow(0 0 4px #9b76ff);
+}
+
+
+/* =========================================
+   REPARTIDOR
+========================================= */
+
+.auralovi-run__player {
+  position: absolute;
+  z-index: 6;
+
+  bottom: 40px;
+
+  width: 105px;
+
+  transform: translateX(-50%);
+
+  transition: left 80ms linear;
+
+  pointer-events: none;
+}
+
+.auralovi-run__player::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: 8%;
+  right: 8%;
+  bottom: 4px;
+
+  height: 15px;
+
+  border-radius: 50%;
+
+  background: #8c57ff;
+
+  filter: blur(12px);
+
+  opacity: 0.85;
+}
+
+.auralovi-run__player-image {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter:
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 8px rgba(134, 91, 255, 0.25));
+}
+
+
+/* =========================================
+   EDIFICIOS
+========================================= */
+
+.auralovi-run__building,
+.auralovi-run__shop {
+  position: absolute;
+  z-index: 3;
+
+  bottom: 87px;
+
+  pointer-events: none;
+}
+
+.auralovi-run__building {
+  left: 1%;
+  width: 155px;
+}
+
+.auralovi-run__shop {
+  right: 1%;
+  width: 165px;
+}
+
+.auralovi-run__building::before,
+.auralovi-run__shop::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  left: 5%;
+  right: 5%;
+  bottom: 0;
+
+  height: 65%;
+
+  border-radius: 50%;
+
+  background: rgba(100, 77, 255, 0.3);
+
+  filter: blur(28px);
+}
+
+.auralovi-run__shop::before {
+  background: rgba(168, 75, 255, 0.35);
+}
+
+.auralovi-run__building-image,
+.auralovi-run__shop-image {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter:
+    drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35))
+    drop-shadow(0 0 10px rgba(110, 77, 255, 0.2));
+}
+
+
+/* =========================================
+   PAQUETES DE ENERGÍA
+========================================= */
+
+.auralovi-run__package {
+  position: absolute;
+  z-index: 5;
+
+  bottom: 105px;
+
+  width: 46px;
+
+  animation: run-package-float 2.5s ease-in-out infinite;
+}
+
+.auralovi-run__package--1 {
+  left: 34%;
+}
+
+.auralovi-run__package--2 {
+  left: 57%;
+  animation-delay: -0.7s;
+}
+
+.auralovi-run__package--3 {
+  left: 77%;
+  animation-delay: -1.4s;
+}
+
+.auralovi-run__package::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: -15px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(255, 188, 87, 0.23),
+    rgba(146, 88, 255, 0.18) 45%,
+    transparent 70%
+  );
+
+  filter: blur(5px);
+}
+
+.auralovi-run__package::after {
+  content: "";
+
+  position: absolute;
+
+  left: -4px;
+  right: -4px;
+  bottom: -9px;
+
+  height: 11px;
+
+  border: 1px solid rgba(191, 153, 255, 0.65);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 12px rgba(164, 104, 255, 0.6),
+    inset 0 0 10px rgba(164, 104, 255, 0.2);
+}
+
+.auralovi-run__package-image {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+
+  filter:
+    drop-shadow(0 5px 7px rgba(0, 0, 0, 0.4))
+    drop-shadow(0 0 7px rgba(182, 121, 255, 0.3));
+}
+
+
+/* =========================================
+   PANTALLA DE VICTORIA
+========================================= */
+
+.auralovi-run__victory {
+  position: absolute;
+  z-index: 20;
+
+  inset: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 22px;
+  padding: 25px;
+
+  border: 1px solid rgba(177, 144, 255, 0.4);
+  border-radius: 16px;
+
+  background:
+    radial-gradient(
+      ellipse at 30% 50%,
+      rgba(100, 58, 211, 0.2),
+      transparent 60%
+    ),
+    rgba(15, 11, 28, 0.92);
+
+  backdrop-filter: blur(15px);
+
+  box-shadow:
+    0 0 35px rgba(122, 76, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+  animation: run-victory-in 400ms ease both;
+}
+
+.auralovi-run__victory-check {
+  display: grid;
+  place-items: center;
+
+  width: 60px;
+  height: 60px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(116, 233, 188, 0.5);
+  border-radius: 18px;
+
+  background: rgba(62, 186, 142, 0.12);
+
+  color: #8aefc2;
+
+  font-size: 27px;
+  font-weight: 600;
+
+  box-shadow:
+    0 0 25px rgba(66, 213, 157, 0.15),
+    inset 0 0 20px rgba(66, 213, 157, 0.08);
+}
+
+.auralovi-run__victory strong {
+  display: block;
+
+  color: #f5efff;
+
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+
+.auralovi-run__victory p {
+  margin-top: 7px;
+
+  color: #b1a4c9;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auralovi-run__restart {
+  margin-left: 10px;
+}
+
+
+/* =========================================
+   ANIMACIONES
+========================================= */
+
+@keyframes run-package-float {
+  0%, 100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -9px);
+  }
+}
+
+@keyframes run-energy-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    box-shadow: 0 0 20px rgba(137, 91, 255, 0.2);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 40px rgba(137, 91, 255, 0.5);
+  }
+}
+
+@keyframes run-victory-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+
+  .mlp .mlp-game__surface {
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .auralovi-run__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .auralovi-run__counter {
+    padding: 10px 15px;
+    font-size: 13px;
+  }
+
+  .auralovi-run__game {
+    min-height: 240px;
+  }
+
+  .auralovi-run__world,
+  .auralovi-run__start {
+    height: 240px;
+    min-height: 240px;
+  }
+
+  .auralovi-run__building {
+    width: 90px;
+    bottom: 75px;
+  }
+
+  .auralovi-run__shop {
+    width: 95px;
+    bottom: 75px;
+  }
+
+  .auralovi-run__player {
+    width: 70px;
+    bottom: 34px;
+  }
+
+  .auralovi-run__package {
+    width: 32px;
+    bottom: 94px;
+  }
+
+  .auralovi-run__road {
+    height: 48px;
+    bottom: 28px;
+  }
+
+  .auralovi-run__world::before {
+    bottom: 79px;
+  }
+
+  .auralovi-run__victory {
+    inset: 10px;
+
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 15px;
+
+    text-align: center;
+  }
+
+  .auralovi-run__victory-check {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 12px;
+
+    font-size: 21px;
+  }
+
+  .auralovi-run__victory strong {
+    font-size: 19px;
+  }
+
+  .auralovi-run__restart {
+    margin-left: 0;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .mlp .mlp-game__surface {
+    padding: 15px;
+  }
+
+  .auralovi-run .auralovi-run__title,
+  .mlp .auralovi-run .auralovi-run__title {
+    font-size: 29px;
+  }
+
+  .auralovi-run__title::after {
+    display: table;
+    margin: 9px 0 0;
+  }
+
+  .auralovi-run__building {
+    width: 65px;
+  }
+
+  .auralovi-run__shop {
+    width: 70px;
+  }
+
+  .auralovi-run__player {
+    width: 58px;
+  }
+
+  .auralovi-run__package {
+    width: 27px;
+  }
+
+}
+
+
+/* =========================================
+   ACCESIBILIDAD
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .auralovi-run *,
+  .auralovi-run *::before,
+  .auralovi-run *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .auralovi-run__package {
+    transform: translateX(-50%);
+  }
+
+}
+
+/* Original three-route runner. Touch controls stay outside the moving world. */
+.auralovi-run--levels .auralovi-run__header{margin-bottom:14px}
+.auralovi-run--levels .auralovi-run__title::after{display:none}
+.run-hud{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.run-hud>div{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid #a47aff40;border-radius:12px;background:#a47aff10}
+.run-hud small{color:#c5b5e8;font-size:12px}
+.run-hud strong{display:flex;align-items:center;gap:6px;font-size:clamp(13px,3.5vw,17px);font-variant-numeric:tabular-nums}
+.run-hud svg{color:#f5bd78;flex-shrink:0}
+.run-progress{height:6px;background:#ffffff12;border-radius:6px;overflow:hidden;margin:10px 0 14px}
+.run-progress span{height:100%;display:block;background:linear-gradient(90deg,#9873ff,#82dfff)}
+.auralovi-run--levels .auralovi-run__road::after{background-position-x:var(--run-offset,0px)}
+.auralovi-run--levels .auralovi-run__world{pointer-events:none}
+.auralovi-run--levels .auralovi-run__package{animation:none;transform:translateX(-50%);bottom:49px}
+.auralovi-run--levels .auralovi-run__package::after{display:none}
+.run-barrier{position:absolute;z-index:7;bottom:40px;width:clamp(13px,3.2vw,26px);height:28px;transform:translateX(-50%);border:1px solid #ffe2a5;border-radius:3px;background:repeating-linear-gradient(135deg,#f6b352 0 6px,#3f284a 6px 12px);box-shadow:0 0 9px #ffb35280}
+.auralovi-run--levels .auralovi-run__player{transition:none}
+.run-overlay{position:absolute;inset:10px;z-index:15;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;border:1px solid #bda7ff44;border-radius:13px;background:#151027eb;padding:14px}
+.run-overlay strong{font-size:clamp(18px,4vw,25px);color:#f5efff}
+.run-overlay p{color:#c8bddf;font-size:14px;line-height:1.45;margin:0}
+.run-overlay .auralovi-run__play{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.run-controls{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:10px}
+.run-controls button{min-height:52px;font:inherit;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;color:white;cursor:pointer;touch-action:manipulation}
+.run-jump{background:linear-gradient(135deg,#8666e8,#5b3db9);border:1px solid #c6b1ff}
+.run-pause{background:#27203b;border:1px solid #a78de758}
+.run-controls button:disabled{opacity:.45;cursor:default}
+.auralovi-run--levels .run-help{font-size:12px;color:#c5b5e8;margin:10px 0 0;line-height:1.4}
+@media(max-width:760px){.run-barrier{bottom:34px}.auralovi-run--levels .auralovi-run__package{bottom:44px}}

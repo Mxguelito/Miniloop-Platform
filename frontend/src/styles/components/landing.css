@@ -1,5 +1,5 @@
 /* =========================================================
-   MINILOOP - LANDING PAGE
+   AURALOVI - LANDING PAGE
 ========================================================= */
 
 .landing-page {
@@ -50,7 +50,7 @@
 }
 
 /* =========================
-   MINILOOP WORLD MAP
+   AURALOVI WORLD MAP
 ========================= */
 
 .landing-page {
@@ -490,7 +490,7 @@
     );
 
   animation:
-    miniloop-float
+    auralovi-float
     5s
     ease-in-out
     infinite;
@@ -524,7 +524,7 @@
 
 
 
-@keyframes miniloop-float {
+@keyframes auralovi-float {
 
   0%,
   100% {
@@ -1455,7 +1455,7 @@
 }
 
 /* =========================================================
-   MINILOOP - INTERACCIÓN TIPO SELECTOR
+   AURALOVI - INTERACCIÓN TIPO SELECTOR
 ========================================================= */
 
 .landing-feature-card h3 {
@@ -1514,7 +1514,7 @@
 }
 
 /* ========================================
-   MINILOOP - COMMERCIAL HOME
+   AURALOVI - COMMERCIAL HOME
 ======================================== */
 
 .landing-page--commercial a {

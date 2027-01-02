@@ -1,18 +1,18 @@
-# MiniLoop — Contrato de prestación de servicios de software para consorcios
+# AURALOVI — Contrato de prestación de servicios de software para consorcios
 
 **Versión 0.2 — 27/12/2026 — Modelo contractual para revisión jurídica. No firmar ni publicar como condiciones vigentes hasta completar los campos, validar la operación y obtener aprobación.**
 
-El fundador confirmó que el primer prestador actuará a título de persona humana y que la propuesta inicial será de ARS 320.000 mensuales por consorcio, según alcance acordado. Completar el documento y sus anexos fuera del repositorio. No incorporar CUIT, domicilios particulares, actas, identificaciones ni firmas de clientes a Git. El nombre MiniLoop es una denominación comercial; no identificarlo como una SRL hasta que exista y se encuentre legitimada para contratar.
+El fundador confirmó que el primer prestador actuará a título de persona humana y que la propuesta inicial será de ARS 320.000 mensuales por consorcio, según alcance acordado. Completar el documento y sus anexos fuera del repositorio. No incorporar CUIT, domicilios particulares, actas, identificaciones ni firmas de clientes a Git. El nombre AURALOVI es una denominación comercial; no identificarlo como una SRL hasta que exista y se encuentre legitimada para contratar.
 
 ## 1. Partes y representación
 
-Entre [nombre o razón social del prestador], CUIT [CUIT], domicilio legal [domicilio], que opera bajo el nombre comercial MiniLoop (el Prestador), y el Consorcio de Propietarios de [identificación del inmueble], CUIT [CUIT], domicilio [domicilio], representado por [nombre y carácter del administrador], conforme [acta/designación y facultades vigentes] (el Consorcio), se acuerda lo siguiente.
+Entre [nombre o razón social del prestador], CUIT [CUIT], domicilio legal [domicilio], que opera bajo el nombre comercial AURALOVI (el Prestador), y el Consorcio de Propietarios de [identificación del inmueble], CUIT [CUIT], domicilio [domicilio], representado por [nombre y carácter del administrador], conforme [acta/designación y facultades vigentes] (el Consorcio), se acuerda lo siguiente.
 
 Cada parte declara contar con las facultades necesarias. El Prestador verificará la representación antes de habilitar el servicio; un usuario registrado no adquiere facultades de contratación por su sola cuenta en la aplicación. Los documentos de acreditación se conservarán en un repositorio privado autorizado.
 
 ## 2. Objeto y alcance
 
-El Prestador facilita acceso al software MiniLoop Consorcios para las funciones detalladas en el anexo A. El servicio no sustituye la administración legal, contable o fiscal del Consorcio, ni constituye asesoramiento profesional. Las decisiones sobre liquidaciones, expensas, intereses, pagos, gastos y comunicaciones corresponden a quienes se encuentren facultados dentro del Consorcio.
+El Prestador facilita acceso al software AURALOVI Consorcios para las funciones detalladas en el anexo A. El servicio no sustituye la administración legal, contable o fiscal del Consorcio, ni constituye asesoramiento profesional. Las decisiones sobre liquidaciones, expensas, intereses, pagos, gastos y comunicaciones corresponden a quienes se encuentren facultados dentro del Consorcio.
 
 El acceso se concede como un derecho de utilización limitado al servicio contratado, a los usuarios autorizados y a la vigencia del contrato. No se transmite la titularidad del código fuente, diseños, documentación o marcas del Prestador o sus licenciantes; el Prestador debe contar con los derechos necesarios para prestar el servicio. Tampoco adquiere derechos de explotación comercial sobre los registros, comprobantes o documentos aportados por el Consorcio. Se respetan los derechos de terceros y las licencias aplicables.
 
@@ -38,7 +38,7 @@ El Consorcio verificará la información que proporcione al Prestador y cooperar
 
 ## 6. Fondos y pagos
 
-El precio de la suscripción corresponde al servicio propio de MiniLoop. Los fondos de expensas pertenecen al Consorcio y deberán mantenerse separados. El registro de un cobro no acredita por sí solo una acreditación bancaria.
+El precio de la suscripción corresponde al servicio propio de AURALOVI. Los fondos de expensas pertenecen al Consorcio y deberán mantenerse separados. El registro de un cobro no acredita por sí solo una acreditación bancaria.
 
 Este contrato no autoriza al Prestador a custodiar, administrar, mezclar ni intermediar fondos del Consorcio. Cualquier modalidad adicional de cobro o procesamiento deberá especificarse y revisarse previamente, con identificación del proveedor de pagos, cuentas de destino, comisiones y responsabilidades.
 
@@ -85,7 +85,7 @@ Lugar y fecha: [completar]. Prestador: [completar]. Consorcio, por representante
 
 ## Anexo B — Instrucciones de tratamiento y seguridad
 
-1. **Alcance y roles.** El Consorcio determina las finalidades de los registros de gestión comunitaria, conforme a sus obligaciones. MiniLoop presta tratamiento según instrucciones documentadas y únicamente durante el servicio; evaluará separadamente su rol respecto de cuentas, facturación, seguridad, soporte y otros datos propios. Confirmar el encuadre jurídico por actividad y no asignarlo sólo por una etiqueta contractual.
+1. **Alcance y roles.** El Consorcio determina las finalidades de los registros de gestión comunitaria, conforme a sus obligaciones. AURALOVI presta tratamiento según instrucciones documentadas y únicamente durante el servicio; evaluará separadamente su rol respecto de cuentas, facturación, seguridad, soporte y otros datos propios. Confirmar el encuadre jurídico por actividad y no asignarlo sólo por una etiqueta contractual.
 2. **Categorías.** Identificadores de usuarios y unidades, contacto, expensas, saldos, liquidaciones, comprobantes, ingresos, gastos, comunicaciones y eventos de acceso según funciones contratadas. No incluir categorías innecesarias.
 3. **Accesos e instrucciones.** Separación entre consorcios y módulos; acceso por necesidad y autorización; cuentas individuales, retiro de permisos, atención a incidentes y revisión periódica. No reutilizar datos de gestión para publicidad, scoring comercial ni venta de datos.
 4. **Proveedores y transferencias.** Inventariar proveedor, función, país de alojamiento/soporte, datos, garantías y finalidad. Revisar los contratos e instrucciones y el régimen de los arts. 12 y 25 de la Ley 25.326, incluyendo modelos o autorizaciones que correspondan. No permitir cesiones o subtratamientos no autorizados conforme a la ley. Confirmar ubicación efectiva de Render y demás servicios; no presumir cumplimiento por tener HTTPS.

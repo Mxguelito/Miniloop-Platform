@@ -1,8 +1,8 @@
-# MiniLoop — Project Governance
+# AURALOVI — Project Governance
 
 ## 1. Propósito
 
-MiniLoop es un proyecto tecnológico y empresarial orientado a generar valor, ofrecer servicios de calidad y construir un negocio rentable, sostenible y legalmente responsable.
+AURALOVI es un proyecto tecnológico y empresarial orientado a generar valor, ofrecer servicios de calidad y construir un negocio rentable, sostenible y legalmente responsable.
 
 El objetivo no es solamente desarrollar software, sino construir una empresa capaz de crecer protegiendo a sus clientes, sus activos y el patrimonio de su fundador.
 
@@ -46,7 +46,7 @@ No inventar obligaciones legales, tasas tributarias ni resultados de verificacio
 
 ## 4. Prioridad comercial actual
 
-El módulo Consorcios constituye el primer producto comercial de MiniLoop.
+El módulo Consorcios constituye el primer producto comercial de AURALOVI.
 
 Los módulos Comercio y Delivery permanecerán en segundo plano hasta consolidar el lanzamiento inicial.
 
@@ -83,7 +83,7 @@ El porcentaje deberá ajustarse según el régimen tributario, las obligaciones 
 
 No utilizar fondos reservados para impuestos como dinero disponible.
 
-No considerar los fondos pertenecientes a consorcios como ingresos propios de MiniLoop.
+No considerar los fondos pertenecientes a consorcios como ingresos propios de AURALOVI.
 
 ## 7. Seguridad y protección patrimonial
 

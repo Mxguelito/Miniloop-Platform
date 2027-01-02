@@ -183,7 +183,7 @@ function GenerarLiquidacionPage() {
           </Link>
 
           <span className="finance-hub__brand">
-            MINILOOP
+            AURALOVI
           </span>
 
         </nav>
@@ -313,7 +313,7 @@ function GenerarLiquidacionPage() {
 
               <Sparkles size={21} />
 
-              <h3>MiniLoop lo hace por vos</h3>
+              <h3>AURALOVI lo hace por vos</h3>
 
             </div>
 

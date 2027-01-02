@@ -115,8 +115,8 @@ function RegisterPage() {
 
                 <p>
                   {plan
-                    ? "Creá tu cuenta para continuar con la contratación de MiniLoop Consorcios."
-                    : "Empezá a disfrutar de todo lo que MiniLoop tiene para vos."}
+                    ? "Creá tu cuenta para continuar con la contratación de AURALOVI Consorcios."
+                    : "Empezá a disfrutar de todo lo que AURALOVI tiene para vos."}
                 </p>
 
               </div>
@@ -210,7 +210,7 @@ function RegisterPage() {
               <p className="text-secondary">
                 {plan
                   ? "Iniciá sesión para continuar con la contratación de tu plan."
-                  : "Ya podés iniciar sesión y empezar a usar MiniLoop."}
+                  : "Ya podés iniciar sesión y empezar a usar AURALOVI."}
               </p>
 
               <button

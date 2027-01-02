@@ -1,6 +1,6 @@
-# MiniLoop — instalación como aplicación web progresiva
+# AURALOVI — instalación como aplicación web progresiva
 
-MiniLoop mantiene una única base React/Vite y la misma API FastAPI. La identidad estable del manifiesto es `/` (inicio y alcance en el mismo origen). No requiere crear una cuenta adicional ni una aplicación nativa separada.
+AURALOVI mantiene una única base React/Vite y la misma API FastAPI. La identidad estable del manifiesto es `/` (inicio y alcance en el mismo origen). No requiere crear una cuenta adicional ni una aplicación nativa separada.
 
 ## Flujo
 

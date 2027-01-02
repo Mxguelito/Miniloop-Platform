@@ -130,7 +130,7 @@ const questions = [
   {
     question: "¿Necesito instalar algún programa?",
     answer:
-      "No. MiniLoop funciona desde el navegador de tu computadora, tablet o teléfono.",
+      "No. AURALOVI funciona desde el navegador de tu computadora, tablet o teléfono.",
   },
 ];
 
@@ -221,7 +221,7 @@ function ConsorciosLandingPage() {
 
           <span className="cl-eyebrow">
             <span className="cl-eyebrow__dot" />
-            MINILOOP CONSORCIOS
+            AURALOVI CONSORCIOS
           </span>
 
           <h1>
@@ -265,7 +265,7 @@ function ConsorciosLandingPage() {
 
           <img
             src={consorcio3d}
-            alt="Comunidad residencial MiniLoop"
+            alt="Comunidad residencial AURALOVI"
             className="cl-hero__image"
             fetchPriority="high"
             decoding="async"
@@ -455,7 +455,7 @@ function ConsorciosLandingPage() {
           </h2>
 
           <p>
-            Elegí tu capacidad. Accedé a todas las herramientas de MiniLoop.
+            Elegí tu capacidad. Accedé a todas las herramientas de AURALOVI.
           </p>
         </div>
 
@@ -596,7 +596,7 @@ function ConsorciosLandingPage() {
           </h2>
 
           <p>
-            Organizá tu consorcio con MiniLoop.
+            Organizá tu consorcio con AURALOVI.
           </p>
 
           <a
@@ -619,7 +619,7 @@ function ConsorciosLandingPage() {
           <Link className="legal-preview-link" to="/legal">Centro legal y de ayuda (en revisión)</Link>
 
           <span>
-            © {new Date().getFullYear()} MiniLoop
+            © {new Date().getFullYear()} AURALOVI
           </span>
         </div>
       </footer>

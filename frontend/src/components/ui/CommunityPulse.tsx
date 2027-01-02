@@ -48,7 +48,7 @@ export function PulsoEconomico({ resumen, id, compacto = false }: Props) {
         </div>
       </> : <p className="community-pulse__notice">No hay importe de expensas liquidado para este período. No corresponde calcular un porcentaje.</p>}
     </div> : <p className="community-pulse__notice"><CircleHelp size={18}/> La recaudación del período no está disponible.</p>)}
-    <p className="community-pulse__note"><ShieldCheck size={16} aria-hidden="true"/> El saldo es contable; no confirma el efectivo ni el saldo bancario. No incluye los cobros propios de MiniLoop.</p>
+    <p className="community-pulse__note"><ShieldCheck size={16} aria-hidden="true"/> El saldo es contable; no confirma el efectivo ni el saldo bancario. No incluye los cobros propios de AURALOVI.</p>
     {compacto && <Link className="community-pulse__action" to={`/consorcios/${id}/resumen-economico`}>Ver resumen económico <ArrowRight size={19} aria-hidden="true"/></Link>}
   </section>;
 }

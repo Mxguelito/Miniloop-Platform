@@ -135,8 +135,8 @@ function LoginPage() {
 
             <p>
               {plan
-                ? "Ingresá a tu cuenta para continuar con la contratación de MiniLoop Consorcios."
-                : "Ingresá a MiniLoop y encontrá todo lo que necesitás cerca tuyo."}
+                ? "Ingresá a tu cuenta para continuar con la contratación de AURALOVI Consorcios."
+                : "Ingresá a AURALOVI y encontrá todo lo que necesitás cerca tuyo."}
             </p>
 
           </div>
@@ -205,7 +205,7 @@ function LoginPage() {
                 : "Ingresar"}
             </button>
 
-            {cargando && <div className="login-progress" role="status"><span className="login-progress-track"><i/></span><strong>Conectando con MiniLoop</strong><small>Estamos verificando tu cuenta. Esto puede demorar unos segundos.</small></div>}
+            {cargando && <div className="login-progress" role="status"><span className="login-progress-track"><i/></span><strong>Conectando con AURALOVI</strong><small>Estamos verificando tu cuenta. Esto puede demorar unos segundos.</small></div>}
           </form>
 
           <div className="auth-footer">

@@ -1,4 +1,4 @@
-# MiniLoop Consorcios — Ficha comercial del primer cliente
+# AURALOVI Consorcios — Ficha comercial del primer cliente
 
 **Decisión comercial confirmada el 27/12/2026.** Documento interno de preparación de una oferta individual; no es una oferta enviada, no activa un plan y no autoriza cobros. Usar junto con el [modelo contractual](CONTRATO_CONSORCIOS_BORRADOR.md).
 
@@ -6,8 +6,8 @@
 
 | Campo | Condición |
 |---|---|
-| Prestador | Persona humana, bajo la denominación MiniLoop. Completar nombre legal, CUIT y domicilio en expediente privado. |
-| Producto | Acceso al software MiniLoop Consorcios |
+| Prestador | Persona humana, bajo la denominación AURALOVI. Completar nombre legal, CUIT y domicilio en expediente privado. |
+| Producto | Acceso al software AURALOVI Consorcios |
 | Precio de referencia de la primera oferta | ARS 320.000 mensuales por consorcio desde el primer mes, sin escala promocional. |
 | Alcance | Un consorcio; límite de unidades y módulos a acordar según la demostración y el plan efectivamente soportado. |
 | Operaciones excluidas | Custodia de expensas, asesoramiento contable/jurídico, Market y Delivery. |
@@ -17,7 +17,7 @@ El precio de referencia no se ha modificado en la base de datos, Mercado Pago ni
 
 ## Presentación al cliente, texto para adaptar tras validar el alcance
 
-MiniLoop Consorcios es un software diseñado para organizar la gestión comunitaria, centralizar expensas y comprobantes, mejorar la comunicación y ofrecer a los propietarios acceso a información de su consorcio según sus permisos.
+AURALOVI Consorcios es un software diseñado para organizar la gestión comunitaria, centralizar expensas y comprobantes, mejorar la comunicación y ofrecer a los propietarios acceso a información de su consorcio según sus permisos.
 
 La inversión mensual propuesta es de **$320.000 argentinos por consorcio**. Antes de contratar definiremos el número de unidades, el alcance, el acompañamiento de implementación y las condiciones de servicio. Realizaremos una demostración con datos ficticios para que puedan evaluar el sistema y resolver sus consultas.
 

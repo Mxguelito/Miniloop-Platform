@@ -9,7 +9,7 @@ from fastapi import HTTPException, status
 from core.config import obtener_configuracion
 
 
-# Configuración compartida de MiniLoop
+# Configuración compartida de AURALOVI
 config = obtener_configuracion()
 
 

@@ -3,6 +3,7 @@ from io import BytesIO
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
+from utils.branding_pdf import LOGO_PATH, LOGO_ASPECT
 
 
 def generar_comprobante_pago_pdf(
@@ -22,16 +23,11 @@ def generar_comprobante_pago_pdf(
     # ENCABEZADO
     # =========================
 
-    pdf.setFont(
-        "Helvetica-Bold",
-        22
-    )
-
-    pdf.drawString(
-        25 * mm,
-        alto - 30 * mm,
-        "MINILOOP"
-    )
+    logo_width = 58 * mm
+    pdf.drawImage(str(LOGO_PATH), 25 * mm, alto - 32 * mm,
+                  width=logo_width, height=logo_width / LOGO_ASPECT, mask="auto")
+    pdf.setTitle("AURALOVI | Comprobante de pago")
+    pdf.setAuthor("AURALOVI")
 
     pdf.setFont(
         "Helvetica-Bold",
@@ -52,7 +48,7 @@ def generar_comprobante_pago_pdf(
     pdf.drawString(
         25 * mm,
         alto - 50 * mm,
-        "Comprobante emitido por el sistema MiniLoop"
+        "Comprobante emitido por el sistema AURALOVI"
     )
 
     # =========================
@@ -170,7 +166,7 @@ def generar_comprobante_pago_pdf(
         y,
         (
             "Este documento acredita el registro "
-            "del pago dentro de MiniLoop."
+            "del pago dentro de AURALOVI."
         )
     )
 
