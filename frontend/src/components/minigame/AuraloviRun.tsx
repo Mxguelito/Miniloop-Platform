@@ -1,3 +1,4 @@
+import BrandMark from "../branding/BrandMark";
 import { useEffect, useReducer, useRef } from "react";
 import { ArrowUp, Pause, Play, PackageCheck, RotateCcw } from "lucide-react";
 import { initialRun, jumpHeight, RUN_LEVELS, runReducer } from "../../utils/auraloviRun";
@@ -28,8 +29,8 @@ export default function AuraloviRun(){
  const visible=(d:number)=>position(d)>-8&&position(d)<108;
  const progress=Math.min(100,100*state.distance/level.finish);
  const message={ready:"¡Listo para repartir!",running:"En ruta",paused:"Juego en pausa",failed:"¡Cuidado con la barrera!",complete:"¡Nivel completado!",won:"¡Circuito completado!"}[state.phase];
- return <section className="auralovi-run auralovi-run--levels" aria-label="AURALOVI Run">
-  <div className="auralovi-run__header"><div><h2 className="auralovi-run__title">AURALOVI Run</h2><p className="auralovi-run__description">Recolectá paquetes y saltá las barreras del barrio.</p></div></div>
+ return <section className="auralovi-run auralovi-run--levels" aria-label="AURALOVI RUN">
+  <div className="auralovi-run__header"><div><h2 className="auralovi-run__title" aria-label="AURALOVI RUN"><BrandMark variant="horizontal" decorative/><span className="auralovi-run__edition">RUN</span></h2><p className="auralovi-run__description">Recolectá paquetes y saltá las barreras del barrio.</p></div></div>
   <div className="run-hud"><div><small>Nivel {state.level+1} de {RUN_LEVELS.length}</small><strong>{level.name}</strong></div><div><small>Paquetes</small><strong><PackageCheck size={19}/>{state.collected}/{level.packages.length}</strong></div></div>
   <div className="run-progress" role="progressbar" aria-label="Progreso del nivel" aria-valuenow={Math.floor(progress)} aria-valuemin={0} aria-valuemax={100}><span style={{width:`${progress}%`}}/></div>
   <div className="auralovi-run__game">

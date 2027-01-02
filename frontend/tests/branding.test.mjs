@@ -21,3 +21,26 @@ test("push updates the public brand without changing the installed app event pro
   assert.match(push, /MINILOOP_ACTIVITY_OPEN/);
   assert.match(push, /auralovi-app-192\.png/);
 });
+
+test("authentication uses the dedicated responsive wordmark on both entry screens", () => {
+  for (const page of ["LoginPage", "RegisterPage"]) {
+    assert.match(read(`src/pages/${page}.tsx`), /<MarketingBrand variant="auth"\s*\/>/);
+  }
+  assert.match(read("src/styles/components/auth.css"), /\.auth-shell \.auth-brand \.mlp-brand--auth > img\s*\{[^}]*width: clamp\(196px, 64vw, 260px\)/);
+});
+
+test("the mini game uses the orbital lockup and uppercase edition label", () => {
+  const run = read("src/components/minigame/AuraloviRun.tsx");
+  assert.match(run, /aria-label="AURALOVI RUN"/);
+  assert.match(run, /<BrandMark variant="horizontal" decorative\s*\/>\s*<span className="auralovi-run__edition">RUN<\/span>/);
+  assert.match(read("src/pages/consorcios/ResumenEconomicoPage.tsx"), /<span className="finance-hub__brand"><BrandMark\s*\/><\/span>/);
+  assert.match(read("src/components/ui/PageHeader.tsx"), /<BrandMark\s*\/>/);
+});
+
+test("landing and game illustrations are alpha-enabled WebP cutouts", () => {
+  for (const name of ["auralovi-run-building", "auralovi-run-market", "auralovi-run-package", "auralovi-run-rider", "landing-consorcio-3d", "landing-comercio-3d", "landing-delivery-3d"]) {
+    const bytes = readFileSync(new URL(`src/assets/landing/${name}.webp`, root));
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8X", name);
+    assert.ok(bytes[20] & 0x10, `${name} must have an alpha channel`);
+  }
+});

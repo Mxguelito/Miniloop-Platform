@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import {useEffect,useState} from "react";
 import {Link,useNavigate,useParams} from "react-router-dom";
 import {Activity,ArrowLeft,ArrowRight,Building2,CheckCircle2,ClipboardCheck,Flag,History,Plus,Receipt,RefreshCw,Search,ShieldCheck,Wallet} from "lucide-react";
@@ -42,7 +43,7 @@ function Medidor({p,detallado=false}:{p:Proyecto;detallado?:boolean}){
 }
 
 function Encabezado({cid,detalle=false}:{cid:number;detalle?:boolean}){
-  return <><nav className="project-nav"><Link to={detalle?`/consorcios/${cid}/proyectos`:`/consorcios/${cid}`}><ArrowLeft size={17}/>{detalle?"Proyectos":"Mi consorcio"}</Link></nav>
+  return <><nav className="project-nav"><Link to={detalle?`/consorcios/${cid}/proyectos`:`/consorcios/${cid}`}><ArrowLeft size={17}/>{detalle?"Proyectos":"Mi consorcio"}</Link><BrandMark /></nav>
     {!detalle&&<header className="project-heading">{inicio}<div><h1>Proyectos y mejoras</h1><p>Entendé cómo evoluciona tu comunidad.</p></div></header>}</>;
 }
 function Listado({cid}:{cid:number}){

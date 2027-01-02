@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -47,7 +48,7 @@ function BandejaPedidos({comercioId}:{comercioId:number}){
   const ruta=`/mis-comercios/${comercioId}`;
   return <PageContainer className="merchant-console merchant-console-container merchant-operaciones merchant-order-workspace">
     <ConfirmationDialog {...confirmation}/>
-    <nav className="merchant-console-nav"><Link className="commerce-action" to={ruta}><ArrowLeft size={19}/> Mi negocio</Link><button className="commerce-action commerce-action--outline" disabled={cargando||ocupado!==null} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={18}/> Actualizar</button></nav>
+    <nav className="merchant-console-nav"><Link className="commerce-action" to={ruta}><ArrowLeft size={19}/> Mi negocio</Link><BrandMark className="auralovi-mark--nav" /><button className="commerce-action commerce-action--outline" disabled={cargando||ocupado!==null} onClick={()=>setRevision(n=>n+1)}><RefreshCw size={18}/> Actualizar</button></nav>
     <header className="merchant-console-hero"><span className="merchant-console-icon"><Package size={29}/></span><div><h1>Pedidos recibidos</h1><p>Atendé los pedidos en curso y revisá el historial.</p></div></header>
     <section className="merchant-console-panel" aria-label="Bandeja de pedidos">
       <div className="merchant-order-filters" aria-label="Filtrar pedidos">{filtros.map(f=><button key={f.valor} type="button" aria-pressed={filtro===f.valor} onClick={()=>setFiltro(f.valor)}><span><f.icon size={16}/>{f.nombre}</span><strong>{contar(f.valor)}</strong></button>)}</div>

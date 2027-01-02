@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -221,9 +222,7 @@ function CrearConsorcioPage() {
             Mis consorcios
           </Link>
 
-          <span className="ml-onboarding__brand">
-            AURALOVI
-          </span>
+          <span className="ml-onboarding__brand"><BrandMark /></span>
         </nav>
 
         {/* PRESENTACIÓN */}

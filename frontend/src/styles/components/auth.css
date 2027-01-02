@@ -124,3 +124,16 @@
   .auth-shell .auth-page--register .auth-card { padding-block: 16px; }
   .auth-shell .auth-page--register .auth-form { gap: 10px; }
 }
+
+/* The landing navbar's compact mobile logo must never govern authentication. */
+.auth-shell .auth-brand .mlp-brand--auth {
+  width: min(100%, 260px);
+  justify-content: center;
+}
+.auth-shell .auth-brand .mlp-brand--auth > img {
+  display: block;
+  width: clamp(196px, 64vw, 260px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}

@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import delivery3d from "../../assets/dashboard/delivery-3d.webp";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MapPin, RefreshCw, Bike, Package, Wallet, ArrowLeft, CheckCircle2, Power, Store, ChevronDown, AlertTriangle, Clock, Star, Radio, Flame, Orbit, Sparkles } from "lucide-react";
@@ -829,7 +830,7 @@ const handleActualizarEntrega = async () => {
           <ArrowLeft size={17}/> Inicio
         </button>
 
-        <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Repartí en tu barrio</h1><p>Tu espacio para recibir y realizar entregas.</p></div></header>
+        <header className="courier-hero"><img src={delivery3d} alt=""/><div><div className="auralovi-heading-row"><h1>Repartí en tu barrio</h1><BrandMark /></div><p>Tu espacio para recibir y realizar entregas.</p></div></header>
 
         <Card className="delivery-welcome-card">
           <div><h2>Empezá a repartir</h2><p>Activá tu perfil para recibir oportunidades en tu zona cuando inicies tu jornada.</p></div>
@@ -856,7 +857,7 @@ const handleActualizarEntrega = async () => {
   return (
     <PageContainer className="delivery-workspace mobile-workspace courier-workspace">
       <ConfirmationDialog {...confirmation}/>
-      <nav className="courier-nav"><button className="flow-back" type="button" disabled={procesando} onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button><button type="button" className="courier-refresh" disabled={procesando} onClick={()=>void handleActualizarEntrega()}><RefreshCw size={17}/> Actualizar</button></nav>
+      <nav className="courier-nav"><button className="flow-back" type="button" disabled={procesando} onClick={()=>navigate("/app")}><ArrowLeft size={17}/> Inicio</button><BrandMark className="auralovi-mark--nav" /><button type="button" className="courier-refresh" disabled={procesando} onClick={()=>void handleActualizarEntrega()}><RefreshCw size={17}/> Actualizar</button></nav>
       <header className="courier-hero"><img src={delivery3d} alt=""/><div><h1>Mi jornada</h1><p>Gestioná tus entregas y tu actividad.</p></div></header>
       {aviso&&<div className="courier-notice" role="status" data-pulse={pulsoFinalizado&&!entregaActiva}>
         {pulsoFinalizado&&!entregaActiva?<Flame size={25}/>:<CheckCircle2 size={20}/>}

@@ -23,3 +23,41 @@
 .auth-brand__name img, .brand-header__logo img { object-fit: contain; flex-shrink: 0; }
 
 .mlp-brand img { width: clamp(124px, 16vw, 176px); height: auto; }
+
+/* Shared, context-sized orbital marks. Full identity on entry, compact in workspaces. */
+.auralovi-mark {
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+}
+.auralovi-mark--symbol { width: clamp(36px, 9vw, 46px); }
+.auralovi-mark--horizontal { width: 160px; }
+.auralovi-mark--receipt { width: 128px; }
+.auralovi-mark--admin { width: 112px; }
+.auralovi-heading-row, .page-header__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.auralovi-heading-row > h1, .page-header__title-row > h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-header__content { min-width: 0; }
+@media (max-width: 640px) {
+  .page-header__content { width: 100%; }
+}
+.auralovi-module-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.auralovi-module-label .auralovi-mark--symbol { width: 34px; }
+.page-header__content { flex: 1; }
+.auralovi-mark--nav { width: clamp(30px, 8vw, 42px); }
+.project-nav { justify-content: space-between; }
+.courier-hero .auralovi-heading-row > .auralovi-mark { width: 36px; height: auto; }

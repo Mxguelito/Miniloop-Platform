@@ -1,3 +1,4 @@
+import BrandMark from "../components/branding/BrandMark";
 
 import { Link } from "react-router-dom";
 
@@ -505,8 +506,8 @@ function LandingPage() {
 
           <div className="mlp-consortium__content">
 
-            <span className="mlp-kicker">
-              AURALOVI CONSORCIOS
+            <span className="mlp-kicker auralovi-module-label">
+              <BrandMark /> <span>Consorcios</span>
             </span>
 
             <h2>

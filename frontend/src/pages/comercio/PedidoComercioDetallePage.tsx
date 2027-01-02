@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { siguienteAccionPedido } from "../../utils/operacionComercial";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
@@ -422,6 +423,7 @@ const handleInspeccionarDevolucion = async (
       <ConfirmationDialog {...confirmation}/>
       <nav className="merchant-console-nav">
         <Link className="commerce-action" to={`/mis-comercios/${id}/pedidos`}><ArrowLeft size={19}/> Pedidos</Link>
+        <BrandMark className="auralovi-mark--nav" />
         <button className="commerce-action commerce-action--outline" disabled={actualizando} onClick={async()=>{setActualizando(true);try{await cargarPedido();}finally{setActualizando(false);}}}><RefreshCw size={18}/> Actualizar</button>
       </nav>
 

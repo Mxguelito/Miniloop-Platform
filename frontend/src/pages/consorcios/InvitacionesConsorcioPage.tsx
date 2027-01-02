@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -124,9 +125,7 @@ function InvitacionesConsorcioPage() {
             Mi consorcio
           </Link>
 
-          <span className="invitations-hub__brand">
-            AURALOVI
-          </span>
+          <span className="invitations-hub__brand"><BrandMark /></span>
 
         </nav>
 

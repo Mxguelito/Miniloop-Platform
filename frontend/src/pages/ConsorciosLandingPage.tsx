@@ -1,3 +1,4 @@
+import BrandMark from "../components/branding/BrandMark";
 import { useEffect, useState } from "react";
 import { listarPlanes, type Plan } from "../services/api";
 import { obtenerRutaConPlan } from "../utils/plan";
@@ -219,9 +220,8 @@ function ConsorciosLandingPage() {
             Volver al inicio
           </Link>
 
-          <span className="cl-eyebrow">
-            <span className="cl-eyebrow__dot" />
-            AURALOVI CONSORCIOS
+          <span className="cl-eyebrow auralovi-module-label">
+            <BrandMark /> <span>Consorcios</span>
           </span>
 
           <h1>

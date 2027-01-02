@@ -125,7 +125,7 @@ function LoginPage() {
           </Link>
         </div>
 
-        <div className="auth-brand"><MarketingBrand /></div>
+        <div className="auth-brand"><MarketingBrand variant="auth" /></div>
 
         <Card className="auth-card">
 

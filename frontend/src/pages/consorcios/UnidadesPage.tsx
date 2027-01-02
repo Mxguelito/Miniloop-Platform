@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -262,9 +263,7 @@ function UnidadesPage() {
 
           </Link>
 
-          <span className="finance-hub__brand">
-            AURALOVI
-          </span>
+          <span className="finance-hub__brand"><BrandMark /></span>
 
         </nav>
 
