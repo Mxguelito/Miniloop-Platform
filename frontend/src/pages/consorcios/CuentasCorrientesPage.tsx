@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, Wallet, RefreshCw, Search, Building2, Receipt } from "lucide-react";
@@ -104,7 +105,7 @@ function CuentasCorrientes({ id }: { id: number }) {
       </nav>
       <header className="communications-hub__header">
         <div className="communications-hub__header-icon"><Wallet size={28}/></div>
-        <div><h1>{datos?.es_administrador ? "Expensas y deudas" : "Mi estado de cuenta"}</h1><p>{datos?.es_administrador ? "Revisá lo que debe cada unidad, asigná fechas y registrá pagos." : "Consultá qué pagaste, qué falta pagar y los recargos registrados."}</p></div>
+        <div><div className="auralovi-heading-row"><h1>{datos?.es_administrador ? "Expensas y deudas" : "Mi estado de cuenta"}</h1><BrandMark /></div><p>{datos?.es_administrador ? "Revisá lo que debe cada unidad, asigná fechas y registrá pagos." : "Consultá qué pagaste, qué falta pagar y los recargos registrados."}</p></div>
       </header>
       {error && <div className="communications-hub__error" role="alert">{error}</div>}
       {cargando && <LoadingState message="Consultando cuentas corrientes..."/>}

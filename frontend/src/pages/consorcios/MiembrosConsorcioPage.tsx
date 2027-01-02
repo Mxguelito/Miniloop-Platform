@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import UserAvatar from "../../components/ui/UserAvatar";
 
 import { useEffect, useState } from "react";
@@ -210,9 +211,7 @@ function MiembrosConsorcioPage() {
             Volver al consorcio
           </Link>
 
-          <span className="members-hub__brand">
-            AURALOVI
-          </span>
+          <span className="members-hub__brand"><BrandMark /></span>
         </nav>
 
         <header className="members-hub__header">

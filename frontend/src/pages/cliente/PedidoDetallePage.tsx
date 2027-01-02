@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import ReclamosPedido from "../../components/commerce/ReclamosPedido";
 import { useEffect, useRef, useState } from "react";
@@ -344,7 +345,7 @@ const handleCalificarRepartidor = async () => {
   return (
     <PageContainer className="customer-order-workspace order-workspace">
       <ConfirmationDialog {...confirmation}/>
-      <nav className="order-workspace-nav"><Link className="back-link" to="/mis-pedidos"><ArrowLeft size={18}/> Mis pedidos</Link><button className="order-secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}><RefreshCw size={17}/> {actualizando?"Actualizando…":"Actualizar"}</button></nav>
+      <nav className="order-workspace-nav"><Link className="back-link" to="/mis-pedidos"><ArrowLeft size={18}/> Mis pedidos</Link><BrandMark className="auralovi-mark--nav" /><button className="order-secondary" disabled={actualizando||resolviendo||cancelando} onClick={()=>void refrescar()}><RefreshCw size={17}/> {actualizando?"Actualizando…":"Actualizar"}</button></nav>
       <header className="order-workspace-header">
         <div><h1>Pedido #{pedido.id}</h1><p><Clock size={15}/> {fecha}</p></div>
         <StatusBadge status={pedido.estado} label={pedido.tipo_entrega==="DELIVERY"&&pedido.estado==="LISTO"?"Listo para envío":undefined}/>

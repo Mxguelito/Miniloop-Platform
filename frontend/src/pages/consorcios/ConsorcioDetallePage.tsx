@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useActivity } from "../../components/activity/ActivityCenter";
 import CommunityRecognition from "../../components/ui/CommunityRecognition";
 import CommunityAttention from "../../components/ui/CommunityAttention";
@@ -103,7 +104,7 @@ function ConsorcioDetallePage() {
   if (cargando || (consorcio && consorcio.id !== Number(id) && !error)) {
     return (
       <PageContainer className="consortium-command-page">
-        <div className="consortium-hub consortium-command"><nav className="consortium-hub__navigation"><Link className="consortium-hub__back" to="/consorcios"><ArrowLeft size={17}/> Mis consorcios</Link><div className="consortium-command__tools">{actividad.hubLauncher}</div></nav>
+        <div className="consortium-hub consortium-command"><nav className="consortium-hub__navigation"><Link className="consortium-hub__back" to="/consorcios"><ArrowLeft size={17}/> Mis consorcios</Link><div className="consortium-command__tools"><BrandMark />{actividad.hubLauncher}</div></nav>
         <LoadingState message="Cargando consorcio..." /></div>
       </PageContainer>
     );
@@ -120,7 +121,7 @@ function ConsorcioDetallePage() {
             <ArrowLeft size={17} />
             Mis consorcios
           </Link>
-          <div className="consortium-command__tools">{actividad.hubLauncher}</div></nav>
+          <div className="consortium-command__tools"><BrandMark />{actividad.hubLauncher}</div></nav>
           <div className="error-message">
             {error || "Consorcio no encontrado"}
           </div>
@@ -346,7 +347,7 @@ function ConsorcioDetallePage() {
             Mis consorcios
           </Link>
 
-          <div className="consortium-command__tools">
+          <div className="consortium-command__tools"><BrandMark />
             {actividad.hubLauncher}
             <Link to="/perfil" className="avatar-account-link" aria-label="Mi cuenta"><AccountAvatar /><span>Mi cuenta</span><AccountChevron size={16} /></Link>
           </div>

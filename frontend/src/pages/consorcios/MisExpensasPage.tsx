@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import PaymentEvidence from "../../components/ui/PaymentEvidence";
 
 import { useEffect, useState } from "react";
@@ -246,9 +247,7 @@ function MisExpensasPage() {
             Mi consorcio
           </Link>
 
-          <span className="my-expenses-hub__brand">
-            AURALOVI
-          </span>
+          <span className="my-expenses-hub__brand"><BrandMark /></span>
         </nav>
 
         {/* ENCABEZADO */}
@@ -496,7 +495,7 @@ function MisExpensasPage() {
                         <div className="my-expenses-hub__receipt-header">
 
                           <div>
-                            <span>AURALOVI</span>
+                            <BrandMark variant="horizontal" className="auralovi-mark--receipt" />
                             <h3>Comprobante de pago</h3>
                           </div>
 

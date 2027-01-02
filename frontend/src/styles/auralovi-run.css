@@ -1053,3 +1053,23 @@
 .run-controls button:disabled{opacity:.45;cursor:default}
 .auralovi-run--levels .run-help{font-size:12px;color:#c5b5e8;margin:10px 0 0;line-height:1.4}
 @media(max-width:760px){.run-barrier{bottom:34px}.auralovi-run--levels .auralovi-run__package{bottom:44px}}
+
+/* The game is an edition of the same orbital brand, not a separate wordmark. */
+.auralovi-run .auralovi-run__title,
+.mlp .auralovi-run .auralovi-run__title {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 14px);
+  line-height: 1;
+  flex-wrap: wrap;
+}
+.auralovi-run__title .auralovi-mark--horizontal {
+  width: clamp(142px, 43vw, 212px);
+  max-width: 100%;
+}
+.auralovi-run__edition {
+  color: #c9b5ff;
+  font-size: clamp(14px, 4vw, 22px);
+  font-weight: 800;
+  letter-spacing: .11em;
+}

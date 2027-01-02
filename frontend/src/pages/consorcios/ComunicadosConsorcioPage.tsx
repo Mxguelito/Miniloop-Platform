@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 
 import "../../styles/components/announcements-premium.css";
 import { useEffect, useState } from "react";
@@ -215,9 +216,7 @@ function ComunicadosConsorcioPage() {
             Mi consorcio
           </Link>
 
-          <span className="communications-hub__brand">
-            AURALOVI
-          </span>
+          <span className="communications-hub__brand"><BrandMark /></span>
         </nav>
 
         <header className="communications-hub__header">

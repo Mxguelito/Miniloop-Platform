@@ -1,3 +1,4 @@
+import BrandMark from "../branding/BrandMark";
 import { createContext,useContext,useEffect,useRef,useState,type ReactNode } from "react";
 import { Link,useLocation } from "react-router-dom";
 import { Bell, BellOff, Check, ChevronRight, X, RefreshCw, Volume2, ShoppingBag, Package, Building2, Bike, Settings2, Inbox, Clock3, ArrowLeft, CheckCircle2, ListChecks, SlidersHorizontal, ArrowRight, CircleAlert } from "lucide-react";
@@ -214,7 +215,7 @@ function ActivityProvider({token,world,inlineLauncher,communityId,hubLauncher,ch
     </button>;
   return <Context.Provider value={{count,limited,ready:!!data&&!error,items,hubLauncher:hubLauncher?launcher:undefined}}><div className="ml-world" data-world={world} data-activity-inline={inlineLauncher||undefined}>
     {world==="admin"?<header className="admin-shell-bar">
-      <Link to="/app" className="admin-shell-home" aria-label="Volver a AURALOVI"><ArrowLeft size={19}/><span><strong>AURALOVI</strong><small>Superadministración</small></span></Link>
+      <Link to="/app" className="admin-shell-home" aria-label="Volver a AURALOVI"><ArrowLeft size={19}/><span><BrandMark variant="horizontal" decorative className="auralovi-mark--admin"/><small>Superadministración</small></span></Link>
       {launcher}
     </header>:communityId?<header className="comunidad-shell-bar"><Link to={`/consorcios/${communityId}`}><ArrowLeft size={18}/> Mi consorcio</Link>{launcher}</header>:inlineLauncher&&!hubLauncher&&<div className="activity-inline-bar">{launcher}</div>}
     {children}

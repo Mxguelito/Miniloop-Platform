@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 
 import { useState } from "react";
 import {
@@ -118,9 +119,7 @@ function RegistrarIngresoPage() {
 
           </Link>
 
-          <span className="finance-hub__brand">
-            AURALOVI
-          </span>
+          <span className="finance-hub__brand"><BrandMark /></span>
 
         </nav>
 

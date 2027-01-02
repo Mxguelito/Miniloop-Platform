@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useActivity } from "../../components/activity/ActivityCenter";
 import comprar3d from "../../assets/dashboard/comprar-3d.webp";
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ export default function ComerciosPage() {
         <Link to="/mis-pedidos" className="market-orders"><Package size={18}/>Mis pedidos{actividad.count("pedidos")>0&&<b className="module-count">{actividad.count("pedidos")}</b>}</Link>
       </nav>
       <div className="market-heading module-hero"><img src={comprar3d} alt=""/><div>
-        <h1>Mercado AURALOVI</h1>
+        <div className="auralovi-heading-row"><h1>Mercado</h1><BrandMark /></div>
         <p>Descubrí productos y negocios por zona, y comprá local.</p>
       </div></div>
     </header>

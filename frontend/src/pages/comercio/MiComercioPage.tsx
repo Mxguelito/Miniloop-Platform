@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BarChart3, Eye, MapPin, Pause, Play, RefreshCw, ShoppingBag, Tag, Wallet } from "lucide-react";
@@ -76,6 +77,7 @@ function PanelComercio({comercioId}:{comercioId:number}) {
   return <div className="merchant-console"><PageContainer className="merchant-console-container">
     <nav className="merchant-console-nav" aria-label="Navegación del negocio">
       <Link className="commerce-action" to="/comercios?vista=negocio"><ArrowLeft size={19}/> Mis negocios</Link>
+      <BrandMark className="auralovi-mark--nav" />
       {comercio&&activo&&<Link className="commerce-action commerce-action--outline" to={`/comercios/${comercioId}`} state={{desdeMiNegocio:true}}><Eye size={18}/> Ver tienda</Link>}
     </nav>
     {cargando?<LoadingState message="Cargando tu negocio…"/>:error||!comercio?<section className="merchant-console-panel" role="alert">

@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import PaymentEvidence from "../../components/ui/PaymentEvidence";
 
 import { useEffect, useState } from "react";
@@ -541,9 +542,7 @@ function ExpensasPage() {
 
           </Link>
 
-          <span className="finance-hub__brand">
-            AURALOVI
-          </span>
+          <span className="finance-hub__brand"><BrandMark /></span>
 
         </nav>
 

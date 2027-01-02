@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 
 import { useState } from "react";
 
@@ -182,9 +183,7 @@ function GenerarLiquidacionPage() {
 
           </Link>
 
-          <span className="finance-hub__brand">
-            AURALOVI
-          </span>
+          <span className="finance-hub__brand"><BrandMark /></span>
 
         </nav>
 

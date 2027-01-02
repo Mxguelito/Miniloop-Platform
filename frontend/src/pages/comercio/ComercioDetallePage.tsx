@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import ConfirmationDialog, { useConfirmation } from "../../components/ui/ConfirmationDialog";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -413,6 +414,7 @@ setDestino("");setZonaConfirmada(null);
 
         <nav className="shop-detail-nav">
           <Link to={Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"/mis-pedidos":volver}><ArrowLeft size={19}/> {Number.isSafeInteger(pedidoOrigen)&&pedidoOrigen>0?"Mis compras":state?.desdeMiNegocio?"Mi negocio":Number.isSafeInteger(origen)&&origen>0?"Mi comunidad":"Mercado"}</Link>
+          <BrandMark className="auralovi-mark--nav" />
           <Link to="/mis-pedidos"><ShoppingBag size={18}/> Mis pedidos</Link>
         </nav>
         <header className="shop-detail-heading">

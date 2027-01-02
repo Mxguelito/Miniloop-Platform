@@ -1,3 +1,4 @@
+import BrandMark from "../../components/branding/BrandMark";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, FolderOpen, FileText, Download, Trash2, Upload, ShieldCheck, ChevronRight } from "lucide-react";
@@ -55,7 +56,7 @@ function Biblioteca({consorcioId}: {consorcioId:number}) {
   }
   const visibles = documentos.filter(d => (filtro==="TODOS" || d.categoria===filtro) && (d.titulo+" "+categorias[d.categoria]).toLocaleLowerCase("es-AR").includes(busqueda.trim().toLocaleLowerCase("es-AR")));
   return <PageContainer><section className="communications-hub requests-hub">
-    <nav className="communications-hub__nav"><Link className="communications-hub__back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link><span className="communications-hub__brand">AURALOVI</span></nav>
+    <nav className="communications-hub__nav"><Link className="communications-hub__back" to={`/consorcios/${id}`}><ArrowLeft size={18}/> Mi consorcio</Link><span className="communications-hub__brand"><BrandMark /></span></nav>
     <header className="communications-hub__header"><div className="communications-hub__header-icon"><FolderOpen size={27}/></div><div><h1>Documentación</h1><p>Biblioteca del consorcio. Consultá y descargá sus archivos compartidos.</p></div></header>
     <Link to="/legal" className="account-legal-link doc-legal-link"><ShieldCheck size={21}/><span><strong>Condiciones y privacidad de AURALOVI</strong><small>Documentos generales del servicio</small></span><ChevronRight size={18}/></Link>
     {listo&&admin&&!puedeEditar&&<p className="doc-read-only">Modo lectura: podés consultar la biblioteca y su historial sin una suscripción vigente. Publicar o eliminar requiere acceso activo.</p>}

@@ -2003,3 +2003,12 @@
 .mlp .mlp-brand { letter-spacing: .065em; font-size: clamp(14px, 2.2vw, 21px); }
 
 .mlp .mlp-brand img { width: clamp(124px, 16vw, 176px); height: auto; }
+
+/* The cutouts have real alpha; let the card provide the only atmospheric glow. */
+@media (max-width: 760px) {
+  .mlp-solution__visual {
+    height: clamp(190px, 57vw, 240px);
+    padding: 22px 24px;
+  }
+  .mlp-solution__content { padding-top: 6px; }
+}
